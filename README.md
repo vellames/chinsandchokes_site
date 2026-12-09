@@ -1,8 +1,8 @@
 # Chins & Chokes — site
 
 News portal for Chins & Chokes. Next.js 16 (App Router, Cache Components) + TypeScript, Postgres
-through Prisma 7, hosted on Vercel with Supabase Postgres. No back office yet: content is typed
-straight into the database.
+through Prisma 7, hosted on Vercel with Supabase Postgres. No back office yet: content goes in through the
+[publishing API](#publishing-api) (or straight into the database).
 
 ## Run locally
 
@@ -42,7 +42,69 @@ PGlite runs one backend for every connection, so set `DATABASE_POOL_MAX=1` and e
 Preview deployments migrate the same database as production unless you give previews their own
 Supabase branch/database.
 
-## Adding content
+## Publishing API
+
+Create, list, update and delete articles over HTTP, without touching the database. Every write
+refreshes the public pages at once.
+
+**Set up a key** (once per client; several keys can be active, so rotate by adding the new hash
+before removing the old one):
+
+```bash
+npm run api-key:new    # prints the key (give it to the client) and its hash
+```
+
+Put the hash in `API_KEY_HASHES` (Vercel → Settings → Environment Variables, comma-separated) and
+redeploy. The server only stores hashes. With no hash set, `/api/v1` answers 404.
+
+**Auth:** `Authorization: Bearer <key>` (or `X-API-Key: <key>`). A missing or wrong key gets 401.
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `GET` | `/api/v1/articles?status=&category=&tag=&q=&limit=&offset=` | List articles in any status, newest first (`limit` ≤ 100, default 20; `q` matches slug or title) |
+| `POST` | `/api/v1/articles` | Create an article → 201 |
+| `GET` | `/api/v1/articles/:slug` | Read one article (drafts too) |
+| `PATCH` | `/api/v1/articles/:slug` | Change only the fields sent (`slug` too); `tags` and `sources` replace the whole list |
+| `DELETE` | `/api/v1/articles/:slug` | Delete for good → 204 (to hide an article but keep it, PATCH `"status": "archived"`) |
+| `GET` | `/api/v1/categories` | Category slugs for `category` |
+
+Article fields (POST needs `slug`, `title`, `dek`, `body`, `category`; the rest are optional):
+
+```json
+{
+  "slug": "gane-keeps-the-belt",
+  "title": "Did One Eye Poke Change the UFC 334 Result?",
+  "dek": "One poke, one point.",
+  "body": "Markdown body.",
+  "status": "published",
+  "publishedAt": "2026-12-09T23:00:00Z",
+  "featured": false,
+  "category": "news",
+  "author": null,
+  "tags": ["ufc", { "slug": "ufc-334", "name": "UFC 334" }],
+  "cover": { "url": "https://<store>.public.blob.vercel-storage.com/covers/x-16x9.jpg", "alt": "…", "credit": "Photo: …" },
+  "youtubeVideoId": "1q-ggI57BzQ",
+  "videoOrientation": "portrait",
+  "sources": [{ "label": "UFC Stats", "url": "https://ufcstats.com" }],
+  "seoTitle": null,
+  "seoDescription": null
+}
+```
+
+- `status` defaults to `draft`. `published` without `publishedAt` publishes now; a future
+  `publishedAt` schedules it (it goes live within about a minute of that time).
+- Tags that don't exist are created (a bare slug gets a name from the slug, e.g. `ufc-334` → "Ufc 334",
+  so pass `{ slug, name }` the first time). `author` and `category` must already exist.
+- Errors are `{ "error": { "code", "message" } }`: 400 `INVALID` (with `issues`), 401
+  `UNAUTHORIZED`, 404 `NOT_FOUND`, 409 `SLUG_TAKEN`, 422 `UNKNOWN_CATEGORY` / `UNKNOWN_AUTHOR`.
+
+```bash
+curl -X POST https://www.chinsandchokes.com/api/v1/articles \
+  -H "Authorization: Bearer $CC_API_KEY" -H "Content-Type: application/json" \
+  -d '{"slug":"my-story","title":"Title","dek":"Dek","body":"Body","category":"news","status":"published"}'
+```
+
+## Adding content by hand
 
 See [AGENTS.md](AGENTS.md#adding-content-by-hand). Edits show up within about a minute, or at once
 with:

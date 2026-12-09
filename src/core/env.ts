@@ -16,6 +16,8 @@ const schema = z.object({
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).optional(),
   /** Shared secret for POST /api/revalidate. The route is disabled when unset. */
   REVALIDATE_SECRET: z.string().min(16).optional(),
+  /** SHA-256 hashes (hex, comma-separated) of the keys allowed on /api/v1. The API is disabled when unset. */
+  API_KEY_HASHES: z.string().optional(),
 });
 
 let cached: (z.infer<typeof schema> & { databaseUrl: string }) | undefined;

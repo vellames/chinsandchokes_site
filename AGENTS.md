@@ -54,6 +54,12 @@ Rules:
 - CHECK constraints guard hand-typed rows: slug format, published needs `publishedAt`, non-blank
   title/dek/body, `sources` is a JSON array.
 
+## Publishing API
+
+Prefer the API (`/api/v1/articles`, module `src/modules/publishing`) over SQL: list, create, update
+and delete articles with an API key. Usage, fields and errors are in [README.md](README.md#publishing-api).
+Keys are checked against SHA-256 hashes in `API_KEY_HASHES`; never commit a key.
+
 ## Adding content by hand
 
 An article is visible when `status = 'published'` and `publishedAt <= now()`; a future
