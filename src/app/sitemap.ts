@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { getFightIndex } from "@/modules/fights";
 import { getArticleIndex, getNavigation } from "@/modules/news";
 import { paths, siteUrl } from "@/lib/site";
 
+/** Built per request from cached lists. Prerendered, it would keep the list from the last deploy. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
   const [articles, categories, fights] = await Promise.all([
     getArticleIndex(),
     getNavigation(),
