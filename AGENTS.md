@@ -56,7 +56,8 @@ Rules:
 
 ## Fights
 
-- `modules/fights` shows finished UFC fights round by round, with the official cards next to our AI judge. All of it is read
+- `modules/fights` shows finished fights round by round, with the official cards next to our AI judge, and a page per fighter
+  (`/fighters/<slug>`). It is built for several promotions: never assume UFC in code, use `event.promotion`. All of it is read
   from Postgres; never call UFCalendar or the round judge from the site.
 - `domain/story.ts` writes the text from the numbers. Only state what the data says: no guesses about damage, no "robbery".
 - The data is licensed. **This repository is public: never commit the export JSON**, and never expose the data as a readable API,

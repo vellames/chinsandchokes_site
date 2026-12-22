@@ -1,14 +1,21 @@
+import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { Agreement, EventSummary, Fight, FightSummary } from "../domain/fight";
 
 /** Port: where finished fights come from. */
 export interface FightRepository {
   /** Events with at least one fight, newest first. */
   listEvents(): Promise<EventSummary[]>;
+  findEvent(slug: string): Promise<EventSummary | null>;
   /** The fights of one event, main event first; empty when the event does not exist. */
   listEventFights(eventSlug: string): Promise<FightSummary[]>;
   search(query: FightQuery): Promise<{ items: FightSummary[]; total: number }>;
   findFight(eventSlug: string, fightSlug: string): Promise<Fight | null>;
   agreement(): Promise<Agreement>;
+  findFighter(slug: string): Promise<FighterProfile | null>;
+  /** In alphabetical order. */
+  searchFighters(query: FighterQuery): Promise<{ items: FighterSummary[]; total: number }>;
+  /** Address and last update of every fighter, for the sitemap. */
+  listFighterIndex(): Promise<{ slug: string; updatedAt: Date }[]>;
   /** Address and last update of every fight, for the sitemap. */
   listFightIndex(): Promise<{ eventSlug: string; slug: string; updatedAt: Date }[]>;
 }
@@ -17,6 +24,15 @@ export interface FightQuery {
   /** Part of a fighter's name. */
   readonly name: string | null;
   readonly filter: FightFilter;
+  readonly limit: number;
+  readonly offset: number;
+}
+
+export interface FighterQuery {
+  /** Part of the name. */
+  readonly name: string | null;
+  /** First letter of the name, lowercase; ignored when there is a name. */
+  readonly letter: string | null;
   readonly limit: number;
   readonly offset: number;
 }

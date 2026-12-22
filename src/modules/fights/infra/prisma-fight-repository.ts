@@ -1,9 +1,17 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
-import type { FightQuery, FightRepository } from "../application/fight-repository";
+import type { FighterQuery, FightQuery, FightRepository } from "../application/fight-repository";
+import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { EventRef, Fight, FighterRef, FightSummary, Round, Scorecard } from "../domain/fight";
 import { deductionsSchema, statsSchema, takedownsSchema } from "../domain/round-json";
 
-const eventSelect = { slug: true, name: true, date: true, venue: true, city: true } satisfies Prisma.FightEventSelect;
+const eventSelect = {
+  slug: true,
+  name: true,
+  date: true,
+  venue: true,
+  city: true,
+  promotion: { select: { slug: true, shortName: true } },
+} satisfies Prisma.FightEventSelect;
 
 const fighterSelect = {
   name: true,
@@ -20,6 +28,7 @@ const summarySelect = {
   id: true,
   slug: true,
   event: { select: eventSelect },
+  position: true,
   weightClass: true,
   isTitle: true,
   fighterA: { select: fighterSelect },
@@ -46,6 +55,33 @@ const fightSelect = {
   scores: { select: { round: true, scoreA: true, scoreB: true, judge: { select: { name: true } } }, orderBy: { round: "asc" } },
 } satisfies Prisma.FightSelect;
 
+const fighterSummarySelect = {
+  ...fighterSelect,
+  nickname: true,
+  country: true,
+  recordWins: true,
+  recordLosses: true,
+  recordDraws: true,
+  recordNoContests: true,
+  recordDate: true,
+} satisfies Prisma.FighterSelect;
+
+const analysedSelect = { ...summarySelect, rounds: { select: { seconds: true, stats: true } } } satisfies Prisma.FightSelect;
+
+const profileSelect = {
+  ...fighterSummarySelect,
+  birthDate: true,
+  heightInches: true,
+  reachInches: true,
+  stance: true,
+  team: true,
+  fightsAsA: { select: analysedSelect },
+  fightsAsB: { select: analysedSelect },
+  careerBouts: { orderBy: { date: "desc" }, include: { opponent: { select: { slug: true } } } },
+} satisfies Prisma.FighterSelect;
+
+type FighterSummaryRow = Prisma.FighterGetPayload<{ select: typeof fighterSummarySelect }>;
+type ProfileRow = Prisma.FighterGetPayload<{ select: typeof profileSelect }>;
 type EventRow = Prisma.FightEventGetPayload<{ select: typeof eventSelect }>;
 type FighterRow = Prisma.FighterGetPayload<{ select: typeof fighterSelect }>;
 type SummaryRow = Prisma.FightGetPayload<{ select: typeof summarySelect }>;
@@ -65,6 +101,14 @@ export class PrismaFightRepository implements FightRepository {
       select: { ...eventSelect, _count: { select: { fights: true } } },
     });
     return rows.map((row) => ({ ...toEvent(row), fightCount: row._count.fights }));
+  }
+
+  async findEvent(slug: string) {
+    const row = await this.prisma.fightEvent.findUnique({
+      where: { slug },
+      select: { ...eventSelect, _count: { select: { fights: true } } },
+    });
+    return row && row._count.fights > 0 ? { ...toEvent(row), fightCount: row._count.fights } : null;
   }
 
   async listEventFights(eventSlug: string) {
@@ -94,13 +138,31 @@ export class PrismaFightRepository implements FightRepository {
   }
 
   async agreement() {
-    // Prisma can't compare two columns with a rule in between, so the counts are done here.
-    const rows = await this.prisma.fight.findMany({
-      where: { method: { in: [...DECISIONS] }, aiTotalA: { not: null }, aiTotalB: { not: null } },
-      select: { winner: true, aiTotalA: true, aiTotalB: true },
-    });
-    const same = rows.filter((r) => Math.sign((r.aiTotalA ?? 0) - (r.aiTotalB ?? 0)) === (r.winner === "a" ? 1 : -1));
-    return { decisions: rows.length, sameWinner: same.length };
+    const scored: Prisma.FightWhereInput = { method: { in: [...DECISIONS] }, aiTotalA: { not: null } };
+    const [decisions, other, even] = await Promise.all([
+      this.prisma.fight.count({ where: scored }),
+      this.prisma.fight.count({ where: { ...scored, aiDisagrees: true } }),
+      this.prisma.fight.count({ where: { ...scored, aiTotalB: { equals: this.prisma.fight.fields.aiTotalA } } }),
+    ]);
+    return { decisions, sameWinner: decisions - other - even };
+  }
+
+  async findFighter(slug: string) {
+    const row = await this.prisma.fighter.findUnique({ where: { slug }, select: profileSelect });
+    return row && toProfile(row);
+  }
+
+  async searchFighters({ name, letter, limit, offset }: FighterQuery) {
+    const where: Prisma.FighterWhereInput = name ? fighterWhere(name) : letter ? { slug: { startsWith: letter } } : {};
+    const [rows, total] = await Promise.all([
+      this.prisma.fighter.findMany({ where, orderBy: { slug: "asc" }, skip: offset, take: limit, select: fighterSummarySelect }),
+      this.prisma.fighter.count({ where }),
+    ]);
+    return { items: rows.map(toFighterSummary), total };
+  }
+
+  async listFighterIndex() {
+    return this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { slug: true, updatedAt: true } });
   }
 
   async listFightIndex() {
@@ -126,7 +188,7 @@ function filterWhere(filter: FightQuery["filter"]): Prisma.FightWhereInput {
 }
 
 /** Fighter slugs have no accents, so "prochazka" also finds "Procházka". */
-function nameWhere(name: string): Prisma.FightWhereInput {
+function fighterWhere(name: string): Prisma.FighterWhereInput {
   const slug = name
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -134,14 +196,20 @@ function nameWhere(name: string): Prisma.FightWhereInput {
     .replace(/['’.]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  const matches: Prisma.FighterWhereInput = {
+  return {
     OR: [{ name: { contains: name, mode: "insensitive" } }, ...(slug ? [{ slug: { contains: slug } }] : [])],
   };
+}
+
+function nameWhere(name: string): Prisma.FightWhereInput {
+  const matches = fighterWhere(name);
   return { OR: [{ fighterA: matches }, { fighterB: matches }] };
 }
 
+const toDay = (date: Date) => date.toISOString().slice(0, 10);
+
 function toEvent(row: EventRow): EventRef {
-  return { slug: row.slug, name: row.name, date: row.date.toISOString().slice(0, 10), venue: row.venue, city: row.city };
+  return { slug: row.slug, name: row.name, date: toDay(row.date), venue: row.venue, city: row.city, promotion: row.promotion };
 }
 
 function toFighter(row: FighterRow): FighterRef {
@@ -150,11 +218,52 @@ function toFighter(row: FighterRow): FighterRef {
   return { name: row.name, shortName: row.shortName, slug: row.slug, photo };
 }
 
+function toFighterSummary(row: FighterSummaryRow): FighterSummary {
+  const { recordWins: wins, recordLosses: losses, recordDraws: draws, recordNoContests: noContests, recordDate: date } = row;
+  const known = wins !== null && losses !== null && draws !== null && noContests !== null && date !== null;
+  return {
+    ...toFighter(row),
+    nickname: row.nickname,
+    country: row.country,
+    record: known ? { wins, losses, draws, noContests, date: toDay(date) } : null,
+  };
+}
+
+function toProfile(row: ProfileRow): FighterProfile {
+  const analysed = (corner: "a" | "b") => (fight: ProfileRow["fightsAsA"][number]) => ({
+    fight: toSummary(fight),
+    corner,
+    rounds: fight.rounds.map((r) => ({ seconds: r.seconds, stats: statsSchema.parse(r.stats) })),
+  });
+  return {
+    ...toFighterSummary(row),
+    birthDate: row.birthDate && toDay(row.birthDate),
+    heightInches: row.heightInches,
+    reachInches: row.reachInches,
+    stance: row.stance,
+    team: row.team,
+    // Tournaments had several fights a night: the last one is the highest on the card.
+    fights: [...row.fightsAsA.map(analysed("a")), ...row.fightsAsB.map(analysed("b"))].sort(
+      (x, y) => y.fight.event.date.localeCompare(x.fight.event.date) || x.fight.position - y.fight.position,
+    ),
+    bouts: row.careerBouts.map((bout) => ({
+      date: toDay(bout.date),
+      opponent: { name: bout.opponentName, slug: bout.opponent?.slug ?? null },
+      eventName: bout.eventName,
+      result: bout.result,
+      method: bout.method,
+      endRound: bout.endRound,
+      endSecond: bout.endSecond,
+    })),
+  };
+}
+
 function toSummary(row: SummaryRow): FightSummary {
   return {
     id: row.id,
     slug: row.slug,
     event: toEvent(row.event),
+    position: row.position,
     weightClass: row.weightClass,
     isTitle: row.isTitle,
     fighters: { a: toFighter(row.fighterA), b: toFighter(row.fighterB) },

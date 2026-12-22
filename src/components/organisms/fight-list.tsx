@@ -32,7 +32,7 @@ export function FightList({ fights, showEvent = false }: { fights: readonly Figh
                     Our AI judge: <b className={fight.aiDisagrees ? "text-lime" : "text-bone"}>{ai}</b>
                   </>
                 ) : (
-                  "Ended before a full round"
+                  story.noAiReason(fight)
                 )}
               </span>
             </Link>

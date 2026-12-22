@@ -4,7 +4,9 @@ import { db } from "@/core/db";
 import type { FightFilter } from "./application/fight-repository";
 import { createFightService, type FightService } from "./application/fight-service";
 import { eventImportSchema } from "./domain/event-import";
+import { fightersImportSchema } from "./domain/fighter-import";
 import { importEvent } from "./infra/prisma-event-importer";
+import { importFighters } from "./infra/prisma-fighter-importer";
 import { PrismaFightRepository } from "./infra/prisma-fight-repository";
 
 /**
@@ -63,9 +65,25 @@ export async function getFightIndex() {
   return fights().getFightIndex();
 }
 
+export async function getFighter(slug: string) {
+  "use cache";
+  cached();
+  return fights().getFighter(slug);
+}
+
+export async function getFighterIndex() {
+  "use cache";
+  cached();
+  return fights().getFighterIndex();
+}
+
 /** Free-text searches are not cached: the possible values are endless and the query is cheap. */
 export function searchFights(name: string | null, filter: FightFilter, page: number) {
   return fights().search(name, filter, page);
+}
+
+export function searchFighters(name: string | null, letter: string | null, page: number) {
+  return fights().searchFighters(name, letter, page);
 }
 
 /** Stores one finished event and refreshes the public pages. Throws a ZodError on bad input. */
@@ -75,10 +93,20 @@ export async function importFightEvent(input: unknown) {
   return result;
 }
 
+/** Stores fighter profiles and refreshes the public pages. Throws a ZodError on bad input. */
+export async function importFighterProfiles(input: unknown) {
+  const result = await importFighters(db(), fightersImportSchema.parse(input));
+  revalidateTag(FIGHTS_CACHE_TAG, { expire: 0 });
+  return result;
+}
+
 export type { FightFilter } from "./application/fight-repository";
 export { FIGHT_FILTERS } from "./application/fight-repository";
-export { MAX_NAME_LENGTH, parseFilter, parseName } from "./application/fight-service";
+export { MAX_NAME_LENGTH, parseFilter, parseLetter, parseName, yearsOf } from "./application/fight-service";
 export type { FightsHub, FightsTeaser } from "./application/fight-service";
 export type * from "./domain/fight";
+export type * from "./domain/fighter";
+export type { CareerEntry } from "./domain/career";
+export * as career from "./domain/career";
 export * as scoring from "./domain/scoring";
 export * as story from "./domain/story";

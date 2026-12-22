@@ -10,10 +10,13 @@ import { paths } from "@/lib/site";
 
 type Props = PageProps<"/fights/[event]">;
 
+const PRERENDERED = 20;
+
 export async function generateStaticParams() {
   const events = await getFightEvents();
+  // The newest cards are ready at deploy; the others render on their first visit and are then cached.
   // Cache Components needs at least one entry; an unknown slug simply renders the 404.
-  return events.length > 0 ? events.map(({ slug }) => ({ event: slug })) : [{ event: "none" }];
+  return events.length > 0 ? events.slice(0, PRERENDERED).map(({ slug }) => ({ event: slug })) : [{ event: "none" }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

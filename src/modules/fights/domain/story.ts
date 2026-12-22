@@ -80,6 +80,7 @@ export function dek(fight: Fight): string {
     if (!lead) return `${time} Our AI judge had it even until then.`;
     return `${time} Our AI judge had ${n[lead]} ahead ${lead === fight.winner ? "" : "until then "}after ${count(completed(fight), "round")}.`;
   }
+  if (fight.scorecards.length === 0 && !fight.ai) return "There are no round scores on record for this fight, so we show the result and the stats.";
   if (fight.scorecards.length === 0) return "We couldn't confirm the judges' round scores, so we only show the result.";
   const deciding = decidingRound(fight);
   if (deciding) {
@@ -100,10 +101,20 @@ export function list(items: readonly string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
+/** The fight was stopped in this round, so judges never scored it. */
+export function cutShort(fight: Pick<FightSummary, "method" | "endRound">, round: number): boolean {
+  return round === fight.endRound && !wentToCards(fight.method);
+}
+
+/** Why there is no card from our AI judge. */
+export function noAiReason(fight: Pick<FightSummary, "method" | "endRound">): string {
+  return cutShort(fight, 1) ? "Ended before a full round" : "Not scored by our AI judge";
+}
+
 /** Who took the round, for the heading of the round panel. */
 export function roundTitle(fight: Fight, round: Round): string {
   const n = names(fight.fighters);
-  if (!round.ai) return `Round ${round.number}: the finish`;
+  if (cutShort(fight, round.number)) return `Round ${round.number}: the finish`;
   const votes = roundVotes(fight, round.number);
   const cards = votes.a + votes.b + votes.even;
   if (cards > 0) {
@@ -111,6 +122,7 @@ export function roundTitle(fight: Fight, round: Round): string {
     if (votes.b === cards) return `Round ${round.number}: ${n.b}`;
     return `Round ${round.number}: the judges split`;
   }
+  if (!round.ai) return `Round ${round.number}`;
   return round.ai.winner ? `Round ${round.number}: ${n[round.ai.winner]} on our card` : `Round ${round.number}: even`;
 }
 
@@ -138,7 +150,7 @@ export function roundText(fight: Fight, round: Round): string {
     const did: string[] = [];
     if (s.knockdowns > 0) did.push(`scored ${count(s.knockdowns, "knockdown")}`);
     if (s.takedownsLanded > 0) did.push(`landed ${s.takedownsLanded} of ${count(s.takedownsAttempted, "takedown")}`);
-    if (s.controlSeconds >= CONTROL_WORTH_SAYING) did.push(`held control for ${clock(s.controlSeconds)}`);
+    if (s.controlSeconds !== null && s.controlSeconds >= CONTROL_WORTH_SAYING) did.push(`held control for ${clock(s.controlSeconds)}`);
     if (s.submissionAttempts > 0) did.push(`tried ${count(s.submissionAttempts, "submission")}`);
     if (did.length > 0) out.push(`${n[corner]} ${list(did)}.`);
   }
@@ -187,6 +199,7 @@ export function lesson(fight: Fight): string | null {
 
 export function totals(fight: Pick<Fight, "rounds">, corner: Corner) {
   const sum = (pick: (s: Round["stats"]["a"]) => number) => fight.rounds.reduce((t, r) => t + pick(r.stats[corner]), 0);
+  const measured = fight.rounds.every((r) => r.stats[corner].controlSeconds !== null);
   return {
     significantLanded: sum((s) => s.significantLanded),
     headLanded: sum((s) => s.headLanded),
@@ -195,7 +208,7 @@ export function totals(fight: Pick<Fight, "rounds">, corner: Corner) {
     takedownsLanded: sum((s) => s.takedownsLanded),
     takedownsAttempted: sum((s) => s.takedownsAttempted),
     submissionAttempts: sum((s) => s.submissionAttempts),
-    controlSeconds: sum((s) => s.controlSeconds),
+    controlSeconds: measured ? sum((s) => s.controlSeconds ?? 0) : null,
     knockdowns: sum((s) => s.knockdowns),
   };
 }

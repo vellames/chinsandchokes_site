@@ -23,7 +23,9 @@ function abbreviations(names: Readonly<Record<Corner, string>>): Record<Corner, 
 export function Scorecards({ fight }: { fight: Fight }) {
   const names = story.names(fight.fighters);
   const short = abbreviations(names);
-  const scored = fight.rounds.filter((r) => r.ai);
+  const judged = Math.max(0, ...fight.scorecards.map((card) => card.rounds.length));
+  const scored = fight.rounds.filter((r) => r.ai || r.number <= judged);
+  const ours = scored.some((r) => r.ai);
   const disputed = new Set(scoring.disputedRounds(fight));
   if (scored.length === 0) return null;
 
@@ -93,6 +95,7 @@ export function Scorecards({ fight }: { fight: Fight }) {
             {totalCell(scoring.total(card))}
           </tr>
         ))}
+        {ours && (
         <tr className="[&>*]:border-t [&>*]:border-lime [&>*]:pt-3">
           <th scope="row" className="pr-2 text-left text-[0.8rem] font-bold leading-snug text-lime sm:text-[0.95rem]">
             Our AI judge
@@ -100,6 +103,8 @@ export function Scorecards({ fight }: { fight: Fight }) {
           {scored.map((r) => r.ai && roundCell(r.ai.score, r.number, r.ai.winner))}
           {fight.ai && totalCell(fight.ai)}
         </tr>
+        )}
+        {ours && (
         <tr className="text-xs text-muted sm:text-sm">
           <th scope="row" className="py-2 text-left font-medium">
             How sure it is
@@ -114,6 +119,7 @@ export function Scorecards({ fight }: { fight: Fight }) {
           )}
           <td />
         </tr>
+        )}
       </tbody>
     </table>
   );

@@ -1,0 +1,152 @@
+import type { FightMethod, PromotionRef } from "./fight";
+import type { AnalysedFight, BoutMethod, BoutResult, CareerBout, FighterProfile, FighterSummary, FightRecord } from "./fighter";
+import { isDecision, leader } from "./scoring";
+
+/** What a fighter's page says about the career, worked out from the fights. */
+
+const NO_FIGHTS: FightRecord = { wins: 0, losses: 0, draws: 0, noContests: 0 };
+const DAY = 86_400_000;
+
+export function resultOf({ fight, corner }: Pick<AnalysedFight, "fight" | "corner">): BoutResult {
+  if (fight.winner) return fight.winner === corner ? "win" : "loss";
+  return fight.method === "draw" ? "draw" : "no_contest";
+}
+
+export function methodOf(method: FightMethod): BoutMethod | null {
+  if (isDecision(method)) return "decision";
+  return method === "draw" || method === "no_contest" ? null : (method as BoutMethod);
+}
+
+function tally(results: readonly BoutResult[], from: FightRecord = NO_FIGHTS): FightRecord {
+  const count = (result: BoutResult) => results.filter((r) => r === result).length;
+  return {
+    wins: from.wins + count("win"),
+    losses: from.losses + count("loss"),
+    draws: from.draws + count("draw"),
+    noContests: from.noContests + count("no_contest"),
+  };
+}
+
+/** "16–1", "36–19–1", "12–3 (1 no contest)". */
+export function recordLine({ wins, losses, draws, noContests }: FightRecord): string {
+  const main = [wins, losses, ...(draws > 0 ? [draws] : [])].join("–");
+  return noContests > 0 ? `${main} (${noContests} no contest${noContests === 1 ? "" : "s"})` : main;
+}
+
+/** The published professional record plus the fights added to the site after that day. */
+export function proRecord(fighter: Pick<FighterProfile, "record" | "fights">): FightRecord | null {
+  const { record, fights } = fighter;
+  return record && tally(fights.filter((f) => f.fight.event.date > record.date).map(resultOf), record);
+}
+
+/** The record inside each promotion we cover, most fights first. */
+export function recordsByPromotion(fights: readonly AnalysedFight[]): { promotion: PromotionRef; record: FightRecord }[] {
+  const groups = new Map<string, { promotion: PromotionRef; results: BoutResult[] }>();
+  for (const fight of fights) {
+    const { promotion } = fight.fight.event;
+    const group = groups.get(promotion.slug) ?? { promotion, results: [] };
+    group.results.push(resultOf(fight));
+    groups.set(promotion.slug, group);
+  }
+  return [...groups.values()]
+    .sort((x, y) => y.results.length - x.results.length)
+    .map(({ promotion, results }) => ({ promotion, record: tally(results) }));
+}
+
+/** The division of the latest fight at a fixed weight, or of the latest fight when there is none. */
+export function divisionOf(fights: readonly AnalysedFight[]): string | null {
+  const latest = fights.find((f) => f.fight.weightClass !== "Catchweight") ?? fights[0];
+  return latest?.fight.weightClass ?? null;
+}
+
+/** How the wins (or losses) we cover came about. */
+export function waysTo(result: "win" | "loss", fights: readonly AnalysedFight[]): Record<BoutMethod, number> {
+  const ways: Record<BoutMethod, number> = { ko_tko: 0, submission: 0, decision: 0, dq: 0 };
+  for (const f of fights) {
+    const method = methodOf(f.fight.method);
+    if (method && resultOf(f) === result) ways[method] += 1;
+  }
+  return ways;
+}
+
+export interface Averages {
+  /** Per minute. */
+  readonly landed: number;
+  readonly absorbed: number;
+  /** 0 to 1; null without a single attempt. */
+  readonly accuracy: number | null;
+  /** Per 15 minutes, the length of a three-round fight. */
+  readonly takedowns: number;
+  readonly takedownAccuracy: number | null;
+  /** Share of the time spent in control, 0 to 1; null when it was measured in less than half of the time. */
+  readonly control: number | null;
+  readonly minutes: number;
+}
+
+const ENOUGH_MINUTES = 5;
+
+/** Averages over every round we have stats for. Null under five minutes: too little to mean anything. */
+export function averages(fights: readonly AnalysedFight[]): Averages | null {
+  const sum = { seconds: 0, landed: 0, attempted: 0, absorbed: 0, takedowns: 0, takedownAttempts: 0, control: 0, controlSeconds: 0 };
+  for (const { corner, rounds } of fights) {
+    for (const { seconds, stats } of rounds) {
+      if (seconds === null) continue;
+      const mine = stats[corner];
+      sum.seconds += seconds;
+      sum.landed += mine.significantLanded;
+      sum.attempted += mine.significantAttempted;
+      sum.absorbed += stats[corner === "a" ? "b" : "a"].significantLanded;
+      sum.takedowns += mine.takedownsLanded;
+      sum.takedownAttempts += mine.takedownsAttempted;
+      if (mine.controlSeconds !== null) {
+        sum.control += mine.controlSeconds;
+        sum.controlSeconds += seconds;
+      }
+    }
+  }
+  const minutes = sum.seconds / 60;
+  if (minutes < ENOUGH_MINUTES) return null;
+  const share = (part: number, whole: number) => (whole > 0 ? part / whole : null);
+  return {
+    landed: sum.landed / minutes,
+    absorbed: sum.absorbed / minutes,
+    accuracy: share(sum.landed, sum.attempted),
+    takedowns: (15 * sum.takedowns) / minutes,
+    takedownAccuracy: share(sum.takedowns, sum.takedownAttempts),
+    control: 2 * sum.controlSeconds >= sum.seconds ? share(sum.control, sum.controlSeconds) : null,
+    minutes,
+  };
+}
+
+/** Decisions of this fighter our AI judge scored, and how many it gave to the official winner. */
+export function agreementOf(fights: readonly AnalysedFight[]): { decisions: number; sameWinner: number } {
+  const decisions = fights.filter(({ fight }) => isDecision(fight.method) && fight.ai);
+  return { decisions: decisions.length, sameWinner: decisions.filter(({ fight }) => fight.ai && leader(fight.ai) === fight.winner).length };
+}
+
+export type CareerEntry =
+  | { readonly kind: "fight"; readonly date: string; readonly entry: AnalysedFight }
+  | { readonly kind: "bout"; readonly date: string; readonly entry: CareerBout };
+
+/**
+ * Every professional fight, newest first. A bout on the day of a fight we cover (or the day next to it,
+ * because sources disagree on time zones) is that same fight, so only our version is listed.
+ */
+export function timeline({ fights, bouts }: Pick<FighterProfile, "fights" | "bouts">): CareerEntry[] {
+  const days = fights.map((f) => Date.parse(f.fight.event.date));
+  const covered = (date: string) => days.some((day) => Math.abs(day - Date.parse(date)) <= DAY);
+  return [
+    ...fights.map((entry) => ({ kind: "fight" as const, date: entry.fight.event.date, entry })),
+    ...bouts.filter((b) => !covered(b.date)).map((entry) => ({ kind: "bout" as const, date: entry.date, entry })),
+  ].sort((x, y) => y.date.localeCompare(x.date));
+}
+
+/** 77 → 6'5" */
+export function feet(inches: number): string {
+  const whole = Math.round(inches);
+  return `${Math.floor(whole / 12)}′${whole % 12}″`;
+}
+
+export function summaryRecord(fighter: Pick<FighterSummary, "record">): string | null {
+  return fighter.record && recordLine(fighter.record);
+}

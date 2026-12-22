@@ -8,6 +8,7 @@ export async function SiteHeader() {
   const links = [
     { href: paths.latest(), label: "Latest" },
     { href: paths.fights(), label: "Fights" },
+    { href: paths.fighters(), label: "Fighters" },
     ...categories.map((c) => ({ href: paths.category(c.slug), label: c.name })),
   ];
 

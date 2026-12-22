@@ -47,10 +47,30 @@ Supabase branch/database.
 `/fights` reads finished fights from the database. To add new events:
 
 1. In `../referee_model`: `.venv/bin/python src/export_site.py 2026-01-01 2026-12-31 data/site/fights-2026.json`
-   (one file per year), then cross-check it with `src/check_site_export.py 2026`.
+   (one file per year), then `src/check_site_export.py 2026`. It compares the file with a second source and removes the
+   judges' cards that differ.
 2. Here: `node scripts/import-fights.mjs ../referee_model/data/site/fights-2026.json --dry-run`, then without `--dry-run`.
    It sends one event at a time to `PUT /api/v1/fight-events` with `CC_API_KEY`, on production unless `CC_API_URL` says
    otherwise. Running it twice is safe and keeps `headline` and `dek`. The pages update right away.
+
+3. Fighter pages: `.venv/bin/python src/export_fighters.py data/site/fighters.json` in `../referee_model`, then
+   `node scripts/import-fighters.mjs ../referee_model/data/site/fighters.json` here (after the fights). It replaces each
+   fighter's bio, professional record and fights in other promotions.
+
+### How it is stored
+
+| Table | What it holds |
+| --- | --- |
+| `Promotion` | Who runs the events: UFC, Contender Series, Road to UFC. A new one is created by the import (`event.promotion`). |
+| `FightEvent`, `Fight`, `FightRound`, `JudgeScore`, `Judge` | Every fight we break down, from any promotion. |
+| `Fighter` | One row per person, whatever the promotion: names, bio, photo and the published professional record with its date. |
+| `CareerBout` | Fights we list but don't break down, usually in other promotions. |
+
+To cover another promotion, import its events with their own `promotion`. Nothing else changes: the fighter page counts a
+record per promotion, and a `Fight` hides the `CareerBout` of the same day.
+
+Fights before November 2000 have no AI score (other rules and round lengths), and neither do fights with incomplete stats,
+such as the first two Contender Series seasons.
 
 The JSON is licensed data: keep it out of git. To show photos, put `<fighter-slug>.webp` and `credits.json` in
 `public/fighters/` and import again; without them the pages show a placeholder.

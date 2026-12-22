@@ -30,6 +30,9 @@ export const paths = {
   tag: (slug: string, page = 1) => (page > 1 ? `/tag/${slug}?page=${page}` : `/tag/${slug}`),
   fights: () => "/fights",
   fightEvent: (event: string) => `/fights/${event}`,
+  fightYear: (year: string) => `/fights/year/${year}`,
+  fighters: () => "/fighters",
+  fighter: (slug: string) => `/fighters/${slug}`,
   fight: (event: string, fight: string) => `/fights/${event}/${fight}`,
   feed: () => "/feed.xml",
 };

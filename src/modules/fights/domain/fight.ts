@@ -28,6 +28,12 @@ export interface FighterRef {
   readonly photo: FighterPhoto | null;
 }
 
+/** Who runs the event: UFC, Contender Series... */
+export interface PromotionRef {
+  readonly slug: string;
+  readonly shortName: string;
+}
+
 export interface EventRef {
   readonly slug: string;
   readonly name: string;
@@ -35,6 +41,7 @@ export interface EventRef {
   readonly date: string;
   readonly venue: string | null;
   readonly city: string | null;
+  readonly promotion: PromotionRef;
 }
 
 export interface EventSummary extends EventRef {
@@ -45,6 +52,8 @@ export interface FightSummary {
   readonly id: string;
   readonly slug: string;
   readonly event: EventRef;
+  /** Order on the card, 1 = main event. */
+  readonly position: number;
   readonly weightClass: string;
   readonly isTitle: boolean;
   readonly fighters: Readonly<Record<Corner, FighterRef>>;
@@ -54,7 +63,7 @@ export interface FightSummary {
   readonly endRound: number;
   /** Seconds into the last round. */
   readonly endSecond: number;
-  /** Our AI judge's total over the completed rounds; null when no round was completed. */
+  /** Our AI judge's total over the completed rounds; null when no round was completed or the stats it needs are missing. */
   readonly ai: ScorePair | null;
   /** The fight went to the cards and our AI judge had the other fighter ahead. */
   readonly aiDisagrees: boolean;
@@ -72,7 +81,8 @@ export interface CornerStats {
   readonly takedownsLanded: number;
   readonly takedownsAttempted: number;
   readonly submissionAttempts: number;
-  readonly controlSeconds: number;
+  /** Null when nobody measured it: most fights before 2001 and the first Contender Series seasons. */
+  readonly controlSeconds: number | null;
 }
 
 export interface Takedown {
@@ -93,14 +103,14 @@ export interface AiRound {
 
 export interface Round {
   readonly number: number;
-  /** How long the round lasted. */
-  readonly seconds: number;
+  /** How long the round lasted. Null for old fights whose round length we don't know. */
+  readonly seconds: number | null;
   /** Time spent on the ground, when known. */
   readonly groundSeconds: number | null;
   readonly stats: Readonly<Record<Corner, CornerStats>>;
   /** Null when the timeline does not match the official count. */
   readonly takedowns: readonly Takedown[] | null;
-  /** Null for the round a finish cut short: judges never score it. */
+  /** Null for the round a finish cut short (judges never score it) and when the stats it needs are missing. */
   readonly ai: AiRound | null;
 }
 

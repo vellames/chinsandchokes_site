@@ -6,8 +6,9 @@ import { Suspense } from "react";
 import { Pagination } from "@/components/molecules/pagination";
 import { SectionHeading } from "@/components/molecules/section-heading";
 import { EmptyState } from "@/components/organisms/empty-state";
+import { EventList, YearLinks } from "@/components/organisms/event-list";
 import { FightList } from "@/components/organisms/fight-list";
-import { type EventSummary, type FightFilter, type FightsHub, getFightsHub, MAX_NAME_LENGTH, parseFilter, parseName, searchFights, story } from "@/modules/fights";
+import { type EventSummary, type FightFilter, type FightsHub, getFightsHub, MAX_NAME_LENGTH, parseFilter, parseName, searchFights, story, yearsOf } from "@/modules/fights";
 import { parsePageNumber } from "@/modules/news";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const since = firstYear(events);
   return {
     title: since ? `UFC fights since ${since}, round by round` : "UFC fights, round by round",
-    description: `Official scorecards next to our AI judge for every UFC fight${since ? ` since ${since}` : ""}. Find the round that decided it.`,
+    description: `Results, official scorecards and our AI judge for every UFC fight${since ? ` since ${since}` : ""}. Find the round that decided it.`,
     alternates: { canonical: paths.fights() },
   };
 }
@@ -57,7 +58,7 @@ async function Browser({ hub, searchParams }: { hub: FightsHub; searchParams: Pa
         <div>
           {results ? (
             <h2 className="headline text-4xl sm:text-5xl">
-              {results.total} {results.total === 1 ? "fight" : "fights"}
+              {results.total.toLocaleString("en-US")} {results.total === 1 ? "fight" : "fights"}
               {name && ` for “${name}”`}
             </h2>
           ) : (
@@ -146,7 +147,7 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
       </div>
     );
   }
-  const years = [...new Set(hub.events.map((event) => event.date.slice(0, 4)))];
+  const [latestYear, ...olderYears] = yearsOf(hub.events);
   return (
     <>
       <header className="border-b border-line">
@@ -154,16 +155,20 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
           <div>
             <h1 className="headline text-5xl sm:text-7xl xl:text-[5.5rem]">Every UFC fight since {firstYear(hub.events)}, round by round</h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-              See the official scorecards next to our AI judge, and find the round that decided the fight.
+              See the official scorecards next to our AI judge, and find the round that decided the fight. Our AI judge starts in November
+              2000, when the UFC first used the Unified Rules, the ones judges still follow.
             </p>
           </div>
           {hub.agreement.decisions > 0 && (
             <div>
               <p className="headline text-6xl text-lime sm:text-7xl">
-                {hub.agreement.sameWinner} of {hub.agreement.decisions}
+                {hub.agreement.sameWinner.toLocaleString("en-US")} of {hub.agreement.decisions.toLocaleString("en-US")}
               </p>
               <p className="mt-2.5">decisions where our AI judge picked the same winner as the official judges.</p>
-              <p className="mt-1.5 text-sm text-muted">UFC events through {formatDay(hub.latest.event.date)}. It learned from rounds through June 2026.</p>
+              <p className="mt-1.5 text-sm text-muted">
+                UFC events through {formatDay(hub.latest.event.date)}. It learned from official scorecards from 2013 to June 2026, so it had
+                already seen most of these fights.
+              </p>
             </div>
           )}
         </div>
@@ -199,23 +204,18 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
         </Suspense>
       </section>
 
-      {years.map((year) => (
-        <section key={year} className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-          <SectionHeading>{year} events</SectionHeading>
-          <ul className="grid gap-x-12 md:grid-cols-2">
-            {hub.events
-              .filter((event) => event.date.startsWith(year))
-              .map((event) => (
-                <li key={event.slug} className="border-b border-line">
-                  <Link href={paths.fightEvent(event.slug)} className="flex min-h-11 justify-between gap-4 py-3.5 hover:text-lime">
-                    <b className="font-semibold">{event.name}</b>
-                    <span className="shrink-0 text-muted">{formatDay(event.date)}</span>
-                  </Link>
-                </li>
-              ))}
-          </ul>
+      {latestYear && (
+        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+          <SectionHeading>{latestYear} events</SectionHeading>
+          <EventList events={hub.events.filter((event) => event.date.startsWith(latestYear))} />
+          {olderYears.length > 0 && (
+            <>
+              <h3 className="headline mt-12 mb-5 text-3xl">Earlier years</h3>
+              <YearLinks years={olderYears} />
+            </>
+          )}
         </section>
-      ))}
+      )}
     </>
   );
 }

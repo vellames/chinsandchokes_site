@@ -51,7 +51,6 @@ async function FightView({ params }: Pick<Props, "params">) {
   const fighters = [fight.fighters.a, fight.fighters.b];
   const officialTotals = scoring.wentToCards(fight.method) ? story.officialTotals(fight) : null;
   const lesson = story.lesson(fight);
-  const scoredRounds = fight.rounds.filter((r) => r.ai);
   const disputed = scoring.disputedRounds(fight);
   const initialRound = scoring.decidingRound(fight) ?? disputed.at(-1) ?? fight.endRound;
   const url = new URL(paths.fight(event, slug), siteUrl()).toString();
@@ -79,7 +78,11 @@ async function FightView({ params }: Pick<Props, "params">) {
               {fighters.map((fighter) => (
                 <figure key={fighter.slug}>
                   <FighterPhoto fighter={fighter} sizes="(min-width: 1024px) 240px, 50vw" />
-                  <figcaption className="mt-2 font-semibold">{fighter.name}</figcaption>
+                  <figcaption className="mt-1 font-semibold">
+                    <Link href={paths.fighter(fighter.slug)} className="inline-block py-1 underline decoration-line underline-offset-4 hover:text-lime">
+                      {fighter.name}
+                    </Link>
+                  </figcaption>
                 </figure>
               ))}
             </div>
@@ -87,7 +90,7 @@ async function FightView({ params }: Pick<Props, "params">) {
         </div>
       </header>
 
-      {scoredRounds.length > 0 && (
+      {(fight.ai || fight.scorecards.length > 0) && (
         <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
           <h2 className="headline text-4xl sm:text-5xl">
             {scoring.wentToCards(fight.method) ? "The scorecards" : "The scorecards when it ended"}
@@ -97,6 +100,7 @@ async function FightView({ params }: Pick<Props, "params">) {
         </section>
       )}
 
+      {fight.rounds.length > 0 && (
       <section className="mt-14 bg-graphite-2">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
           <h2 className="headline mb-6 text-4xl sm:text-5xl">Round by round</h2>
@@ -106,12 +110,15 @@ async function FightView({ params }: Pick<Props, "params">) {
           />
         </div>
       </section>
+      )}
 
       <section className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-4 pt-14 sm:px-6 lg:grid-cols-2">
+        {fight.rounds.length > 0 && (
         <div>
           <h2 className="headline text-4xl sm:text-5xl">The whole fight</h2>
           <Totals fight={fight} />
         </div>
+        )}
         <div>
           <GroundTime fight={fight} />
           {lesson && (
@@ -151,7 +158,8 @@ async function FightView({ params }: Pick<Props, "params">) {
               It scores each round from its stats: strikes, knockdowns, takedowns, submission attempts and control time. It doesn&apos;t
               watch the fight, so it can&apos;t see damage. When the referee takes a point away, we take it off its score too. It learned from
               UFC rounds through June 2026. In a test on UFC decisions from July to December 2026, it agreed with each official judge on
-              83.1% of round winners. This is not an official scorecard.
+              83.1% of round winners. This is not an official scorecard. It skips fights before
+              November 2000, the UFC&apos;s first event under the Unified Rules, the ones judges still follow.
             </p>
             <p>
               Trained on{" "}
@@ -174,6 +182,7 @@ async function FightView({ params }: Pick<Props, "params">) {
 
 function cardsNote(fight: Fight, disputed: readonly number[]): string {
   const notes: string[] = [];
+  if (!fight.ai) notes.push("Our AI judge didn't score this fight. It needs complete stats and five-minute rounds under today's rules.");
   if (fight.scorecards.length === 0) {
     notes.push(
       scoring.wentToCards(fight.method)
@@ -232,7 +241,9 @@ function Totals({ fight }: { fight: Fight }) {
     ["Knockdowns", a.knockdowns, b.knockdowns],
     ["Takedowns", `${a.takedownsLanded} of ${a.takedownsAttempted}`, `${b.takedownsLanded} of ${b.takedownsAttempted}`],
     ["Submission attempts", a.submissionAttempts, b.submissionAttempts],
-    ["Control time", story.clock(a.controlSeconds), story.clock(b.controlSeconds)],
+    ...(a.controlSeconds !== null && b.controlSeconds !== null
+      ? [["Control time", story.clock(a.controlSeconds), story.clock(b.controlSeconds)] as [string, string, string]]
+      : []),
   ];
   return (
     <table className="mt-4 w-full">
@@ -265,7 +276,7 @@ function Totals({ fight }: { fight: Fight }) {
 }
 
 function GroundTime({ fight }: { fight: Fight }) {
-  const rounds = fight.rounds.flatMap((r) => (r.groundSeconds === null ? [] : [{ ...r, ground: r.groundSeconds }]));
+  const rounds = fight.rounds.flatMap((r) => (r.groundSeconds === null || r.seconds === null ? [] : [{ ...r, ground: r.groundSeconds, seconds: r.seconds }]));
   if (rounds.length === 0) return null;
   return (
     <>

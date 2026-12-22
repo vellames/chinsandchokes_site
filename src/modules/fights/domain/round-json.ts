@@ -12,7 +12,8 @@ const cornerStats = z.object({
   takedownsLanded: count,
   takedownsAttempted: count,
   submissionAttempts: count,
-  controlSeconds: count,
+  /** Null when nobody measured it: most fights before 2001 and the first Contender Series seasons. */
+  controlSeconds: count.nullable(),
 });
 
 const corner = z.enum(["a", "b"]);

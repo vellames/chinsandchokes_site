@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { InMemoryFightRepository, aFight, aFighter } from "../testing/in-memory-fight-repository";
-import { FIGHT_PAGE_SIZE, createFightService, parseFilter, parseName } from "./fight-service";
+import { InMemoryFightRepository, UFC, aFight, aFighter, aProfile } from "../testing/in-memory-fight-repository";
+import { FIGHT_PAGE_SIZE, createFightService, parseFilter, parseLetter, parseName, yearsOf } from "./fight-service";
 
 const service = (...fights: ReturnType<typeof aFight>[]) => createFightService({ repository: new InMemoryFightRepository(fights) });
-const event = (slug: string, date: string) => ({ slug, name: slug, date, venue: null, city: null });
+const event = (slug: string, date: string) => ({ slug, name: slug, date, venue: null, city: null, promotion: UFC });
 
 describe("getHub", () => {
   it("is empty before the first import", async () => {
@@ -60,5 +60,29 @@ describe("search", () => {
     expect(parseName("x".repeat(500))).toHaveLength(60);
     expect(parseFilter("finishes")).toBe("finishes");
     expect(parseFilter("drop table")).toBe("all");
+  });
+});
+
+describe("fighters", () => {
+  const svc = createFightService({ repository: new InMemoryFightRepository([], [aProfile("Bia Braga"), aProfile("Ana Alves")]) });
+
+  it("finds one by address and lists them by name or first letter", async () => {
+    expect((await svc.getFighter("ana-alves"))?.name).toBe("Ana Alves");
+    await expect(svc.getFighter("../secrets")).resolves.toBeNull();
+    expect((await svc.searchFighters(null, null, 1))?.items.map((f) => f.name)).toEqual(["Ana Alves", "Bia Braga"]);
+    expect((await svc.searchFighters("braga", null, 1))?.total).toBe(1);
+    expect((await svc.searchFighters(null, "a", 1))?.total).toBe(1);
+    await expect(svc.searchFighters(null, null, 2)).resolves.toBeNull();
+  });
+
+  it("only takes one plain letter", () => {
+    expect([parseLetter("b"), parseLetter("B"), parseLetter("ab"), parseLetter(["b"]), parseLetter(undefined)]).toEqual(["b", null, null, null, null]);
+  });
+});
+
+describe("yearsOf", () => {
+  it("lists each year once", async () => {
+    const events = await service(aFight({ event: event("x", "2025-01-01") }), aFight({ event: event("y", "2026-01-01") }), aFight({ event: event("z", "2026-02-01") })).getEvents();
+    expect(yearsOf(events)).toEqual(["2026", "2025"]);
   });
 });

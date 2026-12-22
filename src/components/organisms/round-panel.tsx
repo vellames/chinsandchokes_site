@@ -8,7 +8,9 @@ export function RoundPanel({ fight, round }: { fight: Fight; round: Round }) {
     { label: "Body strikes", a: a.bodyLanded, b: b.bodyLanded },
     { label: "Leg strikes", a: a.legLanded, b: b.legLanded },
     { label: "Takedowns", a: a.takedownsLanded, b: b.takedownsLanded },
-    { label: "Control", a: a.controlSeconds, b: b.controlSeconds, format: story.clock, scale: 60 },
+    ...(a.controlSeconds !== null && b.controlSeconds !== null
+      ? [{ label: "Control", a: a.controlSeconds, b: b.controlSeconds, format: story.clock, scale: 60 }]
+      : []),
   ];
   return (
     <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.35fr]">
@@ -23,7 +25,11 @@ export function RoundPanel({ fight, round }: { fight: Fight; round: Round }) {
             {round.ai.factors.length > 0 && ` What moved it most: ${round.ai.factors.join(", ")}.`}
           </p>
         ) : (
-          <p className="mt-5 max-w-xl text-muted">Judges only score rounds that finish, so this one has no score.</p>
+          <p className="mt-5 max-w-xl text-muted">
+            {story.cutShort(fight, round.number)
+              ? "Judges only score rounds that finish, so this one has no score."
+              : "Our AI judge didn't score this round. It needs complete stats and five-minute rounds under today's rules."}
+          </p>
         )}
       </div>
       <div>
@@ -83,7 +89,7 @@ function StatBar({
 const ROUND_SECONDS = 300;
 
 function TakedownTimeline({ round, names }: { round: Round; names: Readonly<Record<Corner, string>> }) {
-  if (!round.takedowns || round.takedowns.length === 0) return null;
+  if (!round.takedowns || round.takedowns.length === 0 || round.seconds === null || round.seconds > ROUND_SECONDS) return null;
   // 4% of padding on each side keeps the first and last marks inside the frame.
   const left = (second: number) => `${4 + (92 * Math.min(second, ROUND_SECONDS)) / ROUND_SECONDS}%`;
   return (

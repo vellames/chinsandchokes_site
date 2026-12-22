@@ -111,42 +111,111 @@ model ArticleTag {
 }
 
 /// A finished UFC card. Rows come from scripts/import-fights.mjs, never from an API at request time.
-model FightEvent {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  /// Id in the data source; makes the import repeatable.
-  sourceId  Int      @unique
-  slug      String   @unique
+/// Who runs the event: UFC, Dana White's Contender Series, later PFL, Oktagon... A fighter's record is counted per promotion.
+model Promotion {
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String       @unique
   name      String
-  /// Calendar day where the card took place.
-  date      DateTime @db.Date
-  venue     String?
-  city      String?
-  country   String?
-  fights    Fight[]
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  /// For tight spaces: "UFC", "Contender Series".
+  shortName String
+  events    FightEvent[]
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model FightEvent {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Id in the data source; makes the import repeatable.
+  sourceId    Int       @unique
+  slug        String    @unique
+  name        String
+  /// Calendar day in the US (Eastern Time) when the card started.
+  date        DateTime  @db.Date
+  venue       String?
+  city        String?
+  country     String?
+  promotionId String    @db.Uuid
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+  fights      Fight[]
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 
   @@index([date(sort: Desc)])
+  @@index([promotionId, date(sort: Desc)])
 }
 
 model Fighter {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  sourceId        Int      @unique
-  slug            String   @unique
-  name            String
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceId         Int          @unique
+  slug             String       @unique
+  name             String
   /// Name used in running text: "Strickland", "Song", "Della Maddalena".
-  shortName       String
+  shortName        String
+  nickname         String?
+  /// Country the fighter represents.
+  country          String?
+  birthDate        DateTime?    @db.Date
+  heightInches     Float?
+  reachInches      Float?
+  stance           String?
+  team             String?
+  /// Professional MMA record in every promotion, as published on recordDate. All five are set together.
+  /// Fights on the site after that day are added on top (modules/fights/domain/career.ts).
+  recordWins       Int?
+  recordLosses     Int?
+  recordDraws      Int?
+  recordNoContests Int?
+  recordDate       DateTime?    @db.Date
   /// Openly licensed photo. Never set without its author, license and source (checked by a constraint).
   /// photoLicenseUrl is null for public domain photos, which have no license page.
-  photoUrl        String?
-  photoAuthor     String?
-  photoLicense    String?
-  photoLicenseUrl String?
-  photoSourceUrl  String?
-  fightsAsA       Fight[]  @relation("fighterA")
-  fightsAsB       Fight[]  @relation("fighterB")
-  createdAt       DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  photoUrl         String?
+  photoAuthor      String?
+  photoLicense     String?
+  photoLicenseUrl  String?
+  photoSourceUrl   String?
+  fightsAsA        Fight[]      @relation("fighterA")
+  fightsAsB        Fight[]      @relation("fighterB")
+  careerBouts      CareerBout[] @relation("careerBouts")
+  careerOpponents  CareerBout[] @relation("careerOpponents")
+  createdAt        DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+enum BoutResult {
+  win
+  loss
+  draw
+  no_contest
+}
+
+enum BoutMethod {
+  decision
+  ko_tko
+  submission
+  dq
+}
+
+/// A professional MMA fight we list on the fighter's page but don't analyse: usually in another promotion.
+/// When its event is imported later, the full Fight takes its place on the page.
+model CareerBout {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fighterId    String      @db.Uuid
+  fighter      Fighter     @relation("careerBouts", fields: [fighterId], references: [id], onDelete: Cascade)
+  date         DateTime    @db.Date
+  opponentName String
+  /// Set when the opponent also has a page here.
+  opponentId   String?     @db.Uuid
+  opponent     Fighter?    @relation("careerOpponents", fields: [opponentId], references: [id], onDelete: SetNull)
+  eventName    String?
+  result       BoutResult
+  method       BoutMethod?
+  endRound     Int?
+  endSecond    Int?
+  createdAt    DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime    @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([fighterId, date(sort: Desc)])
+  @@index([opponentId])
 }
 
 model Judge {
@@ -226,8 +295,8 @@ model FightRound {
   fightId       String       @db.Uuid
   fight         Fight        @relation(fields: [fightId], references: [id], onDelete: Cascade)
   number        Int
-  /// How long the round lasted (300 unless the fight ended in it).
-  seconds       Int
+  /// How long the round lasted (300 unless the fight ended in it). Null for old fights whose round length we don't know.
+  seconds       Int?
   groundSeconds Int?
   /// { a: {...}, b: {...} } strikes, takedowns and control (modules/fights/domain/round-json.ts).
   stats         Json

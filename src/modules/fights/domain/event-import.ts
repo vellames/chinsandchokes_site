@@ -11,6 +11,8 @@ const slug = z.string().max(200).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase le
 const corner = z.enum(["a", "b"]);
 const score = z.number().int().min(0).max(10);
 const roundNumber = z.number().int().min(1).max(5);
+/** Rounds last 5 minutes today; before 2001 some lasted up to 30. */
+const roundSeconds = z.number().int().min(0).max(1800);
 
 const photo = z.object({
   url: z.string().regex(/^\/fighters\/[a-z0-9-]+\.webp$/),
@@ -22,7 +24,7 @@ const photo = z.object({
 
 const round = z.object({
   number: roundNumber,
-  seconds: z.number().int().min(0).max(300),
+  seconds: roundSeconds.nullable(),
   groundSeconds: z.number().int().min(0).nullable(),
   stats: statsSchema,
   takedowns: takedownsSchema.nullable(),
@@ -53,13 +55,14 @@ const fight = z.object({
   methodDetail: text.nullable(),
   winner: corner.nullable(),
   endRound: roundNumber,
-  endSecond: z.number().int().min(0).max(300),
+  endSecond: roundSeconds,
   referee: text.nullable(),
   deductions: deductionsSchema,
   aiTotalA: z.number().int().nullable(),
   aiTotalB: z.number().int().nullable(),
   aiDisagrees: z.boolean(),
-  rounds: z.array(round).min(1).max(5),
+  /** Empty when there are no stats for the fight. */
+  rounds: z.array(round).max(5),
   scores: z.array(z.object({ judge: id, round: roundNumber, a: score, b: score })).max(25),
 });
 
@@ -73,6 +76,7 @@ export const eventImportSchema = z
       venue: text.nullable(),
       city: text.nullable(),
       country: text.nullable(),
+      promotion: z.object({ slug, name: text, shortName: text }),
       fights: z.array(fight).min(1).max(30),
     }),
     /** A fighter sent without `photo` keeps the one already stored; null removes it. */

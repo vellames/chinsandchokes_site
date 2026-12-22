@@ -1,9 +1,11 @@
 import { type Page, pageCount } from "@/modules/news/domain/pagination";
 import { isValidSlug } from "@/modules/news/domain/slug";
+import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { Agreement, EventSummary, Fight, FightSummary } from "../domain/fight";
 import { FIGHT_FILTERS, type FightFilter, type FightRepository } from "./fight-repository";
 
 export const FIGHT_PAGE_SIZE = 40;
+export const FIGHTER_PAGE_SIZE = 60;
 export const MAX_NAME_LENGTH = 60;
 const HOME_FIGHTS = 5;
 const DISAGREEMENTS = 3;
@@ -39,7 +41,7 @@ export function createFightService({ repository }: { repository: FightRepository
 
     async getEvent(slug: string): Promise<{ event: EventSummary; fights: readonly FightSummary[] } | null> {
       if (!isValidSlug(slug)) return null;
-      const event = (await repository.listEvents()).find((e) => e.slug === slug);
+      const event = await repository.findEvent(slug);
       return event ? { event, fights: await repository.listEventFights(slug) } : null;
     },
 
@@ -73,6 +75,26 @@ export function createFightService({ repository }: { repository: FightRepository
       return feature ? { feature, more: card.filter((f) => f.id !== feature.id).slice(0, HOME_FIGHTS) } : null;
     },
 
+    async getFighter(slug: string): Promise<FighterProfile | null> {
+      return isValidSlug(slug) ? repository.findFighter(slug) : null;
+    },
+
+    /** Same paging rules as `search`. */
+    async searchFighters(name: string | null, letter: string | null, page: number): Promise<Page<FighterSummary> | null> {
+      const { items, total } = await repository.searchFighters({
+        name,
+        letter,
+        limit: FIGHTER_PAGE_SIZE,
+        offset: (page - 1) * FIGHTER_PAGE_SIZE,
+      });
+      const pages = pageCount(total, FIGHTER_PAGE_SIZE);
+      return page > pages ? null : { items, page, pageCount: pages, total };
+    },
+
+    getFighterIndex() {
+      return repository.listFighterIndex();
+    },
+
     getFightIndex() {
       return repository.listFightIndex();
     },
@@ -87,6 +109,15 @@ export type FightService = ReturnType<typeof createFightService>;
 
 export function parseFilter(value: string | string[] | undefined): FightFilter {
   return FIGHT_FILTERS.find((f) => f === value) ?? "all";
+}
+
+/** Years with at least one event, in the order of the list (newest first). */
+export function yearsOf(events: readonly EventSummary[]): string[] {
+  return [...new Set(events.map((event) => event.date.slice(0, 4)))];
+}
+
+export function parseLetter(value: string | string[] | undefined): string | null {
+  return typeof value === "string" && /^[a-z]$/.test(value) ? value : null;
 }
 
 /** A search box value: trimmed, single-spaced and short, or null when there is nothing to look for. */
