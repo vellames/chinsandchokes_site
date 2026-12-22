@@ -96,3 +96,13 @@ describe("getArticle", () => {
     await expect(service().getArticle("Not A Slug")).resolves.toBeNull();
   });
 });
+
+describe("getArticlesMentioning", () => {
+  it("wants every word, in the title or the body", async () => {
+    const both = anArticle({ title: "Chimaev lost the belt", body: "Strickland took it." });
+    const one = anArticle({ title: "Chimaev speaks" });
+    const svc = service([both, one, anArticle({ title: "Chimaev and Strickland", status: "draft" })]);
+    expect((await svc.getArticlesMentioning(["strickland", "chimaev"])).map((a) => a.id)).toEqual([both.id]);
+    await expect(svc.getArticlesMentioning([])).resolves.toEqual([]);
+  });
+});

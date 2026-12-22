@@ -54,6 +54,12 @@ export async function getArticle(slug: string) {
   return news().getArticle(slug);
 }
 
+export async function getArticlesMentioning(words: readonly string[]) {
+  "use cache";
+  cached();
+  return news().getArticlesMentioning(words);
+}
+
 export async function getNavigation() {
   "use cache";
   cached();

@@ -13,6 +13,8 @@ export interface NewsRepository {
   findArticle(slug: string, now: Date): Promise<Article | null>;
   /** Other articles of the same category (falls back to the latest ones), excluding the given id. */
   listRelated(article: Pick<Article, "id" | "category">, now: Date, limit: number): Promise<ArticleSummary[]>;
+  /** Articles whose title or body has every one of the words, newest first. */
+  listMentioning(words: readonly string[], now: Date, limit: number): Promise<ArticleSummary[]>;
   /** Categories shown in the navigation (position not null), in position order. */
   listNavigationCategories(): Promise<CategoryRef[]>;
   findCategory(slug: string): Promise<Category | null>;

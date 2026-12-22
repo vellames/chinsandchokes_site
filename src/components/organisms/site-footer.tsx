@@ -31,7 +31,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-muted sm:px-6">
-          © {site.name}. Photos are credited on each story.
+          © {site.name}. Photos are credited on each page. Not affiliated with the UFC.
         </p>
       </div>
     </footer>

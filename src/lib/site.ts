@@ -28,5 +28,8 @@ export const paths = {
   article: (slug: string) => `/news/${slug}`,
   category: (slug: string, page = 1) => (page > 1 ? `/category/${slug}?page=${page}` : `/category/${slug}`),
   tag: (slug: string, page = 1) => (page > 1 ? `/tag/${slug}?page=${page}` : `/tag/${slug}`),
+  fights: () => "/fights",
+  fightEvent: (event: string) => `/fights/${event}`,
+  fight: (event: string, fight: string) => `/fights/${event}/${fight}`,
   feed: () => "/feed.xml",
 };

@@ -42,6 +42,19 @@ PGlite runs one backend for every connection, so set `DATABASE_POOL_MAX=1` and e
 Preview deployments migrate the same database as production unless you give previews their own
 Supabase branch/database.
 
+## Fights data
+
+`/fights` reads finished fights from the database. To add new events:
+
+1. In `../referee_model`: `.venv/bin/python src/export_site.py 2026-01-01 2026-12-31 data/site/fights-2026.json`,
+   then cross-check it with `src/check_site_export.py`.
+2. Here: `node scripts/import-fights.mjs ../referee_model/data/site/fights-2026.json --dry-run`, then without `--dry-run`.
+   It sends one event at a time to `PUT /api/v1/fight-events` with `CC_API_KEY`, on production unless `CC_API_URL` says
+   otherwise. Running it twice is safe and keeps `headline` and `dek`. The pages update right away.
+
+The JSON is licensed data: keep it out of git. To show photos, put `<fighter-slug>.webp` and `credits.json` in
+`public/fighters/` and import again; without them the pages show a placeholder.
+
 ## Publishing API
 
 Create, list, update and delete articles over HTTP, without touching the database. Every write

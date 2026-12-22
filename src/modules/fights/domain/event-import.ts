@@ -1,0 +1,91 @@
+import { z } from "zod";
+import { deductionsSchema, statsSchema, takedownsSchema } from "./round-json";
+
+/**
+ * One finished event, as referee_model/src/export_site.py writes it. Fighters and judges are referred
+ * to by the data source's ids, so sending the same event again updates it.
+ */
+const id = z.number().int().positive();
+const text = z.string().trim().min(1).max(200);
+const slug = z.string().max(200).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase letters, digits and single hyphens");
+const corner = z.enum(["a", "b"]);
+const score = z.number().int().min(0).max(10);
+const roundNumber = z.number().int().min(1).max(5);
+
+const photo = z.object({
+  url: z.string().regex(/^\/fighters\/[a-z0-9-]+\.webp$/),
+  author: text,
+  license: text,
+  licenseUrl: z.url({ protocol: /^https?$/ }).nullable(),
+  sourceUrl: z.url({ protocol: /^https$/ }),
+});
+
+const round = z.object({
+  number: roundNumber,
+  seconds: z.number().int().min(0).max(300),
+  groundSeconds: z.number().int().min(0).nullable(),
+  stats: statsSchema,
+  takedowns: takedownsSchema.nullable(),
+  ai: z
+    .object({ winner: corner.nullable(), a: score, b: score, confidence: z.number().min(0).max(1), factors: z.array(text).max(5) })
+    .nullable(),
+});
+
+const fight = z.object({
+  sourceId: id,
+  slug,
+  position: id,
+  weightClass: text,
+  isTitle: z.boolean(),
+  scheduledRounds: roundNumber,
+  a: id,
+  b: id,
+  method: z.enum([
+    "decision_unanimous",
+    "decision_split",
+    "decision_majority",
+    "draw",
+    "ko_tko",
+    "submission",
+    "dq",
+    "no_contest",
+  ]),
+  methodDetail: text.nullable(),
+  winner: corner.nullable(),
+  endRound: roundNumber,
+  endSecond: z.number().int().min(0).max(300),
+  referee: text.nullable(),
+  deductions: deductionsSchema,
+  aiTotalA: z.number().int().nullable(),
+  aiTotalB: z.number().int().nullable(),
+  aiDisagrees: z.boolean(),
+  rounds: z.array(round).min(1).max(5),
+  scores: z.array(z.object({ judge: id, round: roundNumber, a: score, b: score })).max(25),
+});
+
+export const eventImportSchema = z
+  .object({
+    event: z.object({
+      sourceId: id,
+      slug,
+      name: text,
+      date: z.iso.date(),
+      venue: text.nullable(),
+      city: text.nullable(),
+      country: text.nullable(),
+      fights: z.array(fight).min(1).max(30),
+    }),
+    /** A fighter sent without `photo` keeps the one already stored; null removes it. */
+    fighters: z.array(z.object({ sourceId: id, slug, name: text, shortName: text, photo: photo.nullish() })).max(60),
+    judges: z.array(z.object({ sourceId: id, slug, name: text })).max(60),
+  })
+  .superRefine(({ event, fighters, judges }, ctx) => {
+    const known = { fighter: new Set(fighters.map((f) => f.sourceId)), judge: new Set(judges.map((j) => j.sourceId)) };
+    const unknown = event.fights.flatMap((f) => [
+      ...[f.a, f.b].filter((x) => !known.fighter.has(x)).map((x) => `fighter ${x}`),
+      ...f.scores.filter((s) => !known.judge.has(s.judge)).map((s) => `judge ${s.judge}`),
+    ]);
+    if (unknown.length > 0) ctx.addIssue({ code: "custom", message: `Not in the lists: ${[...new Set(unknown)].join(", ")}` });
+  });
+
+export type EventImport = z.infer<typeof eventImportSchema>;

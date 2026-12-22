@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { InMemoryFightRepository, aFight, aFighter } from "../testing/in-memory-fight-repository";
+import { FIGHT_PAGE_SIZE, createFightService, parseFilter, parseName } from "./fight-service";
+
+const service = (...fights: ReturnType<typeof aFight>[]) => createFightService({ repository: new InMemoryFightRepository(fights) });
+const event = (slug: string, date: string) => ({ slug, name: slug, date, venue: null, city: null });
+
+describe("getHub", () => {
+  it("is empty before the first import", async () => {
+    const hub = await service().getHub();
+    expect(hub.latest).toBeNull();
+    expect(await service().getTeaser()).toBeNull();
+  });
+
+  it("opens on the newest card and counts how often the AI judge agreed", async () => {
+    const old = aFight({ event: event("old", "2026-01-01") });
+    const recent = aFight({ event: event("new", "2026-02-01"), winner: "a", aiDisagrees: false });
+    const hub = await service(old, recent).getHub();
+    expect(hub.latest?.fights.map((f) => f.id)).toEqual([recent.id]);
+    expect(hub.disagreements.map((f) => f.id)).toEqual([old.id]);
+    expect(hub.agreement).toEqual({ decisions: 2, sameWinner: 1 });
+  });
+});
+
+describe("getTeaser", () => {
+  it("features a fight the AI judge saw differently, without repeating it", async () => {
+    const plain = aFight({ aiDisagrees: false });
+    const different = aFight();
+    const teaser = await service(plain, different).getTeaser();
+    expect(teaser?.feature.id).toBe(different.id);
+    expect(teaser?.more.map((f) => f.id)).toEqual([plain.id]);
+  });
+});
+
+describe("getFight and getEvent", () => {
+  it("returns the rest of the card, and null for unknown or malformed addresses", async () => {
+    const [one, two] = [aFight(), aFight()];
+    const svc = service(one, two);
+    expect((await svc.getFight("ufc-1", one.slug))?.more.map((f) => f.id)).toEqual([two.id]);
+    expect(await svc.getFight("ufc-1", "missing")).toBeNull();
+    expect(await svc.getFight("../etc", one.slug)).toBeNull();
+    expect(await svc.getEvent("nope")).toBeNull();
+    expect((await svc.getEvent("ufc-1"))?.fights).toHaveLength(2);
+  });
+});
+
+describe("search", () => {
+  it("combines name and filter, and refuses pages past the end", async () => {
+    const finish = aFight({ method: "ko_tko", aiDisagrees: false, fighters: { a: aFighter("Max Holloway"), b: aFighter("Rob Font") } });
+    const svc = service(finish, ...Array.from({ length: FIGHT_PAGE_SIZE }, () => aFight()));
+    expect((await svc.search("holloway", "finishes", 1))?.items.map((f) => f.id)).toEqual([finish.id]);
+    expect((await svc.search("holloway", "decisions", 1))?.total).toBe(0);
+    expect((await svc.search(null, "all", 2))?.items).toHaveLength(1);
+    expect(await svc.search(null, "all", 3)).toBeNull();
+  });
+
+  it("cleans up what people type", () => {
+    expect(parseName("  max   holloway ")).toBe("max holloway");
+    expect(parseName("   ")).toBeNull();
+    expect(parseName("x".repeat(500))).toHaveLength(60);
+    expect(parseFilter("finishes")).toBe("finishes");
+    expect(parseFilter("drop table")).toBe("all");
+  });
+});

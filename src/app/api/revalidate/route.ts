@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { serverEnv } from "@/core/env";
+import { FIGHTS_CACHE_TAG } from "@/modules/fights";
 import { NEWS_CACHE_TAG } from "@/modules/news";
 
 /**
@@ -15,6 +16,7 @@ export async function POST(request: Request) {
   if (!safeEqual(given, secret)) return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
 
   revalidateTag(NEWS_CACHE_TAG, "max");
+  revalidateTag(FIGHTS_CACHE_TAG, "max");
   return Response.json({ revalidated: true });
 }
 

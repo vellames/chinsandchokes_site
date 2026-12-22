@@ -20,7 +20,7 @@ A single Next.js app (monolith), organized like the finance project's API but wi
 ```
 src/
   app/                  routes only: read params, call a module, render components
-  modules/<feature>/    one folder per feature (today: news)
+  modules/<feature>/    one folder per feature (today: news, publishing, fights)
     domain/             pure types and rules (no I/O, no framework)
     application/        use cases + ports (interfaces they depend on)
     infra/              adapters for the ports (Prisma)
@@ -53,6 +53,15 @@ Rules:
   tables. The app connects as the owner. Add policies only on purpose.
 - CHECK constraints guard hand-typed rows: slug format, published needs `publishedAt`, non-blank
   title/dek/body, `sources` is a JSON array.
+
+## Fights
+
+- `modules/fights` shows finished UFC fights round by round, with the official cards next to our AI judge. All of it is read
+  from Postgres; never call UFCalendar or the round judge from the site.
+- `domain/story.ts` writes the text from the numbers. Only state what the data says: no guesses about damage, no "robbery".
+- The data is licensed. **This repository is public: never commit the export JSON**, and never expose the data as a readable API,
+  feed or download.
+- Fighter photos are placeholders for now. A photo needs its author, license and source (checked in the database).
 
 ## Publishing API
 

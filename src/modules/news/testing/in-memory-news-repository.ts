@@ -45,6 +45,12 @@ export class InMemoryNewsRepository implements NewsRepository {
     const rest = others.filter((a) => a.category.slug !== article.category.slug);
     return [...same, ...rest].slice(0, limit);
   }
+  async listMentioning(words: readonly string[], now: Date, limit: number) {
+    const mentions = (a: StoredArticle, word: string) => `${a.title}\n${a.body}`.toLowerCase().includes(word.toLowerCase());
+    return this.visible(now)
+      .filter((a) => words.every((word) => mentions(a, word)))
+      .slice(0, limit);
+  }
   async listNavigationCategories() {
     return this.categories
       .filter((c) => c.position !== null)

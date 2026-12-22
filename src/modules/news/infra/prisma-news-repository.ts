@@ -90,6 +90,22 @@ export class PrismaNewsRepository implements NewsRepository {
     return [...same, ...fill].map(toSummary);
   }
 
+  async listMentioning(words: readonly string[], now: Date, limit: number) {
+    const has = (word: string): Prisma.ArticleWhereInput => ({
+      OR: [
+        { title: { contains: word, mode: "insensitive" } },
+        { body: { contains: word, mode: "insensitive" } },
+      ],
+    });
+    const rows = await this.prisma.article.findMany({
+      where: { ...visibleAt(now), AND: words.map(has) },
+      orderBy: newestFirst,
+      take: limit,
+      select: summarySelect,
+    });
+    return rows.map(toSummary);
+  }
+
   listNavigationCategories() {
     return this.prisma.category.findMany({
       where: { position: { not: null } },

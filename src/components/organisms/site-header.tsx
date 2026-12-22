@@ -5,7 +5,11 @@ import { Logo } from "../atoms/logo";
 
 export async function SiteHeader() {
   const categories = await getNavigation();
-  const links = [{ href: paths.latest(), label: "Latest" }, ...categories.map((c) => ({ href: paths.category(c.slug), label: c.name }))];
+  const links = [
+    { href: paths.latest(), label: "Latest" },
+    { href: paths.fights(), label: "Fights" },
+    ...categories.map((c) => ({ href: paths.category(c.slug), label: c.name })),
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-charcoal/95 backdrop-blur">

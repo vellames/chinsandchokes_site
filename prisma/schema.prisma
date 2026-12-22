@@ -52,9 +52,9 @@ model Author {
 }
 
 model Article {
-  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// URL slug: lowercase letters, digits and single hyphens (checked by a constraint).
-  slug             String        @unique
+  slug             String           @unique
   title            String
   /// The one-line promise under the headline (also the default meta description).
   dek              String
@@ -64,26 +64,26 @@ model Article {
   coverImageAlt    String?
   /// Photo credit / license line shown under the cover, e.g. "Photo: Jane Doe / CC BY-SA 4.0".
   coverImageCredit String?
-  status           ArticleStatus @default(draft)
+  status           ArticleStatus    @default(draft)
   /// Visible on the site only when status = published and publishedAt <= now().
-  publishedAt      DateTime?     @db.Timestamptz(3)
+  publishedAt      DateTime?        @db.Timestamptz(3)
   /// Pins the article to the lead slot of the home page (the latest featured one wins).
-  featured         Boolean       @default(false)
+  featured         Boolean          @default(false)
   /// YouTube video shown at the top of the article instead of the cover (11-character id).
   youtubeVideoId   String?
   /// portrait = a Short (9:16), landscape = a regular video (16:9).
   videoOrientation VideoOrientation @default(landscape)
   /// Sources behind the reporting: JSON array of { "label": string, "url"?: string }.
-  sources          Json          @default("[]")
+  sources          Json             @default("[]")
   seoTitle         String?
   seoDescription   String?
-  categoryId       String        @db.Uuid
-  category         Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  authorId         String?       @db.Uuid
-  author           Author?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  categoryId       String           @db.Uuid
+  category         Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  authorId         String?          @db.Uuid
+  author           Author?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
   tags             ArticleTag[]
-  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
-  updatedAt        DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([categoryId, status, publishedAt(sort: Desc)])
@@ -108,4 +108,156 @@ model ArticleTag {
 
   @@id([articleId, tagId])
   @@index([tagId])
+}
+
+/// A finished UFC card. Rows come from scripts/import-fights.mjs, never from an API at request time.
+model FightEvent {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Id in the data source; makes the import repeatable.
+  sourceId  Int      @unique
+  slug      String   @unique
+  name      String
+  /// Calendar day where the card took place.
+  date      DateTime @db.Date
+  venue     String?
+  city      String?
+  country   String?
+  fights    Fight[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([date(sort: Desc)])
+}
+
+model Fighter {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceId        Int      @unique
+  slug            String   @unique
+  name            String
+  /// Name used in running text: "Strickland", "Song", "Della Maddalena".
+  shortName       String
+  /// Openly licensed photo. Never set without its author, license and source (checked by a constraint).
+  /// photoLicenseUrl is null for public domain photos, which have no license page.
+  photoUrl        String?
+  photoAuthor     String?
+  photoLicense    String?
+  photoLicenseUrl String?
+  photoSourceUrl  String?
+  fightsAsA       Fight[]  @relation("fighterA")
+  fightsAsB       Fight[]  @relation("fighterB")
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model Judge {
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceId  Int          @unique
+  slug      String       @unique
+  name      String
+  scores    JudgeScore[]
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+enum FightCorner {
+  a
+  b
+}
+
+enum FightMethod {
+  decision_unanimous
+  decision_split
+  decision_majority
+  draw
+  ko_tko
+  submission
+  dq
+  no_contest
+}
+
+model Fight {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceId        Int          @unique
+  eventId         String       @db.Uuid
+  event           FightEvent   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  /// Unique inside the event: "khamzat-chimaev-vs-sean-strickland".
+  slug            String
+  /// Order on the card, 1 = main event.
+  position        Int
+  weightClass     String
+  isTitle         Boolean      @default(false)
+  scheduledRounds Int
+  fighterAId      String       @db.Uuid
+  fighterA        Fighter      @relation("fighterA", fields: [fighterAId], references: [id], onDelete: Restrict)
+  fighterBId      String       @db.Uuid
+  fighterB        Fighter      @relation("fighterB", fields: [fighterBId], references: [id], onDelete: Restrict)
+  method          FightMethod
+  /// "Rear-Naked Choke", "Punches"...
+  methodDetail    String?
+  /// Null for draws and no contests.
+  winner          FightCorner?
+  endRound        Int
+  endSecond       Int
+  referee         String?
+  /// Points the referee took: JSON array of { corner, round, points }.
+  deductions      Json         @default("[]")
+  /// Our AI judge's total over the completed rounds. Null when no round was completed.
+  aiTotalA        Int?
+  aiTotalB        Int?
+  /// True when the fight went to the cards and our AI judge had the other fighter ahead.
+  aiDisagrees     Boolean      @default(false)
+  /// Hand-written headline and intro. Without them the page writes its own from the numbers.
+  headline        String?
+  dek             String?
+  rounds          FightRound[]
+  scores          JudgeScore[]
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([eventId, slug])
+  @@index([eventId, position])
+  @@index([fighterAId])
+  @@index([fighterBId])
+}
+
+/// One round: what each fighter did and how our AI judge scored it (computed once, at import).
+model FightRound {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fightId       String       @db.Uuid
+  fight         Fight        @relation(fields: [fightId], references: [id], onDelete: Cascade)
+  number        Int
+  /// How long the round lasted (300 unless the fight ended in it).
+  seconds       Int
+  groundSeconds Int?
+  /// { a: {...}, b: {...} } strikes, takedowns and control (modules/fights/domain/round-json.ts).
+  stats         Json
+  /// JSON array of { corner, second, landed }, in time order. Null when it doesn't match the official count.
+  takedowns     Json?
+  aiWinner      FightCorner?
+  aiScoreA      Int?
+  aiScoreB      Int?
+  /// 0.5 to 1. Null when the round was not completed.
+  aiConfidence  Float?
+  aiFactors     String[]     @default([])
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([fightId, number])
+}
+
+/// One official judge's score for one round.
+model JudgeScore {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fightId   String   @db.Uuid
+  fight     Fight    @relation(fields: [fightId], references: [id], onDelete: Cascade)
+  judgeId   String   @db.Uuid
+  judge     Judge    @relation(fields: [judgeId], references: [id], onDelete: Restrict)
+  round     Int
+  scoreA    Int
+  scoreB    Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([fightId, judgeId, round])
+  @@index([judgeId])
 }

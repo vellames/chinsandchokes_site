@@ -56,7 +56,7 @@ export function apiHandler<Args extends unknown[]>(run: (request: Request, ...ar
   };
 }
 
-async function jsonBody(request: Request): Promise<unknown> {
+export async function jsonBody(request: Request): Promise<unknown> {
   try {
     return await request.json();
   } catch {

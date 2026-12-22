@@ -82,6 +82,11 @@ export function createNewsService({ repository, clock }: Deps) {
       return { article, related };
     },
 
+    /** Stories about a fight: the ones that mention both fighters. */
+    async getArticlesMentioning(words: readonly string[]): Promise<ArticleSummary[]> {
+      return words.length > 0 ? repository.listMentioning(words, clock(), RELATED_COUNT) : [];
+    },
+
     getNavigation(): Promise<CategoryRef[]> {
       return repository.listNavigationCategories();
     },

@@ -4,14 +4,16 @@ import { ArticleCard } from "@/components/molecules/article-card";
 import { SectionHeading } from "@/components/molecules/section-heading";
 import { ArticleGrid } from "@/components/organisms/article-grid";
 import { EmptyState } from "@/components/organisms/empty-state";
+import { FightsStrip } from "@/components/organisms/fights-strip";
 import { LeadStory } from "@/components/organisms/lead-story";
+import { getFightsTeaser } from "@/modules/fights";
 import { getHome } from "@/modules/news";
 import { paths, site } from "@/lib/site";
 
 const GRID_COUNT = 6;
 
 export default async function HomePage() {
-  const { lead, latest, hasMore } = await getHome();
+  const [{ lead, latest, hasMore }, teaser] = await Promise.all([getHome(), getFightsTeaser()]);
 
   if (!lead) {
     return (
@@ -29,6 +31,8 @@ export default async function HomePage() {
   return (
     <>
       <LeadStory article={lead} />
+
+      {teaser && <FightsStrip teaser={teaser} />}
 
       {grid.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
