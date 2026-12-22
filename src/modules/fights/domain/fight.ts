@@ -82,7 +82,9 @@ export interface Takedown {
 }
 
 export interface AiRound {
+  /** Who won the round, before the referee's point deductions. */
   readonly winner: Corner | null;
+  /** Point deductions are already taken off, as on the official cards. */
   readonly score: ScorePair;
   /** 0.5 (coin flip) to 1. */
   readonly confidence: number;

@@ -13,7 +13,7 @@ export function FightsStrip({ teaser: { feature, more } }: { teaser: FightsTease
         <div className="mb-7 flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="headline text-4xl text-bone sm:text-5xl">Fights, round by round</h2>
           <Link href={paths.fights()} className="py-2 font-semibold text-lime hover:text-bone">
-            All 2026 fights
+            All fights
           </Link>
         </div>
         <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">

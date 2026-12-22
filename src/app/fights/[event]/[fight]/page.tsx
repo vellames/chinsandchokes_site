@@ -149,7 +149,7 @@ async function FightView({ params }: Pick<Props, "params">) {
           <div className="max-w-3xl space-y-3 text-[0.95rem] leading-relaxed text-muted">
             <p>
               It scores each round from its stats: strikes, knockdowns, takedowns, submission attempts and control time. It doesn&apos;t
-              watch the fight, so it can&apos;t see damage, and it doesn&apos;t know about point deductions. In a test on UFC decisions
+              watch the fight, so it can&apos;t see damage. When the referee takes a point away, we take it off its score too. In a test on UFC decisions
               from January 2025 to October 2026, it agreed with each official judge on 83.9% of round winners. This is not an official
               scorecard.
             </p>
@@ -177,7 +177,7 @@ function cardsNote(fight: Fight, disputed: readonly number[]): string {
   if (fight.scorecards.length === 0) {
     notes.push(
       scoring.wentToCards(fight.method)
-        ? "Our sources disagree on the official round scores, so only our card is here."
+        ? "We couldn't confirm the official round scores, so only our card is here."
         : "There is no public official card for this fight, so only ours is here.",
     );
   } else if (disputed.length > 0) {
@@ -187,7 +187,7 @@ function cardsNote(fight: Fight, disputed: readonly number[]): string {
   }
   const names = story.names(fight.fighters);
   for (const d of fight.deductions) {
-    notes.push(`The referee took ${d.points === 1 ? "a point" : `${d.points} points`} from ${names[d.corner]} in round ${d.round}, and the official scores include it.`);
+    notes.push(`The referee took ${d.points === 1 ? "a point" : `${d.points} points`} from ${names[d.corner]} in round ${d.round}${fight.rounds[d.round - 1]?.ai ? ", and every card here includes it" : ""}.`);
   }
   return notes.join(" ");
 }

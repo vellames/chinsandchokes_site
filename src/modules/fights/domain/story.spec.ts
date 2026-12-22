@@ -47,7 +47,7 @@ describe("fight text", () => {
   });
 
   it("says when the official round scores are missing, and prefers hand-written text", () => {
-    expect(dek(aFight({ scorecards: [] }))).toContain("sources disagree");
+    expect(dek(aFight({ scorecards: [] }))).toContain("couldn't confirm");
     expect(headline(aFight({ headline: "Written by hand" }))).toBe("Written by hand");
   });
 });

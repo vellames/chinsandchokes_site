@@ -7,16 +7,23 @@ import { Pagination } from "@/components/molecules/pagination";
 import { SectionHeading } from "@/components/molecules/section-heading";
 import { EmptyState } from "@/components/organisms/empty-state";
 import { FightList } from "@/components/organisms/fight-list";
-import { type FightFilter, type FightsHub, getFightsHub, MAX_NAME_LENGTH, parseFilter, parseName, searchFights, story } from "@/modules/fights";
+import { type EventSummary, type FightFilter, type FightsHub, getFightsHub, MAX_NAME_LENGTH, parseFilter, parseName, searchFights, story } from "@/modules/fights";
 import { parsePageNumber } from "@/modules/news";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "UFC fights of 2026, round by round",
-  description: "Official scorecards next to our AI judge for every UFC fight of 2026. Find the round that decided it.",
-  alternates: { canonical: paths.fights() },
-};
+/** Year of the oldest event we have, for "since 2025". */
+const firstYear = (events: readonly EventSummary[]) => events.at(-1)?.date.slice(0, 4);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { events } = await getFightsHub();
+  const since = firstYear(events);
+  return {
+    title: since ? `UFC fights since ${since}, round by round` : "UFC fights, round by round",
+    description: `Official scorecards next to our AI judge for every UFC fight${since ? ` since ${since}` : ""}. Find the round that decided it.`,
+    alternates: { canonical: paths.fights() },
+  };
+}
 
 const FILTERS: { value: FightFilter; label: string }[] = [
   { value: "all", label: "All fights" },
@@ -106,7 +113,7 @@ async function Browser({ hub, searchParams }: { hub: FightsHub; searchParams: Pa
 
       {results && results.items.length === 0 ? (
         <p className="border-t border-line py-8 text-muted">
-          No 2026 UFC fight matches. Check the spelling, or{" "}
+          No UFC fight since {firstYear(hub.events)} matches. Check the spelling, or{" "}
           <Link href={paths.fights()} className="text-lime underline underline-offset-2">
             start over
           </Link>
@@ -139,12 +146,13 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
       </div>
     );
   }
+  const years = [...new Set(hub.events.map((event) => event.date.slice(0, 4)))];
   return (
     <>
       <header className="border-b border-line">
         <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-9 px-4 py-12 sm:px-6 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <div>
-            <h1 className="headline text-5xl sm:text-7xl xl:text-[5.5rem]">Every UFC fight of 2026, round by round</h1>
+            <h1 className="headline text-5xl sm:text-7xl xl:text-[5.5rem]">Every UFC fight since {firstYear(hub.events)}, round by round</h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
               See the official scorecards next to our AI judge, and find the round that decided the fight.
             </p>
@@ -191,19 +199,23 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
         </Suspense>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-        <SectionHeading>All 2026 events</SectionHeading>
-        <ul className="grid gap-x-12 md:grid-cols-2">
-          {hub.events.map((event) => (
-            <li key={event.slug} className="border-b border-line">
-              <Link href={paths.fightEvent(event.slug)} className="flex min-h-11 justify-between gap-4 py-3.5 hover:text-lime">
-                <b className="font-semibold">{event.name}</b>
-                <span className="shrink-0 text-muted">{formatDay(event.date)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {years.map((year) => (
+        <section key={year} className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+          <SectionHeading>{year} events</SectionHeading>
+          <ul className="grid gap-x-12 md:grid-cols-2">
+            {hub.events
+              .filter((event) => event.date.startsWith(year))
+              .map((event) => (
+                <li key={event.slug} className="border-b border-line">
+                  <Link href={paths.fightEvent(event.slug)} className="flex min-h-11 justify-between gap-4 py-3.5 hover:text-lime">
+                    <b className="font-semibold">{event.name}</b>
+                    <span className="shrink-0 text-muted">{formatDay(event.date)}</span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
     </>
   );
 }

@@ -80,7 +80,7 @@ export function dek(fight: Fight): string {
     if (!lead) return `${time} Our AI judge had it even until then.`;
     return `${time} Our AI judge had ${n[lead]} ahead ${lead === fight.winner ? "" : "until then "}after ${count(completed(fight), "round")}.`;
   }
-  if (fight.scorecards.length === 0) return "Our sources disagree on the round scores, so we only show the result.";
+  if (fight.scorecards.length === 0) return "We couldn't confirm the judges' round scores, so we only show the result.";
   const deciding = decidingRound(fight);
   if (deciding) {
     const stake = fight.isTitle ? "and it decided the title" : "and it decided the fight";

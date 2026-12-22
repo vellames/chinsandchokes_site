@@ -1,5 +1,11 @@
 import { type Corner, type Fight, type ScorePair, scoring, story } from "@/modules/fights";
 
+/** The round or fight winner's points first: "10–9", and "8–9" when deductions cost them the lead. */
+function points(score: ScorePair, winner: Corner | null): string {
+  const first = winner ?? "a";
+  return `${score[first]}–${score[scoring.other(first)]}`;
+}
+
 const TINT: Record<Corner | "even", string> = {
   a: "bg-bone text-charcoal",
   b: "bg-graphite text-bone",
@@ -37,7 +43,7 @@ export function Scorecards({ fight }: { fight: Fight }) {
     <td key={round} className="p-0.5 sm:p-1">
       <div className={`px-0.5 py-2 text-center sm:py-3 ${TINT[winner ?? "even"]} ${disputed.has(round) ? "outline-2 -outline-offset-2 outline-lime" : ""}`}>
         <span className="headline block text-lg sm:text-2xl">
-          {Math.max(score.a, score.b)}–{Math.min(score.a, score.b)}
+          {points(score, winner)}
         </span>
         <span className="block text-[0.7rem] sm:text-[0.8rem]">{label(winner)}</span>
       </div>
@@ -49,7 +55,7 @@ export function Scorecards({ fight }: { fight: Fight }) {
     return (
       <td className="p-0.5 text-center sm:p-1">
         <span className="headline block text-xl sm:text-3xl">
-          {Math.max(score.a, score.b)}–{Math.min(score.a, score.b)}
+          {points(score, lead)}
         </span>
         <span className="block text-[0.7rem] text-muted sm:text-[0.8rem]">{label(lead)}</span>
       </td>
