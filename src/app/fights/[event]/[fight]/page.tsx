@@ -149,9 +149,9 @@ async function FightView({ params }: Pick<Props, "params">) {
           <div className="max-w-3xl space-y-3 text-[0.95rem] leading-relaxed text-muted">
             <p>
               It scores each round from its stats: strikes, knockdowns, takedowns, submission attempts and control time. It doesn&apos;t
-              watch the fight, so it can&apos;t see damage. When the referee takes a point away, we take it off its score too. In a test on UFC decisions
-              from January 2025 to October 2026, it agreed with each official judge on 83.9% of round winners. This is not an official
-              scorecard.
+              watch the fight, so it can&apos;t see damage. When the referee takes a point away, we take it off its score too. It learned from
+              UFC rounds through June 2026. In a test on UFC decisions from July to December 2026, it agreed with each official judge on
+              83.1% of round winners. This is not an official scorecard.
             </p>
             <p>
               Trained on{" "}

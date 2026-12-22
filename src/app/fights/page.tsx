@@ -163,7 +163,7 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
                 {hub.agreement.sameWinner} of {hub.agreement.decisions}
               </p>
               <p className="mt-2.5">decisions where our AI judge picked the same winner as the official judges.</p>
-              <p className="mt-1.5 text-sm text-muted">UFC events through {formatDay(hub.latest.event.date)}</p>
+              <p className="mt-1.5 text-sm text-muted">UFC events through {formatDay(hub.latest.event.date)}. It learned from rounds through June 2026.</p>
             </div>
           )}
         </div>
