@@ -46,8 +46,8 @@ async function FightView({ params }: Pick<Props, "params">) {
   const result = await getFight(event, slug);
   if (!result) notFound();
   const { fight, more } = result;
-  const names = story.names(fight.fighters);
-  const articles = await getArticlesMentioning([names.a, names.b]);
+  // Full names: a short one like "Yan" also matches inside other words.
+  const articles = await getArticlesMentioning([fight.fighters.a.name, fight.fighters.b.name]);
   const fighters = [fight.fighters.a, fight.fighters.b];
   const officialTotals = scoring.wentToCards(fight.method) ? story.officialTotals(fight) : null;
   const lesson = story.lesson(fight);
@@ -128,7 +128,7 @@ async function FightView({ params }: Pick<Props, "params">) {
 
       {articles.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-          <SectionHeading>Stories about this fight</SectionHeading>
+          <SectionHeading>Stories with both fighters</SectionHeading>
           <ArticleGrid articles={articles} />
         </section>
       )}
