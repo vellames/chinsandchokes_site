@@ -57,9 +57,14 @@ export async function getFightsTeaser() {
   return fights().getTeaser();
 }
 
+/**
+ * For the sitemap. Cached for a minute, like the articles: on Vercel the sitemap keeps the old list after
+ * an import until this entry expires.
+ */
 export async function getFightIndex() {
   "use cache";
-  cached();
+  cacheLife("minutes");
+  cacheTag(FIGHTS_CACHE_TAG);
   return fights().getFightIndex();
 }
 
