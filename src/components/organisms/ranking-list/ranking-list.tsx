@@ -1,28 +1,36 @@
 import Link from 'next/link';
-import { type RankedFighter, rating } from '@/modules/fights';
+import { type EloTrails, type RankedFighter, rating } from '@/modules/fights';
 import { paths } from '@/lib/site';
+import { EloChange } from '@/components/atoms/elo-change/elo-change';
+import { Sparkline } from '@/components/atoms/sparkline/sparkline';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 
 /**
  * Rank, name, place in the UFC's own ranking, and Elo. `showDivision` for the pound for pound lists.
  * `wide` gives the UFC place and the last fight their own columns when the list has the room.
+ * `trails` adds the change of the last fight and the line of the last three years, from `sm` up.
  */
 export function RankingList({
   fighters,
   showDivision = false,
   wide = false,
+  trails,
 }: {
   fighters: readonly RankedFighter[];
   showDivision?: boolean;
   wide?: boolean;
+  trails?: EloTrails;
 }) {
-  const columns = `grid grid-cols-[1.5rem_auto_1fr_auto] gap-x-3 px-4 ${wide ? 'md:grid-cols-[1.5rem_2.5rem_1fr_11rem_6rem_4rem]' : ''}`;
+  const columns = `grid grid-cols-[1.5rem_auto_1fr_auto] gap-x-3 px-4 ${wide ? 'md:grid-cols-[1.5rem_2.5rem_1fr_11rem_6rem_4rem]' : ''} ${trails ? 'sm:grid-cols-[1.5rem_2.5rem_1fr_3rem_6rem_4rem]' : ''}`;
   return (
     <div className="card">
       <div aria-hidden="true" className={`py-3 text-sm text-muted ${columns}`}>
         <span className="col-span-3">Our ranking</span>
         {wide && <span className="hidden md:block">UFC ranking</span>}
         {wide && <span className="hidden text-right md:block">Last fight</span>}
+        {trails && (
+          <span className="col-span-2 hidden text-right sm:block">Last fight, last 3 years</span>
+        )}
         <span className="text-right">Our Elo</span>
       </div>
       <ol>
@@ -55,6 +63,16 @@ export function RankingList({
                   {wide && (
                     <span className="hidden text-right text-muted tabular-nums md:block">
                       {change !== null && rating.signed(change)}
+                    </span>
+                  )}
+                  {trails && (
+                    <span className="hidden text-right sm:block">
+                      {change !== null && <EloChange change={change} />}
+                    </span>
+                  )}
+                  {trails && (
+                    <span className="hidden text-muted sm:block">
+                      <Sparkline values={trails[fighter.slug] ?? []} />
                     </span>
                   )}
                   <span className="text-right text-lg font-bold tabular-nums">{elo}</span>

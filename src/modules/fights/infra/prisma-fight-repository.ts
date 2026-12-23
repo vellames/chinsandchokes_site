@@ -314,6 +314,18 @@ export class PrismaFightRepository implements FightRepository {
       .map(toPeak);
   }
 
+  async listEloSteps(slugs: readonly string[], since: string) {
+    const rows = await this.prisma.ratingChange.findMany({
+      where: {
+        fighter: { slug: { in: [...slugs] } },
+        fight: { event: { date: { gte: new Date(since) } } },
+      },
+      orderBy: [{ fighterId: 'asc' }, { number: 'asc' }],
+      select: { before: true, after: true, fighter: { select: { slug: true } } },
+    });
+    return rows.map(({ fighter, before, after }) => ({ slug: fighter.slug, before, after }));
+  }
+
   async listPeaksOf(slugs: readonly string[]) {
     const rows = await this.prisma.ratingChange.findMany({
       where: { fighter: { slug: { in: [...slugs] } } },

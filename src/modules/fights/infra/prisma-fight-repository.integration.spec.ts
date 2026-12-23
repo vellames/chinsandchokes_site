@@ -250,6 +250,15 @@ describe('PrismaFightRepository (integration)', () => {
       ]);
     });
 
+    it('lists the rated nights of the fighters asked for since a day, oldest first', async () => {
+      const all = await sut.listEloSteps(['jiri-prochazka', 'nobody'], '1990-01-01');
+      const none = await sut.listEloSteps(['jiri-prochazka'], '2999-01-01');
+
+      expect(all.every((step) => step.slug === 'jiri-prochazka')).toBe(true);
+      expect(all.map((step) => step.after).slice(-2)).toEqual([1750, 1650]);
+      expect(none).toEqual([]);
+    });
+
     it('finds the highest Elo of the fighters asked for', async () => {
       const peaks = await sut.listPeaksOf(['jiri-prochazka', 'bia-braga', 'nobody']);
 

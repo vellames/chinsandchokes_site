@@ -10,6 +10,7 @@ import {
   rivals,
   signed,
   toRankings,
+  toTrails,
   winChance,
 } from './rating';
 
@@ -159,5 +160,17 @@ describe('leads', () => {
       ['lightweight', 'Ana Alves', 'Bia Braga', 40],
     ]);
     expect(leads(null)).toEqual([]);
+  });
+});
+
+describe('toTrails', () => {
+  it("joins each fighter's nights into one line that starts before the first of them", () => {
+    const trails = toTrails([
+      { slug: 'ana-alves', before: 1500, after: 1550 },
+      { slug: 'bia-braga', before: 1700, after: 1650 },
+      { slug: 'ana-alves', before: 1552, after: 1600 },
+    ]);
+
+    expect(trails).toEqual({ 'ana-alves': [1500, 1550, 1600], 'bia-braga': [1700, 1650] });
   });
 });

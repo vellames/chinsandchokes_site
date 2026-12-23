@@ -5,7 +5,13 @@ import type {
 } from '../application/ports/fight.repository';
 import type { TitleWin, YearLeader } from '../domain/era';
 import type { FighterProfile } from '../domain/fighter';
-import { type EloPeak, type FightElo, isWomens, type RankedFighter } from '../domain/rating';
+import {
+  type EloPeak,
+  type EloStep,
+  type FightElo,
+  isWomens,
+  type RankedFighter,
+} from '../domain/rating';
 import type {
   Corner,
   CornerStats,
@@ -101,6 +107,20 @@ export class InMemoryFightRepository implements FightRepository {
     return best
       .filter((s, i) => best.findIndex((t) => t.fighter.slug === s.fighter.slug) === i)
       .slice(0, limit);
+  }
+  async listEloSteps(slugs: readonly string[], since: string): Promise<EloStep[]> {
+    return [...this.fights]
+      .filter((fight) => fight.event.date >= since)
+      .sort((x, y) => x.event.date.localeCompare(y.event.date))
+      .flatMap(({ elo, fighters }) =>
+        (['a', 'b'] as const).flatMap((corner) => {
+          const side = elo?.sides[corner];
+          const { slug } = fighters[corner];
+          return side && slugs.includes(slug)
+            ? [{ slug, before: side.before, after: side.after }]
+            : [];
+        }),
+      );
   }
   async listPeaksOf(slugs: readonly string[]): Promise<EloPeak[]> {
     return (await this.listPeaks(Infinity)).filter((p) => slugs.includes(p.fighter.slug));

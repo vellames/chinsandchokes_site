@@ -79,4 +79,14 @@ describe('RankingList', () => {
 
     expect(row('Bia Braga').queryByText(/^[+−]\d+$|^0$/)).not.toBeInTheDocument();
   });
+
+  it('draws the last three years next to the Elo when it gets the trails', () => {
+    render(<RankingList fighters={[ANA, BIA]} trails={{ 'ana-alves': [2000, 2080, 2104] }} />);
+
+    expect(screen.getByText('Last fight, last 3 years')).toBeInTheDocument();
+    expect(row('Ana Alves').getByText('+24')).toBeInTheDocument();
+    const [ana, bia] = screen.getAllByRole('link');
+    expect(ana?.querySelector('polyline')).toBeInTheDocument();
+    expect(bia?.querySelector('polyline')).not.toBeInTheDocument();
+  });
 });

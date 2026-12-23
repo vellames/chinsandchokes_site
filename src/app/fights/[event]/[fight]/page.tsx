@@ -11,6 +11,7 @@ import { type ExploreLink, ExploreLinks } from '@/components/organisms/explore-l
 import { FightElo } from '@/components/organisms/fight-elo/fight-elo';
 import { FightList } from '@/components/organisms/fight-list/fight-list';
 import { FightTeams } from '@/components/molecules/fight-teams/fight-teams';
+import { FightStrip } from '@/components/organisms/fight-strip/fight-strip';
 import { FightResults } from '@/components/organisms/fight-results/fight-results';
 import { FightTotals, GroundTime } from '@/components/organisms/fight-totals/fight-totals';
 import { RoundExplorer } from '@/components/organisms/round-explorer/round-explorer';
@@ -79,6 +80,7 @@ async function FightView({ params }: Pick<Props, 'params'>) {
   ];
   const knowsTeams = teamsA.length + teamsB.length > 0;
   const hasCards = fight.ai !== null || fight.scorecards.length > 0;
+  const hasStrip = fight.rounds.filter((round) => round.ai?.winner).length > 1;
   const officialTotals = scoring.wentToCards(fight.method) ? story.officialTotals(fight) : null;
   const lesson = story.lesson(fight);
   const disputed = scoring.disputedRounds(fight);
@@ -129,6 +131,7 @@ async function FightView({ params }: Pick<Props, 'params'>) {
             <PageActions
               main={{ href: rematch(fight), label: 'Who wins if they fight today?' }}
               parts={[
+                ...(hasStrip ? [{ id: 'strip', label: 'In one strip' }] : []),
                 ...(hasCards ? [{ id: 'scorecards', label: 'Scorecards' }] : []),
                 ...(fight.rounds.length > 0 ? [{ id: 'rounds', label: 'Round by round' }] : []),
                 ...(fight.elo && (fight.elo.sides.a || fight.elo.sides.b)
@@ -140,6 +143,17 @@ async function FightView({ params }: Pick<Props, 'params'>) {
           </div>
         </div>
       </header>
+
+      {hasStrip && (
+        <section id="strip" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:px-6">
+          <h2 className="title">The fight in one strip</h2>
+          <p className="mt-2.5 mb-5 max-w-2xl text-muted">
+            Each bar leans to the fighter our AI judge gave the round to. Longer means it was more
+            sure.
+          </p>
+          <FightStrip fight={fight} />
+        </section>
+      )}
 
       {hasCards && (
         <section id="scorecards" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:px-6">

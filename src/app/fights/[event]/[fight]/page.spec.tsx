@@ -106,10 +106,20 @@ describe('/fights/[event]/[fight]', () => {
     );
     expect(actions.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       '/compare/ana-alves-vs-bia-braga',
+      '#strip',
       '#scorecards',
       '#rounds',
       '#explore',
     ]);
+    expect(page.getByRole('heading', { name: 'The fight in one strip' })).toBeInTheDocument();
+  });
+
+  it('has no strip for a fight with a single round our AI judge scored', async () => {
+    vi.mocked(getFight).mockResolvedValue(shown(FINISH));
+
+    const page = await render();
+
+    expect(page.queryByRole('heading', { name: 'The fight in one strip' })).toBeNull();
   });
 
   it('offers both careers and the rematch to keep exploring', async () => {

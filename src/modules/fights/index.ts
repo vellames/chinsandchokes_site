@@ -16,6 +16,7 @@ import { GetFightsHomeUseCase } from './application/get-fights-home.use-case';
 import { GetFightsHubUseCase } from './application/get-fights-hub.use-case';
 import { GetGroupTablesUseCase } from './application/get-group-tables.use-case';
 import { GetGroupUseCase } from './application/get-group.use-case';
+import { GetRankingTrailsUseCase } from './application/get-ranking-trails.use-case';
 import { GetRankingsUseCase } from './application/get-rankings.use-case';
 import { GetRecordsUseCase } from './application/get-records.use-case';
 import { GetTeamRecordUseCase } from './application/get-team-record.use-case';
@@ -51,6 +52,7 @@ function wire() {
     searchFighters: new SearchFightersUseCase(repository),
     findFighterByName: new FindFighterByNameUseCase(repository),
     getRankings: new GetRankingsUseCase(repository),
+    getRankingTrails: new GetRankingTrailsUseCase(repository),
     getRecords: new GetRecordsUseCase(repository),
     getEras: new GetErasUseCase(repository),
     getGroupTables: new GetGroupTablesUseCase(repository),
@@ -122,6 +124,13 @@ export async function getRankings() {
   'use cache';
   cached();
   return fights().getRankings.execute();
+}
+
+/** The last three years of Elo of the top of every ranking, by slug. */
+export async function getRankingTrails() {
+  'use cache';
+  cached();
+  return fights().getRankingTrails.execute();
 }
 
 export async function getRecords() {
@@ -232,6 +241,7 @@ export type * from './domain/fighter';
 export type {
   DivisionLead,
   EloPeak,
+  EloTrails,
   FightElo,
   FighterRating,
   OfficialRank,

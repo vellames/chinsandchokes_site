@@ -219,3 +219,20 @@ export function officialLine(
   if (!place) return null;
   return `UFC ${place.rank === 0 ? 'champion' : `No. ${place.rank}`}${place.division === division ? '' : ` at ${place.division}`}`;
 }
+
+/** One rated night of a fighter: the Elo going in and coming out. */
+export interface EloStep {
+  readonly slug: string;
+  readonly before: number;
+  readonly after: number;
+}
+
+/** A fighter's Elo over a stretch of time, oldest first, by slug. */
+export type EloTrails = Readonly<Record<string, readonly number[]>>;
+
+/** Joins each fighter's steps, oldest first, into one line that starts at the Elo before the first of them. */
+export function toTrails(steps: readonly EloStep[]): EloTrails {
+  const trails: Record<string, number[]> = {};
+  for (const { slug, before, after } of steps) (trails[slug] ??= [before]).push(after);
+  return trails;
+}

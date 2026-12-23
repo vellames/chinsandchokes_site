@@ -3,7 +3,7 @@ import type { TitleWin, YearLeader } from '../../domain/era';
 import type { Gym } from '../../domain/gym';
 import type { FighterProfile, FighterSummary } from '../../domain/fighter';
 import type { RosterFighter } from '../../domain/group';
-import type { EloPeak, RankedFighter } from '../../domain/rating';
+import type { EloPeak, EloStep, RankedFighter } from '../../domain/rating';
 import type { Agreement, EventSummary, Fight, FighterRef, FightSummary } from '../../domain/fight';
 
 /** Port: where finished fights come from. */
@@ -23,6 +23,8 @@ export interface FightRepository {
   listRanked(): Promise<{ asOf: string; fighters: RankedFighter[] } | null>;
   /** The highest Elos ever reached, one per fighter, best first. */
   listPeaks(limit: number): Promise<EloPeak[]>;
+  /** The rated nights of these fighters since a day (`YYYY-MM-DD`), each fighter's oldest first. */
+  listEloSteps(slugs: readonly string[], since: string): Promise<EloStep[]>;
   /** The highest Elo each of these fighters ever reached, in any order; no entry for one who was never rated. */
   listPeaksOf(slugs: readonly string[]): Promise<EloPeak[]>;
   /** Each year's highest Elo right after a fighter's last fight of that year, newest year first. */

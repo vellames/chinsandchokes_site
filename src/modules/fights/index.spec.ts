@@ -11,6 +11,7 @@ import { GetFightsHomeUseCase } from './application/get-fights-home.use-case';
 import { GetFightsHubUseCase } from './application/get-fights-hub.use-case';
 import { GetGroupTablesUseCase } from './application/get-group-tables.use-case';
 import { GetGroupUseCase } from './application/get-group.use-case';
+import { GetRankingTrailsUseCase } from './application/get-ranking-trails.use-case';
 import { GetRankingsUseCase } from './application/get-rankings.use-case';
 import { GetRecordsUseCase } from './application/get-records.use-case';
 import { GetTeamRecordUseCase } from './application/get-team-record.use-case';
@@ -37,6 +38,7 @@ import {
   getGroupTables,
   getPicturedFighters,
   getRankings,
+  getRankingTrails,
   getRecords,
   getTeamLinks,
   getTeamRecord,
@@ -157,6 +159,14 @@ describe('fights module', () => {
       const execute = answers(GetRankingsUseCase, rankings);
 
       await expect(getRankings()).resolves.toBe(rankings);
+      expect(execute).toHaveBeenCalledOnce();
+    });
+
+    it('getRankingTrails answers the Elo of the ranked over the years', async () => {
+      const trails = { 'ana-alves': [1500, 1550] };
+      const execute = answers(GetRankingTrailsUseCase, trails);
+
+      await expect(getRankingTrails()).resolves.toBe(trails);
       expect(execute).toHaveBeenCalledOnce();
     });
 

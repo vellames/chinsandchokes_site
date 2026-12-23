@@ -3,10 +3,10 @@ import Link from 'next/link';
 import { EloExplainer } from '@/components/molecules/elo-explainer/elo-explainer';
 import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
 import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
+import { DivisionPicker } from '@/components/organisms/division-picker/division-picker';
 import { EmptyState } from '@/components/organisms/empty-state/empty-state';
 import { RankingList } from '@/components/organisms/ranking-list/ranking-list';
-import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
-import { getRankings, type RankingTable, rating } from '@/modules/fights';
+import { getRankings, getRankingTrails, type RankingTable, rating } from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
 
@@ -19,6 +19,7 @@ export const metadata: Metadata = {
 
 const POUND_FOR_POUND = 10;
 const DIVISION = 5;
+const FIRST_DIVISION = 'lightweight';
 
 function Table({
   table,
@@ -51,36 +52,27 @@ function Leads({ leads }: { leads: readonly rating.DivisionLead[] }) {
   const widest = leads[0]?.lead ?? 0;
   if (widest <= 0) return null;
   return (
-    <section className="mt-16">
-      <SectionHeading>How safe is each No. 1?</SectionHeading>
-      <p className="-mt-3 mb-6 max-w-2xl text-muted">
-        Points between the first and the second of each division. A small gap means one result can
-        change the top.
+    <section className="card p-5">
+      <h2 className="subtitle">How safe is each No. 1?</h2>
+      <p className="mt-1 mb-4 text-sm text-muted">
+        Points between our No. 1 and No. 2. A small gap means one result can change the top.
       </p>
-      <ol className="card">
+      <ol className="grid gap-4">
         {leads.map(({ table, first, second, lead }) => (
-          <li key={table.slug} className="-mb-px border-b border-line">
-            <Link
-              href={paths.ranking(table.slug)}
-              className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-3 px-4 py-3 -outline-offset-2 hover:bg-fill sm:grid-cols-[auto_1fr_minmax(6rem,14rem)_auto]"
-            >
-              <FighterThumb fighter={first.fighter} />
-              <span className="min-w-0">
-                <span className="block font-semibold group-hover:underline">
-                  {first.fighter.name}
-                </span>
-                <span className="block text-sm text-muted">
-                  {table.name}, ahead of {second.fighter.name}
-                </span>
+          <li key={table.slug}>
+            <Link href={paths.ranking(table.slug)} className="group block -outline-offset-2">
+              <span className="flex justify-between gap-2">
+                <span className="group-hover:underline">{table.name}</span>
+                <span className="font-semibold tabular-nums">{lead}</span>
               </span>
-              <span aria-hidden="true" className="hidden h-2 rounded-full bg-fill sm:block">
+              <span aria-hidden="true" className="my-1 block h-2 rounded-full bg-fill">
                 <span
-                  className="block h-2 rounded-full bg-ink"
+                  className="block h-2 rounded-full bg-lime"
                   style={{ width: `${Math.max(2, Math.round((100 * lead) / widest))}%` }}
                 />
               </span>
-              <span className="w-24 text-right font-bold tabular-nums">
-                {lead} {lead === 1 ? 'point' : 'points'}
+              <span className="block text-sm text-muted">
+                {first.fighter.name} over {second.fighter.name}
               </span>
             </Link>
           </li>
@@ -91,7 +83,7 @@ function Leads({ leads }: { leads: readonly rating.DivisionLead[] }) {
 }
 
 export default async function RankingsPage() {
-  const rankings = await getRankings();
+  const [rankings, trails] = await Promise.all([getRankings(), getRankingTrails()]);
   if (!rankings) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
@@ -124,7 +116,33 @@ export default async function RankingsPage() {
           }))}
         />
       </div>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="mt-10 grid items-start gap-x-8 gap-y-10 lg:grid-cols-[1.9fr_1fr]">
+        <section className="min-w-0">
+          <SectionHeading>By division</SectionHeading>
+          <DivisionPicker
+            initial={FIRST_DIVISION}
+            divisions={rankings.divisions.map(({ slug, name, fighters }) => ({
+              slug,
+              name,
+              href: paths.ranking(slug),
+              list: <RankingList fighters={fighters.slice(0, DIVISION)} trails={trails} />,
+            }))}
+          />
+        </section>
+        <Leads leads={rating.leads(rankings)} />
+      </div>
+      <section className="mt-12">
+        <SectionHeading>Pound for pound</SectionHeading>
+        <p className="-mt-3 mb-8 max-w-2xl text-muted">
+          The best fighters whatever they weigh. Men and women never meet, so each has a list.
+        </p>
+        <div className="grid gap-x-14 gap-y-12 md:grid-cols-2">
+          {rankings.poundForPound.map((table) => (
+            <Table key={table.slug} table={table} top={POUND_FOR_POUND} showDivision />
+          ))}
+        </div>
+      </section>
+      <ul className="mt-16 grid gap-4 sm:grid-cols-3">
         {[
           {
             href: paths.countries(),
@@ -150,26 +168,6 @@ export default async function RankingsPage() {
           </li>
         ))}
       </ul>
-      <section className="mt-12">
-        <SectionHeading>Pound for pound</SectionHeading>
-        <p className="-mt-3 mb-8 max-w-2xl text-muted">
-          The best fighters whatever they weigh. Men and women never meet, so each has a list.
-        </p>
-        <div className="grid gap-x-14 gap-y-12 md:grid-cols-2">
-          {rankings.poundForPound.map((table) => (
-            <Table key={table.slug} table={table} top={POUND_FOR_POUND} showDivision />
-          ))}
-        </div>
-      </section>
-      <section className="mt-16">
-        <SectionHeading>By division</SectionHeading>
-        <div className="grid gap-x-14 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-          {rankings.divisions.map((table) => (
-            <Table key={table.slug} table={table} top={DIVISION} showDivision={false} />
-          ))}
-        </div>
-      </section>
-      <Leads leads={rating.leads(rankings)} />
       <section id="how" className="mt-16 scroll-mt-32">
         <SectionHeading>How our Elo works</SectionHeading>
         <EloExplainer asOf={formatDay(rankings.asOf)} />

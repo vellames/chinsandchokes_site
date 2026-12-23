@@ -1,6 +1,6 @@
 import { within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import { getRankings, rating } from '@/modules/fights';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getRankings, getRankingTrails, rating } from '@/modules/fights';
 import { aRanked } from '@/modules/fights/testing/in-memory-fight-repository';
 import { renderServer } from '@/testing/render-server';
 import RankingsPage, { metadata } from './page';
@@ -8,6 +8,7 @@ import RankingsPage, { metadata } from './page';
 vi.mock(import('@/modules/fights'), async (importOriginal) => ({
   ...(await importOriginal()),
   getRankings: vi.fn(),
+  getRankingTrails: vi.fn(),
 }));
 
 /** Twelve lightweights and one strawweight, who is the only one in the UFC's own ranking. */
@@ -25,6 +26,10 @@ const section = (page: ReturnType<typeof within>, name: string) => {
 };
 
 describe('/rankings', () => {
+  beforeEach(() => {
+    vi.mocked(getRankingTrails).mockResolvedValue({ 'lightweight-a': [2000, 2050] });
+  });
+
   it('shows the top of every list and links to the whole of the long ones', async () => {
     vi.mocked(getRankings).mockResolvedValue(
       rating.toRankings([...LIGHTWEIGHTS, STRAWWEIGHT], '2026-12-12'),
@@ -43,16 +48,25 @@ describe('/rankings', () => {
       '/rankings/pound-for-pound',
     );
     expect(pound.getAllByText('No. 1 at Lightweight')).toHaveLength(1);
-    const division = section(page, 'Lightweight');
-    expect(division.getAllByRole('listitem')).toHaveLength(5);
-    expect(division.getByRole('link', { name: 'See all 12: Lightweight' })).toHaveAttribute(
+    const picker = within(page.getByRole('group', { name: 'Division' }));
+    expect(picker.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Lightweight',
+      "Women's Strawweight",
+    ]);
+    expect(picker.getByRole('button', { name: 'Lightweight' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const division = page
+      .getByRole('heading', { level: 2, name: 'By division' })
+      .closest('section');
+    const rows = within(division as HTMLElement).getAllByRole('listitem');
+    expect(rows).toHaveLength(5);
+    expect(rows[0]?.querySelector('polyline')).toBeInTheDocument();
+    expect(page.getByRole('link', { name: 'Full Lightweight ranking' })).toHaveAttribute(
       'href',
       '/rankings/lightweight',
     );
-    expect(division.queryByText(/No\. 1 at Lightweight/)).not.toBeInTheDocument();
-    const short = section(page, "Women's Strawweight");
-    expect(short.getAllByRole('listitem')).toHaveLength(1);
-    expect(short.queryByRole('link', { name: /See all/ })).not.toBeInTheDocument();
   });
 
   it('links every list, the countries, the teams and how it works', async () => {
@@ -94,8 +108,8 @@ describe('/rankings', () => {
     const heading = page.getByRole('heading', { level: 2, name: 'How safe is each No. 1?' });
     const rows = within(heading.closest('section') ?? heading).getAllByRole('listitem');
     expect(rows.map((row) => row.textContent)).toEqual([
-      'HHHugo HeavyHeavyweight, ahead of Ivo Iron300 points',
-      'AAAna AlvesLightweight, ahead of Bia Braga40 points',
+      'Heavyweight300Hugo Heavy over Ivo Iron',
+      'Lightweight40Ana Alves over Bia Braga',
     ]);
     expect(within(rows[0] as HTMLElement).getByRole('link')).toHaveAttribute(
       'href',
