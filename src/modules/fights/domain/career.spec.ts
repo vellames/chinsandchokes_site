@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aFight, aFighter, anElo, aRound } from "../testing/in-memory-fight-repository";
-import { agreementOf, averages, bestWins, divisionOf, eloNote, eloPoints, eloSummary, feet, proRecord, recordLine, recordsByPromotion, timeline, waysTo } from "./career";
+import { agreementOf, averages, bestWins, divisionOf, eloNote, eloPoints, eloSummary, feet, movesBetween, proRecord, recordLine, recordsByPromotion, timeline, waysTo } from "./career";
 import type { AnalysedFight, CareerBout } from "./fighter";
 
 const on = (date: string, over: Parameters<typeof aFight>[0] = {}, corner: "a" | "b" = "a"): AnalysedFight => {
@@ -116,6 +116,12 @@ describe("Elo", () => {
       ["2025-05-09", 1650, -100, "loss"],
       ["2026-05-09", 1700, 60, "win"],
     ]);
+  });
+
+  it("finds the moves between fights, so the numbers add up", () => {
+    const [newest, middle, oldest] = fights.filter((f) => f.elo).map((f, i) => ({ ...f, fight: { ...f.fight, id: `f${i}` } })) as [AnalysedFight, AnalysedFight, AnalysedFight];
+    expect([...movesBetween([newest, on("2026-01-01"), middle, oldest])]).toEqual([["f0", { before: 1650, after: 1640 }]]);
+    expect(movesBetween([oldest]).size).toBe(0);
   });
 
   it("shows today's number while active and the last fight's number afterwards", () => {

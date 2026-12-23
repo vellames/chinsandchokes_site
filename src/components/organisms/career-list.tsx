@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { type BoutMethod, career, type CareerEntry, eloReason, rating, scoring, story } from "@/modules/fights";
+import { Fragment } from "react";
+import { type BoutMethod, career, type CareerEntry, eloReason, rating, type RatingChange, scoring, story } from "@/modules/fights";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 import { EloChange } from "../atoms/elo-change";
@@ -14,15 +15,20 @@ const METHOD: Record<BoutMethod, string> = {
   dq: "Disqualification",
 };
 
-/** Every professional fight of a career. The ones we rate show the points and open to say why. */
-export function CareerList({ entries }: { entries: readonly CareerEntry[] }) {
+/**
+ * Every professional fight of a career, newest first. The ones we rate show the points and open to say why.
+ * `between` has the moves with no fight (career.movesBetween), so the numbers add up from one row to the next.
+ */
+export function CareerList({ entries, between }: { entries: readonly CareerEntry[]; between: ReadonlyMap<string, RatingChange> }) {
   return (
     <ul className="card">
       {entries.map((item) => {
         const row = item.kind === "fight" ? fromFight(item.entry) : fromBout(item.entry);
         const change = row.elo && rating.difference(row.elo);
+        const idle = between.get(row.key);
         return (
-          <li key={row.key} className="border-t border-line px-4 py-3 first:border-t-0">
+          <Fragment key={row.key}>
+          <li className="border-t border-line px-4 py-3 first:border-t-0">
             <div className="flex items-center gap-3">
               <ResultBadge result={row.result} />
               <FighterThumb fighter={row.opponent} />
@@ -41,9 +47,10 @@ export function CareerList({ entries }: { entries: readonly CareerEntry[] }) {
               {row.elo && change !== null && (
                 <p className="flex shrink-0 flex-col items-end sm:flex-row sm:items-center sm:gap-4">
                   <EloChange change={change} />
-                  <span className="text-sm text-muted tabular-nums sm:w-11 sm:text-right sm:text-base sm:text-ink">
-                    <span className="sr-only">, Elo after the fight: </span>
-                    {row.elo.after}
+                  <span className="text-sm text-muted tabular-nums sm:w-28 sm:text-right sm:text-base">
+                    <span className="sr-only">, from </span>
+                    {row.elo.before} <span aria-hidden="true">→</span>
+                    <span className="sr-only">to</span> <span className="text-ink">{row.elo.after}</span>
                   </span>
                 </p>
               )}
@@ -84,6 +91,19 @@ export function CareerList({ entries }: { entries: readonly CareerEntry[] }) {
               </div>
             )}
           </li>
+          {idle && (
+            <li className="flex items-center justify-between gap-4 border-t border-line bg-fill px-4 py-2 text-sm text-muted">
+              <span>Between fights, as past opponents won or lost</span>
+              <span className="flex shrink-0 flex-col items-end tabular-nums sm:flex-row sm:gap-4">
+                <span className="font-semibold">{rating.signed(rating.difference(idle))}</span>
+                <span className="sm:w-28 sm:text-right">
+                  {idle.before} <span aria-hidden="true">→</span>
+                  <span className="sr-only">to</span> {idle.after}
+                </span>
+              </span>
+            </li>
+          )}
+          </Fragment>
         );
       })}
     </ul>

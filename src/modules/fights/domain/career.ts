@@ -1,6 +1,6 @@
 import type { FighterRef, FightMethod, FightSummary, PromotionRef } from "./fight";
 import type { AnalysedFight, BoutMethod, BoutResult, CareerBout, FighterProfile, FighterSummary, FightRecord } from "./fighter";
-import type { FighterRating } from "./rating";
+import type { FighterRating, RatingChange } from "./rating";
 import { isDecision, leader, other } from "./scoring";
 
 /** What a fighter's page says about the career, worked out from the fights. */
@@ -170,6 +170,20 @@ export function eloPoints(fights: readonly AnalysedFight[]): EloPoint[] {
       return [{ date: fight.event.date, elo: elo.after, change: elo.after - elo.before, result: resultOf(entry), opponent }];
     })
     .reverse();
+}
+
+/**
+ * How the number moved between one rated fight and the next, by the id of the later fight: past opponents keep
+ * winning and losing, so the Elo going into a fight is rarely the one that came out of the last. `fights` is newest first.
+ */
+export function movesBetween(fights: readonly AnalysedFight[]): ReadonlyMap<string, RatingChange> {
+  const rated = fights.flatMap(({ fight, elo }) => (elo ? [{ id: fight.id, elo }] : []));
+  return new Map(
+    rated.flatMap(({ id, elo }, i) => {
+      const last = rated[i + 1]?.elo;
+      return last && last.after !== elo.before ? [[id, { before: last.after, after: elo.before }] as const] : [];
+    }),
+  );
 }
 
 export interface BigWin {

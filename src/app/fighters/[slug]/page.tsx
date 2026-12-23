@@ -45,6 +45,7 @@ async function FighterView({ params }: Pick<Props, "params">) {
   const entries = career.timeline(fighter);
   // A few more than the limit isn't worth a click.
   const shown = entries.length > RECENT_FIGHTS + 3 ? RECENT_FIGHTS : entries.length;
+  const between = career.movesBetween(fighter.fights);
   const elsewhere = entries.some((entry) => entry.kind === "bout");
   return (
     <article>
@@ -66,24 +67,24 @@ async function FighterView({ params }: Pick<Props, "params">) {
         <section id="fights" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:px-6">
           <h2 className="title">{fighter.rating ? "What each fight was worth" : "Fight by fight"}</h2>
           <p className="mt-2.5 mb-6 max-w-2xl text-muted">
-            {fighter.rating && "Points won or lost in our Elo. Open “Why” to see where they came from. "}
+            {fighter.rating && "Points won or lost in our Elo. Open “Why” to see where they came from. The number also moves between fights: when a past opponent wins, the fight with them counts for more, and when they lose, for less. "}
             {elsewhere && "Fights in other promotions are here too, but only the UFC, the Contender Series and Road to UFC move our Elo."}
           </p>
-          <CareerList entries={entries.slice(0, shown)} />
+          <CareerList entries={entries.slice(0, shown)} between={between} />
           {entries.length > shown && (
             <details className="group">
               <summary className="link mt-3 flex min-h-11 w-fit cursor-pointer list-none items-center group-open:hidden [&::-webkit-details-marker]:hidden">
                 Show {entries.length - shown} older fights
               </summary>
               <div className="mt-4">
-                <CareerList entries={entries.slice(shown)} />
+                <CareerList entries={entries.slice(shown)} between={between} />
               </div>
             </details>
           )}
           {fighter.rating && (
             <p className="mt-4 max-w-3xl text-sm text-muted">
               Elo shows the number before and after the fight, using only what had happened by that night. Results on the same night count too,
-              so once in a while a win costs a few points. Between fights it moves when past opponents win or lose. No contests and
+              so once in a while a win costs a few points. No contests and
               disqualifications don&apos;t count. Old tournaments had several fights a night: the change for the whole night is on the last one.
             </p>
           )}
