@@ -62,6 +62,11 @@ Rules:
 - `domain/story.ts` writes the text from the numbers. Only state what the data says: no guesses about damage, no "robbery".
 - Elo (`/rankings` and the fighter page) is computed in `../referee_model` (ranking v3) and only shown here. An active fighter shows
   today's number; anyone else shows the number after the last UFC fight. Say "retired" only when `FighterRating.retired` is true.
+- A chance of winning always comes from `rating.winChance` (900 points for ten wins per loss, fitted and tested in
+  `../referee_model/src/site_ranking/chance_scale.py`). Never use the 400 of chess: it promises 85% and delivers 69%. Say who our Elo
+  favors, never who will win, and never as betting advice.
+- `/compare/<a>-vs-<b>` (`domain/matchup.ts`) has one address per pair, in alphabetical order. `/records` lists peaks and upsets.
+- Pictures for shared links are drawn in `lib/share-image.tsx` (`opengraph-image.tsx` next to each page).
 - The UFC's own ranking (`OfficialRank`, the "C" badge) is there for reference. It never feeds our Elo.
 - The home page headlines (`domain/headlines.ts`) and the "Why +N" texts (`domain/elo-reason.ts`) are written from the data, so
   they change by themselves after each import. A reason may only cite numbers the ranking used.

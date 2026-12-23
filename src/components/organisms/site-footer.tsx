@@ -2,15 +2,36 @@ import Link from "next/link";
 import { paths, site } from "@/lib/site";
 import { Logo } from "../atoms/logo";
 
+const EXPLORE = [
+  { href: paths.rankings(), label: "Elo rankings" },
+  { href: paths.records(), label: "Best numbers and biggest upsets" },
+  { href: paths.fighters(), label: "Every fighter" },
+  { href: paths.compare(), label: "Compare two fighters" },
+  { href: paths.fights(), label: "Fights, round by round" },
+  { href: paths.latest(), label: "News and breakdowns" },
+];
+
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-line bg-graphite-2">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[2fr_1fr]">
-        <div>
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr]">
+        <div className="sm:max-md:col-span-2">
           <Logo className="h-10 w-auto" />
           <p className="kicker mt-4 text-lime">{site.tagline}</p>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">{site.description}</p>
         </div>
+        <nav aria-label="Explore">
+          <p className="kicker text-muted">Explore</p>
+          <ul className="mt-4 space-y-2">
+            {EXPLORE.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} className="text-sm text-bone hover:text-lime">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div>
           <p className="kicker text-muted">Follow</p>
           <ul className="mt-4 space-y-2">

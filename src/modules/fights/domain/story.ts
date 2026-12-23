@@ -30,10 +30,19 @@ export function decisionName(method: FightSummary["method"]): string {
 /** "Strickland, split decision", "Van, KO/TKO in round 5", "Draw". */
 export function resultLine(fight: FightSummary): string {
   if (!fight.winner) return fight.method === "draw" ? "Draw" : "No contest";
-  const winner = names(fight.fighters)[fight.winner];
-  if (isDecision(fight.method)) return `${winner}, ${decisionName(fight.method)}`;
+  return `${names(fight.fighters)[fight.winner]}, ${ending(fight)}`;
+}
+
+function ending(fight: FightSummary): string {
+  if (isDecision(fight.method)) return decisionName(fight.method);
   const how = { ko_tko: "KO/TKO", submission: "submission", dq: "disqualification" }[fight.method as "ko_tko" | "submission" | "dq"];
-  return `${winner}, ${how} in round ${fight.endRound}`;
+  return `${how} in round ${fight.endRound}`;
+}
+
+/** The result without the winner, as a sentence start: "Split decision", "KO/TKO in round 5", "Draw". */
+export function howItEnded(fight: FightSummary): string {
+  const text = fight.winner ? ending(fight) : resultLine(fight);
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** Our AI judge's card with the leader first: "Chimaev 48–47", "Even, 28–28". */
@@ -218,4 +227,27 @@ export function officialTotals(fight: Fight): string | null {
   if (fight.scorecards.length === 0) return null;
   const first = fight.winner ?? "a";
   return fight.scorecards.map((card) => plain(total(card), first)).join(", ");
+}
+
+/** The line above the scorecards: what is missing, where the judges split, and any point taken away. */
+export function cardsNote(fight: Fight): string {
+  const notes: string[] = [];
+  const disputed = disputedRounds(fight);
+  if (!fight.ai) notes.push("Our AI judge didn't score this fight. It needs complete stats and five-minute rounds under today's rules.");
+  if (fight.scorecards.length === 0) {
+    notes.push(
+      wentToCards(fight.method)
+        ? "We couldn't confirm the official round scores, so only our card is here."
+        : "There is no public official card for this fight, so only ours is here.",
+    );
+  } else if (disputed.length > 0) {
+    notes.push(`The lime frame marks where the judges disagreed: ${disputed.length === 1 ? "round" : "rounds"} ${list(disputed.map(String))}.`);
+  } else {
+    notes.push("The judges agreed on who won every round.");
+  }
+  const short = names(fight.fighters);
+  for (const d of fight.deductions) {
+    notes.push(`The referee took ${d.points === 1 ? "a point" : `${d.points} points`} from ${short[d.corner]} in round ${d.round}${fight.rounds[d.round - 1]?.ai ? ", and every card here includes it" : ""}.`);
+  }
+  return notes.join(" ");
 }

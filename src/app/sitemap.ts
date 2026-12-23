@@ -20,6 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url(paths.latest()), changeFrequency: "hourly", priority: 0.8 },
     { url: url(paths.fights()), changeFrequency: "weekly", priority: 0.8 },
     { url: url(paths.fighters()), changeFrequency: "weekly", priority: 0.7 },
+    { url: url(paths.records()), changeFrequency: "weekly", priority: 0.7 },
+    { url: url(paths.compare()), changeFrequency: "weekly", priority: 0.7 },
     ...(rankings ? [paths.rankings(), ...[...rankings.poundForPound, ...rankings.divisions].map((t) => paths.ranking(t.slug))] : []).map((path) => ({
       url: url(path),
       changeFrequency: "weekly" as const,

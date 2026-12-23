@@ -3,19 +3,25 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CoverImage } from "@/components/atoms/cover-image";
+import { JsonLd } from "@/components/atoms/json-ld";
 import { Kicker } from "@/components/atoms/kicker";
 import { ArticleMeta } from "@/components/molecules/article-meta";
 import { SectionHeading } from "@/components/molecules/section-heading";
 import { ArticleBody } from "@/components/organisms/article-body";
+import { NamedFighters } from "@/components/organisms/named-fighters";
 import { ArticleGrid } from "@/components/organisms/article-grid";
 import { ShareBar } from "@/components/organisms/share-bar";
 import { SourcesBox } from "@/components/organisms/sources-box";
 import { VideoEmbed } from "@/components/organisms/video-embed";
 import { type Article, getArticle, getFeed } from "@/modules/news";
+import { getFightersNamed } from "@/modules/fights";
 import { formatDateTime } from "@/lib/dates";
 import { paths, site, siteUrl } from "@/lib/site";
 
 type Props = PageProps<"/news/[slug]">;
+
+/** Fighters listed under a story. */
+const MOST_FIGHTERS = 6;
 
 export async function generateStaticParams() {
   const latest = await getFeed();
@@ -53,11 +59,12 @@ async function ArticleView({ params }: Pick<Props, "params">) {
   const result = await getArticle(slug);
   if (!result) notFound();
   const { article, related } = result;
+  const fighters = await getFightersNamed([article.title, article.dek, article.body].join("\n"), MOST_FIGHTERS);
   const url = new URL(paths.article(article.slug), siteUrl()).toString();
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(article, url) }} />
+      <JsonLd data={articleData(article, url)} />
       <article>
         <header className="mx-auto max-w-4xl px-4 pt-12 sm:px-6 sm:pt-16">
           <Kicker href={paths.category(article.category.slug)}>{article.category.name}</Kicker>
@@ -91,6 +98,7 @@ async function ArticleView({ params }: Pick<Props, "params">) {
 
         <div className="mx-auto mt-12 max-w-3xl px-4 sm:px-6">
           <ArticleBody markdown={article.body} />
+          <NamedFighters fighters={fighters} />
           <SourcesBox sources={article.sources} />
 
           {article.updatedAt.getTime() - article.publishedAt.getTime() > 60 * 60_000 && (
@@ -147,8 +155,8 @@ function ShareBarOnLime({ url, title }: { url: string; title: string }) {
   );
 }
 
-function jsonLd(article: Article, url: string): string {
-  const data = {
+function articleData(article: Article, url: string) {
+  return {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: article.title,
@@ -176,8 +184,6 @@ function jsonLd(article: Article, url: string): string {
       logo: { "@type": "ImageObject", url: new URL("/brand/mark.png", siteUrl()).toString() },
     },
   };
-  // Escape "<" so a title can never close the script tag.
-  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 function ArticleSkeleton() {

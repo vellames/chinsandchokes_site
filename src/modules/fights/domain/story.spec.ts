@@ -1,11 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { aCard, aFight, aFighter, aRound } from "../testing/in-memory-fight-repository";
-import { aiLine, clock, dek, headline, lesson, list, names, officialTotals, resultLine, roundText, roundTitle } from "./story";
+import { aiLine, cardsNote, clock, dek, headline, howItEnded, lesson, list, names, officialTotals, resultLine, roundText, roundTitle } from "./story";
 
 describe("names", () => {
   it("uses short names, or full ones when they are the same", () => {
     expect(names({ a: aFighter("Song Yadong", "Song"), b: aFighter("Rob Font") })).toEqual({ a: "Song", b: "Font" });
     expect(names({ a: aFighter("Jean Silva"), b: aFighter("Bruno Silva") })).toEqual({ a: "Jean Silva", b: "Bruno Silva" });
+  });
+});
+
+describe("cardsNote", () => {
+  it("says what is missing", () => {
+    const note = cardsNote(aFight({ ai: null, scorecards: [], method: "ko_tko", winner: "a" }));
+    expect(note).toContain("Our AI judge didn't score this fight.");
+    expect(note).toContain("There is no public official card");
+    expect(cardsNote(aFight({ scorecards: [] }))).toContain("We couldn't confirm the official round scores");
+  });
+
+  it("names the rounds the judges split on and the points taken away", () => {
+    const note = cardsNote(aFight({ deductions: [{ corner: "a", round: 1, points: 1 }] }));
+    expect(note).toMatch(/where the judges disagreed: rounds? \d/);
+    expect(note).toMatch(/The referee took a point from \S+ in round 1/);
+  });
+});
+
+describe("howItEnded", () => {
+  it("leaves the winner out and starts like a sentence", () => {
+    expect(howItEnded(aFight())).toBe("Split decision");
+    expect(howItEnded(aFight({ method: "ko_tko", winner: "a", endRound: 2 }))).toBe("KO/TKO in round 2");
+    expect(howItEnded(aFight({ method: "submission", winner: "a", endRound: 1 }))).toBe("Submission in round 1");
+    expect(howItEnded(aFight({ method: "draw", winner: null }))).toBe("Draw");
   });
 });
 

@@ -36,7 +36,10 @@ export function ListingPage({
         )}
       </header>
       {articles.items.length > 0 ? (
-        <ArticleGrid articles={articles.items} />
+        <section>
+          <h2 className="sr-only">Stories</h2>
+          <ArticleGrid articles={articles.items} />
+        </section>
       ) : (
         <EmptyState title="Nothing here yet">New stories land here as soon as they are published.</EmptyState>
       )}

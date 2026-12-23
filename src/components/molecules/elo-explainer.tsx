@@ -13,6 +13,7 @@ export function EloExplainer({ asOf }: { asOf: string }) {
           Win clearly and you stay ahead of the fighter you beat, until you lose, you meet again, one of you changes division, or two years
           pass. Clearly means a unanimous decision, or a finish when you weren&apos;t behind.
         </li>
+        <li>A gap of 200 points means the higher fighter wins about 6 times in 10. MMA has a lot of upsets.</li>
         <li>Old fights keep teaching us. If the fighter you beat goes on a run, your win is worth more, so a number can move between fights.</li>
       </ul>
       <p className="text-muted">

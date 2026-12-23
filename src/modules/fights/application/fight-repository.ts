@@ -22,7 +22,11 @@ export interface FightRepository {
   /** The highest Elos ever reached, one per fighter, best first. */
   listPeaks(limit: number): Promise<EloPeak[]>;
   /** Address and last update of every fighter, for the sitemap. */
-  listFighterIndex(): Promise<{ slug: string; updatedAt: Date }[]>;
+  /** Each year's highest Elo right after a fighter's last fight of that year, newest year first. */
+  listYearLeaders(): Promise<EloPeak[]>;
+  /** Wins by the fighter with the lower Elo, widest gap first, when both had at least `nights` rated nights behind them. */
+  listUpsets(limit: number, nights: number): Promise<FightSummary[]>;
+  listFighterIndex(): Promise<{ slug: string; name: string; updatedAt: Date }[]>;
   /** Address and last update of every fight, for the sitemap. */
   listFightIndex(): Promise<{ eventSlug: string; slug: string; updatedAt: Date }[]>;
 }

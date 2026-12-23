@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aRanked } from "../testing/in-memory-fight-repository";
-import { difference, divisionSlug, isChampion, officialLine, signed, toRankings } from "./rating";
+import { difference, divisionSlug, isChampion, officialFact, officialLine, signed, toRankings, winChance } from "./rating";
 
 describe("toRankings", () => {
   const heavy = aRanked("Hugo Heavy", { division: "Heavyweight", divisionRank: 1, poundForPoundRank: 2 });
@@ -38,6 +38,13 @@ describe("the UFC's own ranking", () => {
     expect([isChampion([at("Lightweight", 1)]), isChampion([at("Lightweight", 1), at("Welterweight", 0)])]).toEqual([false, true]);
   });
 
+  it("tells the place, and every other division the UFC ranks the fighter in", () => {
+    expect(officialFact([at("Lightweight", 0)], "Lightweight")).toEqual({ value: "Champion", label: "in the UFC's own ranking" });
+    expect(officialFact([at("Featherweight", 2), at("Lightweight", 4)], "Lightweight")).toEqual({ value: "No. 4", label: "in the UFC's own ranking, No. 2 at Featherweight" });
+    expect(officialFact([at("Lightweight", 3)], "Featherweight")).toEqual({ value: "No. 3", label: "at Lightweight, in the UFC's own ranking" });
+    expect(officialFact([], "Lightweight").value).toBe("Not ranked");
+  });
+
   it("dates the lists", () => {
     expect(toRankings([aRanked("Ana Alves"), aRanked("Bia Braga", { official: [at("Lightweight", 3)] })], "2026-12-15").officialAsOf).toBe("2026-12-12");
   });
@@ -48,5 +55,13 @@ describe("text", () => {
     expect([12, -7, 0].map(signed)).toEqual(["+12", "−7", "0"]);
     expect(difference({ before: 1500, after: 1651 })).toBe(151);
     expect(divisionSlug("Women's Light Heavyweight")).toBe("womens-light-heavyweight");
+  });
+});
+
+describe("winChance", () => {
+  it("is even at the same number, ten to one 900 points up, and mirrored", () => {
+    expect(winChance(1500, 1500)).toBe(0.5);
+    expect(winChance(2400, 1500)).toBeCloseTo(10 / 11);
+    expect(winChance(1500, 1700) + winChance(1700, 1500)).toBeCloseTo(1);
   });
 });

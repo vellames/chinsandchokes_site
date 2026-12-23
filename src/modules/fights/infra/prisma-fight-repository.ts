@@ -108,6 +108,15 @@ type FightRow = Prisma.FightGetPayload<{ select: typeof fightSelect }>;
 const DECISIONS = ["decision_unanimous", "decision_split", "decision_majority"] as const;
 const newestFirst = [{ event: { date: "desc" } }, { position: "asc" }] satisfies Prisma.FightOrderByWithRelationInput[];
 
+const peakSelect = { fighterId: true, after: true, fighter: { select: fighterSelect }, fight: { select: { event: { select: { name: true, date: true } } } } } satisfies Prisma.RatingChangeSelect;
+
+const toPeak = ({ fighter, after, fight }: Prisma.RatingChangeGetPayload<{ select: typeof peakSelect }>) => ({
+  fighter: toFighter(fighter),
+  elo: after,
+  date: toDay(fight.event.date),
+  eventName: fight.event.name,
+});
+
 /** Adapter: FightRepository on Postgres through Prisma. */
 export class PrismaFightRepository implements FightRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -232,15 +241,41 @@ export class PrismaFightRepository implements FightRepository {
     const rows = await this.prisma.ratingChange.findMany({
       where: { OR: best.map(({ fighterId, _max }) => ({ fighterId, after: _max.after ?? 0 })) },
       orderBy: [{ after: "desc" }, { number: "asc" }],
-      select: { fighterId: true, after: true, fighter: { select: fighterSelect }, fight: { select: { event: { select: { name: true, date: true } } } } },
+      select: peakSelect,
     });
     return rows
       .filter((row, i) => rows.findIndex((r) => r.fighterId === row.fighterId) === i)
-      .map(({ fighter, after, fight }) => ({ fighter: toFighter(fighter), elo: after, date: toDay(fight.event.date), eventName: fight.event.name }));
+      .map(toPeak);
+  }
+
+  async listYearLeaders() {
+    const best = await this.prisma.$queryRaw<{ fighterId: string; fightId: string }[]>`
+      SELECT DISTINCT ON (y."year") y."fighterId", y."fightId" FROM (
+        SELECT DISTINCT ON (r."fighterId", EXTRACT(YEAR FROM e."date"))
+          r."fighterId", r."fightId", r."after", EXTRACT(YEAR FROM e."date") AS "year"
+        FROM "RatingChange" r JOIN "Fight" f ON f."id" = r."fightId" JOIN "FightEvent" e ON e."id" = f."eventId"
+        ORDER BY r."fighterId", EXTRACT(YEAR FROM e."date"), r."number" DESC
+      ) y
+      ORDER BY y."year" DESC, y."after" DESC, y."fighterId"`;
+    const rows = await this.prisma.ratingChange.findMany({ where: { OR: best }, select: peakSelect });
+    return rows.map(toPeak).sort((x, y) => y.date.localeCompare(x.date));
+  }
+
+  async listUpsets(limit: number, nights: number) {
+    const best = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT f."id" FROM "Fight" f
+      JOIN "RatingChange" a ON a."fightId" = f."id" AND a."fighterId" = f."fighterAId" AND a."number" > ${nights}
+      JOIN "RatingChange" b ON b."fightId" = f."id" AND b."fighterId" = f."fighterBId" AND b."number" > ${nights}
+      WHERE f."winner" IS NOT NULL AND (CASE f."winner" WHEN 'a' THEN b."before" - a."before" ELSE a."before" - b."before" END) > 0
+      ORDER BY (CASE f."winner" WHEN 'a' THEN b."before" - a."before" ELSE a."before" - b."before" END) DESC, f."id"
+      LIMIT ${limit}`;
+    const rows = await this.prisma.fight.findMany({ where: { id: { in: best.map((r) => r.id) } }, select: summarySelect });
+    const order = new Map(best.map(({ id }, i) => [id, i]));
+    return rows.sort((x, y) => (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0)).map(toSummary);
   }
 
   async listFighterIndex() {
-    return this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { slug: true, updatedAt: true } });
+    return this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { slug: true, name: true, updatedAt: true } });
   }
 
   async listFightIndex() {

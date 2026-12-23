@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aFight, aRound } from "../testing/in-memory-fight-repository";
-import { agreementOf, averages, divisionOf, eloPoints, eloSummary, feet, proRecord, recordLine, recordsByPromotion, timeline, waysTo } from "./career";
+import { aFight, aFighter, anElo, aRound } from "../testing/in-memory-fight-repository";
+import { agreementOf, averages, bestWins, divisionOf, eloNote, eloPoints, eloSummary, feet, proRecord, recordLine, recordsByPromotion, timeline, waysTo } from "./career";
 import type { AnalysedFight, CareerBout } from "./fighter";
 
 const on = (date: string, over: Parameters<typeof aFight>[0] = {}, corner: "a" | "b" = "a"): AnalysedFight => {
@@ -123,5 +123,28 @@ describe("Elo", () => {
     expect(eloSummary({ ...rating, active: false }, points)?.elo).toBe(1700);
     expect(eloSummary({ ...rating, elo: 1800 }, points)).toMatchObject({ peak: 1800, peakDate: null });
     expect(eloSummary(rating, [])).toBeNull();
+  });
+
+  it("says what the number means for active, new, retired and departed fighters", () => {
+    const summary = { elo: 1720, peak: 1750, peakDate: "2024-05-09", afterLast: 1700, lastDate: "2026-05-09" };
+    const note = (over: Partial<typeof rating> & { divisionRank?: number | null }, now = summary) => eloNote({ ...rating, ...over }, now, (day) => day);
+    expect(note({})).toBe("Our Elo, fights through 2026-12-12. It was 1700 right after the last fight.");
+    expect(note({ divisionRank: null } as never, { ...summary, afterLast: 1720 })).toBe("Our Elo, fights through 2026-12-12. Not ranked yet: that takes three UFC fights.");
+    expect(note({ active: false, retired: true })).toBe("Final Elo before retiring, after the fight on 2026-05-09");
+    expect(note({ active: false })).toBe("Our Elo after the last fight that counted, on 2026-05-09");
+  });
+});
+
+describe("bestWins", () => {
+  const beat = (name: string, elo: number, winner: "a" | "b" | null = "a") =>
+    on("2026-01-01", { winner, method: winner ? "ko_tko" : "draw", fighters: { a: aFighter("Ana Alves"), b: aFighter(name) }, elo: anElo([1500, 1600], [elo, elo - 50]) });
+
+  it("ranks the beaten by the Elo they had that night, each one once", () => {
+    const wins = bestWins([beat("Bia Braga", 1700), beat("Cia Costa", 1900), beat("Bia Braga", 2000), beat("Dani Dias", 1600), beat("Eva Elias", 1500)]);
+    expect(wins.map((w) => [w.opponent.name, w.opponentElo])).toEqual([["Bia Braga", 2000], ["Cia Costa", 1900], ["Dani Dias", 1600]]);
+  });
+
+  it("leaves out losses, draws and fights that didn't count", () => {
+    expect(bestWins([beat("Bia Braga", 1700, "b"), beat("Cia Costa", 1900, null), on("2026-01-01", { winner: "a", elo: null })])).toEqual([]);
   });
 });

@@ -1,21 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { aFight, aFighter, anElo } from "../testing/in-memory-fight-repository";
-import { eloReason, winChance } from "./elo-reason";
+import { eloReason } from "./elo-reason";
 
 const lopes = { a: aFighter("Charles Oliveira"), b: aFighter("Diego Lopes") };
 const text = (fight: Parameters<typeof eloReason>[0], corner: "a" | "b") => eloReason(fight, corner)?.sentences.join(" ");
 
-describe("winChance", () => {
-  it("is even at the same number and ten to one 400 points up", () => {
-    expect(winChance(1500, 1500)).toBe(0.5);
-    expect(winChance(1900, 1500)).toBeCloseTo(10 / 11);
-  });
-});
-
 describe("eloReason", () => {
   it("explains an upset by finish from both sides", () => {
     const fight = aFight({ fighters: lopes, method: "ko_tko", winner: "b", elo: anElo([2350, 2258], [2212, 2332], { weight: 98, winnerAhead: true, passed: true }) });
-    expect(eloReason(fight, "b")?.chance).toBeCloseTo(0.31, 2);
+    expect(eloReason(fight, "b")?.chance).toBeCloseTo(0.41, 2);
     expect(text(fight, "b")).toBe(
       "Lopes was the underdog by our Elo, so the win was worth more. Lopes was ahead on the stats and got the finish, the kind of win that counts the most. The win was clear, so Lopes also moved ahead of Oliveira.",
     );
@@ -36,6 +29,9 @@ describe("eloReason", () => {
   it("covers draws, newcomers and numbers that moved the other way", () => {
     const draw = aFight({ method: "draw", winner: null, elo: anElo([1700, 1698], [1500, 1502], { weight: 5 }) });
     expect(text(draw, "a")).toBe("Our Elo expected Alves to win, so a draw costs a little. A draw barely counts.");
+    const against = aFight({ method: "draw", winner: null, elo: anElo([1700, 1727], [1500, 1496], { weight: 5 }) });
+    expect(text(against, "a")).toContain("they outweighed the fight itself");
+    expect(text(against, "b")).toContain("they outweighed the fight itself");
     const first = aFight({ winner: "a", elo: anElo([1500, 1600], [1500, 1400], { weight: 50 }, 1) });
     expect(text(first, "a")).toContain("early fights move the number more");
     const odd = aFight({ winner: "a", elo: anElo([1500, 1490], [1500, 1400], { weight: 9 }) });

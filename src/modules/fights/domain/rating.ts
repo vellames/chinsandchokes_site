@@ -130,6 +130,16 @@ export function toRankings(fighters: readonly RankedFighter[], asOf: string): Ra
   };
 }
 
+/**
+ * Chance of beating the other fighter, 0 to 1. Chess uses 400 points for ten wins per loss, but in our Elo such favorites win far less.
+ * 900 is what fits the fights of 2012 to 2020, and it held on the ones since: see referee_model/src/site_ranking/chance_scale.py.
+ */
+export const winChance = (mine: number, theirs: number) => 1 / (1 + 10 ** ((theirs - mine) / 900));
+
+/** Every ranked fighter once, for the suggestions of the search boxes. */
+export const rankedNames = (rankings: Pick<Rankings, "divisions"> | null): string[] =>
+  [...new Set(rankings?.divisions.flatMap((table) => table.fighters.map((f) => f.fighter.name)))].sort((x, y) => x.localeCompare(y));
+
 /** "+45", "−112", "0". */
 export function signed(change: number): string {
   return change > 0 ? `+${change}` : change < 0 ? `−${-change}` : "0";
@@ -139,9 +149,23 @@ export const difference = ({ before, after }: RatingChange) => after - before;
 
 export const isChampion = (official: readonly OfficialRank[]) => official.some((o) => o.rank === 0);
 
+/** The UFC's ranking as a fact about a fighter: "Champion" or "No. 2", and where. Also names any other division the UFC ranks them in. */
+export function officialFact(official: readonly OfficialRank[], division: string | null): { value: string; label: string } {
+  const main = mainPlace(official, division);
+  if (!main) return { value: "Not ranked", label: "in the UFC's own top 15" };
+  const place = ({ rank }: OfficialRank) => (rank === 0 ? "champion" : `No. ${rank}`);
+  const others = official.filter((o) => o !== main).map((o) => `${place(o)} at ${o.division}`);
+  const value = main.rank === 0 ? "Champion" : place(main);
+  return { value, label: [`${main.division === division ? "" : `at ${main.division}, `}in the UFC's own ranking`, ...others].join(", ") };
+}
+
+/** The place in our division for the fighter, or the best one elsewhere. */
+const mainPlace = (official: readonly OfficialRank[], division: string | null) =>
+  official.find((o) => o.division === division) ?? [...official].sort((x, y) => x.rank - y.rank)[0];
+
 /** "UFC champion", "UFC No. 2", "UFC No. 1 at Light Heavyweight", or null outside the UFC's top 15. `division` is ours. */
 export function officialLine(official: readonly OfficialRank[], division: string | null): string | null {
-  const place = official.find((o) => o.division === division) ?? [...official].sort((x, y) => x.rank - y.rank)[0];
+  const place = mainPlace(official, division);
   if (!place) return null;
   return `UFC ${place.rank === 0 ? "champion" : `No. ${place.rank}`}${place.division === division ? "" : ` at ${place.division}`}`;
 }

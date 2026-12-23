@@ -75,8 +75,20 @@ export class InMemoryFightRepository implements FightRepository {
       }),
     );
   }
+  async listYearLeaders(): Promise<EloPeak[]> {
+    const year = (s: EloPeak) => s.date.slice(0, 4);
+    const last = this.sides().filter((s, _, all) => !all.some((t) => t.fighter.slug === s.fighter.slug && year(t) === year(s) && t.date > s.date));
+    return last.filter((s) => !last.some((t) => year(t) === year(s) && t.elo > s.elo)).sort((x, y) => y.date.localeCompare(x.date));
+  }
+  async listUpsets(limit: number, nights: number) {
+    const gap = ({ winner, elo }: Fight) => {
+      const [mine, theirs] = winner && elo ? [elo.sides[winner], elo.sides[winner === "a" ? "b" : "a"]] : [null, null];
+      return mine && theirs && mine.number > nights && theirs.number > nights ? theirs.before - mine.before : 0;
+    };
+    return this.fights.filter((f) => gap(f) > 0).sort((x, y) => gap(y) - gap(x)).slice(0, limit);
+  }
   async listFighterIndex() {
-    return this.fighters.map(({ slug }) => ({ slug, updatedAt: new Date("2026-05-10T00:00:00Z") }));
+    return this.fighters.map(({ slug, name }) => ({ slug, name, updatedAt: new Date("2026-05-10T00:00:00Z") }));
   }
   async listFightIndex() {
     return this.fights.map(({ slug, event, updatedAt }) => ({ eventSlug: event.slug, slug, updatedAt }));

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Kicker } from "@/components/atoms/kicker";
+import { FighterSearch } from "@/components/molecules/fighter-search";
 
 export default function NotFound() {
   return (
@@ -9,7 +10,8 @@ export default function NotFound() {
         Tapped <span className="text-lime">out</span>
       </h1>
       <p className="mt-4 text-muted">This page doesn&apos;t exist, or the story was taken down.</p>
-      <Link href="/" className="kicker mt-10 inline-block bg-lime px-6 py-4 text-charcoal hover:bg-bone">
+      <FighterSearch id="lost-search" className="mx-auto mt-10 max-w-md" />
+      <Link href="/" className="mt-6 inline-flex min-h-11 items-center font-semibold text-lime underline-offset-4 hover:underline">
         Back to the front page
       </Link>
     </div>

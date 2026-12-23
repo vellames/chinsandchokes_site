@@ -11,6 +11,9 @@ export const MAX_NAME_LENGTH = 60;
 const LEADERS = 5;
 const PEAKS = 5;
 const HOME_FIGHTS = 4;
+const RECORDS = 20;
+/** A number from one or two nights says little, so beating it is no upset. */
+const ENOUGH_NIGHTS = 3;
 /** The home page picks its scorecard among the newest fights our AI judge saw differently. */
 const RECENT_DISAGREEMENTS = 10;
 /** A card can be on the site before its ratings are, so look a few events back. */
@@ -129,9 +132,23 @@ export function createFightService({ repository }: { repository: FightRepository
       return page > pages ? null : { items, page, pageCount: pages, total };
     },
 
+    /** The one fighter a typed name (or slug) means, or null when it could be several or nobody. */
+    async findByName(name: string): Promise<{ fighter: FighterSummary | null; choices: readonly FighterSummary[] }> {
+      const { items } = await repository.searchFighters({ name, letter: null, limit: FIGHTER_PAGE_SIZE, offset: 0 });
+      // Two fighters can share a name, never a slug.
+      const same = [items.filter((f) => f.slug === name), items.filter((f) => f.name.toLowerCase() === name.toLowerCase()), items].find((l) => l.length > 0) ?? [];
+      return { fighter: same.length === 1 ? (same[0] ?? null) : null, choices: items };
+    },
+
     async getRankings(): Promise<Rankings | null> {
       const ranked = await repository.listRanked();
       return ranked && toRankings(ranked.fighters, ranked.asOf);
+    },
+
+    /** The best numbers ever reached and the wins our Elo expected least. */
+    async getRecords(): Promise<{ peaks: readonly EloPeak[]; upsets: readonly FightSummary[]; years: readonly EloPeak[] }> {
+      const [peaks, upsets, years] = await Promise.all([repository.listPeaks(RECORDS), repository.listUpsets(RECORDS, ENOUGH_NIGHTS), repository.listYearLeaders()]);
+      return { peaks, upsets, years };
     },
 
     getFighterIndex() {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Pagination } from "@/components/molecules/pagination";
-import { career, MAX_NAME_LENGTH, parseLetter, parseName, searchFighters } from "@/modules/fights";
+import { career, findFighterByName, MAX_NAME_LENGTH, parseLetter, parseName, searchFighters } from "@/modules/fights";
 import { parsePageNumber } from "@/modules/news";
 import { paths } from "@/lib/site";
 
@@ -31,10 +31,10 @@ async function Results({ searchParams }: { searchParams: PageProps<"/fighters">[
   const letter = name ? null : parseLetter(params.letter);
   const page = parsePageNumber(params.page);
   if (page === null) notFound();
+  const { fighter: only } = name && page === 1 ? await findFighterByName(name) : { fighter: null };
+  if (only) redirect(paths.fighter(only.slug));
   const results = await searchFighters(name, letter, page);
   if (!results) notFound();
-  const [only] = results.items;
-  if (name && only && results.total === 1) redirect(paths.fighter(only.slug));
   return (
     <>
       <Form action={paths.fighters()} scroll={false} role="search" className="flex max-w-xl items-end gap-2">

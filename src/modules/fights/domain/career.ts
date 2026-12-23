@@ -1,7 +1,7 @@
-import type { FightMethod, PromotionRef } from "./fight";
+import type { FighterRef, FightMethod, FightSummary, PromotionRef } from "./fight";
 import type { AnalysedFight, BoutMethod, BoutResult, CareerBout, FighterProfile, FighterSummary, FightRecord } from "./fighter";
 import type { FighterRating } from "./rating";
-import { isDecision, leader } from "./scoring";
+import { isDecision, leader, other } from "./scoring";
 
 /** What a fighter's page says about the career, worked out from the fights. */
 
@@ -172,6 +172,25 @@ export function eloPoints(fights: readonly AnalysedFight[]): EloPoint[] {
     .reverse();
 }
 
+export interface BigWin {
+  readonly fight: FightSummary;
+  readonly opponent: FighterRef;
+  /** What the beaten fighter was worth on the way into the fight. */
+  readonly opponentElo: number;
+}
+
+/** The strongest fighters beaten, by the Elo they had that night. A rival beaten twice counts once. */
+export function bestWins(fights: readonly AnalysedFight[], limit = 3): BigWin[] {
+  const wins = fights
+    .flatMap((entry) => {
+      const corner = other(entry.corner);
+      const side = entry.fight.elo?.sides[corner];
+      return side && resultOf(entry) === "win" ? [{ fight: entry.fight, opponent: entry.fight.fighters[corner], opponentElo: side.before }] : [];
+    })
+    .sort((x, y) => y.opponentElo - x.opponentElo);
+  return wins.filter((win, i) => wins.findIndex((w) => w.opponent.slug === win.opponent.slug) === i).slice(0, limit);
+}
+
 export interface EloSummary {
   /** Today's number for active fighters; the one they left with for everyone else. */
   readonly elo: number;
@@ -191,4 +210,16 @@ export function eloSummary(rating: FighterRating, points: readonly EloPoint[]): 
   const best = points.reduce((x, y) => (y.elo > x.elo ? y : x));
   const now = { elo, afterLast: last.elo, lastDate: last.date };
   return elo > best.elo ? { ...now, peak: elo, peakDate: null } : { ...now, peak: best.elo, peakDate: best.date };
+}
+
+/** What the big number on a fighter's page means. `formatDay` turns a day into words. */
+export function eloNote(rating: FighterRating, { elo, lastDate, afterLast }: EloSummary, formatDay: (day: string) => string): string {
+  if (!rating.active) return rating.retired ? `Final Elo before retiring, after the fight on ${formatDay(lastDate)}` : `Our Elo after the last fight that counted, on ${formatDay(lastDate)}`;
+  return [
+    `Our Elo, fights through ${formatDay(rating.asOf)}.`,
+    afterLast !== elo && `It was ${afterLast} right after the last fight.`,
+    rating.divisionRank === null && "Not ranked yet: that takes three UFC fights.",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }

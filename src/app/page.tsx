@@ -41,7 +41,7 @@ export default async function HomePage() {
   const news = leaders ? stories.slice(0, STORIES) : stories.slice(1, STORIES + 1);
   return (
     <>
-      {leaders ? <Hero leaders={leaders} /> : lead && <LeadStory article={lead} />}
+      {leaders ? <Hero leaders={leaders} names={rating.rankedNames(fights.rankings)} /> : lead && <LeadStory article={lead} />}
       {moves && <Moves moves={moves} rankings={rankings} />}
       {disagreement && <Judge disagreement={disagreement} />}
       {rankings && <Divisions rankings={rankings} peaks={peaks} />}
@@ -72,7 +72,7 @@ function More({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-function Hero({ leaders: { fighters, history, listed } }: { leaders: NonNullable<FightsHome["leaders"]> }) {
+function Hero({ leaders: { fighters, history, listed }, names }: { leaders: NonNullable<FightsHome["leaders"]>; names: readonly string[] }) {
   const gap = headlines.lead(fighters);
   const first = fighters[0]?.fighter.name;
   const points = new Map(history.map((h) => [h.slug, h.points]));
@@ -99,7 +99,8 @@ function Hero({ leaders: { fighters, history, listed } }: { leaders: NonNullable
             How it works
           </Link>
         </p>
-        <FighterSearch id="home-search" className="mt-7 max-w-md" />
+        <FighterSearch id="home-search" className="mt-7 max-w-md" suggestions={names} />
+        <More href={paths.compare()}>Compare two fighters</More>
       </div>
       <div className="min-w-0">
         <EloLeaders
@@ -218,6 +219,7 @@ function Divisions({ rankings, peaks }: { rankings: Rankings; peaks: FightsHome[
               </li>
             ))}
           </ol>
+          <More href={paths.records()}>All records and the biggest upsets</More>
         </div>
       )}
     </section>

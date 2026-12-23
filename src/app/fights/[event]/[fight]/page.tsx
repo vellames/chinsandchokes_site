@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { EloChange } from "@/components/atoms/elo-change";
 import { FighterPhoto } from "@/components/atoms/fighter-photo";
-import { EloReasonText } from "@/components/molecules/elo-reason";
 import { PhotoCredits } from "@/components/molecules/photo-credits";
 import { SectionHeading } from "@/components/molecules/section-heading";
 import { ArticleGrid } from "@/components/organisms/article-grid";
+import { FightElo } from "@/components/organisms/fight-elo";
 import { FightList } from "@/components/organisms/fight-list";
+import { FightResults } from "@/components/organisms/fight-results";
+import { FightTotals, GroundTime } from "@/components/organisms/fight-totals";
 import { RoundExplorer } from "@/components/organisms/round-explorer";
 import { RoundPanel } from "@/components/organisms/round-panel";
 import { Scorecards } from "@/components/organisms/scorecards";
 import { ShareBar } from "@/components/organisms/share-bar";
-import { eloReason, type Fight, getFight, getFightsHub, rating, scoring, story } from "@/modules/fights";
+import { getFight, getFightsHub, scoring, story } from "@/modules/fights";
 import { getArticlesMentioning } from "@/modules/news";
 import { formatDay } from "@/lib/dates";
 import { paths, siteUrl } from "@/lib/site";
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: paths.fight(event, slug) },
-    openGraph: { type: "article", title, description, images: [{ url: "/brand/og-default.jpg", width: 1200, height: 630 }] },
+    openGraph: { type: "article", title, description },
   };
 }
 
@@ -74,7 +75,7 @@ async function FightView({ params }: Pick<Props, "params">) {
                 <h1 className="headline text-5xl sm:text-7xl xl:text-[5.5rem]">{story.headline(fight)}</h1>
                 <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{story.dek(fight)}</p>
               </div>
-              <Results fight={fight} officialTotals={officialTotals} />
+              <FightResults fight={fight} officialTotals={officialTotals} />
             </div>
             <div className="grid grid-cols-2 gap-2 self-start">
               {fighters.map((fighter) => (
@@ -97,7 +98,7 @@ async function FightView({ params }: Pick<Props, "params">) {
           <h2 className="headline text-4xl sm:text-5xl">
             {scoring.wentToCards(fight.method) ? "The scorecards" : "The scorecards when it ended"}
           </h2>
-          <p className="mt-2.5 mb-5 max-w-2xl text-muted">{cardsNote(fight, disputed)}</p>
+          <p className="mt-2.5 mb-5 max-w-2xl text-muted">{story.cardsNote(fight)}</p>
           <Scorecards fight={fight} />
         </section>
       )}
@@ -118,7 +119,7 @@ async function FightView({ params }: Pick<Props, "params">) {
         {fight.rounds.length > 0 && (
         <div>
           <h2 className="headline text-4xl sm:text-5xl">The whole fight</h2>
-          <Totals fight={fight} />
+          <FightTotals fight={fight} />
         </div>
         )}
         <div>
@@ -135,7 +136,7 @@ async function FightView({ params }: Pick<Props, "params">) {
         </div>
       </section>
 
-      <EloSection fight={fight} />
+      <FightElo fight={fight} />
 
       {articles.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
@@ -181,168 +182,6 @@ async function FightView({ params }: Pick<Props, "params">) {
         </div>
       </footer>
     </article>
-  );
-}
-
-function cardsNote(fight: Fight, disputed: readonly number[]): string {
-  const notes: string[] = [];
-  if (!fight.ai) notes.push("Our AI judge didn't score this fight. It needs complete stats and five-minute rounds under today's rules.");
-  if (fight.scorecards.length === 0) {
-    notes.push(
-      scoring.wentToCards(fight.method)
-        ? "We couldn't confirm the official round scores, so only our card is here."
-        : "There is no public official card for this fight, so only ours is here.",
-    );
-  } else if (disputed.length > 0) {
-    notes.push(`The lime frame marks where the judges disagreed: ${disputed.length === 1 ? "round" : "rounds"} ${story.list(disputed.map(String))}.`);
-  } else {
-    notes.push("The judges agreed on who won every round.");
-  }
-  const names = story.names(fight.fighters);
-  for (const d of fight.deductions) {
-    notes.push(`The referee took ${d.points === 1 ? "a point" : `${d.points} points`} from ${names[d.corner]} in round ${d.round}${fight.rounds[d.round - 1]?.ai ? ", and every card here includes it" : ""}.`);
-  }
-  return notes.join(" ");
-}
-
-function Results({ fight, officialTotals }: { fight: Fight; officialTotals: string | null }) {
-  const ai = story.aiLine(fight);
-  const names = story.names(fight.fighters);
-  const winner = fight.winner ? `${names[fight.winner]} wins` : story.resultLine(fight);
-  const how = story.resultLine(fight).split(", ")[1];
-  const closest = Math.min(...fight.rounds.flatMap((r) => (r.ai ? [r.ai.confidence] : [])));
-  return (
-    <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
-      <div className="border-t border-line pt-4">
-        <p className="text-[0.95rem] text-muted">Official result</p>
-        <p className="headline mt-1.5 text-4xl sm:text-5xl">{winner}</p>
-        {how && (
-          <p className="mt-2">
-            {how.charAt(0).toUpperCase() + how.slice(1)}
-            {officialTotals && `: ${officialTotals}`}
-          </p>
-        )}
-      </div>
-      {ai && (
-        <div className="border-t border-lime pt-4">
-          <p className="text-[0.95rem] text-lime">Our AI judge{scoring.wentToCards(fight.method) ? "" : " when it ended"}</p>
-          <p className="headline mt-1.5 text-4xl sm:text-5xl">{ai}</p>
-          <p className="mt-2">Closest round: {closest < 0.6 && "only "}{Math.round(closest * 100)}% sure</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** What the fight did to both numbers, and why. Lists link here with #elo. */
-function EloSection({ fight }: { fight: Fight }) {
-  const names = story.names(fight.fighters);
-  const first = fight.winner ?? "a";
-  const sides = ([first, scoring.other(first)] as const).flatMap((corner) => {
-    const side = fight.elo?.sides[corner];
-    return side ? [{ corner, side, reason: eloReason(fight, corner) }] : [];
-  });
-  if (sides.length === 0) return null;
-  return (
-    <section id="elo" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-16 sm:px-6">
-      <h2 className="headline text-4xl sm:text-5xl">What it did to our Elo</h2>
-      <p className="mt-2.5 mb-7 max-w-2xl text-muted">
-        A surprising result moves the number more, and so does a clear win.{" "}
-        <Link href={`${paths.rankings()}#how`} className="text-lime underline underline-offset-2">
-          How it works
-        </Link>
-      </p>
-      <div className="grid gap-x-14 gap-y-10 md:grid-cols-2">
-        {sides.map(({ corner, side, reason }) => (
-          <div key={corner} className={`border-t-4 pt-4 ${fight.winner === corner ? "border-lime" : "border-muted/50"}`}>
-            <h3 className="headline text-3xl">
-              <Link href={paths.fighter(fight.fighters[corner].slug)} className="hover:text-lime">
-                {fight.fighters[corner].name}
-              </Link>
-            </h3>
-            <p className="mt-2 mb-5 flex items-baseline gap-3">
-              <EloChange change={rating.difference(side)} className="text-4xl" />
-              <span className="text-muted tabular-nums">
-                {side.before} to {side.after}
-              </span>
-            </p>
-            {reason ? (
-              <EloReasonText reason={reason} name={names[corner]} />
-            ) : (
-              <p className="leading-relaxed text-muted">There was more than one fight that night, so this is the change for the whole night.</p>
-            )}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function Totals({ fight }: { fight: Fight }) {
-  const names = story.names(fight.fighters);
-  const [a, b] = [story.totals(fight, "a"), story.totals(fight, "b")];
-  const rows: [string, string | number, string | number][] = [
-    ["Significant strikes", a.significantLanded, b.significantLanded],
-    ["Head strikes", a.headLanded, b.headLanded],
-    ["Body strikes", a.bodyLanded, b.bodyLanded],
-    ["Leg strikes", a.legLanded, b.legLanded],
-    ["Knockdowns", a.knockdowns, b.knockdowns],
-    ["Takedowns", `${a.takedownsLanded} of ${a.takedownsAttempted}`, `${b.takedownsLanded} of ${b.takedownsAttempted}`],
-    ["Submission attempts", a.submissionAttempts, b.submissionAttempts],
-    ...(a.controlSeconds !== null && b.controlSeconds !== null
-      ? [["Control time", story.clock(a.controlSeconds), story.clock(b.controlSeconds)] as [string, string, string]]
-      : []),
-  ];
-  return (
-    <table className="mt-4 w-full">
-      <thead>
-        <tr>
-          <th className="w-[44%]">
-            <span className="sr-only">Stat</span>
-          </th>
-          <th scope="col" className="py-2 text-right">
-            {names.a}
-          </th>
-          <th scope="col" className="py-2 text-right">
-            {names.b}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([label, x, y]) => (
-          <tr key={label} className="border-t border-line">
-            <th scope="row" className="py-2.5 text-left font-normal text-muted">
-              {label}
-            </th>
-            <td className="py-2.5 text-right font-semibold">{x}</td>
-            <td className="py-2.5 text-right font-semibold">{y}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-function GroundTime({ fight }: { fight: Fight }) {
-  const rounds = fight.rounds.flatMap((r) => (r.groundSeconds === null || r.seconds === null ? [] : [{ ...r, ground: r.groundSeconds, seconds: r.seconds }]));
-  if (rounds.length === 0) return null;
-  return (
-    <>
-      <h2 className="headline text-4xl sm:text-5xl">Time on the ground</h2>
-      <ul className="mt-6">
-        {rounds.map((r) => (
-          <li key={r.number} className="grid min-h-9 grid-cols-[2rem_1fr_7rem] items-center gap-3">
-            <b>R{r.number}</b>
-            <span aria-hidden className="flex h-4.5 bg-graphite">
-              <span className="bg-bone" style={{ width: `${(100 * r.ground) / Math.max(r.seconds, 1)}%` }} />
-            </span>
-            <span className="text-sm text-muted">
-              {story.clock(r.ground)} of {story.clock(r.seconds)}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </>
   );
 }
 
