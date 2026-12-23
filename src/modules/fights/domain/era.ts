@@ -146,11 +146,11 @@ export function toEras(
 /** The longest reign of them all, and where. */
 export function longestReign(
   divisions: readonly DivisionEras[],
-): { division: Pick<DivisionEras, 'slug' | 'name'>; reign: Reign } | null {
+): { division: Pick<DivisionEras, 'slug' | 'name' | 'reigns'>; reign: Reign } | null {
   return divisions.reduce<ReturnType<typeof longestReign>>(
-    (best, { slug, name, longest }) =>
+    (best, { slug, name, reigns, longest }) =>
       longest && (!best || longest.years > best.reign.years)
-        ? { division: { slug, name }, reign: longest }
+        ? { division: { slug, name, reigns }, reign: longest }
         : best,
     null,
   );

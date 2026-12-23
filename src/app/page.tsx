@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { EloChange } from '@/components/atoms/elo-change/elo-change';
 import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ArticleCard } from '@/components/molecules/article-card/article-card';
 import { FighterSearch } from '@/components/molecules/fighter-search/fighter-search';
 import { DivisionPicker } from '@/components/organisms/division-picker/division-picker';
 import { EmptyState } from '@/components/organisms/empty-state/empty-state';
+import { PeakQuestion } from '@/components/organisms/peak-question/peak-question';
 import { LeadStory } from '@/components/organisms/lead-story/lead-story';
 import { RankingList } from '@/components/organisms/ranking-list/ranking-list';
 import { Scorecards } from '@/components/organisms/scorecards/scorecards';
-import { EloChange } from '@/components/atoms/elo-change/elo-change';
 import {
   eras,
   type FightsHome,
@@ -55,7 +56,7 @@ export default async function HomePage() {
       ) : (
         lead && <LeadStory article={lead} />
       )}
-      {moves && <Moves moves={moves} />}
+      {moves && <Moves moves={moves} rankings={rankings} />}
       <Teasers era={era} question={question} />
       {disagreement && <Judge disagreement={disagreement} />}
       {rankings && <Divisions rankings={rankings} peaks={peaks} />}
@@ -99,7 +100,7 @@ function Hero({
       className={`${WRAP} grid items-center gap-x-12 gap-y-9 pt-8 sm:pt-12 lg:grid-cols-[1fr_1.05fr]`}
     >
       <div>
-        <h1 className="headline text-4xl text-balance sm:text-6xl">
+        <h1 className="headline text-4xl text-balance sm:text-6xl xl:text-7xl">
           Who&apos;s the best fighter in the UFC?
         </h1>
         <p className="mt-4 max-w-[46ch] text-lg text-muted">
@@ -153,33 +154,45 @@ function Hero({
   );
 }
 
+/** How many of our ranked places are worth a mention next to a name. */
+const RANKED = 15;
+
 function Moves({
   moves: { event, card, climbs, drops },
+  rankings,
 }: {
   moves: NonNullable<FightsHome['moves']>;
+  rankings: Rankings | null;
 }) {
   const headline = headlines.eventHeadline(card);
+  const widest = Math.max(...[...climbs, ...drops].map((m) => Math.abs(m.change)));
+  const ranked = (rankings?.divisions ?? []).flatMap((division) => division.fighters);
+  const place = (slug: string) => {
+    const found = ranked.find((r) => r.fighter.slug === slug && r.divisionRank <= RANKED);
+    return found ? `, No. ${found.divisionRank} at ${found.division.toLowerCase()}` : '';
+  };
   const lists = [
-    { label: 'Biggest climbs', movers: climbs },
-    { label: 'Biggest drops', movers: drops },
+    { label: 'Biggest climbs', movers: climbs, bar: 'bg-lime' },
+    { label: 'Biggest drops', movers: drops, bar: 'bg-edge' },
   ].filter((list) => list.movers.length > 0);
   return (
     <section className={`${WRAP} pt-14`}>
       <h2 className="title">Who moved at {event.name}</h2>
       <p className="mt-1 mb-5 max-w-[66ch] text-muted">
-        {headline && `${headline}. `}Points won or lost on {formatDay(event.date)}, and the new
-        number.
+        {headline && `${headline}. `}Points won or lost on {formatDay(event.date)}.
       </p>
-      <div className="grid gap-x-6 gap-y-8 md:grid-cols-2">
-        {lists.map(({ label, movers }) => (
-          <div key={label}>
-            <h3 className="subtitle mb-3">{label}</h3>
-            <ol aria-label={label} className="card">
+      <div className="grid gap-4 md:grid-cols-2">
+        {lists.map(({ label, movers, bar }) => (
+          <div key={label} className="card">
+            <h3 className="px-4 py-3 font-semibold">{label}</h3>
+            <ol aria-label={label}>
               {movers.map(({ fighter, fight, change, after }) => {
                 const corner = fight.fighters.a.slug === fighter.slug ? 'a' : 'b';
                 const opponent = fight.fighters[scoring.other(corner)];
+                const result =
+                  fight.winner === null ? 'Fought' : fight.winner === corner ? 'Beat' : 'Lost to';
                 return (
-                  <li key={fighter.slug} className="-mb-px border-b border-line">
+                  <li key={fighter.slug} className="border-t border-line">
                     <Link
                       href={`${paths.fight(fight.event.slug, fight.slug)}#elo`}
                       className="group flex min-h-16 items-center gap-3 px-4 py-2.5 -outline-offset-2 hover:bg-fill"
@@ -190,18 +203,19 @@ function Moves({
                           {fighter.name}
                         </span>
                         <span className="block text-sm text-muted">
-                          {fight.winner === null
-                            ? 'Fought'
-                            : fight.winner === corner
-                              ? 'Beat'
-                              : 'Lost to'}{' '}
-                          {opponent.name}
+                          {result} {opponent.name}.{' '}
+                          {change > 0
+                            ? story.howItEnded(fight)
+                            : `Now ${after}${place(fighter.slug)}`}
                         </span>
                       </span>
-                      <EloChange change={change} />
-                      <span className="w-12 text-right text-lg font-bold tabular-nums">
-                        {after}
+                      <span aria-hidden="true" className="hidden w-28 justify-end sm:flex">
+                        <span
+                          className={`h-2 rounded-full ${bar}`}
+                          style={{ width: `${Math.round((100 * Math.abs(change)) / widest)}%` }}
+                        />
                       </span>
+                      <EloChange change={change} className="w-12 text-right" />
                     </Link>
                   </li>
                 );
@@ -215,71 +229,86 @@ function Moves({
   );
 }
 
-/** Two ways into the history: who ruled a division, and a question the compare page answers. */
+/** Two ways into the history: who ruled a division, and a guess about two of the best numbers ever. */
 function Teasers({ era, question }: Pick<FightsHome, 'era' | 'question'>) {
   if (!era && !question) return null;
-  const card = 'card group flex h-full flex-col gap-2 p-5 hover:border-edge';
+  const pair =
+    question && [...question].sort((x, y) => x.fighter.name.localeCompare(y.fighter.name));
   return (
-    <section className={`${WRAP} grid gap-4 pt-14 md:grid-cols-2`}>
+    <section className={`${WRAP} grid gap-4 pt-14 lg:grid-cols-2`}>
       {era && (
-        <Link href={paths.era(era.division.slug)} className={card}>
+        <Link
+          href={paths.era(era.division.slug)}
+          className="card group flex flex-col gap-3 p-5 hover:border-edge sm:p-6"
+        >
           <span className="kicker text-muted">Eras</span>
-          <span className="title group-hover:underline">Who ruled each division?</span>
-          <span className="flex items-center gap-3">
-            <FighterThumb fighter={era.reign.fighter} />
-            <span>
-              {era.reign.fighter.name} was our No. 1 at {era.division.name.toLowerCase()} for{' '}
-              {eras.reignText(era.reign)}.
-            </span>
+          <span className="text-3xl leading-tight font-bold tracking-tight group-hover:underline">
+            Who ruled each division?
           </span>
+          <span className="text-muted">
+            The No. 1 in our Elo at the end of each year, next to who won the last title fight.{' '}
+            {era.reign.fighter.name} was our No. 1 at {era.division.name.toLowerCase()} for{' '}
+            {eras.reignText(era.reign)}.
+          </span>
+          <span aria-hidden="true" className="flex h-7 gap-0.5">
+            {era.division.reigns.map((reign) => (
+              <span
+                key={reign.from}
+                title={`${reign.fighter.name}, ${eras.reignText(reign)}`}
+                style={{ flexGrow: reign.years }}
+                className={`basis-0 rounded-sm ${reign === era.reign ? 'bg-lime' : reign.years >= eras.ERA_YEARS ? 'bg-edge' : 'bg-fill'}`}
+              />
+            ))}
+          </span>
+          <span className="link mt-auto self-start">See the eras</span>
         </Link>
       )}
-      {question && (
-        <Link
-          href={paths.matchup(
-            matchups.pairSlug(question[0].fighter.slug, question[1].fighter.slug),
-          )}
-          className={card}
-        >
-          <span className="kicker text-muted">Take a guess</span>
-          <span className="title group-hover:underline">Who reached the higher Elo?</span>
-          <span className="flex items-center gap-3">
-            <FightThumbs fighters={[question[0].fighter, question[1].fighter].sort(byName)} />
-            <span>
-              {[question[0].fighter.name, question[1].fighter.name].sort().join(' or ')}? See the
-              answer side by side.
-            </span>
-          </span>
-        </Link>
+      {pair?.[0] && pair[1] && (
+        <div className="card p-5 sm:p-6">
+          <p className="kicker text-muted">Take a guess</p>
+          <h2 className="title mb-4">Who reached the higher Elo?</h2>
+          <PeakQuestion
+            href={paths.matchup(matchups.pairSlug(pair[0].fighter.slug, pair[1].fighter.slug))}
+            options={[toOption(pair[0]), toOption(pair[1])]}
+          />
+        </div>
       )}
     </section>
   );
 }
 
-const byName = (x: { name: string }, y: { name: string }) => x.name.localeCompare(y.name);
+const toOption = ({ fighter, elo, date, eventName }: FightsHome['peaks'][number]) => ({
+  name: fighter.name,
+  peak: elo,
+  when: `after ${eventName}, ${formatDay(date)}`,
+  thumb: <FighterThumb fighter={fighter} />,
+});
 
 function Upset({ fight }: { fight: NonNullable<FightsHome['upset']> }) {
   const { winner } = fight;
   const mine = winner && fight.elo?.sides[winner];
   const theirs = winner && fight.elo?.sides[scoring.other(winner)];
   if (!winner || !mine || !theirs) return null;
+  const chance = Math.round(100 * rating.winChance(mine.before, theirs.before));
   return (
     <section className={`${WRAP} pt-14`}>
       <Link
         href={paths.records()}
-        className="card group flex items-center gap-4 p-5 hover:border-edge"
+        className="card group flex flex-wrap items-center gap-x-5 gap-y-3 p-5 hover:border-edge sm:p-6"
       >
         <FightThumbs fighters={[fight.fighters[winner], fight.fighters[scoring.other(winner)]]} />
-        <span className="min-w-0 grow">
+        <span className="min-w-0 grow basis-72">
           <span className="kicker block text-muted">The biggest upset on record</span>
-          <span className="block font-semibold group-hover:underline">
+          <span className="block text-lg font-semibold group-hover:underline">
             {fight.fighters[winner].name} beat {fight.fighters[scoring.other(winner)].name}. Our Elo
-            gave the winner a {Math.round(100 * rating.winChance(mine.before, theirs.before))}%
-            chance.
+            gave the winner a {chance}% chance.
           </span>
           <span className="block text-sm text-muted">
-            {fight.event.name}, {formatDay(fight.event.date)}
+            {story.howItEnded(fight)}. {fight.event.name}, {formatDay(fight.event.date)}
           </span>
+        </span>
+        <span aria-hidden="true" className="text-5xl font-bold tracking-tight tabular-nums">
+          {chance}%
         </span>
       </Link>
     </section>

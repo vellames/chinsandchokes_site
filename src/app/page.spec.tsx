@@ -146,13 +146,13 @@ describe('/', () => {
 
     expect(page.getByRole('heading', { name: 'Who moved at UFC 325' })).toBeInTheDocument();
     expect(
-      page.getByText(/Ana Alves just passed Bia Braga\. Points won or lost on May 9, 2026/),
+      page.getByText('Ana Alves just passed Bia Braga. Points won or lost on May 9, 2026.'),
     ).toBeInTheDocument();
     const climb = within(page.getByRole('list', { name: 'Biggest climbs' })).getByRole('link');
     expect(climb).toHaveAttribute('href', `/fights/ufc-325/${fight.slug}#elo`);
-    expect(climb).toHaveTextContent(/Ana AlvesBeat Bia Braga\+501950$/);
+    expect(climb).toHaveTextContent(/Ana AlvesBeat Bia Braga\. KO\/TKO in round \d\+50$/);
     const drop = within(page.getByRole('list', { name: 'Biggest drops' })).getByRole('link');
-    expect(drop).toHaveTextContent(/Bia BragaLost to Ana Alves−501900$/);
+    expect(drop).toHaveTextContent(/Bia BragaLost to Ana Alves\. Now 1900−50$/);
     expect(page.getByRole('link', { name: 'See all 12 fights' })).toHaveAttribute(
       'href',
       '/fights/ufc-325',
@@ -330,13 +330,14 @@ describe('/', () => {
       date: '2026-01-01',
       eventName: 'UFC 1',
     });
+    const REIGN = { fighter: aFighter('Jon Jones'), from: 2011, to: 2020, years: 10 };
     const upset = aFight({ slug: 'alves-vs-braga', elo: anElo([1700, 1640], [1500, 1560]) });
     vi.mocked(getFightsHome).mockResolvedValue({
       ...NO_FIGHTS,
       leaders: { fighters: [aRanked('Ilia Topuria')], listed: 1, best: {} },
       era: {
-        division: { slug: 'light-heavyweight', name: 'Light Heavyweight' },
-        reign: { fighter: aFighter('Jon Jones'), from: 2011, to: 2020, years: 10 },
+        division: { slug: 'light-heavyweight', name: 'Light Heavyweight', reigns: [REIGN] },
+        reign: REIGN,
       },
       question: [peak('Ana Alves', 2726), peak('Bia Braga', 2669)],
       upset,
@@ -349,10 +350,10 @@ describe('/', () => {
     expect(era).toHaveTextContent(
       'Jon Jones was our No. 1 at light heavyweight for 10 years in a row, 2011 to 2020.',
     );
-    const question = page.getByRole('link', { name: /Who reached the higher Elo/ });
-    expect(question).toHaveAttribute('href', '/compare/ana-alves-vs-bia-braga');
-    expect(question).toHaveTextContent('Ana Alves or Bia Braga?');
-    expect(question).not.toHaveTextContent('2726');
+    expect(page.getByRole('heading', { name: 'Who reached the higher Elo?' })).toBeInTheDocument();
+    expect(page.getByRole('button', { name: 'Ana Alves' })).toBeInTheDocument();
+    expect(page.getByRole('button', { name: 'Bia Braga' })).toBeInTheDocument();
+    expect(page.queryByText(/2726/)).not.toBeInTheDocument();
     const record = page.getByRole('link', { name: /The biggest upset on record/ });
     expect(record).toHaveAttribute('href', '/records');
     expect(record).toHaveTextContent(

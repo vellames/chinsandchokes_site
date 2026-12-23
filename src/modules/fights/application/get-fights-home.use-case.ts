@@ -42,7 +42,10 @@ export interface FightsHomeOutput {
     readonly drops: readonly Mover[];
   } | null;
   /** The longest time anyone stayed our No. 1 of a division. */
-  readonly era: { readonly division: { slug: string; name: string }; readonly reign: Reign } | null;
+  readonly era: {
+    readonly division: { slug: string; name: string; reigns: readonly Reign[] };
+    readonly reign: Reign;
+  } | null;
   /** Two of the best numbers ever that are hard to tell apart, the higher first. */
   readonly question: readonly [EloPeak, EloPeak] | null;
   /** The win our Elo expected least. */
