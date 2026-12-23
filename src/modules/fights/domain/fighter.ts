@@ -1,3 +1,4 @@
+import type { Stint } from "./gym";
 import type { Corner, FighterRef, FightSummary, Round } from "./fight";
 import type { FighterRating, OfficialRank, RatingChange } from "./rating";
 
@@ -44,6 +45,8 @@ export interface FighterProfile extends FighterSummary {
   readonly reachInches: number | null;
   readonly stance: string | null;
   readonly team: string | null;
+  /** Oldest first, the ones with no year at the end. */
+  readonly gyms: readonly Stint[];
   /** Null before the first ratings import. */
   readonly rating: FighterRating | null;
   readonly official: readonly OfficialRank[];

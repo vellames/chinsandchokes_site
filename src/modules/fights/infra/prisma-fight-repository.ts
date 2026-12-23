@@ -3,6 +3,7 @@ import type { FighterQuery, FightQuery, FightRepository } from "../application/f
 import { lastName } from "../domain/last-name";
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { EventRef, Fight, FighterRef, FightSummary, Round, Scorecard } from "../domain/fight";
+import { gymsSchema, stints, teamsOn } from "../domain/gym";
 import { type FightElo, isWomens } from "../domain/rating";
 import { deductionsSchema, statsSchema, takedownsSchema } from "../domain/round-json";
 
@@ -51,6 +52,8 @@ const summarySelect = {
 
 const fightSelect = {
   ...summarySelect,
+  fighterA: { select: { ...fighterSelect, gyms: true } },
+  fighterB: { select: { ...fighterSelect, gyms: true } },
   scheduledRounds: true,
   referee: true,
   deductions: true,
@@ -92,6 +95,7 @@ const profileSelect = {
   reachInches: true,
   stance: true,
   team: true,
+  gyms: true,
   rating: { select: ratingSelect },
   officialRanks: { select: officialSelect },
   fightsAsA: { select: analysedSelect },
@@ -364,6 +368,7 @@ function toProfile(row: ProfileRow): FighterProfile {
     reachInches: row.reachInches,
     stance: row.stance,
     team: row.team,
+    gyms: stints(gymsSchema.parse(row.gyms)),
     rating: row.rating && { ...row.rating, asOf: toDay(row.rating.asOf) },
     official: row.officialRanks.map(toOfficial),
     // Tournaments had several fights a night: the last one is the highest on the card.
@@ -419,6 +424,7 @@ function toElo({ ratingChanges, fighterAId, fighterBId }: SummaryRow): FightElo 
 function toFight(row: FightRow): Fight {
   return {
     ...toSummary(row),
+    teams: { a: teamsThen(row, row.fighterA), b: teamsThen(row, row.fighterB) },
     scheduledRounds: row.scheduledRounds,
     referee: row.referee,
     deductions: deductionsSchema.parse(row.deductions),
@@ -429,6 +435,8 @@ function toFight(row: FightRow): Fight {
     updatedAt: row.updatedAt,
   };
 }
+
+const teamsThen = (row: FightRow, fighter: FightRow["fighterA"]) => teamsOn(stints(gymsSchema.parse(fighter.gyms)), toDay(row.event.date));
 
 function toRound(row: FightRow["rounds"][number]): Round {
   return {

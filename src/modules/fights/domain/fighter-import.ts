@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { gymsSchema } from "./gym";
 
 /** Profiles as referee_model/src/export_fighters.py writes them. Replaces the profile and the bouts of each fighter. */
 const id = z.number().int().positive();
@@ -29,6 +30,7 @@ export const fightersImportSchema = z.object({
         reachInches: z.number().min(48).max(96).nullable(),
         stance: text.nullable(),
         team: text.nullable(),
+        gyms: gymsSchema,
         record: z.object({ wins: count, losses: count, draws: count, noContests: count, date: z.iso.date() }).nullable(),
         bouts: z.array(bout).max(500),
       }),

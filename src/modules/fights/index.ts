@@ -119,13 +119,16 @@ export async function getGroup(kind: GroupKind, slug: string, limit: number) {
   };
 }
 
-/** The fighter's teams, each with its address when it has a page. */
-export async function getTeamLinks(field: string | null) {
-  const names = teamsOf(field);
-  if (names.length === 0) return [];
+/** Adds the address of each team that has a page. */
+export async function linkTeams<T extends { readonly name: string }>(teams: readonly T[]): Promise<(T & { slug: string | null })[]> {
+  if (teams.length === 0) return [];
   const { all } = await getGroupTables("team");
-  return names.map(({ name }) => ({ name, slug: all.find((t) => t.slug === groupSlug(name) && t.slug)?.slug ?? null }));
+  const pages = new Set(all.map((t) => t.slug));
+  return teams.map((team) => ({ ...team, slug: pages.has(groupSlug(team.name)) ? groupSlug(team.name) : null }));
 }
+
+/** The fighter's teams today. */
+export const getTeamLinks = (field: string | null) => linkTeams(teamsOf(field));
 
 export async function getFighterIndex() {
   "use cache";
@@ -188,6 +191,8 @@ export * as career from "./domain/career";
 export { type EloReason, eloReason } from "./domain/elo-reason";
 export * as group from "./domain/group";
 export type { AllTimeStanding, GroupKind, RatedFighter, Standing } from "./domain/group";
+export * as gyms from "./domain/gym";
+export type { Stint, TeamThen } from "./domain/gym";
 export * as headlines from "./domain/headlines";
 export * as matchups from "./domain/matchup";
 export type { Matchup, SharedOpponent } from "./domain/matchup";

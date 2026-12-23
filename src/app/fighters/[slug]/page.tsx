@@ -11,8 +11,9 @@ import { type ExploreLink, ExploreLinks } from "@/components/organisms/explore-l
 import { FighterCareer } from "@/components/organisms/fighter-career";
 import { FighterHeader } from "@/components/organisms/fighter-header";
 import { FighterNumbers } from "@/components/organisms/fighter-numbers";
+import { TeamHistory } from "@/components/organisms/team-history";
 import { ListingSkeleton } from "@/components/templates/listing-skeleton";
-import { career, type FighterProfile, getFighter, getFightsHub, getRankings, getRecords, getTeamLinks, matchups, rating } from "@/modules/fights";
+import { career, type FighterProfile, getFighter, getFightsHub, getRankings, getRecords, getTeamLinks, gyms, linkTeams, matchups, rating } from "@/modules/fights";
 import { getArticlesMentioning } from "@/modules/news";
 import { paths, siteUrl } from "@/lib/site";
 
@@ -41,7 +42,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function FighterView({ params }: Pick<Props, "params">) {
   const fighter = await getFighter((await params).slug);
   if (!fighter) notFound();
-  const [articles, links, teams] = await Promise.all([getArticlesMentioning([fighter.name]), exploreLinks(fighter), getTeamLinks(fighter.team)]);
+  const [articles, links, teams, stays] = await Promise.all([
+    getArticlesMentioning([fighter.name]),
+    exploreLinks(fighter),
+    getTeamLinks(fighter.team),
+    linkTeams(fighter.gyms),
+  ]);
   const entries = career.timeline(fighter);
   // A few more than the limit isn't worth a click.
   const shown = entries.length > RECENT_FIGHTS + 3 ? RECENT_FIGHTS : entries.length;
@@ -57,6 +63,7 @@ async function FighterView({ params }: Pick<Props, "params">) {
           parts={[
             ...(fighter.rating && career.eloPoints(fighter.fights).length > 1 ? [{ id: "elo", label: "Elo over the years" }] : []),
             ...(entries.length > 0 ? [{ id: "fights", label: "Every fight" }] : []),
+            ...(fighter.gyms.some((g) => gyms.yearsText(g)) ? [{ id: "teams", label: "Teams" }] : []),
             ...(fighter.fights.length > 0 ? [{ id: "numbers", label: "Stats" }] : []),
             ...(links.length > 0 ? [{ id: "explore", label: "Keep exploring" }] : []),
           ]}
@@ -70,14 +77,14 @@ async function FighterView({ params }: Pick<Props, "params">) {
             {fighter.rating && "Points won or lost in our Elo. Open “Why” to see where they came from. The number also moves between fights: when a past opponent wins, the fight with them counts for more, and when they lose, for less. "}
             {elsewhere && "Fights in other promotions are here too, but only the UFC, the Contender Series and Road to UFC move our Elo."}
           </p>
-          <CareerList entries={entries.slice(0, shown)} between={between} />
+          <CareerList entries={entries.slice(0, shown)} between={between} stays={fighter.gyms} name={fighter.shortName} />
           {entries.length > shown && (
             <details className="group">
               <summary className="link mt-3 flex min-h-11 w-fit cursor-pointer list-none items-center group-open:hidden [&::-webkit-details-marker]:hidden">
                 Show {entries.length - shown} older fights
               </summary>
               <div className="mt-4">
-                <CareerList entries={entries.slice(shown)} between={between} />
+                <CareerList entries={entries.slice(shown)} between={between} stays={fighter.gyms} name={fighter.shortName} />
               </div>
             </details>
           )}
@@ -90,6 +97,7 @@ async function FighterView({ params }: Pick<Props, "params">) {
           )}
         </section>
       )}
+      <TeamHistory stays={stays} />
       {fighter.fights.length > 0 && <FighterNumbers fights={fighter.fights} />}
       <ExploreLinks title="Keep exploring" links={links} />
       {articles.length > 0 && (

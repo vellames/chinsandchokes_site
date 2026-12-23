@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { type BoutMethod, career, type CareerEntry, eloReason, rating, type RatingChange, scoring, story } from "@/modules/fights";
+import { type BoutMethod, career, type CareerEntry, eloReason, gyms, rating, type RatingChange, scoring, type Stint, story } from "@/modules/fights";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 import { EloChange } from "../atoms/elo-change";
@@ -15,17 +15,22 @@ const METHOD: Record<BoutMethod, string> = {
   dq: "Disqualification",
 };
 
+/** Some fighters list many gyms for one year; the most likely come first. */
+const TEAMS = 2;
+
 /**
  * Every professional fight of a career, newest first. The ones we rate show the points and open to say why.
+ * `stays` are the gyms of the fighter, to say the team of each night; `name` because the row shows the opponent.
  * `between` has the moves with no fight (career.movesBetween), so the numbers add up from one row to the next.
  */
-export function CareerList({ entries, between }: { entries: readonly CareerEntry[]; between: ReadonlyMap<string, RatingChange> }) {
+export function CareerList({ entries, between, stays, name }: { entries: readonly CareerEntry[]; between: ReadonlyMap<string, RatingChange>; stays: readonly Stint[]; name: string }) {
   return (
     <ul className="card">
       {entries.map((item) => {
         const row = item.kind === "fight" ? fromFight(item.entry) : fromBout(item.entry);
         const change = row.elo && rating.difference(row.elo);
         const idle = between.get(row.key);
+        const teams = gyms.teamsOn(stays, item.date).slice(0, TEAMS);
         return (
           <Fragment key={row.key}>
           <li className="border-t border-line px-4 py-3 first:border-t-0">
@@ -43,6 +48,7 @@ export function CareerList({ entries, between }: { entries: readonly CareerEntry
                   )}
                 </p>
                 <p className="text-sm text-muted">{[row.how, [row.event, formatDay(item.date)].filter(Boolean).join(", ")].filter(Boolean).join(". ")}</p>
+                {teams.length > 0 && <p className="text-sm text-muted">{name} trained at {teams.map(gyms.teamText).join(", ")}</p>}
               </div>
               {row.elo && change !== null && (
                 <p className="flex shrink-0 flex-col items-end sm:flex-row sm:items-center sm:gap-4">

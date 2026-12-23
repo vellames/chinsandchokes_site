@@ -1,3 +1,4 @@
+import type { TeamThen } from "./gym";
 import type { FightElo } from "./rating";
 
 /** "a" and "b" are the two corners, in the order the bout was announced ("A vs. B"). */
@@ -132,6 +133,8 @@ export interface Deduction {
 }
 
 export interface Fight extends FightSummary {
+  /** Where each one trained that year. Empty when we don't know. */
+  readonly teams: Readonly<Record<Corner, readonly TeamThen[]>>;
   readonly scheduledRounds: number;
   readonly referee: string | null;
   readonly deductions: readonly Deduction[];

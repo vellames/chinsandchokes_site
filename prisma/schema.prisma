@@ -159,6 +159,8 @@ model Fighter {
   reachInches      Float?
   stance           String?
   team             String?
+  /// Where the fighter trained and when: JSON array of { name, from, to, current, main, seen } (modules/fights/domain/gym.ts).
+  gyms             Json           @default("[]")
   /// Professional MMA record in every promotion, as published on recordDate. All five are set together.
   /// Fights on the site after that day are added on top (modules/fights/domain/career.ts).
   recordWins       Int?

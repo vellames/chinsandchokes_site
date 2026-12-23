@@ -10,13 +10,14 @@ import { ArticleGrid } from "@/components/organisms/article-grid";
 import { type ExploreLink, ExploreLinks } from "@/components/organisms/explore-links";
 import { FightElo } from "@/components/organisms/fight-elo";
 import { FightList } from "@/components/organisms/fight-list";
+import { FightTeams } from "@/components/molecules/fight-teams";
 import { FightResults } from "@/components/organisms/fight-results";
 import { FightTotals, GroundTime } from "@/components/organisms/fight-totals";
 import { RoundExplorer } from "@/components/organisms/round-explorer";
 import { RoundPanel } from "@/components/organisms/round-panel";
 import { Scorecards } from "@/components/organisms/scorecards";
 import { ShareBar } from "@/components/organisms/share-bar";
-import { type Fight, getFight, getFightsHub, getRankings, getRecords, matchups, scoring, story } from "@/modules/fights";
+import { type Fight, getFight, getFightsHub, getRankings, getRecords, linkTeams, matchups, scoring, story } from "@/modules/fights";
 import { getArticlesMentioning } from "@/modules/news";
 import { formatDay } from "@/lib/dates";
 import { paths, siteUrl } from "@/lib/site";
@@ -24,6 +25,8 @@ import { paths, siteUrl } from "@/lib/site";
 type Props = PageProps<"/fights/[event]/[fight]">;
 
 const OTHER_FIGHTS = 5;
+/** Some fighters list many gyms for one year; the most likely come first. */
+const TEAMS = 2;
 
 export async function generateStaticParams() {
   // Prerender the latest card; every other fight renders on its first visit and is then cached.
@@ -52,8 +55,17 @@ async function FightView({ params }: Pick<Props, "params">) {
   if (!result) notFound();
   const { fight, more } = result;
   // Full names: a short one like "Yan" also matches inside other words.
-  const [articles, links] = await Promise.all([getArticlesMentioning([fight.fighters.a.name, fight.fighters.b.name]), exploreLinks(fight)]);
-  const fighters = [fight.fighters.a, fight.fighters.b];
+  const [articles, links, teamsA, teamsB] = await Promise.all([
+    getArticlesMentioning([fight.fighters.a.name, fight.fighters.b.name]),
+    exploreLinks(fight),
+    linkTeams(fight.teams.a.slice(0, TEAMS)),
+    linkTeams(fight.teams.b.slice(0, TEAMS)),
+  ]);
+  const fighters = [
+    { fighter: fight.fighters.a, teams: teamsA },
+    { fighter: fight.fighters.b, teams: teamsB },
+  ];
+  const knowsTeams = teamsA.length + teamsB.length > 0;
   const hasCards = fight.ai !== null || fight.scorecards.length > 0;
   const officialTotals = scoring.wentToCards(fight.method) ? story.officialTotals(fight) : null;
   const lesson = story.lesson(fight);
@@ -81,7 +93,7 @@ async function FightView({ params }: Pick<Props, "params">) {
               <FightResults fight={fight} officialTotals={officialTotals} />
             </div>
             <div className="grid max-w-sm grid-cols-2 gap-3 self-start">
-              {fighters.map((fighter) => (
+              {fighters.map(({ fighter, teams }) => (
                 <figure key={fighter.slug}>
                   <div className="overflow-hidden rounded-xl">
                     <FighterPhoto fighter={fighter} sizes="(min-width: 1024px) 180px, 50vw" />
@@ -90,6 +102,7 @@ async function FightView({ params }: Pick<Props, "params">) {
                     <Link href={paths.fighter(fighter.slug)} className="inline-block py-1 underline decoration-mark underline-offset-4 hover:underline">
                       {fighter.name}
                     </Link>
+                    {knowsTeams && <FightTeams teams={teams} />}
                   </figcaption>
                 </figure>
               ))}
@@ -173,7 +186,7 @@ async function FightView({ params }: Pick<Props, "params">) {
       )}
 
       <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
-        <PhotoCredits fighters={fighters} />
+        <PhotoCredits fighters={fighters.map((f) => f.fighter)} />
       </div>
     </article>
   );

@@ -78,7 +78,9 @@ Clarity comes before a strong identity. The roles and utilities are in `src/app/
 - `/compare/<a>-vs-<b>` (`domain/matchup.ts`) has one address per pair, in alphabetical order. `/records` lists peaks and upsets.
 - `/countries` and `/teams` (`domain/group.ts`) are worked out from `Fighter.country` and `Fighter.team` on each import; there are no
   tables for them. Today's table gives points to our top 15 of each division, so men and women count alike. The all-time one counts the
-  best 100 men and 25 women by highest Elo, only for countries: we know just the latest team of each fighter.
+  best 100 men and 25 women by highest Elo, only for countries: the team history has too many gaps for a fair one.
+- `Fighter.gyms` says where a fighter trained and when; `domain/gym.ts` gives the team in the year of a fight. The source has years, not
+  days, and many gaps: show "we don't know", never today's team, on an old fight.
 - The data spells one gym in several ways. `domain/team.ts` joins the spellings; add a line there only when it's surely the same gym.
 - Pictures for shared links are drawn in `lib/share-image.tsx` (`opengraph-image.tsx` next to each page).
 - The UFC's own ranking (`OfficialRank`, the "C" badge) is there for reference. It never feeds our Elo.

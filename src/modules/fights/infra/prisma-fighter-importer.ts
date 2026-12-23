@@ -35,6 +35,7 @@ export async function importFighters(prisma: PrismaClient, { fighters }: Fighter
             reachInches: f.reachInches,
             stance: f.stance,
             team: f.team,
+            gyms: f.gyms,
             recordWins: f.record?.wins ?? null,
             recordLosses: f.record?.losses ?? null,
             recordDraws: f.record?.draws ?? null,

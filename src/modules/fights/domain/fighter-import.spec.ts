@@ -11,6 +11,7 @@ const fighter = {
   reachInches: 74.5,
   stance: "Orthodox",
   team: null,
+  gyms: [{ name: "Nova União", from: 2005, to: null, current: true, main: true, seen: null }],
   record: { wins: 10, losses: 2, draws: 0, noContests: 0, date: "2026-12-22" },
   bouts: [bout],
 };
