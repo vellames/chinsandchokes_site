@@ -18,7 +18,7 @@ export function methodOf(method: FightMethod): BoutMethod | null {
   return method === "draw" || method === "no_contest" ? null : (method as BoutMethod);
 }
 
-function tally(results: readonly BoutResult[], from: FightRecord = NO_FIGHTS): FightRecord {
+export function tally(results: readonly BoutResult[], from: FightRecord = NO_FIGHTS): FightRecord {
   const count = (result: BoutResult) => results.filter((r) => r === result).length;
   return {
     wins: from.wins + count("win"),
@@ -61,7 +61,7 @@ export function divisionOf(fights: readonly AnalysedFight[]): string | null {
 }
 
 /** How the wins (or losses) we cover came about. */
-export function waysTo(result: "win" | "loss", fights: readonly AnalysedFight[]): Record<BoutMethod, number> {
+export function waysTo(result: "win" | "loss", fights: readonly Pick<AnalysedFight, "fight" | "corner">[]): Record<BoutMethod, number> {
   const ways: Record<BoutMethod, number> = { ko_tko: 0, submission: 0, decision: 0, dq: 0 };
   for (const f of fights) {
     const method = methodOf(f.fight.method);

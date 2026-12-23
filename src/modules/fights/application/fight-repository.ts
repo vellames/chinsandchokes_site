@@ -1,3 +1,4 @@
+import type { Gym } from "../domain/gym";
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { RosterFighter } from "../domain/group";
 import type { EloPeak, RankedFighter } from "../domain/rating";
@@ -26,6 +27,10 @@ export interface FightRepository {
   listUpsets(limit: number, nights: number): Promise<FightSummary[]>;
   /** Every fighter in short, with the best number ever. */
   listRoster(): Promise<RosterFighter[]>;
+  /** Every fighter with at least one gym in the history. */
+  listGyms(): Promise<{ slug: string; gyms: readonly Gym[] }[]>;
+  /** Every fight of these fighters. */
+  listFightsOf(slugs: readonly string[]): Promise<FightSummary[]>;
   /** Address and last update of every fighter, for the sitemap. */
   listFighterIndex(): Promise<{ slug: string; name: string; shortName: string; country: string | null; updatedAt: Date }[]>;
   /** Address and last update of every fight, for the sitemap. */

@@ -4,6 +4,7 @@ import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { Agreement, EventSummary, Fight, FightSummary } from "../domain/fight";
 import { allTime, type AllTimeStanding, type Group, type GroupKind, groupsOf, type Standing, standings, TEAM_IN_TABLE } from "../domain/group";
 import { type EloPeak, POUND_FOR_POUND_SIZE, type RankedFighter, type Rankings, toRankings } from "../domain/rating";
+import { teamRecord, type TeamRecord, trainedAt } from "../domain/team-record";
 import { FIGHT_FILTERS, type FightFilter, type FightRepository } from "./fight-repository";
 
 export const FIGHT_PAGE_SIZE = 40;
@@ -157,6 +158,13 @@ export function createFightService({ repository }: { repository: FightRepository
       const rankings = ranked && toRankings(ranked.fighters, ranked.asOf);
       const groups = groupsOf(kind, roster, rankings);
       return { groups, rankings, today: standings(groups, rankings, kind === "team" ? TEAM_IN_TABLE : 1), ever: allTime(groups, roster) };
+    },
+
+    /** What the team did in the fights we can tie to it. */
+    async getTeamRecord(name: string): Promise<TeamRecord | null> {
+      const people = trainedAt(name, await repository.listGyms());
+      if (people.length === 0) return null;
+      return teamRecord(name, new Map(people.map((p) => [p.slug, p.gyms])), await repository.listFightsOf(people.map((p) => p.slug)));
     },
 
     getFighterIndex() {

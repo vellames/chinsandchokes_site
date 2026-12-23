@@ -119,6 +119,14 @@ export async function getGroup(kind: GroupKind, slug: string, limit: number) {
   };
 }
 
+/** The team's record, with the latest `limit` fights and how many there are in all. */
+export async function getTeamRecord(name: string, limit: number) {
+  "use cache";
+  cached();
+  const team = await fights().getTeamRecord(name);
+  return team && { team: { ...team, fights: team.fights.slice(0, limit) }, total: team.fights.length };
+}
+
 /** Adds the address of each team that has a page. */
 export async function linkTeams<T extends { readonly name: string }>(teams: readonly T[]): Promise<(T & { slug: string | null })[]> {
   if (teams.length === 0) return [];
@@ -193,6 +201,7 @@ export * as group from "./domain/group";
 export type { AllTimeStanding, GroupKind, RatedFighter, Standing } from "./domain/group";
 export * as gyms from "./domain/gym";
 export type { Stint, TeamThen } from "./domain/gym";
+export type { TeamFight, TeamRecord } from "./domain/team-record";
 export * as headlines from "./domain/headlines";
 export * as matchups from "./domain/matchup";
 export type { Matchup, SharedOpponent } from "./domain/matchup";

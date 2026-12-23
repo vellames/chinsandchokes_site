@@ -49,7 +49,7 @@ export default async function TeamsPage() {
             }))}
           />
           <p className="mt-6 text-sm text-muted">
-            There&apos;s no all-time table: we know the latest team listed for each fighter, not the ones before it, so it would give old wins to the wrong gym.
+            There&apos;s no all-time table: for many old fights we don&apos;t know where the fighter trained, so it wouldn&apos;t be fair. Open a team to see its record in the fights we know.
           </p>
         </section>
       )}

@@ -1,22 +1,26 @@
 import Link from "next/link";
-import { type getGroup, group as groups, type RankedFighter, type RatedFighter } from "@/modules/fights";
+import { career, type getGroup, type getTeamRecord, group as groups, type RankedFighter, type RatedFighter } from "@/modules/fights";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 import { FighterThumb } from "../atoms/fighter-thumb";
 import { Flag } from "../atoms/flag";
 import { Folded } from "./standings-table";
+import { TeamFights } from "./team-fights";
 
 type View = NonNullable<Awaited<ReturnType<typeof getGroup>>>;
 
 const FIRST = 10;
 
-/** One country or team: its place, who is ranked today and its best ever. */
-export function GroupView({ view, kind }: { view: View; kind: groups.GroupKind }) {
+/** One country or team: its place, who is ranked today and its best ever. A team also has its fights. */
+export function GroupView({ view, kind, record = null }: { view: View; kind: groups.GroupKind; record?: Awaited<ReturnType<typeof getTeamRecord>> }) {
   const { name, size, today, ever, men, women, asOf } = view;
   const country = kind === "country";
   const home = country ? { href: paths.countries(), label: "All countries" } : { href: paths.teams(), label: "All teams" };
   const facts = [
     ...(today ? [{ value: `No. ${today.place}`, label: `${country ? "country" : "team"} today, with ${today.points} points` }] : []),
+    ...(record && record.team.winRate !== null ? [{ value: `${Math.round(100 * record.team.winRate)}%`, label: "of the fights won" }] : []),
+    ...(record ? [{ value: career.recordLine({ ...record.team.record, noContests: 0 }), label: `wins and losses${record.team.record.draws > 0 ? ", draws last" : ""}` }] : []),
+    ...(record?.team.titles ? [{ value: career.recordLine({ ...record.team.titles, noContests: 0 }), label: "in title fights" }] : []),
     { value: String(today?.top.length ?? 0), label: `in our top ${groups.TOP} of a division` },
     ...(country ? [{ value: String(ever?.best.length ?? 0), label: `among the ${groups.BEST_MEN} best men and ${groups.BEST_WOMEN} best women ever` }] : []),
     { value: size.toLocaleString("en-US"), label: size === 1 ? "fighter on this site" : "fighters on this site" },
@@ -50,7 +54,9 @@ export function GroupView({ view, kind }: { view: View; kind: groups.GroupKind }
       </dl>
       {!country && (
         <p className="mt-4 max-w-2xl text-sm text-muted">
-          We know one team per fighter, the latest one listed. So the list has people who trained here for a short time, and misses the ones who left.
+          {record
+            ? "The record counts only the fights when we know the fighter trained here. The other numbers use the latest team listed for each fighter."
+            : "We don't know in which years the fighters trained here, so there's no record. The lists use the latest team listed for each fighter."}
         </p>
       )}
       <section className="mt-14">
@@ -64,10 +70,11 @@ export function GroupView({ view, kind }: { view: View; kind: groups.GroupKind }
           </>
         )}
       </section>
+      {record && <TeamFights name={name} {...record} />}
       {best.length > 0 && (
         <section className="mt-16">
-          <h2 className="title">The best ever</h2>
-          <p className="mt-2 mb-6 max-w-2xl text-muted">By the highest Elo each fighter reached right after a fight. It counts everyone, active or not.</p>
+          <h2 className="title">{country ? "The best ever" : "Everyone listed here"}</h2>
+          <p className="mt-2 mb-6 max-w-2xl text-muted">By the highest Elo each fighter reached right after a fight. It counts everyone, active or not{!country && ", even when that night came before or after this gym"}.</p>
           <Columns lists={best.map(({ label, best: rows, total }) => ({ label, count: total, rows: rows.map(toBest) }))} />
         </section>
       )}

@@ -284,6 +284,17 @@ export class PrismaFightRepository implements FightRepository {
     });
   }
 
+  async listGyms() {
+    const rows = await this.prisma.fighter.findMany({ where: { NOT: { gyms: { equals: [] } } }, select: { slug: true, gyms: true } });
+    return rows.map(({ slug, gyms }) => ({ slug, gyms: gymsSchema.parse(gyms) }));
+  }
+
+  async listFightsOf(slugs: readonly string[]) {
+    const known = { slug: { in: [...slugs] } };
+    const rows = await this.prisma.fight.findMany({ where: { OR: [{ fighterA: known }, { fighterB: known }] }, orderBy: newestFirst, select: summarySelect });
+    return rows.map(toSummary);
+  }
+
   async listFighterIndex() {
     return this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { slug: true, name: true, shortName: true, country: true, updatedAt: true } });
   }

@@ -81,6 +81,8 @@ Clarity comes before a strong identity. The roles and utilities are in `src/app/
   best 100 men and 25 women by highest Elo, only for countries: the team history has too many gaps for a fair one.
 - `Fighter.gyms` says where a fighter trained and when; `domain/gym.ts` gives the team in the year of a fight. The source has years, not
   days, and many gaps: show "we don't know", never today's team, on an old fight.
+- A team's record (`domain/team-record.ts`) counts only fights from a year when the fighter was surely there: not the year of a move,
+  not teammates against each other. Known teams lean to famous fighters, so say the numbers run a little high and don't rank teams by them.
 - The data spells one gym in several ways. `domain/team.ts` joins the spellings; add a line there only when it's surely the same gym.
 - Pictures for shared links are drawn in `lib/share-image.tsx` (`opengraph-image.tsx` next to each page).
 - The UFC's own ranking (`OfficialRank`, the "C" badge) is there for reference. It never feeds our Elo.

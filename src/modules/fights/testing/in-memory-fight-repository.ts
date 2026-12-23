@@ -84,6 +84,12 @@ export class InMemoryFightRepository implements FightRepository {
       slug, name, shortName, country, team, women: isWomens(rating?.division ?? ""), peak: peaks.get(slug) ?? null,
     }));
   }
+  async listGyms() {
+    return this.fighters.map(({ slug, gyms }) => ({ slug, gyms }));
+  }
+  async listFightsOf(slugs: readonly string[]) {
+    return this.fights.filter((f) => slugs.includes(f.fighters.a.slug) || slugs.includes(f.fighters.b.slug));
+  }
   async listFighterIndex() {
     return this.fighters.map(({ slug, name, shortName, country }) => ({ slug, name, shortName, country, updatedAt: new Date("2026-05-10T00:00:00Z") }));
   }
