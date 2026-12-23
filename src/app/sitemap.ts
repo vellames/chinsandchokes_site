@@ -1,21 +1,29 @@
 import type { MetadataRoute } from 'next';
 import { connection } from 'next/server';
-import { getFighterIndex, getFightIndex, getGroupTables, getRankings } from '@/modules/fights';
+import {
+  getEras,
+  getFighterIndex,
+  getFightIndex,
+  getGroupTables,
+  getRankings,
+} from '@/modules/fights';
 import { getArticleIndex, getNavigation } from '@/modules/news';
 import { paths, siteUrl } from '@/lib/site';
 
 /** Built per request from cached lists. Prerendered, it would keep the list from the last deploy. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  const [articles, categories, fights, fighters, rankings, countries, teams] = await Promise.all([
-    getArticleIndex(),
-    getNavigation(),
-    getFightIndex(),
-    getFighterIndex(),
-    getRankings(),
-    getGroupTables('country'),
-    getGroupTables('team'),
-  ]);
+  const [articles, categories, fights, fighters, rankings, countries, teams, eras] =
+    await Promise.all([
+      getArticleIndex(),
+      getNavigation(),
+      getFightIndex(),
+      getFighterIndex(),
+      getRankings(),
+      getGroupTables('country'),
+      getGroupTables('team'),
+      getEras(),
+    ]);
   const url = (path: string) => new URL(path, siteUrl()).toString();
   return [
     { url: url(paths.home()), changeFrequency: 'hourly', priority: 1 },
@@ -33,6 +41,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     { url: url(paths.records()), changeFrequency: 'weekly', priority: 0.7 },
+    ...[paths.eras(), ...eras.map((e) => paths.era(e.slug))].map((path) => ({
+      url: url(path),
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    })),
     { url: url(paths.judge()), changeFrequency: 'monthly', priority: 0.6 },
     { url: url(paths.imageCredits()), changeFrequency: 'monthly', priority: 0.2 },
     { url: url(paths.compare()), changeFrequency: 'weekly', priority: 0.7 },

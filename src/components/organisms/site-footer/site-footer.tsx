@@ -8,6 +8,7 @@ const EXPLORE = [
   { href: paths.countries(), label: 'Rankings by country' },
   { href: paths.teams(), label: 'Rankings by team' },
   { href: paths.records(), label: 'Best numbers and biggest upsets' },
+  { href: paths.eras(), label: 'Who ruled each division' },
   { href: paths.fighters(), label: 'Every fighter' },
   { href: paths.compare(), label: 'Compare two fighters' },
   { href: paths.fights(), label: 'Fights, round by round' },

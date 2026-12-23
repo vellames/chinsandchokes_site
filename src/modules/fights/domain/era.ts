@@ -1,0 +1,144 @@
+import type { FighterRef } from './fight';
+import { DIVISIONS, divisionSlug } from './rating';
+
+/** One of the two best Elos of a division at the end of a year, among the fighters still active in it. */
+export interface YearLeader {
+  readonly year: number;
+  readonly division: string;
+  readonly place: 1 | 2;
+  readonly fighter: FighterRef;
+  readonly elo: number;
+}
+
+/** Someone won a title fight. We don't know about belts that were vacated or taken away. */
+export interface TitleWin {
+  /** Calendar day, "2026-05-09". */
+  readonly date: string;
+  readonly division: string;
+  readonly fighter: FighterRef;
+}
+
+export interface EraYear {
+  readonly year: number;
+  readonly first: { readonly fighter: FighterRef; readonly elo: number };
+  readonly second: { readonly fighter: FighterRef; readonly elo: number } | null;
+  /** Points between our No. 1 and our No. 2. */
+  readonly lead: number | null;
+  /** Whoever won the division's most recent title fight by the end of the year. */
+  readonly belt: FighterRef | null;
+  /** Our No. 1 is not the last title-fight winner. False while the division had no title fight. */
+  readonly differs: boolean;
+}
+
+/** The same name on top for one or more years in a row. */
+export interface Reign {
+  readonly fighter: FighterRef;
+  readonly from: number;
+  readonly to: number;
+  readonly years: number;
+}
+
+export interface Era extends Reign {
+  readonly bestElo: number;
+  readonly widestLead: number | null;
+}
+
+export interface DivisionEras {
+  readonly slug: string;
+  readonly name: string;
+  /** Oldest first. */
+  readonly years: readonly EraYear[];
+  /** Our No. 1, year after year. */
+  readonly reigns: readonly Reign[];
+  /** The last title-fight winner, year after year. */
+  readonly belts: readonly Reign[];
+  /** Reigns of at least ERA_YEARS years, oldest first. */
+  readonly eras: readonly Era[];
+  readonly longest: Reign | null;
+  /** The year with the most points between our No. 1 and No. 2. */
+  readonly widest: EraYear | null;
+  /** Years that had a title-fight winner, and in how many of them it was our No. 1. */
+  readonly compared: number;
+  readonly agreed: number;
+}
+
+/** One good year is a peak; three in a row is an era. */
+export const ERA_YEARS = 3;
+
+/** "3 years in a row, 2018 to 2020", or "1 year, 2021". */
+export const reignText = ({ years, from, to }: Reign) =>
+  years === 1 ? `1 year, ${from}` : `${years} years in a row, ${from} to ${to}`;
+
+function runs(years: readonly EraYear[], who: (year: EraYear) => FighterRef | null): Reign[] {
+  const out: Reign[] = [];
+  for (const year of years) {
+    const fighter = who(year);
+    if (!fighter) continue;
+    const last = out.at(-1);
+    if (last && last.fighter.slug === fighter.slug && last.to === year.year - 1) {
+      out[out.length - 1] = { ...last, to: year.year, years: last.years + 1 };
+    } else {
+      out.push({ fighter, from: year.year, to: year.year, years: 1 });
+    }
+  }
+  return out;
+}
+
+/** Who led each division year by year, next to the title fights. Divisions lightest first, men before women. */
+export function toEras(
+  leaders: readonly YearLeader[],
+  titleWins: readonly TitleWin[],
+): DivisionEras[] {
+  return DIVISIONS.flatMap((name) => {
+    const mine = leaders.filter((l) => l.division === name);
+    const wins = titleWins
+      .filter((w) => w.division === name)
+      .sort((x, y) => x.date.localeCompare(y.date));
+    const years = mine
+      .filter((l) => l.place === 1)
+      .sort((x, y) => x.year - y.year)
+      .map(({ year, fighter, elo }): EraYear => {
+        const second = mine.find((l) => l.year === year && l.place === 2) ?? null;
+        const belt = wins.findLast((w) => w.date <= `${year}-12-31`)?.fighter ?? null;
+        return {
+          year,
+          first: { fighter, elo },
+          second: second && { fighter: second.fighter, elo: second.elo },
+          lead: second && elo - second.elo,
+          belt,
+          differs: belt !== null && belt.slug !== fighter.slug,
+        };
+      });
+    if (years.length === 0) return [];
+    const reigns = runs(years, (y) => y.first.fighter);
+    const compared = years.filter((y) => y.belt);
+    const led = years.filter((y) => y.lead !== null);
+    return [
+      {
+        slug: divisionSlug(name),
+        name,
+        years,
+        reigns,
+        belts: runs(years, (y) => y.belt),
+        eras: reigns
+          .filter((r) => r.years >= ERA_YEARS)
+          .map((reign) => {
+            const span = years.filter((y) => y.year >= reign.from && y.year <= reign.to);
+            const leads = span.flatMap((y) => (y.lead === null ? [] : [y.lead]));
+            return {
+              ...reign,
+              bestElo: Math.max(...span.map((y) => y.first.elo)),
+              widestLead: leads.length > 0 ? Math.max(...leads) : null,
+            };
+          }),
+        longest: reigns.reduce<Reign | null>((x, y) => (x && x.years >= y.years ? x : y), null),
+        widest: led.reduce<EraYear | null>(
+          (x, y) => (x && (x.lead ?? 0) >= (y.lead ?? 0) ? x : y),
+          null,
+        ),
+        compared: compared.length,
+        agreed: compared.filter((y) => !y.differs).length,
+      },
+    ];
+  });
+}

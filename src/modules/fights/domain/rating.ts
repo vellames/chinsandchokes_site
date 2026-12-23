@@ -80,7 +80,7 @@ export interface Rankings {
 }
 
 /** Lightest to heaviest, men first. */
-const DIVISIONS = [
+export const DIVISIONS = [
   'Flyweight',
   'Bantamweight',
   'Featherweight',

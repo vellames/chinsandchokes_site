@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { connection } from 'next/server';
-import { getFighterIndex, getFightIndex, getGroupTables, getRankings } from '@/modules/fights';
+import {
+  getEras,
+  getFighterIndex,
+  getFightIndex,
+  getGroupTables,
+  getRankings,
+} from '@/modules/fights';
+import { anEraDivision } from '@/modules/fights/testing/era-fixtures';
 import { toRankings } from '@/modules/fights/domain/rating';
 import { aFighter, aRanked } from '@/modules/fights/testing/in-memory-fight-repository';
 import { getArticleIndex, getNavigation } from '@/modules/news';
@@ -8,6 +15,7 @@ import sitemap from './sitemap';
 
 vi.mock('next/server', () => ({ connection: vi.fn() }));
 vi.mock('@/modules/fights', () => ({
+  getEras: vi.fn(),
   getFighterIndex: vi.fn(),
   getFightIndex: vi.fn(),
   getGroupTables: vi.fn(),
@@ -28,6 +36,7 @@ describe('sitemap.xml', () => {
     vi.mocked(getFighterIndex).mockResolvedValue([]);
     vi.mocked(getRankings).mockResolvedValue(null);
     vi.mocked(getGroupTables).mockResolvedValue(NO_GROUPS);
+    vi.mocked(getEras).mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -47,12 +56,21 @@ describe('sitemap.xml', () => {
         '/countries',
         '/teams',
         '/records',
+        '/eras',
         '/ai-judge',
         '/image-credits',
         '/compare',
       ].map((path) => `${SITE}${path}`),
     );
     expect(entries[0]).toEqual({ url: `${SITE}/`, changeFrequency: 'hourly', priority: 1 });
+  });
+
+  it('lists the eras of every division with a history', async () => {
+    vi.mocked(getEras).mockResolvedValue([anEraDivision()]);
+
+    const urls = (await sitemap()).map((e) => e.url);
+
+    expect(urls).toContain(`${SITE}/eras/lightweight`);
   });
 
   it('is built per request, so it never keeps the list of the last deploy', async () => {

@@ -43,6 +43,9 @@ export const paths = {
   /** `pair` comes from matchups.pairSlug. */
   matchup: (pair: string) => `/compare/${pair}`,
   records: () => '/records',
+  eras: () => '/eras',
+  /** `division` is the slug of a ranking list, like "lightweight". */
+  era: (division: string) => `/eras/${division}`,
   /** How the AI judge works. */
   judge: () => '/ai-judge',
   /** Where the drawings of the fighters come from. */

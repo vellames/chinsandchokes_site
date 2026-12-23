@@ -330,6 +330,63 @@ export class PrismaFightRepository implements FightRepository {
     return rows.map(toPeak).sort((x, y) => y.date.localeCompare(x.date));
   }
 
+  async listYearStandings() {
+    const rows = await this.prisma.$queryRaw<
+      { year: number; division: string; fighterId: string; elo: number; place: number }[]
+    >`
+      WITH cut AS (
+        SELECT y."year", LEAST(make_date(y."year", 12, 31), (SELECT max("date") FROM "FightEvent")) AS "day"
+        FROM (SELECT DISTINCT EXTRACT(YEAR FROM "date")::int AS "year" FROM "FightEvent") y
+      ), sides AS (
+        SELECT e."date", f."weightClass", x."fighterId"
+        FROM "Fight" f JOIN "FightEvent" e ON e."id" = f."eventId"
+        CROSS JOIN LATERAL (VALUES (f."fighterAId"), (f."fighterBId")) x("fighterId")
+      ), last_fight AS (
+        SELECT DISTINCT ON (c."year", s."fighterId") c."year", c."day", s."fighterId", s."weightClass", s."date"
+        FROM cut c JOIN sides s ON s."date" <= c."day"
+        ORDER BY c."year", s."fighterId", s."date" DESC
+      ), last_elo AS (
+        SELECT DISTINCT ON (c."year", r."fighterId") c."year", r."fighterId", r."after"
+        FROM cut c
+        JOIN "FightEvent" e ON e."date" <= c."day"
+        JOIN "Fight" f ON f."eventId" = e."id"
+        JOIN "RatingChange" r ON r."fightId" = f."id"
+        ORDER BY c."year", r."fighterId", e."date" DESC, r."number" DESC
+      ), placed AS (
+        SELECT l."year", l."weightClass" AS "division", l."fighterId", o."after" AS "elo",
+          (row_number() OVER (PARTITION BY l."year", l."weightClass" ORDER BY o."after" DESC, l."fighterId"))::int AS "place"
+        FROM last_fight l JOIN last_elo o ON o."year" = l."year" AND o."fighterId" = l."fighterId"
+        WHERE l."date" >= l."day" - INTERVAL '18 months'
+      )
+      SELECT "year", "division", "fighterId", "elo", "place" FROM placed WHERE "place" <= 2
+      ORDER BY "division", "year", "place"`;
+    const fighters = await this.prisma.fighter.findMany({
+      where: { id: { in: [...new Set(rows.map((r) => r.fighterId))] } },
+      select: { ...fighterSelect, id: true },
+    });
+    const byId = new Map(fighters.map(({ id, ...fighter }) => [id, toFighter(fighter)]));
+    return rows.flatMap(({ fighterId, place, ...row }) => {
+      const fighter = byId.get(fighterId);
+      return fighter ? [{ ...row, place: place === 1 ? (1 as const) : (2 as const), fighter }] : [];
+    });
+  }
+  async listTitleWins() {
+    const rows = await this.prisma.fight.findMany({
+      where: { isTitle: true, winner: { not: null } },
+      select: {
+        weightClass: true,
+        winner: true,
+        event: { select: { date: true } },
+        fighterA: { select: fighterSelect },
+        fighterB: { select: fighterSelect },
+      },
+    });
+    return rows.map(({ weightClass, winner, event, fighterA, fighterB }) => ({
+      date: toDay(event.date),
+      division: weightClass,
+      fighter: toFighter(winner === 'a' ? fighterA : fighterB),
+    }));
+  }
   async listUpsets(limit: number, nights: number) {
     const best = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT f."id" FROM "Fight" f

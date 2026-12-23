@@ -23,6 +23,7 @@ describe('SiteFooter', () => {
       ['Rankings by country', '/countries'],
       ['Rankings by team', '/teams'],
       ['Best numbers and biggest upsets', '/records'],
+      ['Who ruled each division', '/eras'],
       ['Every fighter', '/fighters'],
       ['Compare two fighters', '/compare'],
       ['Fights, round by round', '/fights'],

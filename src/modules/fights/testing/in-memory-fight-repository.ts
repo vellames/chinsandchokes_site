@@ -3,6 +3,7 @@ import type {
   FightQuery,
   FightRepository,
 } from '../application/ports/fight.repository';
+import type { TitleWin, YearLeader } from '../domain/era';
 import type { FighterProfile } from '../domain/fighter';
 import { type EloPeak, type FightElo, isWomens, type RankedFighter } from '../domain/rating';
 import type {
@@ -22,7 +23,20 @@ export class InMemoryFightRepository implements FightRepository {
     private readonly fights: readonly Fight[] = [],
     private readonly fighters: readonly FighterProfile[] = [],
     private readonly ranked: readonly RankedFighter[] = [],
+    /** Working these out takes the whole history, so a spec hands them over ready. */
+    private readonly standings: readonly YearLeader[] = [],
   ) {}
+
+  async listYearStandings(): Promise<YearLeader[]> {
+    return [...this.standings];
+  }
+  async listTitleWins(): Promise<TitleWin[]> {
+    return this.fights.flatMap(({ isTitle, winner, weightClass, event, fighters }) =>
+      isTitle && winner
+        ? [{ date: event.date, division: weightClass, fighter: fighters[winner] }]
+        : [],
+    );
+  }
 
   async listEvents(): Promise<EventSummary[]> {
     const events = new Map<string, EventSummary>();

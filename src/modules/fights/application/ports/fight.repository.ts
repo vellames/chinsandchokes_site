@@ -1,4 +1,5 @@
 import type { FightFilter } from '../../domain/fight-filter';
+import type { TitleWin, YearLeader } from '../../domain/era';
 import type { Gym } from '../../domain/gym';
 import type { FighterProfile, FighterSummary } from '../../domain/fighter';
 import type { RosterFighter } from '../../domain/group';
@@ -24,6 +25,13 @@ export interface FightRepository {
   listPeaks(limit: number): Promise<EloPeak[]>;
   /** Each year's highest Elo right after a fighter's last fight of that year, newest year first. */
   listYearLeaders(): Promise<EloPeak[]>;
+  /**
+   * The two highest Elos of each weight class at the end of each year, among the fighters whose last fight by then
+   * was in that class and no more than 18 months old. The Elo is the one right after each fighter's last rated night.
+   */
+  listYearStandings(): Promise<YearLeader[]>;
+  /** Every title fight somebody won, in any order. */
+  listTitleWins(): Promise<TitleWin[]>;
   /** Wins by the fighter with the lower Elo, widest gap first, when both had at least `nights` rated nights behind them. */
   listUpsets(limit: number, nights: number): Promise<FightSummary[]>;
   /** Every fighter in short, with the best number ever. */

@@ -45,6 +45,7 @@ describe('SiteHeader', () => {
       ['AI judge', '/fights'],
       ['News', '/news'],
       ['Records', '/records'],
+      ['Eras', '/eras'],
     ]);
   });
 
@@ -78,7 +79,7 @@ describe('SiteHeader', () => {
 
     render(<SiteHeader />);
 
-    expect(sections().getAllByRole('link')).toHaveLength(6);
+    expect(sections().getAllByRole('link')).toHaveLength(7);
     expect(open()).toEqual([]);
   });
 

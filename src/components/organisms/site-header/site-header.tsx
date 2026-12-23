@@ -12,6 +12,7 @@ const LINKS: readonly NavLink[] = [
   { href: paths.fights(), label: 'AI judge', also: [paths.judge()] },
   { href: paths.latest(), label: 'News', also: ['/category', '/tag'] },
   { href: paths.records(), label: 'Records' },
+  { href: paths.eras(), label: 'Eras' },
 ];
 
 export function SiteHeader() {

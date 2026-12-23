@@ -6,6 +6,7 @@ import { type GroupKind, linkTeams as linked } from './domain/group';
 import { namedFighters } from './domain/mentions';
 import { teamsOf } from './domain/team';
 import { FindFighterByNameUseCase } from './application/find-fighter-by-name.use-case';
+import { GetErasUseCase } from './application/get-eras.use-case';
 import { GetFightEventUseCase } from './application/get-fight-event.use-case';
 import { GetFightIndexUseCase } from './application/get-fight-index.use-case';
 import { GetFightUseCase } from './application/get-fight.use-case';
@@ -51,6 +52,7 @@ function wire() {
     findFighterByName: new FindFighterByNameUseCase(repository),
     getRankings: new GetRankingsUseCase(repository),
     getRecords: new GetRecordsUseCase(repository),
+    getEras: new GetErasUseCase(repository),
     getGroupTables: new GetGroupTablesUseCase(repository),
     getGroup: new GetGroupUseCase(repository),
     getTeamRecord: new GetTeamRecordUseCase(repository),
@@ -126,6 +128,13 @@ export async function getRecords() {
   'use cache';
   cached();
   return fights().getRecords.execute();
+}
+
+/** Every division with a history: who led it at the end of each year, and its title fights. */
+export async function getEras() {
+  'use cache';
+  cached();
+  return fights().getEras.execute();
 }
 
 /** The tables of the countries or the teams, and the address and size of each one, in alphabetical order. */
@@ -233,6 +242,8 @@ export type {
 export type { CareerEntry } from './domain/career';
 export * as career from './domain/career';
 export { type EloReason, eloReason } from './domain/elo-reason';
+export type { DivisionEras, Era, EraYear, Reign } from './domain/era';
+export * as eras from './domain/era';
 export * as group from './domain/group';
 export type { AllTimeStanding, GroupKind, RatedFighter, Standing } from './domain/group';
 export * as gyms from './domain/gym';

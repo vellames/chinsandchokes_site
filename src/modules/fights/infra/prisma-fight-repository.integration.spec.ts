@@ -259,6 +259,25 @@ describe('PrismaFightRepository (integration)', () => {
       ]);
     });
 
+    it('lists the two best of each weight class at the end of the year, by the class of the last fight', async () => {
+      const standings = await sut.listYearStandings();
+
+      // Procházka's last fight was at lightweight, so he counts there; Costa is alone at light heavyweight.
+      expect(standings.map((s) => [s.year, s.division, s.place, s.fighter.slug, s.elo])).toEqual([
+        [2026, 'Light Heavyweight', 1, 'cia-costa', 1550],
+        [2026, 'Lightweight', 1, 'ana-alves', 1700],
+        [2026, 'Lightweight', 2, 'jiri-prochazka', 1650],
+      ]);
+    });
+
+    it('lists who won each title fight', async () => {
+      const wins = await sut.listTitleWins();
+
+      expect(wins.map((w) => [w.date, w.division, w.fighter.slug])).toEqual([
+        ['2026-05-09', 'Lightweight', 'ana-alves'],
+      ]);
+    });
+
     it('lists the wins of the lower Elo, widest gap first', async () => {
       const upsets = await sut.listUpsets(10, 0);
 
