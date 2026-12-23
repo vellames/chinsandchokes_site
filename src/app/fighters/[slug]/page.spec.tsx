@@ -153,6 +153,29 @@ describe('/fighters/[slug]', () => {
     expect(page.queryByText(/older fights/)).not.toBeInTheDocument();
   });
 
+  it('offers the title fights, the finishes and the losses apart, when the career has them', async () => {
+    const page = await show({
+      ...UNKNOWN,
+      fights: [
+        agreed(),
+        anAnalysed({ fight: aFight({ winner: 'a', isTitle: true, aiDisagrees: false }) }),
+      ],
+    });
+
+    const cuts = within(page.getByRole('group', { name: 'Show' })).getAllByRole('button');
+    expect(cuts.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'All, 2 fights',
+      'Title fights, 1 fight',
+      'Losses, 1 fight',
+    ]);
+  });
+
+  it('has no cuts to offer when every fight is alike', async () => {
+    const page = await show({ ...UNKNOWN, fights: [agreed(), agreed()] });
+
+    expect(page.queryByRole('group', { name: 'Show' })).not.toBeInTheDocument();
+  });
+
   it('suggests the closest rivals, the ranking and the record list the fighter is on', async () => {
     vi.mocked(getRankings).mockResolvedValue(
       rating.toRankings(

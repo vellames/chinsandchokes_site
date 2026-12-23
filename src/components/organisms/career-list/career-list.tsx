@@ -73,6 +73,13 @@ export function CareerList({
                       .filter(Boolean)
                       .join('. ')}
                   </p>
+                  {row.opponentElo !== null && (
+                    <p className="text-sm text-muted">
+                      {row.opponent.name} had an Elo of{' '}
+                      <span className="font-semibold text-ink tabular-nums">{row.opponentElo}</span>{' '}
+                      that night
+                    </p>
+                  )}
                   {teams.length > 0 && (
                     <p className="text-sm text-muted">
                       {name} trained at {teams.map(gyms.teamText).join(', ')}
@@ -185,6 +192,7 @@ function fromFight(entry: Analysed) {
     how: how(name, fight.endRound, fight.endSecond, !scoring.wentToCards(fight.method)),
     ai: story.aiLine(fight),
     elo: entry.elo,
+    opponentElo: fight.elo?.sides[scoring.other(corner)]?.before ?? null,
     reason: eloReason(fight, corner),
     disagrees: fight.aiDisagrees,
     linkText: entry.rounds.length > 0 ? 'Round by round' : 'See the fight',
@@ -207,6 +215,7 @@ function fromBout(bout: Bout) {
     ),
     ai: null,
     elo: null,
+    opponentElo: null,
     reason: null,
     disagrees: false,
     linkText: null,

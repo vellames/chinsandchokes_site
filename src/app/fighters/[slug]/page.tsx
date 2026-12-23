@@ -6,6 +6,7 @@ import { PageActions } from '@/components/molecules/page-actions/page-actions';
 import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
 import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
 import { ArticleGrid } from '@/components/organisms/article-grid/article-grid';
+import { CareerFilter } from '@/components/organisms/career-filter/career-filter';
 import { CareerList } from '@/components/organisms/career-list/career-list';
 import { type ExploreLink, ExploreLinks } from '@/components/organisms/explore-links/explore-links';
 import { FighterCareer } from '@/components/organisms/fighter-career/fighter-career';
@@ -32,6 +33,7 @@ import { paths, siteUrl } from '@/lib/site';
 type Props = PageProps<'/fighters/[slug]'>;
 
 const RECENT_FIGHTS = 10;
+const NO_MOVES = new Map<string, never>();
 
 export async function generateStaticParams() {
   // Prerender the fighters of the latest card; every other page renders on its first visit and is then cached.
@@ -102,27 +104,47 @@ async function FighterView({ params }: Pick<Props, 'params'>) {
             {elsewhere &&
               'Fights in other promotions are here too, but only the UFC, the Contender Series and Road to UFC move our Elo.'}
           </p>
-          <CareerList
-            entries={entries.slice(0, shown)}
-            between={between}
-            stays={fighter.gyms}
-            name={fighter.shortName}
+          <CareerFilter
+            views={career.views(entries).map(({ key, label, entries: cut }) => ({
+              key,
+              label,
+              count: cut.length,
+              list:
+                key === 'all' ? (
+                  <>
+                    <CareerList
+                      entries={entries.slice(0, shown)}
+                      between={between}
+                      stays={fighter.gyms}
+                      name={fighter.shortName}
+                    />
+                    {entries.length > shown && (
+                      <details className="group">
+                        <summary className="link mt-3 flex min-h-11 w-fit cursor-pointer list-none items-center group-open:hidden [&::-webkit-details-marker]:hidden">
+                          Show {entries.length - shown} older fights
+                        </summary>
+                        <div className="mt-4">
+                          <CareerList
+                            entries={entries.slice(shown)}
+                            between={between}
+                            stays={fighter.gyms}
+                            name={fighter.shortName}
+                          />
+                        </div>
+                      </details>
+                    )}
+                  </>
+                ) : (
+                  // The moves between fights only add up in the whole career.
+                  <CareerList
+                    entries={cut}
+                    between={NO_MOVES}
+                    stays={fighter.gyms}
+                    name={fighter.shortName}
+                  />
+                ),
+            }))}
           />
-          {entries.length > shown && (
-            <details className="group">
-              <summary className="link mt-3 flex min-h-11 w-fit cursor-pointer list-none items-center group-open:hidden [&::-webkit-details-marker]:hidden">
-                Show {entries.length - shown} older fights
-              </summary>
-              <div className="mt-4">
-                <CareerList
-                  entries={entries.slice(shown)}
-                  between={between}
-                  stays={fighter.gyms}
-                  name={fighter.shortName}
-                />
-              </div>
-            </details>
-          )}
           {fighter.rating && (
             <p className="mt-4 max-w-3xl text-sm text-muted">
               Elo shows the number before and after the fight, using only what had happened by that

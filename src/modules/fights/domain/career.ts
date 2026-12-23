@@ -179,6 +179,42 @@ export function timeline({
 }
 
 /** 77 → 6'5" */
+export const entryResult = (item: CareerEntry): BoutResult =>
+  item.kind === 'fight' ? resultOf(item.entry) : item.entry.result;
+
+export const entryOpponent = (item: CareerEntry): CareerBout['opponent'] =>
+  item.kind === 'fight' ? item.entry.fight.fighters[other(item.entry.corner)] : item.entry.opponent;
+
+const isFinish = (item: CareerEntry) => {
+  const method = item.kind === 'fight' ? methodOf(item.entry.fight.method) : item.entry.method;
+  return method === 'ko_tko' || method === 'submission';
+};
+
+export type CareerView = 'all' | 'title' | 'finishes' | 'losses';
+
+/** The whole career first, then each cut of it that has fights and isn't the whole career again. */
+export function views(
+  entries: readonly CareerEntry[],
+): { key: CareerView; label: string; entries: readonly CareerEntry[] }[] {
+  const cuts = [
+    {
+      key: 'title' as const,
+      label: 'Title fights',
+      entries: entries.filter((item) => item.kind === 'fight' && item.entry.fight.isTitle),
+    },
+    { key: 'finishes' as const, label: 'Finishes', entries: entries.filter(isFinish) },
+    {
+      key: 'losses' as const,
+      label: 'Losses',
+      entries: entries.filter((item) => entryResult(item) === 'loss'),
+    },
+  ];
+  return [
+    { key: 'all', label: 'All', entries },
+    ...cuts.filter((cut) => cut.entries.length > 0 && cut.entries.length < entries.length),
+  ];
+}
+
 export function feet(inches: number): string {
   const whole = Math.round(inches);
   return `${Math.floor(whole / 12)}′${whole % 12}″`;

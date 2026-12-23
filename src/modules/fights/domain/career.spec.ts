@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aFight, aFighter, anElo, aRound } from '../testing/in-memory-fight-repository';
+import * as career from './career';
+import { aBout, anAnalysed } from '../testing/fighter-fixtures';
 import {
   agreementOf,
   averages,
@@ -291,5 +293,41 @@ describe('bestWins', () => {
         on('2026-01-01', { winner: 'a', elo: null }),
       ]),
     ).toEqual([]);
+  });
+});
+
+describe('views', () => {
+  const win = anAnalysed();
+  const title = anAnalysed({ fight: aFight({ isTitle: true, method: 'ko_tko' }) });
+  const loss = anAnalysed({ fight: aFight({ winner: 'a', method: 'submission' }) });
+  const entries = career.timeline({
+    fights: [win, title, loss],
+    bouts: [aBout({ method: 'ko_tko' }), aBout({ date: '2019-01-01', result: 'loss' })],
+  });
+
+  it('cuts the career by title fights, finishes and losses, the whole of it first', () => {
+    expect(career.views(entries).map((v) => [v.key, v.label, v.entries.length])).toEqual([
+      ['all', 'All', 5],
+      ['title', 'Title fights', 1],
+      ['finishes', 'Finishes', 3],
+      ['losses', 'Losses', 2],
+    ]);
+  });
+
+  it('leaves out a cut with nothing in it, or with everything', () => {
+    const wins = career.timeline({ fights: [win, anAnalysed()], bouts: [] });
+    const finishes = career.timeline({ fights: [title], bouts: [] });
+
+    expect(career.views(wins).map((v) => v.key)).toEqual(['all']);
+    expect(career.views(finishes).map((v) => v.key)).toEqual(['all']);
+  });
+
+  const opponentOf = (input: Parameters<typeof career.timeline>[0]) =>
+    career.timeline(input).map((item) => career.entryOpponent(item).name)[0];
+
+  it('reads the result and the opponent of a fight here or elsewhere', () => {
+    expect(entries.map(career.entryResult)).toContain('loss');
+    expect(opponentOf({ fights: [win], bouts: [] })).toBe('Ana Alves');
+    expect(opponentOf({ fights: [], bouts: [aBout()] })).toBe('Caio Costa');
   });
 });

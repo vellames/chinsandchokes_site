@@ -49,6 +49,14 @@ describe('CareerList', () => {
       expect(row).toHaveTextContent(/, from\s*1500\s*→\s*to\s*1530/);
     });
 
+    it("says the opponent's Elo that night, when the fight was rated", () => {
+      show([ratedWin(), fight()]);
+
+      const [rated, unrated] = screen.getAllByRole('listitem');
+      expect(rated).toHaveTextContent('Ana Alves had an Elo of 1600 that night');
+      expect(unrated).not.toHaveTextContent('had an Elo of');
+    });
+
     it('opens to say why the number moved', async () => {
       const user = userEvent.setup();
       const { container } = show([ratedWin()]);

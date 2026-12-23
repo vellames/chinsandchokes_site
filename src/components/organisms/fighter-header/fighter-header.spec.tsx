@@ -54,6 +54,17 @@ describe('FighterHeader', () => {
     expect(screen.queryByText(/Our Elo/)).not.toBeInTheDocument();
   });
 
+  it('shows how the latest fights went', () => {
+    render(
+      <FighterHeader
+        fighter={aProfile('Bia Braga', { fights: [anAnalysed(), anAnalysed()] })}
+        teams={[]}
+      />,
+    );
+
+    expect(screen.getByRole('list', { name: 'Last 2 fights, newest first' })).toBeInTheDocument();
+  });
+
   it('shows our drawing of the fighter when there is one', () => {
     show({
       photo: {

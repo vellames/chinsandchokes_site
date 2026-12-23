@@ -4,6 +4,7 @@ import { career, type FighterProfile, group, rating as elo } from '@/modules/fig
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
 import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
+import { RecentForm } from '@/components/molecules/recent-form/recent-form';
 
 const INLINE_LINK = 'underline decoration-mark decoration-2 underline-offset-4';
 
@@ -125,6 +126,9 @@ export function FighterHeader({
                 </Fragment>
               ))}
           </p>
+          <div className="mt-3">
+            <RecentForm entries={career.timeline(fighter)} />
+          </div>
         </div>
       </div>
       {facts.length > 0 && (
