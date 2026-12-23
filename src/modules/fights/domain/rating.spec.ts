@@ -4,6 +4,7 @@ import {
   difference,
   divisionSlug,
   isChampion,
+  leads,
   officialFact,
   officialLine,
   rivals,
@@ -129,5 +130,34 @@ describe('winChance', () => {
     expect(winChance(1500, 1500)).toBe(0.5);
     expect(winChance(2400, 1500)).toBeCloseTo(10 / 11);
     expect(winChance(1500, 1700) + winChance(1700, 1500)).toBeCloseTo(1);
+  });
+});
+
+describe('leads', () => {
+  it("measures each division's No. 1 against its No. 2, widest gap first", () => {
+    const rankings = toRankings(
+      [
+        aRanked('Ana Alves', { elo: 2500, divisionRank: 1 }),
+        aRanked('Bia Braga', { elo: 2460, divisionRank: 2 }),
+        aRanked('Cia Costa', { elo: 2300, divisionRank: 3 }),
+        aRanked('Hugo Heavy', { elo: 2600, division: 'Heavyweight', divisionRank: 1 }),
+        aRanked('Ivo Iron', { elo: 2300, division: 'Heavyweight', divisionRank: 2 }),
+        aRanked('Fred Fly', { division: 'Flyweight', divisionRank: 1 }),
+      ],
+      '2026-12-12',
+    );
+
+    expect(
+      leads(rankings).map((l) => [
+        l.table.slug,
+        l.first.fighter.name,
+        l.second.fighter.name,
+        l.lead,
+      ]),
+    ).toEqual([
+      ['heavyweight', 'Hugo Heavy', 'Ivo Iron', 300],
+      ['lightweight', 'Ana Alves', 'Bia Braga', 40],
+    ]);
+    expect(leads(null)).toEqual([]);
   });
 });

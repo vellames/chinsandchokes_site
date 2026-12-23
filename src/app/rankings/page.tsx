@@ -5,7 +5,8 @@ import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
 import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
 import { EmptyState } from '@/components/organisms/empty-state/empty-state';
 import { RankingList } from '@/components/organisms/ranking-list/ranking-list';
-import { getRankings, type RankingTable } from '@/modules/fights';
+import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
+import { getRankings, type RankingTable, rating } from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
 
@@ -45,6 +46,50 @@ function Table({
   );
 }
 
+/** The widest gap sets the scale of the bars. */
+function Leads({ leads }: { leads: readonly rating.DivisionLead[] }) {
+  const widest = leads[0]?.lead ?? 0;
+  if (widest <= 0) return null;
+  return (
+    <section className="mt-16">
+      <SectionHeading>How safe is each No. 1?</SectionHeading>
+      <p className="-mt-3 mb-6 max-w-2xl text-muted">
+        Points between the first and the second of each division. A small gap means one result can
+        change the top.
+      </p>
+      <ol className="card">
+        {leads.map(({ table, first, second, lead }) => (
+          <li key={table.slug} className="-mb-px border-b border-line">
+            <Link
+              href={paths.ranking(table.slug)}
+              className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-3 px-4 py-3 -outline-offset-2 hover:bg-fill sm:grid-cols-[auto_1fr_minmax(6rem,14rem)_auto]"
+            >
+              <FighterThumb fighter={first.fighter} />
+              <span className="min-w-0">
+                <span className="block font-semibold group-hover:underline">
+                  {first.fighter.name}
+                </span>
+                <span className="block text-sm text-muted">
+                  {table.name}, ahead of {second.fighter.name}
+                </span>
+              </span>
+              <span aria-hidden="true" className="hidden h-2 rounded-full bg-fill sm:block">
+                <span
+                  className="block h-2 rounded-full bg-ink"
+                  style={{ width: `${Math.max(2, Math.round((100 * lead) / widest))}%` }}
+                />
+              </span>
+              <span className="w-24 text-right font-bold tabular-nums">
+                {lead} {lead === 1 ? 'point' : 'points'}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export default async function RankingsPage() {
   const rankings = await getRankings();
   if (!rankings) {
@@ -79,7 +124,7 @@ export default async function RankingsPage() {
           }))}
         />
       </div>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+      <ul className="mt-6 grid gap-4 sm:grid-cols-3">
         {[
           {
             href: paths.countries(),
@@ -90,6 +135,11 @@ export default async function RankingsPage() {
             href: paths.teams(),
             title: 'By team',
             note: 'The best gyms right now, and who trains there.',
+          },
+          {
+            href: paths.eras(),
+            title: 'Who ruled each division',
+            note: 'Our No. 1 at the end of every year, next to the title fights.',
           },
         ].map(({ href, title, note }) => (
           <li key={href}>
@@ -119,6 +169,7 @@ export default async function RankingsPage() {
           ))}
         </div>
       </section>
+      <Leads leads={rating.leads(rankings)} />
       <section id="how" className="mt-16 scroll-mt-32">
         <SectionHeading>How our Elo works</SectionHeading>
         <EloExplainer asOf={formatDay(rankings.asOf)} />

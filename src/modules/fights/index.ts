@@ -230,6 +230,7 @@ export type { FightsHubOutput as FightsHub } from './application/get-fights-hub.
 export type * from './domain/fight';
 export type * from './domain/fighter';
 export type {
+  DivisionLead,
   EloPeak,
   FightElo,
   FighterRating,

@@ -154,6 +154,24 @@ export function rivals(
   return null;
 }
 
+/** How far a division's No. 1 is from its No. 2. */
+export interface DivisionLead {
+  readonly table: RankingTable;
+  readonly first: RankedFighter;
+  readonly second: RankedFighter;
+  readonly lead: number;
+}
+
+/** The gap at the top of each division with at least two ranked fighters, widest first. */
+export function leads(rankings: Pick<Rankings, 'divisions'> | null): DivisionLead[] {
+  return (rankings?.divisions ?? [])
+    .flatMap((table) => {
+      const [first, second] = table.fighters;
+      return first && second ? [{ table, first, second, lead: first.elo - second.elo }] : [];
+    })
+    .sort((x, y) => y.lead - x.lead);
+}
+
 /** Every ranked fighter once, for the suggestions of the search boxes. */
 export const rankedNames = (rankings: Pick<Rankings, 'divisions'> | null): string[] =>
   [

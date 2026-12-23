@@ -75,6 +75,38 @@ describe('/rankings', () => {
     expect(page.getByRole('heading', { name: 'How our Elo works' })).toBeInTheDocument();
   });
 
+  it('shows how far each No. 1 is from the No. 2, and links the eras', async () => {
+    vi.mocked(getRankings).mockResolvedValue(
+      rating.toRankings(
+        [
+          aRanked('Ana Alves', { elo: 2500, divisionRank: 1 }),
+          aRanked('Bia Braga', { elo: 2460, divisionRank: 2 }),
+          aRanked('Hugo Heavy', { elo: 2600, division: 'Heavyweight', divisionRank: 1 }),
+          aRanked('Ivo Iron', { elo: 2300, division: 'Heavyweight', divisionRank: 2 }),
+          STRAWWEIGHT,
+        ],
+        '2026-12-12',
+      ),
+    );
+
+    const page = within(await renderServer(<RankingsPage />));
+
+    const heading = page.getByRole('heading', { level: 2, name: 'How safe is each No. 1?' });
+    const rows = within(heading.closest('section') ?? heading).getAllByRole('listitem');
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'HHHugo HeavyHeavyweight, ahead of Ivo Iron300 points',
+      'AAAna AlvesLightweight, ahead of Bia Braga40 points',
+    ]);
+    expect(within(rows[0] as HTMLElement).getByRole('link')).toHaveAttribute(
+      'href',
+      '/rankings/heavyweight',
+    );
+    expect(page.getByRole('link', { name: /Who ruled each division/ })).toHaveAttribute(
+      'href',
+      '/eras',
+    );
+  });
+
   it("says which day the UFC's own ranking is from, only when we have it", async () => {
     vi.mocked(getRankings).mockResolvedValue(
       rating.toRankings([...LIGHTWEIGHTS, STRAWWEIGHT], '2026-12-12'),
