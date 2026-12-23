@@ -3,18 +3,19 @@ import { type RankedFighter, rating } from "@/modules/fights";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 import { ChampionBadge } from "../atoms/champion-badge";
+import { FighterThumb } from "../atoms/fighter-thumb";
 
 /**
  * Rank, name, place in the UFC's own ranking, what the last fight did, and Elo. `showDivision` for the pound for
  * pound lists. `wide` gives the UFC place its own column when the list has the room.
  */
 export function RankingList({ fighters, showDivision = false, wide = false }: { fighters: readonly RankedFighter[]; showDivision?: boolean; wide?: boolean }) {
-  const columns = wide ? "grid-cols-[2.5rem_1fr_auto] md:grid-cols-[2.5rem_1fr_11rem_7rem_4rem]" : "grid-cols-[2.5rem_1fr_auto]";
+  const columns = wide ? "grid-cols-[1.75rem_auto_1fr_auto] md:grid-cols-[1.75rem_2.75rem_1fr_11rem_7rem_4rem]" : "grid-cols-[1.75rem_auto_1fr_auto]";
   return (
     <>
       {wide && (
         <div aria-hidden="true" className={`hidden gap-x-3 pb-2 text-sm text-muted md:grid ${columns}`}>
-          <span className="col-span-2">Our ranking</span>
+          <span className="col-span-3">Our ranking</span>
           <span>UFC ranking</span>
           <span className="text-right">Last fight</span>
           <span className="text-right">Elo</span>
@@ -28,6 +29,7 @@ export function RankingList({ fighters, showDivision = false, wide = false }: { 
             <li key={fighter.slug} className="border-b border-line">
               <Link href={paths.fighter(fighter.slug)} className={`group grid items-center gap-x-3 py-3 ${columns}`}>
                 <span className="headline text-2xl text-muted">{showDivision ? poundForPoundRank : divisionRank}</span>
+                <FighterThumb shortName={fighter.shortName} className="w-11" />
                 <span className="min-w-0">
                   <span className="headline block text-2xl text-bone group-hover:text-lime">
                     {fighter.name} {rating.isChampion(official) && <ChampionBadge className="ml-1 -translate-y-0.5" />}

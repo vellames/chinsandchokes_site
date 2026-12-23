@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
+import { FighterThumb } from "@/components/atoms/fighter-thumb";
 import { ResultBadge } from "@/components/atoms/result-badge";
 import { EloLines } from "@/components/molecules/elo-lines";
 import { ListingSkeleton } from "@/components/templates/listing-skeleton";
@@ -164,7 +165,8 @@ function Shared({ a, b, shared }: { a: FighterProfile; b: FighterProfile; shared
           {shared.map(({ opponent, results }) => (
             <tr key={opponent.slug} className="border-b border-line">
               <th scope="row" className="py-3.5 pr-3 text-left">
-                <Link href={paths.fighter(opponent.slug)} className="headline text-xl hover:text-lime sm:text-2xl">
+                <Link href={paths.fighter(opponent.slug)} className="headline flex items-center gap-3 text-xl hover:text-lime sm:text-2xl">
+                  <FighterThumb shortName={opponent.shortName} className="hidden w-10 sm:block" />
                   {opponent.name}
                 </Link>
               </th>

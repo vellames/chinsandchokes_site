@@ -3,6 +3,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { FighterThumb } from "@/components/atoms/fighter-thumb";
 import { Pagination } from "@/components/molecules/pagination";
 import { career, findFighterByName, MAX_NAME_LENGTH, parseLetter, parseName, searchFighters } from "@/modules/fights";
 import { parsePageNumber } from "@/modules/news";
@@ -83,8 +84,9 @@ async function Results({ searchParams }: { searchParams: PageProps<"/fighters">[
         <ul className="grid gap-x-12 border-t border-line md:grid-cols-2">
           {results.items.map((fighter) => (
             <li key={fighter.slug} className="border-b border-line">
-              <Link href={paths.fighter(fighter.slug)} className="group flex min-h-11 items-baseline justify-between gap-4 py-3.5">
-                <span className="min-w-0">
+              <Link href={paths.fighter(fighter.slug)} className="group flex items-center gap-3.5 py-3">
+                <FighterThumb shortName={fighter.shortName} className="w-11" />
+                <span className="min-w-0 grow">
                   <span className="headline block text-2xl group-hover:text-lime">{fighter.name}</span>
                   {fighter.country && <span className="text-sm text-muted">{fighter.country}</span>}
                 </span>

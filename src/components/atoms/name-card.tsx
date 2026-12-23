@@ -7,8 +7,8 @@ const LEADING = 0.86;
 export function NameCard({ name }: { name: string }) {
   const { lines, size } = layoutName(name, 100 - 2 * EDGE);
   return (
-    <div aria-hidden="true" className="relative h-full w-full bg-graphite">
-      <div className="absolute inset-x-0 top-0 h-3/5 bg-linear-to-b from-lime from-75% to-lime/0 [clip-path:polygon(62%_0,85%_0,65%_100%,42%_100%)]" />
+    <span aria-hidden="true" className="relative block h-full w-full bg-graphite">
+      <span className="absolute inset-x-0 top-0 h-3/5 bg-linear-to-b from-lime from-75% to-lime/0 [clip-path:polygon(62%_0,85%_0,65%_100%,42%_100%)]" />
       <svg viewBox="0 0 80 100" className="absolute inset-0 h-full w-full">
         {lines.map((line, index) => (
           <text
@@ -22,6 +22,6 @@ export function NameCard({ name }: { name: string }) {
           </text>
         ))}
       </svg>
-    </div>
+    </span>
   );
 }

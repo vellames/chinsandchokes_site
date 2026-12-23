@@ -88,7 +88,7 @@ export class InMemoryFightRepository implements FightRepository {
     return this.fights.filter((f) => gap(f) > 0).sort((x, y) => gap(y) - gap(x)).slice(0, limit);
   }
   async listFighterIndex() {
-    return this.fighters.map(({ slug, name }) => ({ slug, name, updatedAt: new Date("2026-05-10T00:00:00Z") }));
+    return this.fighters.map(({ slug, name, shortName }) => ({ slug, name, shortName, updatedAt: new Date("2026-05-10T00:00:00Z") }));
   }
   async listFightIndex() {
     return this.fights.map(({ slug, event, updatedAt }) => ({ eventSlug: event.slug, slug, updatedAt }));

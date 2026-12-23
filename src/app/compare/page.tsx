@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { FighterThumb, FightThumbs } from "@/components/atoms/fighter-thumb";
 import { CompareForm } from "@/components/organisms/compare-form";
 import { career, findFighterByName, getRankings, matchups, parseName, rating } from "@/modules/fights";
 import { paths } from "@/lib/site";
@@ -54,9 +55,12 @@ async function Picker({ searchParams }: Pick<PageProps<"/compare">, "searchParam
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {found.choices.map((f) => (
                     <li key={f.slug}>
-                      <Link href={choose(side, f.slug)} className="block border border-muted/50 px-3.5 py-2 font-semibold hover:border-lime">
-                        {f.name}
-                        <span className="block text-sm font-normal text-muted">{[f.country, career.summaryRecord(f)].filter(Boolean).join(", ")}</span>
+                      <Link href={choose(side, f.slug)} className="flex items-center gap-3 border border-muted/50 py-2 pr-3.5 pl-2 font-semibold hover:border-lime">
+                        <FighterThumb shortName={f.shortName} />
+                        <span>
+                          {f.name}
+                          <span className="block text-sm font-normal text-muted">{[f.country, career.summaryRecord(f)].filter(Boolean).join(", ")}</span>
+                        </span>
                       </Link>
                     </li>
                   ))}
@@ -73,10 +77,13 @@ async function Picker({ searchParams }: Pick<PageProps<"/compare">, "searchParam
             {divisions.map(({ slug, name, fighters: [top, next] }) =>
               top && next ? (
                 <li key={slug} className="border-b border-line">
-                  <Link href={paths.matchup(matchups.pairSlug(top.fighter.slug, next.fighter.slug))} className="group block py-3.5">
-                    <span className="text-sm text-muted">{name}</span>
-                    <span className="headline block text-2xl group-hover:text-lime">
-                      {top.fighter.name} vs. {next.fighter.name}
+                  <Link href={paths.matchup(matchups.pairSlug(top.fighter.slug, next.fighter.slug))} className="group flex items-center gap-3.5 py-3.5">
+                    <FightThumbs fighters={[top.fighter, next.fighter]} className="w-11" />
+                    <span className="min-w-0">
+                      <span className="text-sm text-muted">{name}</span>
+                      <span className="headline block text-2xl group-hover:text-lime">
+                        {top.fighter.name} vs. {next.fighter.name}
+                      </span>
                     </span>
                   </Link>
                 </li>

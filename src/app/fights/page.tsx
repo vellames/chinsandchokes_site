@@ -3,6 +3,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { FightThumbs } from "@/components/atoms/fighter-thumb";
 import { Pagination } from "@/components/molecules/pagination";
 import { SectionHeading } from "@/components/molecules/section-heading";
 import { EmptyState } from "@/components/organisms/empty-state";
@@ -180,8 +181,9 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
           <ul className="mt-6 grid gap-5 md:grid-cols-3">
             {hub.disagreements.map((fight) => (
               <li key={fight.id}>
-                <Link href={paths.fight(fight.event.slug, fight.slug)} className="group block h-full bg-graphite p-6">
-                  <span className="block text-sm text-muted">
+                <Link href={paths.fight(fight.event.slug, fight.slug)} className="group block h-full border border-line bg-graphite-2 p-6">
+                  <FightThumbs fighters={[fight.fighters.a, fight.fighters.b]} className="w-20" />
+                  <span className="mt-5 block text-sm text-muted">
                     {fight.event.name}, {formatDay(fight.event.date)}
                   </span>
                   <span className="headline mt-2 block text-3xl group-hover:text-lime">{story.matchup(fight)}</span>

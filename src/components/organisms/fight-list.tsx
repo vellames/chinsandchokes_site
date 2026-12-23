@@ -3,6 +3,7 @@ import { type Corner, type FightSummary, rating, scoring, story } from "@/module
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 import { EloChange } from "../atoms/elo-change";
+import { FighterThumb } from "../atoms/fighter-thumb";
 import { ResultBadge } from "../atoms/result-badge";
 
 /** Fights as rows: the winner on top with a filled badge, how it ended, and our AI judge's card. */
@@ -50,8 +51,9 @@ function Side({ fight, corner }: { fight: FightSummary; corner: Corner }) {
   const change = fight.elo?.sides[corner];
   const result = fight.winner ? (fight.winner === corner ? "win" : "loss") : fight.method === "draw" ? "draw" : "no_contest";
   return (
-    <span className="grid grid-cols-[4rem_1fr_auto] items-center gap-x-3.5">
+    <span className="grid grid-cols-[4rem_auto_1fr_auto] items-center gap-x-3">
       <ResultBadge result={result} className={result === "no_contest" ? "!text-xs" : ""} />
+      <FighterThumb shortName={fight.fighters[corner].shortName} />
       <span className={`headline min-w-0 text-[1.6rem] group-hover:text-lime ${result === "loss" ? "text-muted" : "text-bone"}`}>{fight.fighters[corner].name}</span>
       {change && (
         <span className="text-right text-[0.95rem]">

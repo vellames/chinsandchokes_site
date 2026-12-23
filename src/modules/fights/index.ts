@@ -98,7 +98,7 @@ export async function getFightersNamed(text: string, limit: number) {
   const ranked = new Map(rankings?.divisions.flatMap((table) => table.fighters.map((f) => [f.fighter.slug, f] as const)));
   return mentioned(text, index)
     .slice(0, limit)
-    .map(({ slug, name }) => ({ slug, name, ranked: ranked.get(slug) ?? null }));
+    .map(({ slug, name, shortName }) => ({ slug, name, shortName, ranked: ranked.get(slug) ?? null }));
 }
 
 /** Free-text searches are not cached: the possible values are endless and the query is cheap. */

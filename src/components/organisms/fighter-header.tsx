@@ -35,8 +35,8 @@ export function FighterHeader({ fighter }: { fighter: FighterProfile }) {
   return (
     <header className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
       <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-7">
-        <div className="flex min-w-0 flex-[1_1_20rem] items-end gap-7">
-          <div className="hidden w-44 shrink-0 sm:block">
+        <div className="flex min-w-0 flex-[1_1_20rem] flex-col gap-5 sm:flex-row sm:items-end sm:gap-7">
+          <div className="w-28 shrink-0 sm:w-44">
             <FighterPhoto fighter={fighter} sizes="176px" />
           </div>
           <div className="min-w-0">

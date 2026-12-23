@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { paths } from "@/lib/site";
 import { ChampionBadge } from "../atoms/champion-badge";
+import { FighterThumb } from "../atoms/fighter-thumb";
 import { EloLines } from "../molecules/elo-lines";
 
 export interface EloLeader {
   readonly slug: string;
   readonly name: string;
+  readonly shortName: string;
   readonly division: string;
   readonly champion: boolean;
   readonly elo: number;
@@ -39,9 +41,10 @@ export function EloLeaders({ leaders }: { leaders: readonly EloLeader[] }) {
               type="button"
               aria-pressed={i === picked}
               onClick={() => setPicked(i)}
-              className={`grid min-h-12 w-full cursor-pointer grid-cols-[1.75rem_1fr_auto] items-center gap-x-2 text-left hover:text-lime sm:grid-cols-[1.75rem_1fr_auto_4rem] ${i === picked ? "text-lime" : "text-bone"}`}
+              className={`grid w-full cursor-pointer grid-cols-[1.5rem_auto_1fr_auto] items-center gap-x-3 py-1.5 text-left hover:text-lime sm:grid-cols-[1.5rem_auto_1fr_auto_4rem] ${i === picked ? "text-lime" : "text-bone"}`}
             >
               <span className="headline text-2xl text-muted">{i + 1}</span>
+              <FighterThumb shortName={leader.shortName} />
               <span className="headline text-2xl">
                 {leader.name} {leader.champion && <ChampionBadge className="ml-1 -translate-y-0.5" />}
               </span>

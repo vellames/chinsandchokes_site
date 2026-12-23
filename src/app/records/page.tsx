@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FighterThumb, FightThumbs } from "@/components/atoms/fighter-thumb";
 import { getRecords, rating, scoring, story } from "@/modules/fights";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
@@ -36,8 +37,9 @@ export default async function RecordsPage() {
                 if (!winner || !mine || !theirs) return null;
                 return (
                   <li key={fight.id} className="border-b border-line">
-                    <Link href={`${paths.fight(fight.event.slug, fight.slug)}#elo`} className="group grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 py-3.5">
+                    <Link href={`${paths.fight(fight.event.slug, fight.slug)}#elo`} className="group grid grid-cols-[1.75rem_auto_1fr_auto] items-center gap-x-3 py-3.5">
                       <span className="headline text-2xl text-muted">{i + 1}</span>
+                      <FightThumbs fighters={[fight.fighters[winner], fight.fighters[scoring.other(winner)]]} className="w-9 sm:w-10" />
                       <span className="min-w-0">
                         <span className="headline block text-2xl group-hover:text-lime">
                           {fight.fighters[winner].name} beat {fight.fighters[scoring.other(winner)].name}
@@ -62,8 +64,9 @@ export default async function RecordsPage() {
             <ol className="border-t border-line">
               {peaks.map(({ fighter, elo, date, eventName }, i) => (
                 <li key={fighter.slug} className="border-b border-line">
-                  <Link href={paths.fighter(fighter.slug)} className="group grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 py-3.5">
+                  <Link href={paths.fighter(fighter.slug)} className="group grid grid-cols-[1.75rem_auto_1fr_auto] items-center gap-x-3 py-3.5">
                     <span className="headline text-2xl text-muted">{i + 1}</span>
+                    <FighterThumb shortName={fighter.shortName} />
                     <span className="min-w-0">
                       <span className="headline block text-2xl group-hover:text-lime">{fighter.name}</span>
                       <span className="block text-sm text-muted">
@@ -84,6 +87,7 @@ export default async function RecordsPage() {
                 <li key={date} className="border-b border-line">
                   <Link href={paths.fighter(fighter.slug)} className="group flex min-h-13 items-center gap-x-4 py-2.5">
                     <span className="w-11 text-muted tabular-nums">{date.slice(0, 4)}</span>
+                    <FighterThumb shortName={fighter.shortName} />
                     <span className="headline min-w-0 flex-1 text-2xl group-hover:text-lime">{fighter.name}</span>
                     <span className="headline text-2xl text-lime">{elo}</span>
                   </Link>

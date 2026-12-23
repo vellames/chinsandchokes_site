@@ -2,6 +2,7 @@ import Link from "next/link";
 import { type Corner, type FightSummary, type OfficialRank, rating, scoring, story } from "@/modules/fights";
 import { paths } from "@/lib/site";
 import { ChampionBadge } from "../atoms/champion-badge";
+import { FighterThumb } from "../atoms/fighter-thumb";
 import { EloChange } from "../atoms/elo-change";
 
 /** What a card did to the Elo of both fighters in each fight, on one shared scale. The dot is where each one ended. */
@@ -17,9 +18,12 @@ export function EloMoves({ fights, official }: { fights: readonly FightSummary[]
     const { before, after } = side;
     const color = won ? "bg-lime" : "bg-bone";
     return (
-      <div key={corner} className="grid grid-cols-[1fr_auto_3.25rem] items-center gap-x-4 gap-y-1 py-1.5 md:grid-cols-[15rem_1fr_7.5rem_3.25rem]">
-        <span className={`headline text-2xl ${won ? "text-lime" : "text-bone"}`}>
-          {fight.fighters[corner].name} {rating.isChampion(official.get(fight.fighters[corner].slug) ?? []) && <ChampionBadge className="ml-1 -translate-y-0.5" />}
+      <div key={corner} className="grid grid-cols-[1fr_auto_3.25rem] items-center gap-x-4 gap-y-1 py-1.5 md:grid-cols-[19rem_1fr_7.5rem_3.25rem]">
+        <span className="flex min-w-0 items-center gap-3">
+          <FighterThumb shortName={fight.fighters[corner].shortName} />
+          <span className={`headline min-w-0 text-2xl ${won ? "text-lime" : "text-bone"}`}>
+            {fight.fighters[corner].name} {rating.isChampion(official.get(fight.fighters[corner].slug) ?? []) && <ChampionBadge className="ml-1 -translate-y-0.5" />}
+          </span>
         </span>
         <span aria-hidden="true" className="relative order-last col-span-3 h-4 md:order-none md:col-span-1">
           <span className="absolute inset-x-0 top-1/2 border-t border-line" />

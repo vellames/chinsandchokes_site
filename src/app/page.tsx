@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FighterThumb, FightThumbs } from "@/components/atoms/fighter-thumb";
 import { ArticleCard } from "@/components/molecules/article-card";
 import { FighterSearch } from "@/components/molecules/fighter-search";
 import { DivisionPicker } from "@/components/organisms/division-picker";
@@ -107,6 +108,7 @@ function Hero({ leaders: { fighters, history, listed }, names }: { leaders: NonN
           leaders={fighters.map(({ fighter, division, elo, official }) => ({
             slug: fighter.slug,
             name: fighter.name,
+            shortName: fighter.shortName,
             division,
             elo,
             champion: rating.isChampion(official),
@@ -159,10 +161,13 @@ function Judge({ disagreement: { feature, more } }: { disagreement: NonNullable<
                 <ul>
                   {more.map((fight) => (
                     <li key={fight.id} className="border-t border-line">
-                      <Link href={paths.fight(fight.event.slug, fight.slug)} className="group block py-3.5">
-                        <span className="headline block text-2xl group-hover:text-lime">{story.matchup(fight)}</span>
-                        <span className="mt-1 block text-[0.95rem] text-muted">
-                          Official: {story.resultLine(fight)}. Our AI judge: {story.aiLine(fight)}.
+                      <Link href={paths.fight(fight.event.slug, fight.slug)} className="group flex items-center gap-3.5 py-3.5">
+                        <FightThumbs fighters={[fight.fighters.a, fight.fighters.b]} />
+                        <span className="min-w-0">
+                          <span className="headline block text-2xl group-hover:text-lime">{story.matchup(fight)}</span>
+                          <span className="mt-1 block text-[0.95rem] text-muted">
+                            Official: {story.resultLine(fight)}. Our AI judge: {story.aiLine(fight)}.
+                          </span>
                         </span>
                       </Link>
                     </li>
@@ -207,8 +212,9 @@ function Divisions({ rankings, peaks }: { rankings: Rankings; peaks: FightsHome[
           <ol className="mt-6 border-t border-line">
             {peaks.map(({ fighter, elo, date, eventName }, i) => (
               <li key={fighter.slug} className="border-b border-line">
-                <Link href={paths.fighter(fighter.slug)} className="group flex items-center justify-between gap-4 py-3.5">
-                  <span>
+                <Link href={paths.fighter(fighter.slug)} className="group flex items-center gap-3.5 py-3">
+                  <FighterThumb shortName={fighter.shortName} className="w-11" />
+                  <span className="min-w-0 grow">
                     <span className="headline block text-2xl group-hover:text-lime">{fighter.name}</span>
                     <span className="mt-1 block text-sm text-muted">
                       After {eventName}, {formatDay(date)}

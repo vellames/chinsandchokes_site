@@ -2,6 +2,7 @@ import Link from "next/link";
 import { eloReason, type Fight, matchups, rating, scoring, story } from "@/modules/fights";
 import { paths } from "@/lib/site";
 import { EloChange } from "../atoms/elo-change";
+import { FighterThumb } from "../atoms/fighter-thumb";
 import { EloReasonText } from "../molecules/elo-reason";
 
 /** What the fight did to both numbers, and why. Lists link here with #elo. */
@@ -25,7 +26,8 @@ export function FightElo({ fight }: { fight: Fight }) {
       <div className="grid gap-x-14 gap-y-10 md:grid-cols-2">
         {sides.map(({ corner, side, reason }) => (
           <div key={corner} className={`border-t-4 pt-4 ${fight.winner === corner ? "border-lime" : "border-muted/50"}`}>
-            <h3 className="headline text-3xl">
+            <h3 className="headline flex items-center gap-3.5 text-3xl">
+              <FighterThumb shortName={fight.fighters[corner].shortName} className="w-12" />
               <Link href={paths.fighter(fight.fighters[corner].slug)} className="hover:text-lime">
                 {fight.fighters[corner].name}
               </Link>

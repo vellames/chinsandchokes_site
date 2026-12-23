@@ -3,6 +3,7 @@ import { career, type FighterProfile, matchups, rating } from "@/modules/fights"
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 import { ChampionBadge } from "../atoms/champion-badge";
+import { FighterThumb } from "../atoms/fighter-thumb";
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const percent = (share: number | null) => (share === null ? null : `${Math.round(100 * share)}%`);
@@ -66,9 +67,9 @@ export function SideBySide({ a, b, comparable }: { a: FighterProfile; b: Fighter
           </colgroup>
           <thead>
             <tr>
-              <Name fighter={a} className="text-left" />
+              <Name fighter={a} />
               <td />
-              <Name fighter={b} className="text-right" />
+              <Name fighter={b} right />
             </tr>
           </thead>
           <tbody>
@@ -91,9 +92,10 @@ export function SideBySide({ a, b, comparable }: { a: FighterProfile; b: Fighter
   );
 }
 
-function Name({ fighter, className }: { fighter: FighterProfile; className: string }) {
+function Name({ fighter, right = false }: { fighter: FighterProfile; right?: boolean }) {
   return (
-    <th scope="col" className={`pb-5 align-bottom ${className}`}>
+    <th scope="col" className={`pb-5 align-top ${right ? "text-right" : "text-left"}`}>
+      <FighterThumb shortName={fighter.shortName} className={`mb-4 w-24 sm:w-44 ${right ? "ml-auto" : ""}`} />
       <Link href={paths.fighter(fighter.slug)} className="headline text-[1.3rem] hover:text-lime sm:text-4xl">
         {fighter.name} {rating.isChampion(fighter.official) && <ChampionBadge className="-translate-y-0.5" />}
       </Link>

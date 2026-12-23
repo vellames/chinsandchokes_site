@@ -3,6 +3,7 @@ import { type BoutMethod, career, type CareerEntry, eloReason, rating, scoring, 
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 import { EloChange } from "../atoms/elo-change";
+import { FighterThumb } from "../atoms/fighter-thumb";
 import { ResultBadge } from "../atoms/result-badge";
 import { EloReasonText } from "../molecules/elo-reason";
 
@@ -27,18 +28,21 @@ export function CareerList({ entries }: { entries: readonly CareerEntry[] }) {
           <li key={row.key} className={`border-b border-l-4 border-b-line py-4 pl-4 ${row.result === "win" ? "border-l-lime" : row.result === "loss" ? "border-l-muted/50" : "border-l-transparent"}`}>
             <div className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 gap-y-2 lg:grid-cols-[4.5rem_1.5fr_1fr_1.3fr]">
               <ResultBadge result={row.result} className={`self-start lg:self-center ${row.result === "no_contest" ? "!text-xs" : ""}`} />
-              <div className="min-w-0">
-                <p className="headline text-[1.6rem] text-bone">
-                  {row.opponent.slug ? (
-                    <Link href={paths.fighter(row.opponent.slug)} className="hover:text-lime">
-                      {row.opponent.name}
-                    </Link>
-                  ) : (
-                    row.opponent.name
-                  )}
-                </p>
-                <p className="mt-1 text-[0.95rem] lg:hidden">{row.how}</p>
-                <p className="mt-0.5 text-sm text-muted">{[row.event, formatDay(item.date)].filter(Boolean).join(", ")}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <FighterThumb shortName={row.opponent.shortName} />
+                <div className="min-w-0">
+                  <p className="headline text-[1.6rem] text-bone">
+                    {row.opponent.slug ? (
+                      <Link href={paths.fighter(row.opponent.slug)} className="hover:text-lime">
+                        {row.opponent.name}
+                      </Link>
+                    ) : (
+                      row.opponent.name
+                    )}
+                  </p>
+                  <p className="mt-1 text-[0.95rem] lg:hidden">{row.how}</p>
+                  <p className="mt-0.5 text-sm text-muted">{[row.event, formatDay(item.date)].filter(Boolean).join(", ")}</p>
+                </div>
               </div>
               <p className="hidden text-[0.95rem] lg:block">{row.how}</p>
               {row.elo && change !== null && (

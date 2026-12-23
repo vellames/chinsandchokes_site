@@ -3,6 +3,7 @@ import { career, type FighterProfile, headlines, rating as elo, story } from "@/
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 import { EloChange } from "../atoms/elo-change";
+import { FighterThumb } from "../atoms/fighter-thumb";
 import { EloChart } from "./elo-chart";
 
 const RESULT = { win: "Win", loss: "Loss", draw: "Draw", no_contest: "No contest" } as const;
@@ -42,13 +43,16 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
             <ol className="mt-4 grid gap-x-12 sm:grid-cols-3">
               {wins.map(({ fight, opponent, opponentElo }) => (
                 <li key={fight.id} className="border-t border-line">
-                  <Link href={paths.fight(fight.event.slug, fight.slug)} className="group block py-3.5">
-                    <span className="flex items-baseline justify-between gap-3">
-                      <span className="headline text-2xl group-hover:text-lime">{opponent.name}</span>
-                      <span className="headline text-2xl text-lime">{opponentElo}</span>
-                    </span>
-                    <span className="text-sm text-muted">
-                      {story.howItEnded(fight)}, {formatDay(fight.event.date)}
+                  <Link href={paths.fight(fight.event.slug, fight.slug)} className="group flex items-center gap-3.5 py-3.5">
+                    <FighterThumb shortName={opponent.shortName} className="w-11" />
+                    <span className="min-w-0 grow">
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className="headline text-2xl group-hover:text-lime">{opponent.name}</span>
+                        <span className="headline text-2xl text-lime">{opponentElo}</span>
+                      </span>
+                      <span className="text-sm text-muted">
+                        {story.howItEnded(fight)}, {formatDay(fight.event.date)}
+                      </span>
                     </span>
                   </Link>
                 </li>

@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { FighterQuery, FightQuery, FightRepository } from "../application/fight-repository";
+import { lastName } from "../domain/last-name";
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { EventRef, Fight, FighterRef, FightSummary, Round, Scorecard } from "../domain/fight";
 import type { FightElo } from "../domain/rating";
@@ -95,7 +96,7 @@ const profileSelect = {
   officialRanks: { select: officialSelect },
   fightsAsA: { select: analysedSelect },
   fightsAsB: { select: analysedSelect },
-  careerBouts: { orderBy: { date: "desc" }, include: { opponent: { select: { slug: true } } } },
+  careerBouts: { orderBy: { date: "desc" }, include: { opponent: { select: { slug: true, shortName: true } } } },
 } satisfies Prisma.FighterSelect;
 
 type FighterSummaryRow = Prisma.FighterGetPayload<{ select: typeof fighterSummarySelect }>;
@@ -275,7 +276,7 @@ export class PrismaFightRepository implements FightRepository {
   }
 
   async listFighterIndex() {
-    return this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { slug: true, name: true, updatedAt: true } });
+    return this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { slug: true, name: true, shortName: true, updatedAt: true } });
   }
 
   async listFightIndex() {
@@ -367,7 +368,7 @@ function toProfile(row: ProfileRow): FighterProfile {
     ),
     bouts: row.careerBouts.map((bout) => ({
       date: toDay(bout.date),
-      opponent: { name: bout.opponentName, slug: bout.opponent?.slug ?? null },
+      opponent: { name: bout.opponentName, shortName: bout.opponent?.shortName ?? lastName(bout.opponentName), slug: bout.opponent?.slug ?? null },
       eventName: bout.eventName,
       result: bout.result,
       method: bout.method,

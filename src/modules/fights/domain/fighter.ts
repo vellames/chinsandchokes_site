@@ -15,7 +15,7 @@ export type BoutMethod = "decision" | "ko_tko" | "submission" | "dq";
 export interface CareerBout {
   /** Calendar day, "2026-05-09". */
   readonly date: string;
-  readonly opponent: { readonly name: string; readonly slug: string | null };
+  readonly opponent: { readonly name: string; readonly shortName: string; readonly slug: string | null };
   readonly eventName: string | null;
   readonly result: BoutResult;
   readonly method: BoutMethod | null;
