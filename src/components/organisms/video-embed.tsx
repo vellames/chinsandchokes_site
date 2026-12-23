@@ -8,7 +8,7 @@ export function VideoEmbed({ video, title }: { video: Video; title: string }) {
   const portrait = video.orientation === "portrait";
   return (
     <div className={portrait ? "mx-auto w-full max-w-sm" : "w-full"}>
-      <div className={`relative overflow-hidden bg-graphite ${portrait ? "aspect-[9/16]" : "aspect-video"}`}>
+      <div className={`relative overflow-hidden bg-fill ${portrait ? "aspect-[9/16]" : "aspect-video"}`}>
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?rel=0&modestbranding=1`}
           title={title}

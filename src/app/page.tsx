@@ -5,9 +5,8 @@ import { FighterThumb, FightThumbs } from "@/components/atoms/fighter-thumb";
 import { ArticleCard } from "@/components/molecules/article-card";
 import { FighterSearch } from "@/components/molecules/fighter-search";
 import { DivisionPicker } from "@/components/organisms/division-picker";
-import { EloLeaders } from "@/components/organisms/elo-leaders";
-import { EloMoves } from "@/components/organisms/elo-moves";
 import { EmptyState } from "@/components/organisms/empty-state";
+import { FightList } from "@/components/organisms/fight-list";
 import { LeadStory } from "@/components/organisms/lead-story";
 import { RankingList } from "@/components/organisms/ranking-list";
 import { Scorecards } from "@/components/organisms/scorecards";
@@ -22,8 +21,7 @@ const STORIES = 4;
 const DIVISION_TOP = 5;
 const FIRST_DIVISION = "lightweight";
 
-const WRAP = "mx-auto max-w-7xl px-4 sm:px-6";
-const H2 = "headline text-4xl sm:text-5xl lg:text-6xl";
+const WRAP = "mx-auto max-w-6xl px-4 sm:px-6";
 
 /** Elo and the AI judge first, the news after them. Every headline is written from the latest import. */
 export default async function HomePage() {
@@ -43,14 +41,14 @@ export default async function HomePage() {
   return (
     <>
       {leaders ? <Hero leaders={leaders} names={rating.rankedNames(fights.rankings)} /> : lead && <LeadStory article={lead} />}
-      {moves && <Moves moves={moves} rankings={rankings} />}
+      {moves && <Moves moves={moves} />}
       {disagreement && <Judge disagreement={disagreement} />}
       {rankings && <Divisions rankings={rankings} peaks={peaks} />}
       {news.length > 0 && (
-        <section className="border-t border-line">
-          <div className={`${WRAP} pt-12 sm:pt-16`}>
+        <section>
+          <div className={`${WRAP} pt-14`}>
             <div className="mb-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <h2 className="headline text-4xl sm:text-5xl">News and breakdowns</h2>
+              <h2 className="title">News and breakdowns</h2>
               <More href={paths.latest()}>All stories</More>
             </div>
             <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -67,132 +65,121 @@ export default async function HomePage() {
 
 function More({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="inline-flex min-h-11 items-center font-semibold text-lime underline-offset-4 hover:underline">
+    <Link href={href} className="link inline-flex min-h-11 items-center">
       {children}
     </Link>
   );
 }
 
-function Hero({ leaders: { fighters, history, listed }, names }: { leaders: NonNullable<FightsHome["leaders"]>; names: readonly string[] }) {
-  const gap = headlines.lead(fighters);
-  const first = fighters[0]?.fighter.name;
-  const points = new Map(history.map((h) => [h.slug, h.points]));
+function Hero({ leaders: { fighters, listed }, names }: { leaders: NonNullable<FightsHome["leaders"]>; names: readonly string[] }) {
   return (
-    <section className={`${WRAP} grid items-center gap-x-16 gap-y-10 py-9 sm:py-14 lg:grid-cols-[1fr_1.35fr]`}>
+    <section className={`${WRAP} grid items-center gap-x-12 gap-y-9 pt-8 sm:pt-12 lg:grid-cols-[1fr_1.05fr]`}>
       <div>
-        <h1 className="headline text-[3.25rem] leading-[0.9] sm:text-7xl xl:text-[5.5rem]">
-          {gap ? (
-            <>
-              {first} is No. 1 by{" "}
-              <span className="text-lime">
-                {gap} {gap === 1 ? "point" : "points"}
-              </span>
-            </>
-          ) : (
-            <>
-              The best in the UFC, <span className="text-lime">by results only</span>
-            </>
-          )}
-        </h1>
-        <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">
-          Our Elo rates every UFC fighter since 1993 from one thing: who beat whom, and how. No votes.{" "}
-          <Link href={`${paths.rankings()}#how`} className="text-lime underline underline-offset-2">
-            How it works
-          </Link>
+        <h1 className="headline text-4xl text-balance sm:text-6xl">Who&apos;s the best fighter in the UFC?</h1>
+        <p className="mt-4 max-w-[46ch] text-lg text-muted">
+          Every fighter gets one number, our Elo. Win and it goes up. Beat someone strong and it goes up more. No votes, only results.
         </p>
-        <FighterSearch id="home-search" className="mt-7 max-w-md" suggestions={names} />
-        <More href={paths.compare()}>Compare two fighters</More>
+        <FighterSearch id="home-search" className="mt-6 max-w-md" suggestions={names} />
+        <div className="mt-1 flex flex-wrap gap-x-6">
+          <More href={`${paths.rankings()}#how`}>How the number works</More>
+          <More href={paths.compare()}>Compare two fighters</More>
+        </div>
       </div>
       <div className="min-w-0">
-        <EloLeaders
-          leaders={fighters.map(({ fighter, division, elo, official }) => ({
-            slug: fighter.slug,
-            name: fighter.name,
-            shortName: fighter.shortName,
-            division,
-            elo,
-            champion: rating.isChampion(official),
-            points: points.get(fighter.slug) ?? [],
-          }))}
-        />
+        <div className="card">
+          <div className="flex items-baseline justify-between gap-4 px-4 py-3">
+            <h2 className="subtitle">Best right now, at any weight</h2>
+            <span className="shrink-0 text-sm text-muted">Our Elo</span>
+          </div>
+          <ol>
+            {fighters.map(({ fighter, division, elo, official }, i) => (
+              <li key={fighter.slug} className="border-t border-line">
+                <Link href={paths.fighter(fighter.slug)} className="group flex min-h-16 items-center gap-3 px-4 py-2.5 -outline-offset-2 hover:bg-fill">
+                  <span className="w-5 text-right text-muted tabular-nums">{i + 1}</span>
+                  <FighterThumb fighter={fighter} />
+                  <span className="min-w-0 grow">
+                    <span className="block font-semibold group-hover:underline">{fighter.name}</span>
+                    <span className="block text-sm text-muted">
+                      {division}
+                      {official.some((o) => o.rank === 0 && o.division === division) && " champion"}
+                    </span>
+                  </span>
+                  <span className="text-lg font-bold tabular-nums">{elo}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
         <More href={paths.ranking("pound-for-pound")}>See the top {listed}, pound for pound</More>
       </div>
     </section>
   );
 }
 
-function Moves({ moves: { event, card, top }, rankings }: { moves: NonNullable<FightsHome["moves"]>; rankings: Rankings | null }) {
-  const official = new Map((rankings?.divisions ?? []).flatMap((d) => d.fighters.map((f) => [f.fighter.slug, f.official] as const)));
+function Moves({ moves: { event, card, top } }: { moves: NonNullable<FightsHome["moves"]> }) {
+  const headline = headlines.eventHeadline(card);
   return (
-    <section className="border-t border-line">
-      <div className={`${WRAP} py-12 sm:py-16`}>
-        <h2 className={`${H2} max-w-[34ch] text-balance`}>{headlines.eventHeadline(card) ?? `How ${event.name} moved the numbers`}</h2>
-        <p className="mt-3.5 mb-7 max-w-[60ch] text-lg text-muted">
-          What {event.name} did to our Elo, on {formatDay(event.date)}. The dot is where each fighter finished the night:{" "}
-          <b className="text-lime">winners in lime</b>, <b className="text-bone">losers in white</b>.
-        </p>
-        <EloMoves fights={top} official={official} />
-        <div className="border-t border-line pt-1">
-          <More href={paths.fightEvent(event.slug)}>All {event.fightCount} fights on the card</More>
-        </div>
-      </div>
+    <section className={`${WRAP} pt-14`}>
+      <h2 className="title">What changed at {event.name}</h2>
+      <p className="mt-1 mb-5 max-w-[66ch] text-muted">
+        {headline && `${headline}. `}Points each fighter won or lost on {formatDay(event.date)}, and the new number.
+      </p>
+      <FightList fights={top} showJudge={false} />
+      <More href={paths.fightEvent(event.slug)}>See all {event.fightCount} fights</More>
     </section>
   );
 }
 
 function Judge({ disagreement: { feature, more } }: { disagreement: NonNullable<FightsHome["disagreement"]> }) {
   const text = headlines.disagreementText(feature);
-  const href = paths.fight(feature.event.slug, feature.slug);
   return (
-    <section className="border-y border-line bg-graphite-2">
-      <div className={`${WRAP} py-12 sm:py-16`}>
-        <h2 className={`${H2} max-w-[34ch] text-balance`}>{headlines.disagreementHeadline(feature) ?? story.headline(feature)}</h2>
-        <div className="mt-7 grid gap-x-14 gap-y-9 lg:grid-cols-[1.9fr_1fr]">
-          <Scorecards fight={feature} />
-          <div>
-            {text && <p className="text-lg leading-relaxed">{text}</p>}
-            <p className="mt-2.5 text-[0.95rem] text-muted">
-              {feature.event.name}, {formatDay(feature.event.date)}
-            </p>
-            <More href={href}>See this fight round by round</More>
-            {more.length > 0 && (
-              <>
-                <h3 className="headline mt-6 mb-3 text-2xl">It also disagreed here</h3>
-                <ul>
-                  {more.map((fight) => (
-                    <li key={fight.id} className="border-t border-line">
-                      <Link href={paths.fight(fight.event.slug, fight.slug)} className="group flex items-center gap-3.5 py-3.5">
-                        <FightThumbs fighters={[fight.fighters.a, fight.fighters.b]} />
-                        <span className="min-w-0">
-                          <span className="headline block text-2xl group-hover:text-lime">{story.matchup(fight)}</span>
-                          <span className="mt-1 block text-[0.95rem] text-muted">
-                            Official: {story.resultLine(fight)}. Our AI judge: {story.aiLine(fight)}.
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        </div>
-        <p className="mt-7 max-w-[80ch] text-[0.95rem] leading-relaxed text-muted">
-          Our AI judge scores each round from its stats and doesn&apos;t watch the fight. In a test on UFC decisions from July to December
-          2026, it agreed with each official judge on 83.1% of round winners.
+    <section className={`${WRAP} pt-14`}>
+      <h2 className="title">Where our AI judge disagreed</h2>
+      <p className="mt-1 mb-5 max-w-[66ch] text-muted">Our AI judge scores each round from its stats. Sometimes it picks a different winner.</p>
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6">
+        <h3 className="subtitle">{headlines.disagreementHeadline(feature) ?? story.headline(feature)}</h3>
+        <p className="text-sm text-muted">
+          {feature.event.name}, {formatDay(feature.event.date)}
         </p>
-        <More href={paths.fights()}>Every fight, round by round</More>
       </div>
+      <Scorecards fight={feature} />
+      {text && <p className="mt-5 max-w-[75ch] border-l-4 border-lime pl-4">{text}</p>}
+      <More href={paths.fight(feature.event.slug, feature.slug)}>See this fight round by round</More>
+      {more.length > 0 && (
+        <>
+          <h3 className="subtitle mt-7 mb-3">It also disagreed here</h3>
+          <ul className="card">
+            {more.map((fight) => (
+              <li key={fight.id} className="-mb-px border-b border-line">
+                <Link href={paths.fight(fight.event.slug, fight.slug)} className="group flex items-center gap-3 px-4 py-3 -outline-offset-2 hover:bg-fill">
+                  <FightThumbs fighters={[fight.fighters.a, fight.fighters.b]} />
+                  <span className="min-w-0">
+                    <span className="block font-semibold group-hover:underline">{story.matchup(fight)}</span>
+                    <span className="block text-sm text-muted">
+                      Official: {story.resultLine(fight)}. Our AI judge: {story.aiLine(fight)}.
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="mt-5 max-w-[80ch] text-sm text-muted">
+        It doesn&apos;t watch the fight. In a test on UFC decisions from July to December 2026, it agreed with each official judge on 83.1% of
+        round winners.
+      </p>
+      <More href={paths.fights()}>Every fight, round by round</More>
     </section>
   );
 }
 
 function Divisions({ rankings, peaks }: { rankings: Rankings; peaks: FightsHome["peaks"] }) {
   return (
-    <section className={`${WRAP} grid gap-x-16 gap-y-14 py-12 sm:py-16 lg:grid-cols-[1.9fr_1fr]`}>
+    <section className={`${WRAP} grid gap-x-8 gap-y-14 pt-14 lg:grid-cols-[1.9fr_1fr]`}>
       <div>
-        <h2 className={H2}>Who&apos;s best at each weight</h2>
-        <p className="mt-3 mb-6 text-muted">
+        <h2 className="title">Who&apos;s best at each weight</h2>
+        <p className="mt-1 mb-5 text-muted">
           Our order, with each fighter&apos;s place in the UFC&apos;s own ranking{rankings.officialAsOf && ` of ${formatDay(rankings.officialAsOf)}`} for
           reference.
         </p>
@@ -202,25 +189,26 @@ function Divisions({ rankings, peaks }: { rankings: Rankings; peaks: FightsHome[
             slug,
             name,
             href: paths.ranking(slug),
-            list: <RankingList fighters={fighters.slice(0, DIVISION_TOP)} wide />,
+            list: <RankingList fighters={fighters.slice(0, DIVISION_TOP)} />,
           }))}
         />
       </div>
       {peaks.length > 0 && (
         <div>
-          <h2 className="headline text-4xl">The highest Elo ever reached</h2>
-          <ol className="mt-6 border-t border-line">
-            {peaks.map(({ fighter, elo, date, eventName }, i) => (
-              <li key={fighter.slug} className="border-b border-line">
-                <Link href={paths.fighter(fighter.slug)} className="group flex items-center gap-3.5 py-3">
-                  <FighterThumb shortName={fighter.shortName} className="w-11" />
+          <h2 className="title">The highest Elo ever reached</h2>
+          <p className="mt-1 mb-5 text-muted">Each fighter&apos;s best number.</p>
+          <ol className="card mt-6">
+            {peaks.map(({ fighter, elo, date, eventName }) => (
+              <li key={fighter.slug} className="-mb-px border-b border-line">
+                <Link href={paths.fighter(fighter.slug)} className="group flex items-center gap-3.5 px-4 py-3 -outline-offset-2 hover:bg-fill">
+                  <FighterThumb fighter={fighter} />
                   <span className="min-w-0 grow">
-                    <span className="headline block text-2xl group-hover:text-lime">{fighter.name}</span>
+                    <span className="block font-semibold group-hover:underline">{fighter.name}</span>
                     <span className="mt-1 block text-sm text-muted">
                       After {eventName}, {formatDay(date)}
                     </span>
                   </span>
-                  <span className={`headline text-3xl ${i === 0 ? "text-lime" : ""}`}>{elo}</span>
+                  <span className="text-lg font-bold tabular-nums">{elo}</span>
                 </Link>
               </li>
             ))}

@@ -68,7 +68,7 @@ async function ArticleView({ params }: Pick<Props, "params">) {
       <article>
         <header className="mx-auto max-w-4xl px-4 pt-12 sm:px-6 sm:pt-16">
           <Kicker href={paths.category(article.category.slug)}>{article.category.name}</Kicker>
-          <h1 className="headline mt-4 text-5xl text-bone sm:text-7xl">{article.title}</h1>
+          <h1 className="headline mt-4 text-4xl text-ink sm:text-6xl">{article.title}</h1>
           <p className="mt-5 text-xl leading-relaxed text-muted sm:text-2xl">{article.dek}</p>
           <div className="mt-6 flex flex-col gap-5 border-y border-line py-5 sm:flex-row sm:items-center sm:justify-between">
             <ArticleMeta
@@ -87,11 +87,11 @@ async function ArticleView({ params }: Pick<Props, "params">) {
           </div>
         ) : article.cover && (
           <figure className="mx-auto mt-10 max-w-6xl sm:px-6">
-            <div className="relative aspect-[16/9] overflow-hidden bg-graphite">
+            <div className="relative aspect-[16/9] overflow-hidden bg-fill">
               <CoverImage src={article.cover.url} alt={article.cover.alt} sizes="(min-width: 1152px) 1104px, 100vw" priority />
             </div>
             {article.cover.credit && (
-              <figcaption className="mt-2 px-4 text-xs text-muted sm:px-0">{article.cover.credit}</figcaption>
+              <figcaption className="mt-2 px-4 text-sm text-muted sm:px-0">{article.cover.credit}</figcaption>
             )}
           </figure>
         )}
@@ -102,14 +102,14 @@ async function ArticleView({ params }: Pick<Props, "params">) {
           <SourcesBox sources={article.sources} />
 
           {article.updatedAt.getTime() - article.publishedAt.getTime() > 60 * 60_000 && (
-            <p className="mt-8 text-xs text-muted">Updated {formatDateTime(article.updatedAt)}</p>
+            <p className="mt-8 text-sm text-muted">Updated {formatDateTime(article.updatedAt)}</p>
           )}
 
           {article.tags.length > 0 && (
             <ul className="mt-10 flex flex-wrap gap-2" aria-label="Topics">
               {article.tags.map((tag) => (
                 <li key={tag.slug}>
-                  <Link href={paths.tag(tag.slug)} className="kicker block border border-line px-3 py-2 text-muted hover:border-lime hover:text-lime">
+                  <Link href={paths.tag(tag.slug)} className="chip !min-h-10 text-sm">
                     {tag.name}
                   </Link>
                 </li>
@@ -117,15 +117,15 @@ async function ArticleView({ params }: Pick<Props, "params">) {
             </ul>
           )}
 
-          <div className="mt-12 flex flex-col gap-4 bg-lime px-6 py-6 text-charcoal sm:flex-row sm:items-center sm:justify-between">
-            <p className="headline text-3xl">Know someone who argued about this?</p>
+          <div className="mt-12 flex flex-col gap-4 rounded-xl bg-lime px-6 py-6 text-charcoal sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xl font-bold">Know someone who argued about this?</p>
             <ShareBarOnLime url={url} title={article.title} />
           </div>
 
           {article.author?.bio && (
             <aside className="mt-12 border-t border-line pt-6">
               <p className="kicker text-muted">About the author</p>
-              <p className="mt-2 font-semibold text-bone">{article.author.name}</p>
+              <p className="mt-2 font-semibold text-ink">{article.author.name}</p>
               <p className="mt-1 text-sm text-muted">{article.author.bio}</p>
             </aside>
           )}
@@ -133,7 +133,7 @@ async function ArticleView({ params }: Pick<Props, "params">) {
       </article>
 
       {related.length > 0 && (
-        <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6">
+        <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
           <SectionHeading>Read next</SectionHeading>
           <ArticleGrid articles={related} />
         </section>
@@ -148,7 +148,7 @@ function ShareBarOnLime({ url, title }: { url: string; title: string }) {
       href={`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="kicker shrink-0 bg-charcoal px-5 py-3 text-lime hover:text-bone"
+      className="shrink-0 rounded-lg bg-charcoal px-5 py-3 font-semibold text-bone hover:underline"
     >
       Send it to them →
     </a>
@@ -189,11 +189,11 @@ function articleData(article: Article, url: string) {
 function ArticleSkeleton() {
   return (
     <div className="mx-auto max-w-4xl animate-pulse px-4 pt-16 sm:px-6" aria-busy="true" aria-label="Loading">
-      <div className="h-3 w-24 bg-graphite" />
-      <div className="mt-5 h-14 w-full bg-graphite" />
-      <div className="mt-3 h-14 w-2/3 bg-graphite" />
-      <div className="mt-6 h-5 w-5/6 bg-graphite-2" />
-      <div className="mt-10 aspect-[16/9] w-full bg-graphite" />
+      <div className="h-3 w-24 bg-fill" />
+      <div className="mt-5 h-14 w-full bg-fill" />
+      <div className="mt-3 h-14 w-2/3 bg-fill" />
+      <div className="mt-6 h-5 w-5/6 bg-card" />
+      <div className="mt-10 aspect-[16/9] w-full bg-fill" />
     </div>
   );
 }

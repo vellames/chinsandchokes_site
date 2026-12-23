@@ -14,7 +14,7 @@ export function ArticleCard({ article, variant = "grid" }: { article: ArticleSum
   if (variant === "compact") {
     return (
       <article className="group relative flex gap-4">
-        <div className="relative aspect-square w-24 shrink-0 overflow-hidden bg-graphite sm:w-28">
+        <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-fill sm:w-28">
           {article.cover ? (
             <CoverImage src={article.cover.url} alt={article.cover.alt} sizes="112px" />
           ) : (
@@ -22,8 +22,8 @@ export function ArticleCard({ article, variant = "grid" }: { article: ArticleSum
           )}
         </div>
         <div className="min-w-0">
-          <Kicker rule={false}>{article.category.name}</Kicker>
-          <h3 className="headline mt-1.5 text-2xl text-bone group-hover:text-lime">
+          <Kicker>{article.category.name}</Kicker>
+          <h3 className="subtitle mt-1 group-hover:underline">
             <Link href={href} className="after:absolute after:inset-0">
               {article.title}
             </Link>
@@ -36,7 +36,7 @@ export function ArticleCard({ article, variant = "grid" }: { article: ArticleSum
 
   return (
     <article className="group relative flex flex-col">
-      <div className="relative aspect-[16/10] overflow-hidden bg-graphite">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-fill">
         {article.cover ? (
           <CoverImage
             src={article.cover.url}
@@ -52,7 +52,7 @@ export function ArticleCard({ article, variant = "grid" }: { article: ArticleSum
       </div>
       <div className="mt-4">
         <Kicker>{article.category.name}</Kicker>
-        <h3 className="headline mt-2 text-3xl text-bone group-hover:text-lime">
+        <h3 className="subtitle mt-1 group-hover:underline">
           <Link href={href} className="after:absolute after:inset-0">
             {article.title}
           </Link>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { type RankedFighter, rating } from "@/modules/fights";
 import { paths } from "@/lib/site";
-import { ChampionBadge } from "../atoms/champion-badge";
 import { FighterThumb } from "../atoms/fighter-thumb";
 
 export interface NamedFighter {
@@ -15,22 +14,22 @@ export interface NamedFighter {
 export function NamedFighters({ fighters }: { fighters: readonly NamedFighter[] }) {
   if (fighters.length === 0) return null;
   return (
-    <aside className="mt-12 border-t border-lime pt-5">
-      <h2 className="headline text-3xl">{fighters.length === 1 ? "The fighter in this story" : "Fighters in this story"}</h2>
+    <aside className="mt-12">
+      <h2 className="subtitle">{fighters.length === 1 ? "The fighter in this story" : "Fighters in this story"}</h2>
       <ul className="mt-3">
         {fighters.map(({ slug, name, shortName, ranked }) => (
-          <li key={slug} className="border-b border-line">
-            <Link href={paths.fighter(slug)} className="group flex min-h-14 items-center gap-3.5 py-2.5">
-              <FighterThumb shortName={shortName} className="w-11" />
+          <li key={slug} className="-mb-px border-b border-line">
+            <Link href={paths.fighter(slug)} className="group flex min-h-14 items-center gap-3.5 px-4 py-2.5 -outline-offset-2 hover:bg-fill">
+              <FighterThumb fighter={{ name, shortName }} />
               <span className="min-w-0 grow">
-                <span className="headline block text-2xl group-hover:text-lime">
-                  {name} {ranked && rating.isChampion(ranked.official) && <ChampionBadge className="ml-1 -translate-y-0.5" />}
+                <span className="block font-semibold group-hover:underline">
+                  {name}
                 </span>
-                <span className="text-sm text-muted">{ranked ? `No. ${ranked.divisionRank} at ${ranked.division} in our ranking` : "Record and every fight"}</span>
+                <span className="text-sm text-muted">{ranked ? [rating.isChampion(ranked.official) && "UFC champion", `No. ${ranked.divisionRank} at ${ranked.division} in our ranking`].filter(Boolean).join(". ") : "Record and every fight"}</span>
               </span>
               {ranked && (
                 <span className="shrink-0 text-right">
-                  <span className="headline block text-2xl text-lime">{ranked.elo}</span>
+                  <span className="block text-lg font-bold tabular-nums">{ranked.elo}</span>
                   <span className="text-sm text-muted">our Elo</span>
                 </span>
               )}

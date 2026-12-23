@@ -241,7 +241,7 @@ export function cardsNote(fight: Fight): string {
         : "There is no public official card for this fight, so only ours is here.",
     );
   } else if (disputed.length > 0) {
-    notes.push(`The lime frame marks where the judges disagreed: ${disputed.length === 1 ? "round" : "rounds"} ${list(disputed.map(String))}.`);
+    notes.push(`The judges disagreed on ${disputed.length === 1 ? "round" : "rounds"} ${list(disputed.map(String))}.`);
   } else {
     notes.push("The judges agreed on who won every round.");
   }

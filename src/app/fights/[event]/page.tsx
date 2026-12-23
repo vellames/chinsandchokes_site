@@ -39,16 +39,16 @@ async function EventView({ params }: Pick<Props, "params">) {
   const place = [event.venue, event.city].filter(Boolean).join(", ");
   const disagreed = fights.filter((f) => f.aiDisagrees);
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <header className="mb-10">
-        <p className="text-[0.95rem] text-muted">
-          <Link href={paths.fights()} className="text-lime hover:text-bone">
+        <p className="text-sm text-muted">
+          <Link href={paths.fights()} className="link">
             All fights
           </Link>{" "}
           · {formatDay(event.date)}
           {place && ` · ${place}`}
         </p>
-        <h1 className="headline mt-4 text-5xl sm:text-7xl">{event.name}</h1>
+        <h1 className="headline mt-4 text-4xl sm:text-6xl">{event.name}</h1>
         {disagreed.length > 0 && (
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
             Our AI judge saw a different winner in {story.list(disagreed.map(story.matchup))}.

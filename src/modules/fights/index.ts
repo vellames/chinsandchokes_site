@@ -141,7 +141,7 @@ export { MAX_NAME_LENGTH, parseFilter, parseLetter, parseName, yearsOf } from ".
 export type { FightsHome, FightsHub } from "./application/fight-service";
 export type * from "./domain/fight";
 export type * from "./domain/fighter";
-export type { EloHistory, EloPeak, FightElo, FighterRating, OfficialRank, RankedFighter, Rankings, RankingTable, RatingChange } from "./domain/rating";
+export type { EloPeak, FightElo, FighterRating, OfficialRank, RankedFighter, Rankings, RankingTable, RatingChange } from "./domain/rating";
 export type { CareerEntry } from "./domain/career";
 export * as career from "./domain/career";
 export { type EloReason, eloReason } from "./domain/elo-reason";

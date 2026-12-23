@@ -2,7 +2,7 @@ import { type Page, pageCount } from "@/modules/news/domain/pagination";
 import { isValidSlug } from "@/modules/news/domain/slug";
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { Agreement, EventSummary, Fight, FightSummary } from "../domain/fight";
-import { type EloHistory, type EloPeak, POUND_FOR_POUND_SIZE, type RankedFighter, type Rankings, toRankings } from "../domain/rating";
+import { type EloPeak, POUND_FOR_POUND_SIZE, type RankedFighter, type Rankings, toRankings } from "../domain/rating";
 import { FIGHT_FILTERS, type FightFilter, type FightRepository } from "./fight-repository";
 
 export const FIGHT_PAGE_SIZE = 40;
@@ -29,7 +29,7 @@ export interface FightsHub {
 
 export interface FightsHome {
   /** Men's pound for pound top five with their Elo after every fight. Null before the first ratings import. */
-  readonly leaders: { readonly fighters: readonly RankedFighter[]; readonly history: readonly EloHistory[]; readonly listed: number } | null;
+  readonly leaders: { readonly fighters: readonly RankedFighter[]; readonly listed: number } | null;
   readonly rankings: Rankings | null;
   readonly peaks: readonly EloPeak[];
   /** The top of the newest card that moved the ratings. */
@@ -106,9 +106,8 @@ export function createFightService({ repository }: { repository: FightRepository
       const rankings = ranked && toRankings(ranked.fighters, ranked.asOf);
       const pound = rankings?.poundForPound[0];
       const fighters = pound?.fighters.slice(0, LEADERS) ?? [];
-      const history = await repository.listEloHistory(fighters.map((f) => f.fighter.slug));
       return {
-        leaders: pound ? { fighters, history, listed: Math.min(pound.fighters.length, POUND_FOR_POUND_SIZE) } : null,
+        leaders: pound ? { fighters, listed: Math.min(pound.fighters.length, POUND_FOR_POUND_SIZE) } : null,
         rankings,
         peaks,
         moves: await latestMoves(events),

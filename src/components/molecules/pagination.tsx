@@ -12,9 +12,9 @@ export function Pagination({
   labels?: readonly [previous: string, next: string];
 }) {
   if (pageCount <= 1) return null;
-  const linkClass = "kicker border border-line px-4 py-3 text-bone hover:border-lime hover:text-lime";
+  const linkClass = "chip";
   return (
-    <nav aria-label="Pagination" className="mt-16 flex items-center justify-between gap-4 border-t border-line pt-8">
+    <nav aria-label="Pagination" className="mt-10 flex items-center justify-between gap-4 ">
       {page > 1 ? (
         <Link href={href(page - 1)} className={linkClass} rel="prev">
           ← {previous}

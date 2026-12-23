@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { aCard, aFight, aFighter, anElo, aRanked, aRound } from "../testing/in-memory-fight-repository";
-import { careerHeadline, disagreementHeadline, disagreementText, eventHeadline, lead } from "./headlines";
+import { aCard, aFight, aFighter, anElo, aRound } from "../testing/in-memory-fight-repository";
+import { careerHeadline, disagreementHeadline, disagreementText, eventHeadline } from "./headlines";
 
 describe("home headlines", () => {
-  it("measures the lead, and says nothing about a tie", () => {
-    expect(lead([aRanked("Ana Alves", { elo: 2814 }), aRanked("Bia Braga", { elo: 2621 })])).toBe(193);
-    expect(lead([aRanked("Ana Alves"), aRanked("Bia Braga")])).toBeNull();
-    expect(lead([])).toBeNull();
-  });
-
   it("prefers whoever passed the loser, highest on the card, over a bigger climb", () => {
     const climb = aFight({ winner: "a", position: 3, fighters: { a: aFighter("Cia Costa"), b: aFighter("Dora Dias") }, elo: anElo([1500, 1700], [1500, 1400]) });
     const pass = aFight({ winner: "b", elo: anElo([1600, 1500], [1500, 1550]) });

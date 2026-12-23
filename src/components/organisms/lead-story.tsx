@@ -11,9 +11,9 @@ import { ArticleMeta } from "../molecules/article-meta";
  */
 export function LeadStory({ article }: { article: ArticleSummary }) {
   return (
-    <article className="group relative isolate border-b border-line bg-charcoal">
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-10">
-        <div className="relative aspect-[16/9] overflow-hidden bg-graphite lg:order-2">
+    <article className="group relative isolate bg-page">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-10">
+        <div className="relative aspect-[16/9] overflow-hidden bg-fill lg:order-2">
           {article.cover ? (
             <CoverImage
               src={article.cover.url}
@@ -29,12 +29,12 @@ export function LeadStory({ article }: { article: ArticleSummary }) {
         </div>
         <div className="lg:order-1">
           <Kicker>{article.category.name}</Kicker>
-          <h1 className="headline mt-3 text-4xl text-bone sm:text-6xl lg:text-6xl xl:text-7xl">
-            <Link href={paths.article(article.slug)} className="after:absolute after:inset-0 group-hover:text-lime">
+          <h1 className="headline mt-3 text-4xl sm:text-5xl">
+            <Link href={paths.article(article.slug)} className="after:absolute after:inset-0 group-hover:underline">
               {article.title}
             </Link>
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-bone/85 sm:text-lg">{article.dek}</p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink/85 sm:text-lg">{article.dek}</p>
           <ArticleMeta
             publishedAt={article.publishedAt}
             readingMinutes={article.readingMinutes}

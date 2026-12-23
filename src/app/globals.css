@@ -1,31 +1,67 @@
 @import "tailwindcss";
 
-/* Chins & Chokes visual identity (workspace/brand/visual.md + theme.json):
-   charcoal and graphite build the frame, bone carries the text, acid lime marks the key detail. */
+/* Chins & Chokes visual identity (workspace/brand/visual.md + theme.json), tuned for reading.
+   Lime, charcoal, graphite and bone are brand colors and never change. The others are roles, and
+   follow the theme: page, card, fill, tile (a fighter's initials), line, ink, muted, edge
+   (fields, and the second series of a chart), mark (the rule under a link). Lime is a fill, never the color of a text on `page` or `card`. */
 @theme {
+  --color-lime: #e7fc38;
   --color-charcoal: #121312;
   --color-graphite: #252824;
-  --color-graphite-2: #1b1d1a;
-  --color-line: #333630;
   --color-bone: #f4f1e8;
-  --color-muted: #b5b8ae;
-  --color-lime: #e7fc38;
+
+  --color-page: #f4f1e8;
+  --color-card: #fffdf8;
+  --color-fill: #ebe7da;
+  --color-tile: #252824;
+  --color-line: #dcd7c8;
+  --color-edge: #85877c;
+  --color-ink: #171917;
+  --color-muted: #5a5e55;
+  --color-link: #171917;
+  --color-mark: #b9cf00;
 
   --font-sans: var(--font-inter), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: var(--font-barlow), "Arial Narrow", sans-serif;
 }
 
+/* The system picks the theme until the reader picks one in the footer (data-theme on <html>).
+   data-theme="dark" on any other element keeps that part dark in both themes: the header and the footer. */
 :root {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @apply theme-dark;
+  }
+}
+
+[data-theme="dark"] {
+  @apply theme-dark;
+}
+
+@utility theme-dark {
   color-scheme: dark;
+  --color-page: #151715;
+  --color-card: #1e211e;
+  --color-fill: #2b2f2a;
+  --color-tile: #383d36;
+  --color-line: #31352f;
+  --color-edge: #7c8177;
+  --color-ink: #f1efe7;
+  --color-muted: #b0b4aa;
+  --color-link: #e7fc38;
+  --color-mark: #e7fc38;
 }
 
 html {
-  background: var(--color-charcoal);
+  background: var(--color-page);
 }
 
 body {
-  background: var(--color-charcoal);
-  color: var(--color-bone);
+  background: var(--color-page);
+  color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
@@ -35,27 +71,114 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-lime);
+  outline: 2px solid var(--color-link);
   outline-offset: 2px;
 }
 
-/* Headline style from the brand board: Barlow Condensed ExtraBold Italic, uppercase, tight. */
+/* The brand's letter, for the title of the page, the logo and the name card. Everything else is in Inter. */
 @utility headline {
   font-family: var(--font-display);
   font-weight: 800;
   font-style: italic;
   text-transform: uppercase;
-  line-height: 0.95;
+  line-height: 0.98;
   letter-spacing: -0.005em;
 }
 
-/* Spaced-out label ("— BREAKDOWN", "FROM STRIKING TO GRAPPLING"). */
-@utility kicker {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
+/* Name of a section. */
+@utility title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Name of a block inside a section, or of a card. */
+@utility subtitle {
+  font-size: 1.125rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
+  line-height: 1.35;
+}
+
+/* The number a block is about. */
+@utility figure {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small label over or beside something. */
+@utility kicker {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* A link that stands alone or inside a sentence. */
+@utility link {
+  color: var(--color-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-mark);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration-thickness: 3px;
+  }
+}
+
+/* A box that groups one thing. Lists inside it split their rows with border-line. */
+@utility card {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 0.625rem;
+  background: var(--color-card);
+}
+
+@utility btn {
+  cursor: pointer;
+  border-radius: 0.5rem;
+  background: var(--color-lime);
+  color: var(--color-charcoal);
+  font-weight: 600;
+
+  &:hover {
+    filter: brightness(0.93);
+  }
+}
+
+/* One choice of a set. The open one has aria-current, aria-pressed or aria-selected. */
+@utility chip {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  border-radius: 99px;
+  background: var(--color-card);
+  padding-inline: 1rem;
+  font-size: 0.9375rem;
+
+  &:hover {
+    border-color: var(--color-edge);
+  }
+  &:is([aria-current="page"], [aria-current="true"], [aria-pressed="true"], [aria-selected="true"]) {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-page);
+    font-weight: 600;
+  }
+}
+
+@utility field {
+  border: 1px solid var(--color-edge);
+  border-radius: 0.5rem;
+  background: var(--color-card);
+  color: var(--color-ink);
 }
 
 /* Black-and-white documentary photography. */
@@ -67,18 +190,16 @@ body {
 @utility prose-cc {
   font-size: 1.125rem;
   line-height: 1.75;
-  color: var(--color-bone);
+  color: var(--color-ink);
 
   & > * + * {
     margin-top: 1.25em;
   }
   & h2 {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-style: italic;
-    text-transform: uppercase;
-    font-size: 2rem;
-    line-height: 1;
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
     margin-top: 2em;
   }
   & h3 {
@@ -87,12 +208,14 @@ body {
     margin-top: 1.75em;
   }
   & a {
-    color: var(--color-lime);
+    color: var(--color-link);
     text-decoration: underline;
+    text-decoration-color: var(--color-mark);
+    text-decoration-thickness: 2px;
     text-underline-offset: 3px;
   }
   & strong {
-    color: #fff;
+    color: var(--color-ink);
   }
   & ul {
     list-style: none;
@@ -109,7 +232,7 @@ body {
     top: 0.8em;
     width: 0.6em;
     height: 2px;
-    background: var(--color-lime);
+    background: var(--color-mark);
   }
   & ol {
     list-style: decimal;
@@ -119,14 +242,11 @@ body {
     margin-top: 0.4em;
   }
   & blockquote {
-    border-left: 3px solid var(--color-lime);
+    border-left: 4px solid var(--color-lime);
     padding-left: 1.25em;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-style: italic;
-    font-size: 1.75rem;
-    line-height: 1.1;
-    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 1.375rem;
+    line-height: 1.4;
   }
   & figure img {
     width: 100%;
@@ -134,7 +254,7 @@ body {
   }
   & figcaption {
     margin-top: 0.5em;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: var(--color-muted);
   }
   & table {
@@ -149,9 +269,8 @@ body {
     text-align: left;
   }
   & th {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--color-muted);
   }
   & hr {
@@ -159,7 +278,7 @@ body {
     border-top: 1px solid var(--color-line);
   }
   & code {
-    background: var(--color-graphite);
+    background: var(--color-fill);
     padding: 0.1em 0.35em;
     font-size: 0.9em;
   }

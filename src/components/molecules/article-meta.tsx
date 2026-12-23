@@ -12,10 +12,10 @@ export function ArticleMeta({
   className?: string;
 }) {
   return (
-    <p className={`flex flex-wrap items-center gap-x-2 text-xs text-muted ${className}`}>
+    <p className={`flex flex-wrap items-center gap-x-2 text-sm text-muted ${className}`}>
       {authorName && (
         <>
-          <span className="font-medium text-bone">{authorName}</span>
+          <span className="font-medium text-ink">{authorName}</span>
           <span aria-hidden>·</span>
         </>
       )}

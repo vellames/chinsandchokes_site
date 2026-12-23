@@ -39,11 +39,11 @@ describe("getHome", () => {
     expect(disagreement?.more.map((f) => f.id)).toEqual([plain.id]);
   });
 
-  it("draws the leaders' history and lists one peak per fighter", async () => {
+  it("lists the leaders and one peak per fighter", async () => {
     const fights = [rated("2026-03-01", "two", { elo: anElo([1450, 1400], [1600, 1700]) }), rated("2026-02-01", "one")];
     const repository = new InMemoryFightRepository(fights, [], [aRanked("Bia Braga")]);
     const home = await createFightService({ repository }).getHome();
-    expect(home.leaders?.history).toEqual([{ slug: "bia-braga", points: [{ date: "2026-02-01", elo: 1600 }, { date: "2026-03-01", elo: 1700 }] }]);
+    expect(home.leaders?.fighters.map((f) => f.fighter.slug)).toEqual(["bia-braga"]);
     expect(home.peaks.map((p) => [p.fighter.name, p.elo])).toEqual([["Bia Braga", 1700], ["Ana Alves", 1450]]);
   });
 });

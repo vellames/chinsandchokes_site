@@ -14,63 +14,52 @@ const METHOD: Record<BoutMethod, string> = {
   dq: "Disqualification",
 };
 
-/** Points that fill one side of the bar. A bigger change just fills it. */
-const FULL_BAR = 200;
-
 /** Every professional fight of a career. The ones we rate show the points and open to say why. */
 export function CareerList({ entries }: { entries: readonly CareerEntry[] }) {
   return (
-    <ul className="border-t border-line">
+    <ul className="card">
       {entries.map((item) => {
         const row = item.kind === "fight" ? fromFight(item.entry) : fromBout(item.entry);
         const change = row.elo && rating.difference(row.elo);
         return (
-          <li key={row.key} className={`border-b border-l-4 border-b-line py-4 pl-4 ${row.result === "win" ? "border-l-lime" : row.result === "loss" ? "border-l-muted/50" : "border-l-transparent"}`}>
-            <div className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-x-4 gap-y-2 lg:grid-cols-[4.5rem_1.5fr_1fr_1.3fr]">
-              <ResultBadge result={row.result} className={`self-start lg:self-center ${row.result === "no_contest" ? "!text-xs" : ""}`} />
-              <div className="flex min-w-0 items-center gap-3">
-                <FighterThumb shortName={row.opponent.shortName} />
-                <div className="min-w-0">
-                  <p className="headline text-[1.6rem] text-bone">
-                    {row.opponent.slug ? (
-                      <Link href={paths.fighter(row.opponent.slug)} className="hover:text-lime">
-                        {row.opponent.name}
-                      </Link>
-                    ) : (
-                      row.opponent.name
-                    )}
-                  </p>
-                  <p className="mt-1 text-[0.95rem] lg:hidden">{row.how}</p>
-                  <p className="mt-0.5 text-sm text-muted">{[row.event, formatDay(item.date)].filter(Boolean).join(", ")}</p>
-                </div>
+          <li key={row.key} className="border-t border-line px-4 py-3 first:border-t-0">
+            <div className="flex items-center gap-3">
+              <ResultBadge result={row.result} />
+              <FighterThumb fighter={row.opponent} />
+              <div className="min-w-0 grow">
+                <p className="font-semibold">
+                  {row.opponent.slug ? (
+                    <Link href={paths.fighter(row.opponent.slug)} className="hover:underline">
+                      {row.opponent.name}
+                    </Link>
+                  ) : (
+                    row.opponent.name
+                  )}
+                </p>
+                <p className="text-sm text-muted">{[row.how, [row.event, formatDay(item.date)].filter(Boolean).join(", ")].filter(Boolean).join(". ")}</p>
               </div>
-              <p className="hidden text-[0.95rem] lg:block">{row.how}</p>
               {row.elo && change !== null && (
-                <div className="self-start text-right lg:grid lg:grid-cols-[3.75rem_1fr] lg:items-center lg:gap-x-4 lg:self-center lg:text-left">
-                  <p className="lg:text-right">
-                    <EloChange change={change} className="text-2xl lg:text-xl" />
-                  </p>
-                  <div className="lg:flex lg:items-center lg:gap-4">
-                    <Bar change={change} />
-                    <p className="text-sm whitespace-nowrap text-muted tabular-nums">
-                      {row.elo.before} to {row.elo.after}
-                    </p>
-                  </div>
-                </div>
+                <p className="flex shrink-0 flex-col items-end sm:flex-row sm:items-center sm:gap-4">
+                  <EloChange change={change} />
+                  <span className="text-sm text-muted tabular-nums sm:w-11 sm:text-right sm:text-base sm:text-ink">
+                    <span className="sr-only">, Elo after the fight: </span>
+                    {row.elo.after}
+                  </span>
+                </p>
               )}
             </div>
             {(row.reason || row.link) && (
-              <div className="mt-2 flex flex-wrap items-start gap-x-7 lg:pl-[5.5rem]">
+              <div className="flex flex-wrap items-start gap-x-6 sm:pl-[5.75rem]">
                 {row.reason && change !== null && (
                   <details className="group min-w-0 open:basis-full">
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[0.95rem] font-semibold text-lime underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+                    <summary className="link flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-sm [&::-webkit-details-marker]:hidden">
                       <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3 fill-none stroke-current stroke-2 transition-transform group-open:rotate-90">
                         <path d="m4 1.5 4.5 4.5L4 10.5" />
                       </svg>
                       Why {rating.signed(change)}
                       <span className="sr-only"> against {row.opponent.name}</span>
                     </summary>
-                    <div className="mb-3 bg-graphite-2 p-4 sm:p-5">
+                    <div className="mb-3 rounded-lg bg-fill p-4 sm:p-5">
                       <EloReasonText reason={row.reason} name={row.me} />
                     </div>
                   </details>
@@ -79,7 +68,7 @@ export function CareerList({ entries }: { entries: readonly CareerEntry[] }) {
                   <Link
                     href={row.link}
                     aria-label={`${row.linkText}: ${row.opponent.name}, ${formatDay(item.date)}`}
-                    className="inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-bone underline decoration-muted/50 underline-offset-4 hover:text-lime"
+                    className="link inline-flex min-h-11 items-center text-sm"
                   >
                     {row.linkText}
                   </Link>
@@ -87,8 +76,8 @@ export function CareerList({ entries }: { entries: readonly CareerEntry[] }) {
                 {row.ai && (
                   <p className="flex min-h-11 items-center text-sm text-muted">
                     <span>
-                      Our AI judge: <b className="text-bone">{row.ai}</b>
-                      {row.disagrees && <span className="text-lime"> (a different winner)</span>}
+                      Our AI judge: <b className="font-semibold text-ink">{row.ai}</b>
+                      {row.disagrees && <span className="ml-2 rounded-md bg-lime px-2 py-0.5 font-semibold text-charcoal">Different winner</span>}
                     </span>
                   </p>
                 )}
@@ -98,17 +87,6 @@ export function CareerList({ entries }: { entries: readonly CareerEntry[] }) {
         );
       })}
     </ul>
-  );
-}
-
-/** Right of the middle line for points won, left of it for points lost. */
-function Bar({ change }: { change: number }) {
-  const width = `${Math.min(50, (50 * Math.abs(change)) / FULL_BAR)}%`;
-  return (
-    <span aria-hidden="true" className="relative hidden h-3 min-w-24 grow lg:block">
-      <span className="absolute -inset-y-1.5 left-1/2 border-l border-muted/60" />
-      <span className={`absolute inset-y-0 ${change > 0 ? "left-1/2 bg-lime" : "right-1/2 bg-bone"}`} style={{ width }} />
-    </span>
   );
 }
 

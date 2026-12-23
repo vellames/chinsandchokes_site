@@ -17,9 +17,11 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
   const wins = career.bestWins(fighter.fights);
   const worst = points.reduce((x, y) => (y.change < x.change ? y : x));
   return (
-    <section className="border-y border-line bg-graphite-2">
-      <div className="mx-auto max-w-7xl px-4 py-11 sm:px-6 sm:py-14">
-        <h2 className="headline mb-7 max-w-[40ch] text-4xl text-balance sm:text-5xl lg:text-6xl">{headlines.careerHeadline(summary, fighter.rating?.active ?? false, formatDay)}</h2>
+    <section>
+      <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+        <h2 className="title">{headlines.careerHeadline(summary, fighter.rating?.active ?? false, formatDay)}</h2>
+        <p className="mt-1 mb-5 text-muted">Our Elo right after each fight.</p>
+        <div className="card overflow-visible p-4 sm:p-6">
         <EloChart
           name={fighter.name}
           points={points.map((p) => ({
@@ -32,23 +34,24 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
             opponent: p.opponent,
           }))}
         />
-        <dl className="mt-7 grid gap-x-12 gap-y-4 sm:grid-cols-2">
+        </div>
+        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           {best.change > 0 && <Extreme label="Most points won" point={best} />}
           {worst.change < 0 && <Extreme label="Most points lost" point={worst} />}
         </dl>
         {wins.length > 0 && (
           <div className="mt-11">
-            <h3 className="headline text-3xl">Best wins</h3>
+            <h3 className="subtitle">Best wins</h3>
             <p className="mt-1.5 text-muted">The strongest fighters {fighter.name} beat, by the Elo they had that night.</p>
-            <ol className="mt-4 grid gap-x-12 sm:grid-cols-3">
+            <ol className="mt-4 grid gap-4 md:grid-cols-3">
               {wins.map(({ fight, opponent, opponentElo }) => (
-                <li key={fight.id} className="border-t border-line">
-                  <Link href={paths.fight(fight.event.slug, fight.slug)} className="group flex items-center gap-3.5 py-3.5">
-                    <FighterThumb shortName={opponent.shortName} className="w-11" />
+                <li key={fight.id}>
+                  <Link href={paths.fight(fight.event.slug, fight.slug)} className="card group flex h-full items-center gap-3 p-4 hover:border-edge">
+                    <FighterThumb fighter={opponent} />
                     <span className="min-w-0 grow">
                       <span className="flex items-baseline justify-between gap-3">
-                        <span className="headline text-2xl group-hover:text-lime">{opponent.name}</span>
-                        <span className="headline text-2xl text-lime">{opponentElo}</span>
+                        <span className="font-semibold group-hover:underline">{opponent.name}</span>
+                        <span className="text-lg font-bold tabular-nums">{opponentElo}</span>
                       </span>
                       <span className="text-sm text-muted">
                         {story.howItEnded(fight)}, {formatDay(fight.event.date)}
@@ -67,8 +70,8 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
 
 function Extreme({ label, point }: { label: string; point: ReturnType<typeof career.eloPoints>[number] }) {
   return (
-    <div className="border-t border-line pt-3">
-      <dt className="text-[0.95rem] text-muted">{label}</dt>
+    <div className="card p-4">
+      <dt className="text-sm text-muted">{label}</dt>
       <dd className="mt-1 flex flex-wrap items-baseline gap-x-3">
         <EloChange change={point.change} className="text-2xl" />
         <span>

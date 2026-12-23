@@ -19,7 +19,7 @@ describe("cardsNote", () => {
 
   it("names the rounds the judges split on and the points taken away", () => {
     const note = cardsNote(aFight({ deductions: [{ corner: "a", round: 1, points: 1 }] }));
-    expect(note).toMatch(/where the judges disagreed: rounds? \d/);
+    expect(note).toMatch(/judges disagreed on rounds? \d/);
     expect(note).toMatch(/The referee took a point from \S+ in round 1/);
   });
 });

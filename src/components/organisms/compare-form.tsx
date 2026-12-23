@@ -13,7 +13,7 @@ export function CompareForm({ a = "", b = "", suggestions }: { a?: string; b?: s
         ] as const
       ).map(([name, label, value]) => (
         <div key={name}>
-          <label htmlFor={`compare-${name}`} className="mb-1.5 block text-[0.95rem] text-muted">
+          <label htmlFor={`compare-${name}`} className="mb-1.5 block text-sm text-muted">
             {label}
           </label>
           <input
@@ -26,11 +26,11 @@ export function CompareForm({ a = "", b = "", suggestions }: { a?: string; b?: s
             defaultValue={value}
             autoComplete="off"
             maxLength={MAX_NAME_LENGTH}
-            className="h-12 w-full border border-muted/60 bg-charcoal px-4 text-bone"
+            className="h-12 w-full field px-4"
           />
         </div>
       ))}
-      <button type="submit" className="h-12 cursor-pointer bg-lime px-7 font-bold text-charcoal hover:bg-bone">
+      <button type="submit" className="h-12 cursor-pointer btn px-7">
         Compare
       </button>
       <datalist id="compare-names">

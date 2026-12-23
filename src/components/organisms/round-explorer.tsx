@@ -40,9 +40,7 @@ export function RoundExplorer({ rounds, initial }: { rounds: readonly { number: 
                 if (event.key === "ArrowRight") move(1);
                 if (event.key === "ArrowLeft") move(-1);
               }}
-              className={`min-h-11 min-w-14 cursor-pointer border font-bold sm:min-w-16 ${
-                on ? "border-lime bg-lime text-charcoal" : "border-muted/50 text-bone hover:border-lime"
-              }`}
+              className="chip min-w-14"
             >
               R{number}
             </button>
@@ -56,7 +54,7 @@ export function RoundExplorer({ rounds, initial }: { rounds: readonly { number: 
           id={`${id}-panel-${number}`}
           aria-labelledby={`${id}-tab-${number}`}
           hidden={number !== current}
-          className="mt-7"
+          className="card mt-4 p-4 sm:p-6"
         >
           {panel}
         </div>

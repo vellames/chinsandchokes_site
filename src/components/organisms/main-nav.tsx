@@ -10,7 +10,7 @@ export interface NavLink {
   readonly also?: readonly string[];
 }
 
-const LINK = "flex min-h-12 items-center border-b-2 font-semibold hover:text-lime";
+const LINK = "flex min-h-12 items-center border-b-2 font-medium hover:border-edge";
 
 /** The sections, with the open one marked. */
 export function MainNav({ links }: { links: readonly NavLink[] }) {
@@ -22,12 +22,12 @@ export function MainNav({ links }: { links: readonly NavLink[] }) {
 /** Also the fallback while the address isn't known. */
 export function NavList({ links, current }: { links: readonly NavLink[]; current?: (link: NavLink) => boolean }) {
   return (
-    <ul className="flex gap-x-5 text-[0.95rem] sm:gap-x-7 sm:text-base">
+    <ul className="flex gap-x-5 text-base sm:gap-x-7 sm:text-base">
       {links.map((link) => {
         const on = current?.(link) ?? false;
         return (
           <li key={link.href} className="shrink-0">
-            <Link href={link.href} aria-current={on ? "page" : undefined} className={`${LINK} ${on ? "border-lime text-lime" : "border-transparent text-bone"}`}>
+            <Link href={link.href} aria-current={on ? "page" : undefined} className={`${LINK} ${on ? "border-lime" : "border-transparent"}`}>
               {link.label}
             </Link>
           </li>

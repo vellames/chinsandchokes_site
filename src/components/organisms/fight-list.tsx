@@ -6,39 +6,47 @@ import { EloChange } from "../atoms/elo-change";
 import { FighterThumb } from "../atoms/fighter-thumb";
 import { ResultBadge } from "../atoms/result-badge";
 
-/** Fights as rows: the winner on top with a filled badge, how it ended, and our AI judge's card. */
-export function FightList({ fights, showEvent = false }: { fights: readonly FightSummary[]; showEvent?: boolean }) {
+/**
+ * One box per fight: how it ended, the winner over the loser, and what our Elo did to each. `showJudge` adds our
+ * AI judge's card, `showEvent` the night, for lists that mix cards.
+ */
+export function FightList({ fights, showEvent = false, showJudge = true }: { fights: readonly FightSummary[]; showEvent?: boolean; showJudge?: boolean }) {
   return (
-    <ul className="border-t border-line">
+    <ul className="grid gap-4 lg:grid-cols-2">
       {fights.map((fight) => {
         const ai = story.aiLine(fight);
         const first = fight.winner ?? "a";
         const how = story.resultLine(fight).split(", ").slice(1).join(", ") || story.resultLine(fight);
         return (
-          <li key={fight.id} className="border-b border-line">
-            <Link href={paths.fight(fight.event.slug, fight.slug)} className="group grid gap-x-8 gap-y-3 py-5 md:grid-cols-[2fr_1fr] md:items-center">
-              <span className="block min-w-0 space-y-2">
-                <Side fight={fight} corner={first} />
-                <Side fight={fight} corner={scoring.other(first)} />
-              </span>
-              <span className="text-[0.95rem]">
-                <span className="block font-semibold">{capitalize(how)}</span>
-                <span className="mt-0.5 block text-sm text-muted">
-                  {fight.weightClass}
-                  {fight.isTitle && " title"}
-                  {showEvent && `, ${fight.event.name}, ${formatDay(fight.event.date)}`}
+          <li key={fight.id}>
+            <Link
+              href={`${paths.fight(fight.event.slug, fight.slug)}${showJudge ? "" : "#elo"}`}
+              className="card flex h-full flex-col hover:border-edge"
+            >
+              <span className="px-4 py-3 text-sm text-muted">
+                <span className="flex justify-between gap-4">
+                  <span>
+                    {fight.weightClass}
+                    {fight.isTitle && " title"}. {capitalize(how)}
+                  </span>
+                  {fight.elo && <span className="shrink-0">Our Elo</span>}
                 </span>
-                <span className="mt-1.5 block text-sm text-muted">
+                {showEvent && `${fight.event.name}, ${formatDay(fight.event.date)}`}
+              </span>
+              <Side fight={fight} corner={first} />
+              <Side fight={fight} corner={scoring.other(first)} />
+              {showJudge && (
+                <span className="mt-auto border-t border-line px-4 py-3 text-sm text-muted">
                   {ai ? (
                     <>
-                      Our AI judge: <b className="text-bone">{ai}</b>
-                      {fight.aiDisagrees && <span className="text-lime"> (a different winner)</span>}
+                      Our AI judge: <b className="font-semibold text-ink">{ai}</b>
+                      {fight.aiDisagrees && <span className="ml-2 rounded-md bg-lime px-2 py-0.5 font-semibold text-charcoal">Different winner</span>}
                     </>
                   ) : (
                     story.noAiReason(fight)
                   )}
                 </span>
-              </span>
+              )}
             </Link>
           </li>
         );
@@ -48,17 +56,18 @@ export function FightList({ fights, showEvent = false }: { fights: readonly Figh
 }
 
 function Side({ fight, corner }: { fight: FightSummary; corner: Corner }) {
-  const change = fight.elo?.sides[corner];
+  const side = fight.elo?.sides[corner];
   const result = fight.winner ? (fight.winner === corner ? "win" : "loss") : fight.method === "draw" ? "draw" : "no_contest";
   return (
-    <span className="grid grid-cols-[4rem_auto_1fr_auto] items-center gap-x-3">
-      <ResultBadge result={result} className={result === "no_contest" ? "!text-xs" : ""} />
-      <FighterThumb shortName={fight.fighters[corner].shortName} />
-      <span className={`headline min-w-0 text-[1.6rem] group-hover:text-lime ${result === "loss" ? "text-muted" : "text-bone"}`}>{fight.fighters[corner].name}</span>
-      {change && (
-        <span className="text-right text-[0.95rem]">
-          <EloChange change={rating.difference(change)} /> <span className="text-sm text-muted">Elo</span>
-        </span>
+    <span className="flex min-h-15 items-center gap-3 border-t border-line px-4 py-2">
+      <ResultBadge result={result} />
+      <FighterThumb fighter={fight.fighters[corner]} />
+      <span className={`min-w-0 grow ${result === "loss" ? "text-muted" : "font-semibold"}`}>{fight.fighters[corner].name}</span>
+      {side && (
+        <>
+          <EloChange change={rating.difference(side)} />
+          <span className="w-11 text-right tabular-nums">{side.after}</span>
+        </>
       )}
     </span>
   );

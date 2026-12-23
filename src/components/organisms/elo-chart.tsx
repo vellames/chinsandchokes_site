@@ -48,10 +48,10 @@ export function EloChart({ name, points }: { name: string; points: readonly EloC
       </div>
       <figcaption className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
         <span className="flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-lime" aria-hidden="true" /> Won
+          <span className="size-2.5 rounded-full bg-ink" aria-hidden="true" /> Won
         </span>
         <span className="flex items-center gap-2">
-          <span className="size-2.5 rounded-full border-2 border-lime" aria-hidden="true" /> Lost or drew
+          <span className="size-2.5 rounded-full border-2 border-ink" aria-hidden="true" /> Lost or drew
         </span>
       </figcaption>
     </figure>
@@ -107,7 +107,7 @@ function Plot({ frame, points, active, onPick }: { frame: Frame; points: readonl
         {picked && <line x1={picked.cx} x2={picked.cx} y1={top} y2={height - bottom} className="stroke-muted" vectorEffect="non-scaling-stroke" />}
         <polyline
           points={dots.map((d) => `${d.cx},${d.cy}`).join(" ")}
-          className="fill-none stroke-lime stroke-2"
+          className="fill-none stroke-ink stroke-2"
           strokeLinejoin="round"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
@@ -118,19 +118,19 @@ function Plot({ frame, points, active, onPick }: { frame: Frame; points: readonl
             cx={d.cx}
             cy={d.cy}
             r={i === active ? dot + 3 : dot}
-            className={d.won ? "fill-lime stroke-charcoal stroke-2" : "fill-charcoal stroke-lime stroke-2"}
+            className={d.won ? "fill-ink stroke-card stroke-2" : "fill-card stroke-ink stroke-2"}
             vectorEffect="non-scaling-stroke"
           />
         ))}
         {end && (
-          <text x={end.cx + 11} y={end.cy + font / 3} fontSize={font + 2} className="fill-bone font-bold">
+          <text x={end.cx + 11} y={end.cy + font / 3} fontSize={font + 2} className="fill-ink font-bold">
             {end.elo}
           </text>
         )}
       </svg>
       {picked && (
         <div
-          className="pointer-events-none absolute bottom-full z-10 w-56 -translate-x-1/2 border border-line bg-charcoal px-3 py-2 text-sm"
+          className="pointer-events-none absolute bottom-full z-10 w-56 -translate-x-1/2 rounded-lg border border-edge bg-card px-3 py-2 text-sm"
           style={{ left: `clamp(7rem, ${(100 * picked.cx) / width}%, calc(100% - 7rem))` }}
         >
           <b className="text-lg">{picked.elo}</b> <span className="font-semibold">({picked.change})</span>

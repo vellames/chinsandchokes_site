@@ -55,8 +55,8 @@ async function Picker({ searchParams }: Pick<PageProps<"/compare">, "searchParam
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {found.choices.map((f) => (
                     <li key={f.slug}>
-                      <Link href={choose(side, f.slug)} className="flex items-center gap-3 border border-muted/50 py-2 pr-3.5 pl-2 font-semibold hover:border-lime">
-                        <FighterThumb shortName={f.shortName} />
+                      <Link href={choose(side, f.slug)} className="flex items-center gap-3 card py-2 pr-4 pl-2 font-semibold hover:border-edge">
+                        <FighterThumb fighter={f} />
                         <span>
                           {f.name}
                           <span className="block text-sm font-normal text-muted">{[f.country, career.summaryRecord(f)].filter(Boolean).join(", ")}</span>
@@ -72,16 +72,16 @@ async function Picker({ searchParams }: Pick<PageProps<"/compare">, "searchParam
       </div>
       {divisions.length > 0 && (
         <section className="mt-16">
-          <h2 className="headline text-4xl sm:text-5xl">Our No. 1 against our No. 2</h2>
-          <ul className="mt-5 grid gap-x-12 border-t border-line md:grid-cols-2">
+          <h2 className="title">Our No. 1 against our No. 2</h2>
+          <ul className="card mt-5 grid gap-x-12 md:grid-cols-2">
             {divisions.map(({ slug, name, fighters: [top, next] }) =>
               top && next ? (
-                <li key={slug} className="border-b border-line">
-                  <Link href={paths.matchup(matchups.pairSlug(top.fighter.slug, next.fighter.slug))} className="group flex items-center gap-3.5 py-3.5">
-                    <FightThumbs fighters={[top.fighter, next.fighter]} className="w-11" />
+                <li key={slug} className="-mb-px border-b border-line">
+                  <Link href={paths.matchup(matchups.pairSlug(top.fighter.slug, next.fighter.slug))} className="group flex items-center gap-3.5 px-4 py-3.5 -outline-offset-2 hover:bg-fill">
+                    <FightThumbs fighters={[top.fighter, next.fighter]} />
                     <span className="min-w-0">
                       <span className="text-sm text-muted">{name}</span>
-                      <span className="headline block text-2xl group-hover:text-lime">
+                      <span className="block font-semibold group-hover:underline">
                         {top.fighter.name} vs. {next.fighter.name}
                       </span>
                     </span>
@@ -98,12 +98,12 @@ async function Picker({ searchParams }: Pick<PageProps<"/compare">, "searchParam
 
 export default function ComparePage({ searchParams }: PageProps<"/compare">) {
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-5xl sm:text-7xl xl:text-[5.5rem]">Compare two fighters</h1>
+    <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <h1 className="headline text-4xl sm:text-6xl">Compare two fighters</h1>
       <p className="mt-5 mb-9 max-w-2xl text-lg leading-relaxed text-muted">
         See who our Elo favors, the numbers side by side, and what happened against the opponents they share.
       </p>
-      <Suspense fallback={<div className="h-[40rem] animate-pulse bg-graphite-2" aria-busy="true" aria-label="Loading" />}>
+      <Suspense fallback={<div className="h-[40rem] animate-pulse bg-card" aria-busy="true" aria-label="Loading" />}>
         <Picker searchParams={searchParams} />
       </Suspense>
     </div>

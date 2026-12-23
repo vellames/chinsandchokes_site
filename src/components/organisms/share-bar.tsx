@@ -26,10 +26,10 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
     }
   }
 
-  const link = "kicker border border-line px-3 py-2 text-muted hover:border-lime hover:text-lime";
+  const link = "chip !min-h-10 text-sm";
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" onClick={share} className="kicker bg-lime px-4 py-2 text-charcoal hover:bg-bone">
+      <button type="button" onClick={share} className="btn min-h-10 px-4 text-sm">
         {copied ? "Link copied" : "Send to a friend"}
       </button>
       <a className={link} target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodedText}%20${encodedUrl}`}>

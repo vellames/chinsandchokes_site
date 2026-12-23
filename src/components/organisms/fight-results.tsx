@@ -7,22 +7,25 @@ export function FightResults({ fight, officialTotals }: { fight: Fight; official
   const winner = fight.winner ? `${names[fight.winner]} wins` : story.resultLine(fight);
   const closest = Math.min(...fight.rounds.flatMap((r) => (r.ai ? [r.ai.confidence] : [])));
   return (
-    <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
-      <div className="border-t border-line pt-4">
-        <p className="text-[0.95rem] text-muted">Official result</p>
-        <p className="headline mt-1.5 text-4xl sm:text-5xl">{winner}</p>
+    <div className="card grid divide-line max-sm:divide-y sm:grid-flow-col sm:auto-cols-fr sm:divide-x">
+      <div className="p-5">
+        <p className="text-sm text-muted">Official result</p>
+        <p className="figure mt-1">{winner}</p>
         {fight.winner && (
-          <p className="mt-2">
+          <p className="mt-1.5 text-muted">
             {story.howItEnded(fight)}
             {officialTotals && `: ${officialTotals}`}
           </p>
         )}
       </div>
       {ai && (
-        <div className="border-t border-lime pt-4">
-          <p className="text-[0.95rem] text-lime">Our AI judge{scoring.wentToCards(fight.method) ? "" : " when it ended"}</p>
-          <p className="headline mt-1.5 text-4xl sm:text-5xl">{ai}</p>
-          <p className="mt-2">Closest round: {closest < 0.6 && "only "}{Math.round(closest * 100)}% sure</p>
+        <div className="p-5">
+          <p className="text-sm text-muted">Our AI judge{scoring.wentToCards(fight.method) ? "" : " when it ended"}</p>
+          <p className="figure mt-1">{ai}</p>
+          <p className="mt-1.5 text-muted">
+            Closest round: {closest < 0.6 && "only "}
+            {Math.round(closest * 100)}% sure
+          </p>
         </div>
       )}
     </div>

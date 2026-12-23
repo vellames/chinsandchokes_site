@@ -17,7 +17,8 @@ export function FightTotals({ fight }: { fight: Fight }) {
       : []),
   ];
   return (
-    <table className="mt-4 w-full">
+    <div className="card mt-4 px-4 py-1">
+    <table className="w-full">
       <thead>
         <tr>
           <th className="w-[44%]">
@@ -43,6 +44,7 @@ export function FightTotals({ fight }: { fight: Fight }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 
@@ -52,13 +54,13 @@ export function GroundTime({ fight }: { fight: Fight }) {
   if (rounds.length === 0) return null;
   return (
     <>
-      <h2 className="headline text-4xl sm:text-5xl">Time on the ground</h2>
+      <h2 className="title">Time on the ground</h2>
       <ul className="mt-6">
         {rounds.map((r) => (
           <li key={r.number} className="grid min-h-9 grid-cols-[2rem_1fr_7rem] items-center gap-3">
             <b>R{r.number}</b>
-            <span aria-hidden className="flex h-4.5 bg-graphite">
-              <span className="bg-bone" style={{ width: `${(100 * r.ground) / Math.max(r.seconds, 1)}%` }} />
+            <span aria-hidden className="flex h-2.5 overflow-hidden rounded bg-fill">
+              <span className="bg-ink" style={{ width: `${(100 * r.ground) / Math.max(r.seconds, 1)}%` }} />
             </span>
             <span className="text-sm text-muted">
               {story.clock(r.ground)} of {story.clock(r.seconds)}

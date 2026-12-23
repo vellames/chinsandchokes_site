@@ -21,31 +21,32 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
     ...(average.control !== null ? [{ value: percent(average.control), label: "of the time in control of the opponent", note: null }] : []),
   ];
   return (
-    <section className="mt-16 border-y border-line bg-graphite-2">
-      <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
+    <section>
+      <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-12 px-4 pt-14 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
         {stats && (
           <div>
-            <h2 className="headline text-4xl sm:text-5xl">In an average fight</h2>
-            <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-7">
+            <h2 className="title">In an average fight</h2>
+            <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[0.625rem] border border-line bg-line [&>:last-child:nth-child(odd)]:col-span-2">
               {stats.map(({ value, label, note }) => (
-                <div key={label} className="flex flex-col-reverse justify-end border-t border-line pt-3">
+                <div key={label} className="flex flex-col-reverse justify-end bg-card p-4 sm:p-5">
                   <dt className="mt-1">
                     {label}
                     {note && <span className="block text-sm text-muted">{note}</span>}
                   </dt>
-                  <dd className="headline text-4xl text-bone sm:text-5xl">{value}</dd>
+                  <dd className="figure">{value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-6 max-w-xl text-sm text-muted">
+            <p className="mt-4 max-w-xl text-sm text-muted">
               From {Math.round(average.minutes)} minutes of fights on this site. A significant strike is any strike from a distance, plus the
               hard ones up close and on the ground.
             </p>
           </div>
         )}
         <div>
-          <h2 className="headline text-4xl sm:text-5xl">How the fights ended</h2>
-          <table className="mt-4 w-full">
+          <h2 className="title">How the fights ended</h2>
+          <div className="card mt-5 px-4 py-1 sm:px-5">
+          <table className="w-full">
             <thead>
               <tr>
                 <th>
@@ -71,11 +72,12 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
               ))}
             </tbody>
           </table>
+          </div>
           <p className="mt-3 text-sm text-muted">Only the fights on this site.</p>
           {decisions > 0 && (
-            <p className="mt-6 border-t border-lime pt-4">
+            <p className="mt-4">
               Our AI judge picked the same winner as the official judges in{" "}
-              <b className="text-lime">
+              <b>
                 {sameWinner} of {decisions}
               </b>{" "}
               {decisions === 1 ? "decision" : "decisions"}.

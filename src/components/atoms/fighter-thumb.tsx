@@ -1,20 +1,28 @@
-import { NameCard } from "./name-card";
+import { initials } from "@/lib/initials";
 
-/** The fighter's card in a small size, to put right before the name in a list. */
-export function FighterThumb({ shortName, className = "w-10" }: { shortName: string; className?: string }) {
+interface Named {
+  readonly name: string;
+  readonly shortName: string;
+}
+
+/** The fighter's initials in a small square, to put right before the name in a list. */
+export function FighterThumb({ fighter, className = "" }: { fighter: Named; className?: string }) {
   return (
-    <span aria-hidden="true" className={`block aspect-[4/5] shrink-0 overflow-hidden ${className}`}>
-      <NameCard name={shortName} />
+    <span
+      aria-hidden="true"
+      className={`grid size-10 shrink-0 place-items-center rounded-lg bg-tile text-sm font-semibold text-bone ${className}`}
+    >
+      {initials(fighter)}
     </span>
   );
 }
 
 /** Both fighters of a fight, side by side. */
-export function FightThumbs({ fighters, className }: { fighters: readonly { readonly slug: string; readonly shortName: string }[]; className?: string }) {
+export function FightThumbs({ fighters }: { fighters: readonly (Named & { readonly slug: string })[] }) {
   return (
     <span className="flex shrink-0 gap-1">
-      {fighters.map(({ slug, shortName }) => (
-        <FighterThumb key={slug} shortName={shortName} className={className} />
+      {fighters.map((fighter) => (
+        <FighterThumb key={fighter.slug} fighter={fighter} />
       ))}
     </span>
   );

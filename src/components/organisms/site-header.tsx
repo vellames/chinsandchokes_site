@@ -13,8 +13,8 @@ const LINKS: readonly NavLink[] = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-charcoal/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-10 px-4 pt-2.5 sm:px-6 md:pt-0">
+    <header data-theme="dark" className="sticky top-0 z-40 bg-charcoal text-ink">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 px-4 pt-2.5 sm:px-6 md:pt-0">
         <Logo className="h-8 w-auto sm:h-10" />
         <nav aria-label="Sections">
           <Suspense fallback={<NavList links={LINKS} />}>
@@ -24,7 +24,7 @@ export function SiteHeader() {
         <Link
           href={paths.fighters()}
           aria-label="Find a fighter"
-          className="ml-auto hidden size-12 items-center justify-center text-bone hover:text-lime md:flex"
+          className="ml-auto hidden size-12 items-center justify-center hover:text-lime md:flex"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 fill-none stroke-current stroke-2">
             <circle cx="10.5" cy="10.5" r="6.5" />

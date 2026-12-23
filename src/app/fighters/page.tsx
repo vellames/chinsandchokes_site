@@ -50,10 +50,10 @@ async function Results({ searchParams }: { searchParams: PageProps<"/fighters">[
             type="search"
             defaultValue={name ?? ""}
             maxLength={MAX_NAME_LENGTH}
-            className="h-11 w-full border border-muted/50 bg-graphite-2 px-3 text-bone"
+            className="h-11 w-full field px-3"
           />
         </div>
-        <button type="submit" className="h-11 cursor-pointer bg-bone px-5 font-semibold text-charcoal hover:bg-lime">
+        <button type="submit" className="h-11 cursor-pointer btn px-5">
           Search
         </button>
       </Form>
@@ -64,16 +64,14 @@ async function Results({ searchParams }: { searchParams: PageProps<"/fighters">[
               href={listHref(null, value)}
               scroll={false}
               aria-current={value === letter ? "true" : undefined}
-              className={`flex h-11 w-11 items-center justify-center border font-semibold uppercase ${
-                value === letter ? "border-lime bg-lime text-charcoal" : "border-muted/50 text-bone hover:border-lime"
-              }`}
+              className="chip !size-11 !rounded-lg !px-0 uppercase"
             >
               {value}
             </Link>
           </li>
         ))}
       </ul>
-      <h2 className="headline mt-12 mb-5 text-4xl">
+      <h2 className="title mt-12 mb-5">
         {results.total.toLocaleString("en-US")} {results.total === 1 ? "fighter" : "fighters"}
         {name && ` for “${name}”`}
         {letter && ` starting with ${letter.toUpperCase()}`}
@@ -81,13 +79,13 @@ async function Results({ searchParams }: { searchParams: PageProps<"/fighters">[
       {results.items.length === 0 ? (
         <p className="border-t border-line py-8 text-muted">No one matches. Check the spelling, or try only the last name.</p>
       ) : (
-        <ul className="grid gap-x-12 border-t border-line md:grid-cols-2">
+        <ul className="card grid gap-x-12 md:grid-cols-2">
           {results.items.map((fighter) => (
-            <li key={fighter.slug} className="border-b border-line">
-              <Link href={paths.fighter(fighter.slug)} className="group flex items-center gap-3.5 py-3">
-                <FighterThumb shortName={fighter.shortName} className="w-11" />
+            <li key={fighter.slug} className="-mb-px border-b border-line">
+              <Link href={paths.fighter(fighter.slug)} className="group flex items-center gap-3.5 px-4 py-3 -outline-offset-2 hover:bg-fill">
+                <FighterThumb fighter={fighter} />
                 <span className="min-w-0 grow">
-                  <span className="headline block text-2xl group-hover:text-lime">{fighter.name}</span>
+                  <span className="block font-semibold group-hover:underline">{fighter.name}</span>
                   {fighter.country && <span className="text-sm text-muted">{fighter.country}</span>}
                 </span>
                 <span className="shrink-0 font-semibold">{career.summaryRecord(fighter)}</span>
@@ -104,17 +102,17 @@ async function Results({ searchParams }: { searchParams: PageProps<"/fighters">[
 function ResultsSkeleton() {
   return (
     <div className="animate-pulse" aria-busy="true" aria-label="Loading fighters">
-      <div className="h-16 w-full max-w-xl bg-graphite" />
-      <div className="mt-6 h-11 w-2/3 bg-graphite-2" />
-      <div className="mt-12 h-[60rem] bg-graphite-2" />
+      <div className="h-16 w-full max-w-xl bg-fill" />
+      <div className="mt-6 h-11 w-2/3 bg-card" />
+      <div className="mt-12 h-[60rem] bg-card" />
     </div>
   );
 }
 
 export default function FightersPage({ searchParams }: PageProps<"/fighters">) {
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-5xl sm:text-7xl xl:text-[5.5rem]">Fighters</h1>
+    <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <h1 className="headline text-4xl sm:text-6xl">Fighters</h1>
       <p className="mt-5 mb-9 max-w-2xl text-lg leading-relaxed text-muted">
         Everyone who has fought in the UFC, on the Contender Series or on Road to UFC. Open a name for the record, the numbers and each fight.
       </p>

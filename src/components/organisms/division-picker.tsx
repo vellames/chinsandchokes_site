@@ -18,7 +18,7 @@ export function DivisionPicker({ divisions, initial }: { divisions: readonly { s
               type="button"
               aria-pressed={on}
               onClick={() => setOpen(slug)}
-              className={`min-h-11 cursor-pointer border px-3.5 text-[0.95rem] font-semibold ${on ? "border-lime bg-lime text-charcoal" : "border-muted/50 text-bone hover:border-lime"}`}
+              className="chip"
             >
               {name}
             </button>
@@ -28,7 +28,7 @@ export function DivisionPicker({ divisions, initial }: { divisions: readonly { s
       {picked && (
         <>
           {picked.list}
-          <Link href={picked.href} className="mt-2 inline-block py-2.5 font-semibold text-lime underline-offset-4 hover:underline">
+          <Link href={picked.href} className="mt-2 inline-block py-2.5 link">
             Full {picked.name} ranking
           </Link>
         </>

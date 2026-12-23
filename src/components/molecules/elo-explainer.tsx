@@ -1,12 +1,12 @@
 /** How our Elo works, in the words of a fan. Used by the ranking pages. */
 export function EloExplainer({ asOf }: { asOf: string }) {
   return (
-    <div className="max-w-3xl space-y-4 text-lg leading-relaxed">
+    <div className="max-w-3xl space-y-4 leading-relaxed">
       <p>
         Elo is a rating system from chess. Beat someone good and your number goes up a lot. Beat someone you were supposed to beat and it
         barely moves. Everyone starts at 1500.
       </p>
-      <ul className="list-disc space-y-2 pl-5 marker:text-lime">
+      <ul className="list-disc space-y-2 pl-5 marker:text-muted">
         <li>A finish by the fighter who was winning counts the most. A comeback finish counts less.</li>
         <li>A clear decision counts more than a close one. A split decision or a draw barely moves the number.</li>
         <li>

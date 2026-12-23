@@ -43,6 +43,16 @@ Rules:
   `generateStaticParams` with at least one entry.
 - `npm run check` must pass before a change is done; then look at the touched pages in the browser.
 
+## Look
+
+Clarity comes before a strong identity. The roles and utilities are in `src/app/globals.css`.
+
+- Light and dark themes: the system picks, the reader can change it in the footer. Color with the roles (`page`, `card`, `fill`,
+  `line`, `ink`, `muted`...), never with a fixed color. The header and the footer stay dark in both.
+- `headline` (Barlow, capitals) only in the `<h1>` and the name card. Sections use `title`, blocks use `subtitle`, names are Inter.
+- Lime is a fill: a win, the main button, one key thing per block. Never the color of a text on `page` or `card`.
+- Group a list in a `card`. The winner is bold and the loser is muted. No text under 14px, except in the scorecard on phones and chart axes.
+
 ## Database
 
 - Tables PascalCase, columns camelCase, ids UUID (`gen_random_uuid()`), every instant `timestamptz`,

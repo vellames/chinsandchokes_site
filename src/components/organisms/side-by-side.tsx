@@ -2,8 +2,7 @@ import Link from "next/link";
 import { career, type FighterProfile, matchups, rating } from "@/modules/fights";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
-import { ChampionBadge } from "../atoms/champion-badge";
-import { FighterThumb } from "../atoms/fighter-thumb";
+import { NameCard } from "../atoms/name-card";
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const percent = (share: number | null) => (share === null ? null : `${Math.round(100 * share)}%`);
@@ -56,9 +55,10 @@ export function SideBySide({ a, b, comparable }: { a: FighterProfile; b: Fighter
     stat("Time in control", (f) => f.control, (n) => percent(n) ?? ""),
   ];
   return (
-    <section className="border-y border-line bg-graphite-2">
-      <div className="mx-auto max-w-7xl px-4 py-11 sm:px-6 sm:py-14">
+    <section>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <h2 className="sr-only">Side by side</h2>
+        <div className="card p-4 sm:p-6">
         <table className="w-full table-fixed">
           <colgroup>
             <col />
@@ -77,15 +77,20 @@ export function SideBySide({ a, b, comparable }: { a: FighterProfile; b: Fighter
               .filter((row) => row.a !== null || row.b !== null)
               .map((row) => (
                 <tr key={row.label} className="border-t border-line">
-                  <td className={`py-3 font-semibold sm:text-lg ${row.better === 1 ? "text-lime" : ""}`}>{row.a ?? <Missing />}</td>
-                  <th scope="row" className="px-2 py-3 text-center text-sm font-normal text-muted sm:text-[0.95rem]">
+                  <td className="py-3 font-semibold">
+                    <Value better={row.better === 1}>{row.a}</Value>
+                  </td>
+                  <th scope="row" className="px-2 py-3 text-center text-sm font-normal text-muted sm:text-sm">
                     {row.label}
                   </th>
-                  <td className={`py-3 text-right font-semibold sm:text-lg ${row.better === -1 ? "text-lime" : ""}`}>{row.b ?? <Missing />}</td>
+                  <td className="py-3 text-right font-semibold">
+                    <Value better={row.better === -1}>{row.b}</Value>
+                  </td>
                 </tr>
               ))}
           </tbody>
         </table>
+        </div>
         <p className="mt-4 text-sm text-muted">Lime marks the better number. Averages cover the UFC, Contender Series and Road to UFC fights on this site.</p>
       </div>
     </section>
@@ -95,12 +100,17 @@ export function SideBySide({ a, b, comparable }: { a: FighterProfile; b: Fighter
 function Name({ fighter, right = false }: { fighter: FighterProfile; right?: boolean }) {
   return (
     <th scope="col" className={`pb-5 align-top ${right ? "text-right" : "text-left"}`}>
-      <FighterThumb shortName={fighter.shortName} className={`mb-4 w-24 sm:w-44 ${right ? "ml-auto" : ""}`} />
-      <Link href={paths.fighter(fighter.slug)} className="headline text-[1.3rem] hover:text-lime sm:text-4xl">
-        {fighter.name} {rating.isChampion(fighter.official) && <ChampionBadge className="-translate-y-0.5" />}
+      <span className={`mb-4 block aspect-[4/5] w-24 overflow-hidden rounded-xl sm:w-36 ${right ? "ml-auto" : ""}`}>
+        <NameCard name={fighter.shortName} />
+      </span>
+      <Link href={paths.fighter(fighter.slug)} className="subtitle hover:underline sm:text-2xl">
+        {fighter.name}
       </Link>
     </th>
   );
 }
 
-const Missing = () => <span className="font-normal text-muted">Unknown</span>;
+function Value({ better, children }: { better: boolean; children: string | number | null }) {
+  if (children === null) return <span className="font-normal text-muted">Unknown</span>;
+  return better ? <span className="rounded-md bg-lime px-2 py-0.5 text-charcoal">{children}</span> : children;
+}

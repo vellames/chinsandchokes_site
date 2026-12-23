@@ -63,12 +63,6 @@ export interface RankingTable {
   readonly fighters: readonly RankedFighter[];
 }
 
-export interface EloHistory {
-  readonly slug: string;
-  /** Elo after each fight night, oldest first. */
-  readonly points: readonly { readonly date: string; readonly elo: number }[];
-}
-
 /** The best number a fighter ever had right after a fight. */
 export interface EloPeak {
   readonly fighter: FighterRef;

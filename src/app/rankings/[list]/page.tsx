@@ -45,16 +45,16 @@ async function RankingView({ params }: Pick<Props, "params">) {
   if (!found) notFound();
   const { asOf, officialAsOf, all, table } = found;
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
-      <p className="text-[0.95rem]">
-        <Link href={paths.rankings()} className="text-lime hover:text-bone">
+    <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <p className="text-base">
+        <Link href={paths.rankings()} className="link">
           All rankings
         </Link>
       </p>
-      <h1 className="headline mt-4 text-5xl sm:text-7xl">{table.name}</h1>
+      <h1 className="headline mt-4 text-4xl sm:text-6xl">{table.name}</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         {table.fighters.length} fighters, ordered by our Elo. Fights through {formatDay(asOf)}.{" "}
-        <Link href={`${paths.rankings()}#how`} className="text-lime underline underline-offset-2">
+        <Link href={`${paths.rankings()}#how`} className="link">
           How it works
         </Link>
       </p>

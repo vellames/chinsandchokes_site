@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChampionBadge } from "@/components/atoms/champion-badge";
 import { EloExplainer } from "@/components/molecules/elo-explainer";
 import { ChipLinks } from "@/components/molecules/chip-links";
 import { SectionHeading } from "@/components/molecules/section-heading";
@@ -22,13 +21,13 @@ const DIVISION = 5;
 function Table({ table, top, showDivision }: { table: RankingTable; top: number; showDivision: boolean }) {
   return (
     <section id={table.slug} className="scroll-mt-32">
-      <h3 className="headline mb-4 text-3xl">{table.name}</h3>
+      <h3 className="subtitle mb-4">{table.name}</h3>
       <RankingList fighters={table.fighters.slice(0, top)} showDivision={showDivision} />
       {table.fighters.length > top && (
         <Link
           href={paths.ranking(table.slug)}
           aria-label={`See all ${table.fighters.length}: ${table.name}`}
-          className="mt-2 inline-block py-2.5 font-semibold text-lime underline-offset-4 hover:underline"
+          className="mt-2 inline-block py-2.5 link"
         >
           See all {table.fighters.length}
         </Link>
@@ -41,24 +40,23 @@ export default async function RankingsPage() {
   const rankings = await getRankings();
   if (!rankings) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <EmptyState title="Rankings are on the way">The first lists land here soon.</EmptyState>
       </div>
     );
   }
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-5xl sm:text-7xl xl:text-[5.5rem]">Rankings</h1>
+    <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <h1 className="headline text-4xl sm:text-6xl">Rankings</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         Nobody votes here. Our numbers come only from results: who beat whom, and how. Fights through {formatDay(rankings.asOf)}.{" "}
-        <a href="#how" className="text-lime underline underline-offset-2">
+        <a href="#how" className="link">
           How it works
         </a>
       </p>
       {rankings.officialAsOf && (
         <p className="mt-3 max-w-2xl text-muted">
-          Under each name is the place in the UFC&apos;s own ranking of {formatDay(rankings.officialAsOf)}, only as a reference.{" "}
-          <ChampionBadge className="mx-0.5 !size-5 !text-xs" /> marks the UFC champions.
+          Under each name is the place in the UFC&apos;s own ranking of {formatDay(rankings.officialAsOf)}, only as a reference.
         </p>
       )}
       <div className="mt-8">

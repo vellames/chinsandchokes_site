@@ -4,9 +4,9 @@ import type { FighterRef } from "@/modules/fights";
 export function PhotoCredits({ fighters, className = "" }: { fighters: readonly FighterRef[]; className?: string }) {
   const shown = fighters.flatMap((f) => (f.photo ? [{ name: f.name, photo: f.photo }] : []));
   if (shown.length === 0) return null;
-  const link = "underline underline-offset-2 hover:text-lime";
+  const link = "underline underline-offset-2 hover:underline";
   return (
-    <p className={`text-xs leading-relaxed text-muted ${className}`}>
+    <p className={`text-sm leading-relaxed text-muted ${className}`}>
       {shown.map(({ name, photo }, i) => (
         <span key={name}>
           {i > 0 && " · "}

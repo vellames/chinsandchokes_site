@@ -218,20 +218,6 @@ export class PrismaFightRepository implements FightRepository {
     return { asOf, fighters };
   }
 
-  async listEloHistory(slugs: readonly string[]) {
-    const rows = await this.prisma.fighter.findMany({
-      where: { slug: { in: [...slugs] } },
-      select: {
-        slug: true,
-        ratingChanges: { orderBy: { number: "asc" }, select: { after: true, fight: { select: { event: { select: { date: true } } } } } },
-      },
-    });
-    return rows.map(({ slug, ratingChanges }) => ({
-      slug,
-      points: ratingChanges.map(({ after, fight }) => ({ date: toDay(fight.event.date), elo: after })),
-    }));
-  }
-
   async listPeaks(limit: number) {
     const best = await this.prisma.ratingChange.groupBy({
       by: ["fighterId"],

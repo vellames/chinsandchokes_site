@@ -1,6 +1,6 @@
 import type { FighterQuery, FightQuery, FightRepository } from "../application/fight-repository";
 import type { FighterProfile } from "../domain/fighter";
-import type { EloHistory, EloPeak, FightElo, RankedFighter } from "../domain/rating";
+import type { EloPeak, FightElo, RankedFighter } from "../domain/rating";
 import type { Corner, CornerStats, EventSummary, Fight, FighterRef, Round, Scorecard } from "../domain/fight";
 import { isDecision, leader, wentToCards } from "../domain/scoring";
 
@@ -53,15 +53,6 @@ export class InMemoryFightRepository implements FightRepository {
   }
   async listRanked() {
     return this.ranked.length > 0 ? { asOf: "2026-12-12", fighters: [...this.ranked] } : null;
-  }
-  async listEloHistory(slugs: readonly string[]): Promise<EloHistory[]> {
-    return slugs.map((slug) => ({
-      slug,
-      points: this.sides()
-        .filter((s) => s.fighter.slug === slug)
-        .map(({ date, elo }) => ({ date, elo }))
-        .sort((x, y) => x.date.localeCompare(y.date)),
-    }));
   }
   async listPeaks(limit: number): Promise<EloPeak[]> {
     const best = this.sides().sort((x, y) => y.elo - x.elo);

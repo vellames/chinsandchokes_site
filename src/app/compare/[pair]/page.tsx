@@ -51,13 +51,13 @@ async function MatchupView({ params }: Pick<Props, "params">) {
   const short = story.names({ a, b });
   return (
     <article>
-      <header className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
+      <header className="mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-12">
         <p>
-          <Link href={paths.compare()} className="inline-flex min-h-11 items-center text-lime underline-offset-4 hover:underline">
+          <Link href={paths.compare()} className="inline-flex min-h-11 items-center link">
             Compare two others
           </Link>
         </p>
-        <h1 className="headline mt-2 text-5xl text-balance sm:text-7xl">
+        <h1 className="headline mt-2 text-4xl text-balance sm:text-6xl">
           {a.name} <span className="text-muted">vs.</span> {b.name}
         </h1>
         {chance && <Chance a={a} b={b} chance={chance} headline={matchups.matchupHeadline(chance, short)} />}
@@ -69,13 +69,13 @@ async function MatchupView({ params }: Pick<Props, "params">) {
       <SideBySide a={a} b={b} comparable={matchup.comparable} />
       {matchup.comparable && <Careers a={a} b={b} favorite={chance && chance.b > chance.a ? "b" : "a"} />}
       {meetings.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-          <h2 className="headline text-4xl sm:text-5xl">{meetings.length === 1 ? "They already met" : `They already met ${meetings.length} times`}</h2>
-          <ul className="mt-5 border-t border-line">
+        <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+          <h2 className="title">{meetings.length === 1 ? "They already met" : `They already met ${meetings.length} times`}</h2>
+          <ul className="card mt-5">
             {meetings.map((fight) => (
-              <li key={fight.id} className="border-b border-line">
-                <Link href={paths.fight(fight.event.slug, fight.slug)} className="group block py-4">
-                  <span className="headline block text-2xl group-hover:text-lime">{story.resultLine(fight)}</span>
+              <li key={fight.id} className="-mb-px border-b border-line">
+                <Link href={paths.fight(fight.event.slug, fight.slug)} className="group block px-4 py-3 -outline-offset-2 hover:bg-fill">
+                  <span className="block font-semibold group-hover:underline">{story.resultLine(fight)}</span>
                   <span className="text-muted">
                     {fight.event.name}, {formatDay(fight.event.date)}
                   </span>
@@ -87,7 +87,7 @@ async function MatchupView({ params }: Pick<Props, "params">) {
       )}
       <Shared a={a} b={b} shared={matchup.shared} />
       {chance && (
-      <p className="mx-auto max-w-7xl px-4 pt-14 text-[0.95rem] leading-relaxed text-muted sm:px-6">
+      <p className="mx-auto max-w-6xl px-4 pt-14 text-sm leading-relaxed text-muted sm:px-6">
         <span className="block max-w-3xl border-t border-line pt-6">
           The chance comes only from our Elo: who beat whom, and how. It knows nothing about styles, injuries, age or short notice. In a test on
           fights since 2021, favorites we gave 60% to 70% won 66% of the time.
@@ -102,16 +102,16 @@ function Chance({ a, b, chance, headline }: { a: FighterProfile; b: FighterProfi
   const first = chance.a >= chance.b;
   return (
     <div className="mt-9">
-      <h2 className="headline text-3xl text-lime sm:text-4xl">{headline}</h2>
+      <h2 className="title">{headline}</h2>
       <div className="mt-4 flex items-end justify-between gap-6">
-        <p className={`headline text-7xl leading-[0.85] sm:text-8xl ${first ? "text-lime" : "text-bone"}`}>{chance.a}%</p>
-        <p className={`headline text-right text-7xl leading-[0.85] sm:text-8xl ${first ? "text-bone" : "text-lime"}`}>{chance.b}%</p>
+        <p className={`text-5xl font-bold tabular-nums ${first ? "" : "text-muted"}`}>{chance.a}%</p>
+        <p className={`text-right text-5xl font-bold tabular-nums ${first ? "text-muted" : ""}`}>{chance.b}%</p>
       </div>
       <div className="mt-4 flex h-4 gap-1" aria-hidden="true">
-        <span className={first ? "bg-lime" : "bg-bone"} style={{ width: `${chance.a}%` }} />
-        <span className={first ? "bg-bone" : "bg-lime"} style={{ width: `${chance.b}%` }} />
+        <span className={`rounded-l-md ${first ? "bg-ink" : "bg-edge"}`} style={{ width: `${chance.a}%` }} />
+        <span className={`rounded-r-md ${first ? "bg-edge" : "bg-ink"}`} style={{ width: `${chance.b}%` }} />
       </div>
-      <div className="mt-2 flex justify-between gap-6 text-[0.95rem] text-muted">
+      <div className="mt-2 flex justify-between gap-6 text-sm text-muted">
         <span>chance for {a.name}</span>
         <span className="text-right">chance for {b.name}</span>
       </div>
@@ -119,7 +119,7 @@ function Chance({ a, b, chance, headline }: { a: FighterProfile; b: FighterProfi
   );
 }
 
-/** The favorite keeps the lime of the chance bar. */
+/** The favorite keeps the strong color of the chance bar. */
 function Careers({ a, b, favorite }: { a: FighterProfile; b: FighterProfile; favorite: "a" | "b" }) {
   const lines = [
     { fighter: a, corner: "a" },
@@ -127,12 +127,12 @@ function Careers({ a, b, favorite }: { a: FighterProfile; b: FighterProfile; fav
   ].map(({ fighter, corner }) => ({
     fighter,
     points: career.eloPoints(fighter.fights),
-    ...(corner === favorite ? { tone: "lime" as const, dot: "bg-lime" } : { tone: "bone" as const, dot: "bg-bone" }),
+    ...(corner === favorite ? { tone: "main" as const, dot: "bg-ink" } : { tone: "second" as const, dot: "bg-edge" }),
   }));
   if (lines.some((l) => l.points.length < 2)) return null;
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-      <h2 className="headline text-4xl sm:text-5xl">Two careers in our Elo</h2>
+    <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+      <h2 className="title">Two careers in our Elo</h2>
       <ul className="mt-3 mb-8 flex flex-wrap gap-x-7 gap-y-1">
         {lines.map(({ fighter, dot }) => (
           <li key={fighter.slug} className="flex items-center gap-2.5">
@@ -151,13 +151,13 @@ function Careers({ a, b, favorite }: { a: FighterProfile; b: FighterProfile; fav
 function Shared({ a, b, shared }: { a: FighterProfile; b: FighterProfile; shared: Matchup["shared"] }) {
   if (shared.length === 0) return null;
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-      <h2 className="headline text-4xl sm:text-5xl">{shared.length === 1 ? "One opponent in common" : `${shared.length} opponents in common`}</h2>
+    <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+      <h2 className="title">{shared.length === 1 ? "One opponent in common" : `${shared.length} opponents in common`}</h2>
       <table className="mt-5 w-full table-fixed">
         <thead>
-          <tr className="border-b border-line text-left text-[0.95rem] text-muted">
-            <th scope="col" className="py-2 pr-3 font-normal">Against</th>
-            <th scope="col" className="py-2 pr-3 font-normal">{a.name}</th>
+          <tr className="border-b border-line text-left text-sm text-muted">
+            <th scope="col" className="py-2 pr-3 font-medium">Against</th>
+            <th scope="col" className="py-2 pr-3 font-medium">{a.name}</th>
             <th scope="col" className="py-2 font-normal">{b.name}</th>
           </tr>
         </thead>
@@ -165,8 +165,8 @@ function Shared({ a, b, shared }: { a: FighterProfile; b: FighterProfile; shared
           {shared.map(({ opponent, results }) => (
             <tr key={opponent.slug} className="border-b border-line">
               <th scope="row" className="py-3.5 pr-3 text-left">
-                <Link href={paths.fighter(opponent.slug)} className="headline flex items-center gap-3 text-xl hover:text-lime sm:text-2xl">
-                  <FighterThumb shortName={opponent.shortName} className="hidden w-10 sm:block" />
+                <Link href={paths.fighter(opponent.slug)} className="flex items-center gap-3 font-semibold hover:underline">
+                  <FighterThumb fighter={opponent} className="hidden sm:grid" />
                   {opponent.name}
                 </Link>
               </th>

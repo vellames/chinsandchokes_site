@@ -24,10 +24,10 @@ export function ListingPage({
   sections?: readonly { href: string; label: string }[];
 }) {
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16">
-      <header className="mb-12 border-b border-line pb-10">
+    <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
+      <header className="mb-10">
         <Kicker>{kicker}</Kicker>
-        <h1 className="headline mt-3 text-6xl text-bone sm:text-8xl">{title}</h1>
+        <h1 className="headline mt-2 text-4xl sm:text-6xl">{title}</h1>
         {description && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{description}</p>}
         {sections && (
           <div className="mt-7">

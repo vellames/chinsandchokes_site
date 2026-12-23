@@ -50,8 +50,8 @@ async function FighterView({ params }: Pick<Props, "params">) {
       <FighterHeader fighter={fighter} />
       <FighterCareer fighter={fighter} />
       {entries.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-          <h2 className="headline text-4xl sm:text-5xl">{fighter.rating ? "What each fight was worth" : "Fight by fight"}</h2>
+        <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+          <h2 className="title">{fighter.rating ? "What each fight was worth" : "Fight by fight"}</h2>
           <p className="mt-2.5 mb-6 max-w-2xl text-muted">
             {fighter.rating && "Points won or lost in our Elo. Open “Why” to see where they came from. "}
             {elsewhere && "Fights in other promotions are here too, but only the UFC, the Contender Series and Road to UFC move our Elo."}
@@ -59,10 +59,12 @@ async function FighterView({ params }: Pick<Props, "params">) {
           <CareerList entries={entries.slice(0, shown)} />
           {entries.length > shown && (
             <details className="group">
-              <summary className="mt-4 flex min-h-12 w-fit cursor-pointer list-none items-center border border-lime px-5 font-semibold text-lime hover:bg-lime hover:text-charcoal group-open:hidden [&::-webkit-details-marker]:hidden">
+              <summary className="link mt-3 flex min-h-11 w-fit cursor-pointer list-none items-center group-open:hidden [&::-webkit-details-marker]:hidden">
                 Show {entries.length - shown} older fights
               </summary>
-              <CareerList entries={entries.slice(shown)} />
+              <div className="mt-4">
+                <CareerList entries={entries.slice(shown)} />
+              </div>
             </details>
           )}
           {fighter.rating && (
@@ -76,12 +78,12 @@ async function FighterView({ params }: Pick<Props, "params">) {
       )}
       {fighter.fights.length > 0 && <FighterNumbers fights={fighter.fights} />}
       {articles.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+        <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
           <SectionHeading>Stories about {fighter.name}</SectionHeading>
           <ArticleGrid articles={articles} />
         </section>
       )}
-      <footer className="mx-auto max-w-7xl px-4 pt-14 text-[0.95rem] leading-relaxed text-muted sm:px-6">
+      <footer className="mx-auto max-w-6xl px-4 pt-14 text-sm leading-relaxed text-muted sm:px-6">
         <div className="space-y-3 border-t border-line pt-6">
           <p className="max-w-3xl">
             Our AI judge scores rounds from their stats and doesn&apos;t watch the fight. Its card is not an official scorecard. Fight data:

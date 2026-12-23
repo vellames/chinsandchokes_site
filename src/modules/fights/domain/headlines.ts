@@ -1,16 +1,9 @@
 import type { Corner, Fight, FightSummary } from "./fight";
 import type { EloSummary } from "./career";
-import type { RankedFighter } from "./rating";
 import { leader, other, roundVotes, total } from "./scoring";
 import { list, names, roundText } from "./story";
 
 /** The home page writes its own headlines after every import, so each one has to hold for any result. */
-
-/** What the leader is ahead by: the page prints "No. 1 by N points". Null when the top two are level or alone. */
-export function lead([first, second]: readonly RankedFighter[]): number | null {
-  const gap = first && second ? first.elo - second.elo : 0;
-  return gap > 0 ? gap : null;
-}
 
 const gain = (fight: FightSummary, corner: Corner) => {
   const side = fight.elo?.sides[corner];

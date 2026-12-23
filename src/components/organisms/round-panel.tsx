@@ -15,12 +15,12 @@ export function RoundPanel({ fight, round }: { fight: Fight; round: Round }) {
   return (
     <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.35fr]">
       <div>
-        <h3 className="headline text-3xl sm:text-4xl">{story.roundTitle(fight, round)}</h3>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed">{story.roundText(fight, round)}</p>
+        <h3 className="subtitle">{story.roundTitle(fight, round)}</h3>
+        <p className="mt-4 max-w-xl leading-relaxed">{story.roundText(fight, round)}</p>
         {round.ai ? (
           <p className="mt-5 max-w-xl text-muted">
             Our AI judge gave it to{" "}
-            <span className="font-semibold text-lime">{round.ai.winner ? names[round.ai.winner] : "neither fighter"}</span> and was{" "}
+            <span className="font-semibold text-ink">{round.ai.winner ? names[round.ai.winner] : "neither fighter"}</span> and was{" "}
             {Math.round(round.ai.confidence * 100)}% sure.
             {round.ai.factors.length > 0 && ` What moved it most: ${round.ai.factors.join(", ")}.`}
           </p>
@@ -72,11 +72,11 @@ function StatBar({
         <span className="sr-only">{names.a}: </span>
         {format(a)}
       </dd>
-      <dd aria-hidden className="order-2 flex h-4 justify-end bg-charcoal">
-        <span className="bg-bone" style={{ width: `${(100 * a) / max}%` }} />
+      <dd aria-hidden className="order-2 flex h-2.5 justify-end overflow-hidden rounded bg-fill">
+        <span className="bg-ink" style={{ width: `${(100 * a) / max}%` }} />
       </dd>
-      <dd aria-hidden className="order-4 flex h-4 bg-charcoal">
-        <span className="bg-[#8c9186]" style={{ width: `${(100 * b) / max}%` }} />
+      <dd aria-hidden className="order-4 flex h-2.5 overflow-hidden rounded bg-fill">
+        <span className="rounded-r bg-edge" style={{ width: `${(100 * b) / max}%` }} />
       </dd>
       <dd className="order-5 font-bold">
         <span className="sr-only">{names.b}: </span>
@@ -94,23 +94,23 @@ function TakedownTimeline({ round, names }: { round: Round; names: Readonly<Reco
   const left = (second: number) => `${4 + (92 * Math.min(second, ROUND_SECONDS)) / ROUND_SECONDS}%`;
   return (
     <figure className="lg:col-span-2">
-      <figcaption className="mb-2.5 text-[0.95rem] font-bold">Takedowns, minute by minute</figcaption>
-      <ol className="relative h-30 bg-charcoal" aria-label="Takedown attempts">
+      <figcaption className="mb-2.5 text-base font-bold">Takedowns, minute by minute</figcaption>
+      <ol className="relative h-30 rounded-lg bg-page" aria-label="Takedown attempts">
         <li aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-line" />
-        <li aria-hidden className="absolute left-2.5 top-1 text-[0.8rem] text-muted">
+        <li aria-hidden className="absolute left-2.5 top-1 text-sm text-muted">
           {names.a}
         </li>
-        <li aria-hidden className="absolute bottom-1 left-2.5 text-[0.8rem] text-muted">
+        <li aria-hidden className="absolute bottom-1 left-2.5 text-sm text-muted">
           {names.b}
         </li>
         {round.seconds < ROUND_SECONDS && (
-          <li aria-hidden className="absolute inset-y-0 right-0 bg-graphite" style={{ left: left(round.seconds) }} />
+          <li aria-hidden className="absolute inset-y-0 right-0 bg-fill" style={{ left: left(round.seconds) }} />
         )}
         {round.takedowns.map((t, i) => (
           <li
             key={i}
             title={`${story.clock(t.second)} ${names[t.corner]}, ${t.landed ? "landed" : "stopped"}`}
-            className={`absolute -ml-[7px] h-3.5 w-3.5 rotate-45 border-2 border-bone ${t.landed ? "bg-bone" : "bg-charcoal"}`}
+            className={`absolute -ml-[7px] h-3.5 w-3.5 rotate-45 border-2 border-ink ${t.landed ? "bg-ink" : "bg-page"}`}
             style={{ left: left(t.second), top: t.corner === "a" ? 32 : 72 }}
           >
             <span className="sr-only">
@@ -119,7 +119,7 @@ function TakedownTimeline({ round, names }: { round: Round; names: Readonly<Reco
           </li>
         ))}
       </ol>
-      <div aria-hidden className="mt-1.5 flex justify-between px-[2%] text-[0.8rem] text-muted">
+      <div aria-hidden className="mt-1.5 flex justify-between px-[2%] text-sm text-muted">
         {[0, 1, 2, 3, 4, 5].map((m) => (
           <span key={m}>{m}:00</span>
         ))}

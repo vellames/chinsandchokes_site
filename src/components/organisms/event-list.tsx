@@ -6,10 +6,10 @@ import { paths } from "@/lib/site";
 /** Events as rows, in two columns on wide screens. */
 export function EventList({ events }: { events: readonly EventSummary[] }) {
   return (
-    <ul className="grid gap-x-12 md:grid-cols-2">
+    <ul className="card grid md:grid-cols-2">
       {events.map((event) => (
-        <li key={event.slug} className="border-b border-line">
-          <Link href={paths.fightEvent(event.slug)} className="flex min-h-11 justify-between gap-4 py-3.5 hover:text-lime">
+        <li key={event.slug} className="-mb-px border-b border-line">
+          <Link href={paths.fightEvent(event.slug)} className="flex min-h-12 items-center justify-between gap-4 px-4 py-2.5 -outline-offset-2 hover:bg-fill">
             <b className="font-semibold">{event.name}</b>
             <span className="shrink-0 text-muted">{formatDay(event.date)}</span>
           </Link>
@@ -28,9 +28,7 @@ export function YearLinks({ years, current }: { years: readonly string[]; curren
           <Link
             href={paths.fightYear(year)}
             aria-current={year === current ? "page" : undefined}
-            className={`flex min-h-11 items-center border px-4 font-semibold ${
-              year === current ? "border-lime bg-lime text-charcoal" : "border-muted/50 text-bone hover:border-lime"
-            }`}
+            className="chip"
           >
             {year}
           </Link>
