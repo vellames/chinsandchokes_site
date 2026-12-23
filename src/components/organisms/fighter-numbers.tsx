@@ -21,7 +21,7 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
     ...(average.control !== null ? [{ value: percent(average.control), label: "of the time in control of the opponent", note: null }] : []),
   ];
   return (
-    <section>
+    <section id="numbers" className="scroll-mt-28">
       <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-12 px-4 pt-14 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
         {stats && (
           <div>

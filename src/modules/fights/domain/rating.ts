@@ -130,6 +130,21 @@ export function toRankings(fighters: readonly RankedFighter[], asOf: string): Ra
  */
 export const winChance = (mine: number, theirs: number) => 1 / (1 + 10 ** ((theirs - mine) / 900));
 
+/** The fighters ranked closest to this one in the division, the one above first. Null when the fighter isn't ranked. */
+export function rivals(rankings: Pick<Rankings, "divisions"> | null, slug: string, count: number): { table: RankingTable; around: RankedFighter[] } | null {
+  for (const table of rankings?.divisions ?? []) {
+    const place = table.fighters.findIndex((f) => f.fighter.slug === slug);
+    if (place < 0) continue;
+    const around = table.fighters
+      .map((fighter, i) => ({ fighter, distance: Math.abs(i - place) }))
+      .filter(({ distance }) => distance > 0)
+      .sort((x, y) => x.distance - y.distance)
+      .slice(0, count);
+    return { table, around: around.map(({ fighter }) => fighter) };
+  }
+  return null;
+}
+
 /** Every ranked fighter once, for the suggestions of the search boxes. */
 export const rankedNames = (rankings: Pick<Rankings, "divisions"> | null): string[] =>
   [...new Set(rankings?.divisions.flatMap((table) => table.fighters.map((f) => f.fighter.name)))].sort((x, y) => x.localeCompare(y));

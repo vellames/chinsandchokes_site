@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { type Ref, useEffect, useRef } from "react";
 
 export interface NavLink {
   readonly href: string;
@@ -10,19 +11,28 @@ export interface NavLink {
   readonly also?: readonly string[];
 }
 
-const LINK = "flex min-h-12 items-center border-b-2 font-medium hover:border-edge";
+const LINK = "flex min-h-12 items-center border-b-2 font-medium -outline-offset-2 hover:border-edge";
 
 /** The sections, with the open one marked. */
 export function MainNav({ links }: { links: readonly NavLink[] }) {
   const pathname = usePathname();
   const inside = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
-  return <NavList links={links} current={(link) => [link.href, ...(link.also ?? [])].some(inside)} />;
+  const list = useRef<HTMLUListElement>(null);
+  // On a phone the menu scrolls sideways: bring the open section into view.
+  useEffect(() => {
+    const open = list.current?.querySelector<HTMLElement>("[aria-current]");
+    if (list.current && open) list.current.scrollLeft = open.offsetLeft - (list.current.clientWidth - open.offsetWidth) / 2;
+  }, [pathname]);
+  return <NavList ref={list} links={links} current={(link) => [link.href, ...(link.also ?? [])].some(inside)} />;
 }
 
 /** Also the fallback while the address isn't known. */
-export function NavList({ links, current }: { links: readonly NavLink[]; current?: (link: NavLink) => boolean }) {
+export function NavList({ links, current, ref }: { links: readonly NavLink[]; current?: (link: NavLink) => boolean; ref?: Ref<HTMLUListElement> }) {
   return (
-    <ul className="flex gap-x-5 text-base sm:gap-x-7 sm:text-base">
+    <ul
+      ref={ref}
+      className="relative -mx-4 flex gap-x-5 overflow-x-auto px-4 max-sm:pr-16 [scrollbar-width:none] max-sm:mask-r-from-85% sm:mx-0 sm:gap-x-7 sm:px-0"
+    >
       {links.map((link) => {
         const on = current?.(link) ?? false;
         return (

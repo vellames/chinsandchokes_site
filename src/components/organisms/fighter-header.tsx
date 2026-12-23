@@ -72,9 +72,6 @@ export function FighterHeader({ fighter }: { fighter: FighterProfile }) {
         )}
       </dl>
       {summary && <p className="mt-3 text-sm text-muted">{career.eloNote(rating, summary, formatDay)}</p>}
-      <Link href={`${paths.compare()}?a=${fighter.slug}`} className="link mt-1 inline-flex min-h-11 items-center">
-        Compare with another fighter
-      </Link>
     </header>
   );
 }

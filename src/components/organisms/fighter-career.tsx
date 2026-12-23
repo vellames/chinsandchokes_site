@@ -17,7 +17,7 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
   const wins = career.bestWins(fighter.fights);
   const worst = points.reduce((x, y) => (y.change < x.change ? y : x));
   return (
-    <section>
+    <section id="elo" className="scroll-mt-28">
       <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
         <h2 className="title">{headlines.careerHeadline(summary, fighter.rating?.active ?? false, formatDay)}</h2>
         <p className="mt-1 mb-5 text-muted">Our Elo right after each fight.</p>

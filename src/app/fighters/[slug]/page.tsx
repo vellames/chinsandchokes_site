@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/atoms/json-ld";
+import { PageActions } from "@/components/molecules/page-actions";
 import { PhotoCredits } from "@/components/molecules/photo-credits";
 import { SectionHeading } from "@/components/molecules/section-heading";
 import { ArticleGrid } from "@/components/organisms/article-grid";
 import { CareerList } from "@/components/organisms/career-list";
+import { type ExploreLink, ExploreLinks } from "@/components/organisms/explore-links";
 import { FighterCareer } from "@/components/organisms/fighter-career";
 import { FighterHeader } from "@/components/organisms/fighter-header";
 import { FighterNumbers } from "@/components/organisms/fighter-numbers";
 import { ListingSkeleton } from "@/components/templates/listing-skeleton";
-import { career, type FighterProfile, getFighter, getFightsHub } from "@/modules/fights";
+import { career, type FighterProfile, getFighter, getFightsHub, getRankings, getRecords, matchups, rating } from "@/modules/fights";
 import { getArticlesMentioning } from "@/modules/news";
 import { paths, siteUrl } from "@/lib/site";
 
@@ -39,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function FighterView({ params }: Pick<Props, "params">) {
   const fighter = await getFighter((await params).slug);
   if (!fighter) notFound();
-  const articles = await getArticlesMentioning([fighter.name]);
+  const [articles, links] = await Promise.all([getArticlesMentioning([fighter.name]), exploreLinks(fighter)]);
   const entries = career.timeline(fighter);
   // A few more than the limit isn't worth a click.
   const shown = entries.length > RECENT_FIGHTS + 3 ? RECENT_FIGHTS : entries.length;
@@ -48,9 +50,20 @@ async function FighterView({ params }: Pick<Props, "params">) {
     <article>
       <JsonLd data={personData(fighter)} />
       <FighterHeader fighter={fighter} />
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+        <PageActions
+          main={{ href: `${paths.compare()}?a=${fighter.slug}`, label: "Compare with another fighter" }}
+          parts={[
+            ...(fighter.rating && career.eloPoints(fighter.fights).length > 1 ? [{ id: "elo", label: "Elo over the years" }] : []),
+            ...(entries.length > 0 ? [{ id: "fights", label: "Every fight" }] : []),
+            ...(fighter.fights.length > 0 ? [{ id: "numbers", label: "Stats" }] : []),
+            ...(links.length > 0 ? [{ id: "explore", label: "Keep exploring" }] : []),
+          ]}
+        />
+      </div>
       <FighterCareer fighter={fighter} />
       {entries.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+        <section id="fights" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:px-6">
           <h2 className="title">{fighter.rating ? "What each fight was worth" : "Fight by fight"}</h2>
           <p className="mt-2.5 mb-6 max-w-2xl text-muted">
             {fighter.rating && "Points won or lost in our Elo. Open “Why” to see where they came from. "}
@@ -77,6 +90,7 @@ async function FighterView({ params }: Pick<Props, "params">) {
         </section>
       )}
       {fighter.fights.length > 0 && <FighterNumbers fights={fighter.fights} />}
+      <ExploreLinks title="Keep exploring" links={links} />
       {articles.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
           <SectionHeading>Stories about {fighter.name}</SectionHeading>
@@ -91,6 +105,33 @@ async function FighterView({ params }: Pick<Props, "params">) {
       </footer>
     </article>
   );
+}
+
+/** The matchups, lists and records this fighter is part of. */
+async function exploreLinks(fighter: FighterProfile): Promise<ExploreLink[]> {
+  const [rankings, { peaks }] = await Promise.all([getRankings(), getRecords()]);
+  const near = rating.rivals(rankings, fighter.slug, 2);
+  const peak = peaks.findIndex((p) => p.fighter.slug === fighter.slug) + 1;
+  const disagreed = fighter.fights.filter(({ fight }) => fight.aiDisagrees).length;
+  return [
+    ...(near?.around ?? []).map((rival) => ({
+      href: paths.matchup(matchups.pairSlug(fighter.slug, rival.fighter.slug)),
+      title: `${fighter.name} vs. ${rival.fighter.name}`,
+      note: `Who our Elo favors today. ${rival.fighter.name} is our No. ${rival.divisionRank}.`,
+      fighters: [fighter, rival.fighter] as const,
+    })),
+    ...(near ? [{ href: paths.ranking(near.table.slug), title: `${near.table.name} ranking`, note: `All ${near.table.fighters.length} fighters, by our Elo.` }] : []),
+    ...(peak > 0 ? [{ href: paths.records(), title: `No. ${peak} on the highest Elo ever`, note: "See the best numbers and the biggest upsets." }] : []),
+    ...(disagreed > 0
+      ? [
+          {
+            href: `${paths.fights()}?${new URLSearchParams({ fighter: fighter.name, show: "disagreed" })}#browse`,
+            title: "Where our AI judge disagreed",
+            note: `${disagreed} ${disagreed === 1 ? "decision" : "decisions"} with a different winner.`,
+          },
+        ]
+      : []),
+  ];
 }
 
 function personData(fighter: FighterProfile) {

@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FighterPhoto } from "@/components/atoms/fighter-photo";
+import { PageActions } from "@/components/molecules/page-actions";
 import { PhotoCredits } from "@/components/molecules/photo-credits";
 import { SectionHeading } from "@/components/molecules/section-heading";
 import { ArticleGrid } from "@/components/organisms/article-grid";
+import { type ExploreLink, ExploreLinks } from "@/components/organisms/explore-links";
 import { FightElo } from "@/components/organisms/fight-elo";
 import { FightList } from "@/components/organisms/fight-list";
 import { FightResults } from "@/components/organisms/fight-results";
@@ -14,7 +16,7 @@ import { RoundExplorer } from "@/components/organisms/round-explorer";
 import { RoundPanel } from "@/components/organisms/round-panel";
 import { Scorecards } from "@/components/organisms/scorecards";
 import { ShareBar } from "@/components/organisms/share-bar";
-import { getFight, getFightsHub, scoring, story } from "@/modules/fights";
+import { type Fight, getFight, getFightsHub, getRankings, getRecords, matchups, scoring, story } from "@/modules/fights";
 import { getArticlesMentioning } from "@/modules/news";
 import { formatDay } from "@/lib/dates";
 import { paths, siteUrl } from "@/lib/site";
@@ -50,8 +52,9 @@ async function FightView({ params }: Pick<Props, "params">) {
   if (!result) notFound();
   const { fight, more } = result;
   // Full names: a short one like "Yan" also matches inside other words.
-  const articles = await getArticlesMentioning([fight.fighters.a.name, fight.fighters.b.name]);
+  const [articles, links] = await Promise.all([getArticlesMentioning([fight.fighters.a.name, fight.fighters.b.name]), exploreLinks(fight)]);
   const fighters = [fight.fighters.a, fight.fighters.b];
+  const hasCards = fight.ai !== null || fight.scorecards.length > 0;
   const officialTotals = scoring.wentToCards(fight.method) ? story.officialTotals(fight) : null;
   const lesson = story.lesson(fight);
   const disputed = scoring.disputedRounds(fight);
@@ -92,11 +95,22 @@ async function FightView({ params }: Pick<Props, "params">) {
               ))}
             </div>
           </div>
+          <div className="mt-8">
+            <PageActions
+              main={{ href: rematch(fight), label: "Who wins if they fight today?" }}
+              parts={[
+                ...(hasCards ? [{ id: "scorecards", label: "Scorecards" }] : []),
+                ...(fight.rounds.length > 0 ? [{ id: "rounds", label: "Round by round" }] : []),
+                ...(fight.elo && (fight.elo.sides.a || fight.elo.sides.b) ? [{ id: "elo", label: "Elo points" }] : []),
+                { id: "explore", label: "Keep exploring" },
+              ]}
+            />
+          </div>
         </div>
       </header>
 
-      {(fight.ai || fight.scorecards.length > 0) && (
-        <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+      {hasCards && (
+        <section id="scorecards" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:px-6">
           <h2 className="title">
             {scoring.wentToCards(fight.method) ? "The scorecards" : "The scorecards when it ended"}
           </h2>
@@ -106,7 +120,7 @@ async function FightView({ params }: Pick<Props, "params">) {
       )}
 
       {fight.rounds.length > 0 && (
-      <section>
+      <section id="rounds" className="scroll-mt-28">
         <div className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
           <h2 className="title mb-6">Round by round</h2>
           <RoundExplorer
@@ -139,6 +153,7 @@ async function FightView({ params }: Pick<Props, "params">) {
       </section>
 
       <FightElo fight={fight} />
+      <ExploreLinks title="Keep exploring" links={links} />
 
       {articles.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
@@ -176,6 +191,22 @@ async function FightView({ params }: Pick<Props, "params">) {
       </footer>
     </article>
   );
+}
+
+const rematch = (fight: Fight) => paths.matchup(matchups.pairSlug(fight.fighters.a.slug, fight.fighters.b.slug));
+
+/** Both careers, a rematch, the division and the records this fight is part of. */
+async function exploreLinks(fight: Fight): Promise<ExploreLink[]> {
+  const [rankings, { upsets }] = await Promise.all([getRankings(), getRecords()]);
+  const { a, b } = fight.fighters;
+  const division = rankings?.divisions.find((table) => table.name === fight.weightClass);
+  const upset = upsets.findIndex((u) => u.id === fight.id) + 1;
+  return [
+    { href: rematch(fight), title: "If they fought today", note: "Who our Elo favors, and the numbers side by side.", fighters: [a, b] },
+    ...[a, b].map((fighter): ExploreLink => ({ href: paths.fighter(fighter.slug), title: fighter.name, note: "Elo over the years, every fight and stats.", fighters: [fighter] })),
+    ...(division ? [{ href: paths.ranking(division.slug), title: `${division.name} ranking`, note: `All ${division.fighters.length} fighters, by our Elo.` }] : []),
+    ...(upset > 0 ? [{ href: paths.records(), title: `No. ${upset} on the biggest upsets`, note: "See the wins our Elo expected least." }] : []),
+  ];
 }
 
 function FightSkeleton() {

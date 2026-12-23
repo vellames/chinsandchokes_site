@@ -196,7 +196,7 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
         </section>
       )}
 
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6" aria-label="Browse fights">
+      <section id="browse" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-16 sm:px-6" aria-label="Browse fights">
         <Suspense fallback={<BrowserSkeleton />}>
           <Browser hub={hub} searchParams={searchParams} />
         </Suspense>

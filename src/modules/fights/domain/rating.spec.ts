@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aRanked } from "../testing/in-memory-fight-repository";
-import { difference, divisionSlug, isChampion, officialFact, officialLine, signed, toRankings, winChance } from "./rating";
+import { difference, divisionSlug, isChampion, officialFact, officialLine, rivals, signed, toRankings, winChance } from "./rating";
 
 describe("toRankings", () => {
   const heavy = aRanked("Hugo Heavy", { division: "Heavyweight", divisionRank: 1, poundForPoundRank: 2 });
@@ -24,6 +24,21 @@ describe("toRankings", () => {
       ["womens-pound-for-pound", ["Wanda Win"]],
     ]);
     expect(toRankings([fly], "2026-12-12").poundForPound).toHaveLength(1);
+  });
+});
+
+describe("rivals", () => {
+  const four = ["Ana Alves", "Bia Braga", "Cris Costa", "Duda Dias"].map((name, i) => aRanked(name, { divisionRank: i + 1, poundForPoundRank: i + 1 }));
+  const rankings = toRankings(four, "2026-12-12");
+  const near = (i: number) => rivals(rankings, four[i]?.fighter.slug ?? "", 2)?.around.map((f) => f.divisionRank);
+
+  it("picks the closest places, the one above first, and looks one way at either end", () => {
+    expect([near(0), near(1), near(3)]).toEqual([[2, 3], [1, 3], [3, 2]]);
+  });
+
+  it("has nothing for a fighter outside the ranking", () => {
+    expect(rivals(rankings, "nobody", 2)).toBeNull();
+    expect(rivals(null, "nobody", 2)).toBeNull();
   });
 });
 
