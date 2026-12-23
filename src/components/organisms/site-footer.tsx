@@ -9,6 +9,7 @@ const EXPLORE = [
   { href: paths.fighters(), label: "Every fighter" },
   { href: paths.compare(), label: "Compare two fighters" },
   { href: paths.fights(), label: "Fights, round by round" },
+  { href: paths.judge(), label: "How our AI judge works" },
   { href: paths.latest(), label: "News and breakdowns" },
 ];
 

@@ -9,7 +9,7 @@ const LINKS: readonly NavLink[] = [
   { href: paths.rankings(), label: "Rankings" },
   { href: paths.fighters(), label: "Fighters" },
   { href: paths.compare(), label: "Compare" },
-  { href: paths.fights(), label: "AI judge" },
+  { href: paths.fights(), label: "AI judge", also: [paths.judge()] },
   { href: paths.latest(), label: "News", also: ["/category", "/tag"] },
   { href: paths.records(), label: "Records" },
 ];

@@ -37,6 +37,8 @@ export const paths = {
   /** `pair` comes from matchups.pairSlug. */
   matchup: (pair: string) => `/compare/${pair}`,
   records: () => "/records",
+  /** How the AI judge works. */
+  judge: () => "/ai-judge",
   rankings: () => "/rankings",
   ranking: (slug: string) => `/rankings/${slug}`,
   fight: (event: string, fight: string) => `/fights/${event}/${fight}`,
