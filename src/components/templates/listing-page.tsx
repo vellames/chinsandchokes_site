@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ArticleSummary, Page } from "@/modules/news";
 import { Kicker } from "../atoms/kicker";
+import { ChipLinks } from "../molecules/chip-links";
 import { Pagination } from "../molecules/pagination";
 import { ArticleGrid } from "../organisms/article-grid";
 import { EmptyState } from "../organisms/empty-state";
@@ -12,12 +13,15 @@ export function ListingPage({
   description,
   articles,
   pageHref,
+  sections,
 }: {
   kicker: string;
   title: string;
   description?: ReactNode;
   articles: Page<ArticleSummary>;
   pageHref: (page: number) => string;
+  /** Links to every news section, on the pages that are one of them. */
+  sections?: readonly { href: string; label: string }[];
 }) {
   return (
     <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16">
@@ -25,6 +29,11 @@ export function ListingPage({
         <Kicker>{kicker}</Kicker>
         <h1 className="headline mt-3 text-6xl text-bone sm:text-8xl">{title}</h1>
         {description && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{description}</p>}
+        {sections && (
+          <div className="mt-7">
+            <ChipLinks label="News sections" links={sections} current={pageHref(1)} />
+          </div>
+        )}
       </header>
       {articles.items.length > 0 ? (
         <ArticleGrid articles={articles.items} />

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { aFight, aRound } from "../testing/in-memory-fight-repository";
-import { agreementOf, averages, divisionOf, feet, proRecord, recordLine, recordsByPromotion, timeline, waysTo } from "./career";
+import { agreementOf, averages, divisionOf, eloPoints, eloSummary, feet, proRecord, recordLine, recordsByPromotion, timeline, waysTo } from "./career";
 import type { AnalysedFight, CareerBout } from "./fighter";
 
 const on = (date: string, over: Parameters<typeof aFight>[0] = {}, corner: "a" | "b" = "a"): AnalysedFight => {
   const fight = aFight(over);
-  return { fight: { ...fight, event: { ...fight.event, date, ...over.event && { promotion: over.event.promotion } } }, corner, rounds: fight.rounds };
+  return { fight: { ...fight, event: { ...fight.event, date, ...over.event && { promotion: over.event.promotion } } }, corner, rounds: fight.rounds, elo: null };
 };
 const bout = (date: string, over: Partial<CareerBout> = {}): CareerBout => ({
   date,
@@ -96,5 +96,32 @@ describe("numbers", () => {
   it("writes heights in feet and inches", () => {
     expect(feet(77)).toBe("6′5″");
     expect(feet(71.6)).toBe("6′0″");
+  });
+});
+
+describe("Elo", () => {
+  // Newest first, as on the profile: a win, a loss, a no contest that didn't count.
+  const fights = [
+    { ...on("2026-05-09", { winner: "a" }), elo: { before: 1640, after: 1700 } },
+    on("2026-01-09", { method: "no_contest", winner: null }),
+    { ...on("2025-05-09", { winner: "b" }), elo: { before: 1750, after: 1650 } },
+    { ...on("2024-05-09", { winner: "a" }), elo: { before: 1500, after: 1750 } },
+  ];
+  const points = eloPoints(fights);
+  const rating = { elo: 1720, asOf: "2026-12-12", active: true, retired: false, division: "Lightweight", divisionRank: 1, poundForPoundRank: 1 };
+
+  it("lists the nights that counted, oldest first", () => {
+    expect(points.map((p) => [p.date, p.elo, p.change, p.result])).toEqual([
+      ["2024-05-09", 1750, 250, "win"],
+      ["2025-05-09", 1650, -100, "loss"],
+      ["2026-05-09", 1700, 60, "win"],
+    ]);
+  });
+
+  it("shows today's number while active and the last fight's number afterwards", () => {
+    expect(eloSummary(rating, points)).toEqual({ elo: 1720, peak: 1750, peakDate: "2024-05-09", afterLast: 1700, lastDate: "2026-05-09" });
+    expect(eloSummary({ ...rating, active: false }, points)?.elo).toBe(1700);
+    expect(eloSummary({ ...rating, elo: 1800 }, points)).toMatchObject({ peak: 1800, peakDate: null });
+    expect(eloSummary(rating, [])).toBeNull();
   });
 });

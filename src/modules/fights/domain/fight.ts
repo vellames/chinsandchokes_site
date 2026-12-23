@@ -1,3 +1,5 @@
+import type { FightElo } from "./rating";
+
 /** "a" and "b" are the two corners, in the order the bout was announced ("A vs. B"). */
 export type Corner = "a" | "b";
 
@@ -67,6 +69,8 @@ export interface FightSummary {
   readonly ai: ScorePair | null;
   /** The fight went to the cards and our AI judge had the other fighter ahead. */
   readonly aiDisagrees: boolean;
+  /** What the fight did to our Elo. Null for no contests, disqualifications and before the first ratings import. */
+  readonly elo: FightElo | null;
 }
 
 export type ScorePair = Readonly<Record<Corner, number>>;

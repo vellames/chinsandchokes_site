@@ -57,6 +57,12 @@ Supabase branch/database.
    `node scripts/import-fighters.mjs ../referee_model/data/site/fighters.json` here (after the fights). It replaces each
    fighter's bio, professional record and fights in other promotions.
 
+4. Elo and rankings: `.venv/bin/python src/site_ranking/export.py` in `../referee_model` (about a minute), then
+   `src/site_ranking/check.py`, then `node scripts/import-ratings.mjs ../referee_model/data/site/ratings.json` here (after the
+   fights). One request replaces every rating, because one new fight moves the whole table. Do it after each event, and first add
+   anyone who retired or left the UFC to `src/site_ranking/departures.csv`, or they stay in the ranking, and refresh
+   `src/site_ranking/ufc_rankings.csv` from ufc.com/rankings.
+
 ### How it is stored
 
 | Table | What it holds |
@@ -64,6 +70,9 @@ Supabase branch/database.
 | `Promotion` | Who runs the events: UFC, Contender Series, Road to UFC. A new one is created by the import (`event.promotion`). |
 | `FightEvent`, `Fight`, `FightRound`, `JudgeScore`, `Judge` | Every fight we break down, from any promotion. |
 | `Fighter` | One row per person, whatever the promotion: names, bio, photo and the published professional record with its date. |
+| `FighterRating` | Our Elo today, whether the fighter is active, and the division and pound for pound ranks. |
+| `RatingChange` | Elo right before and after each fight night, one row per fighter and night (on the last fight of a tournament), plus why it moved: how much the result counted (0 to 100), who was ahead at the finish, whether the winner had to pass the loser. |
+| `OfficialRank` | The UFC's own ranking (0 is the champion), shown next to ours for reference. |
 | `CareerBout` | Fights we list but don't break down, usually in other promotions. |
 
 To cover another promotion, import its events with their own `promotion`. Nothing else changes: the fighter page counts a

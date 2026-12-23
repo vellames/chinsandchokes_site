@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { FighterQuery, FightQuery, FightRepository } from "../application/fight-repository";
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { EventRef, Fight, FighterRef, FightSummary, Round, Scorecard } from "../domain/fight";
+import type { FightElo } from "../domain/rating";
 import { deductionsSchema, statsSchema, takedownsSchema } from "../domain/round-json";
 
 const eventSelect = {
@@ -31,6 +32,8 @@ const summarySelect = {
   position: true,
   weightClass: true,
   isTitle: true,
+  fighterAId: true,
+  fighterBId: true,
   fighterA: { select: fighterSelect },
   fighterB: { select: fighterSelect },
   method: true,
@@ -41,6 +44,7 @@ const summarySelect = {
   aiTotalA: true,
   aiTotalB: true,
   aiDisagrees: true,
+  ratingChanges: { select: { fighterId: true, before: true, after: true, number: true, weight: true, winnerAhead: true, passed: true } },
 } satisfies Prisma.FightSelect;
 
 const fightSelect = {
@@ -66,6 +70,18 @@ const fighterSummarySelect = {
   recordDate: true,
 } satisfies Prisma.FighterSelect;
 
+const ratingSelect = {
+  elo: true,
+  asOf: true,
+  active: true,
+  retired: true,
+  division: true,
+  divisionRank: true,
+  poundForPoundRank: true,
+} satisfies Prisma.FighterRatingSelect;
+
+const officialSelect = { division: true, rank: true, asOf: true } satisfies Prisma.OfficialRankSelect;
+
 const analysedSelect = { ...summarySelect, rounds: { select: { seconds: true, stats: true } } } satisfies Prisma.FightSelect;
 
 const profileSelect = {
@@ -75,6 +91,8 @@ const profileSelect = {
   reachInches: true,
   stance: true,
   team: true,
+  rating: { select: ratingSelect },
+  officialRanks: { select: officialSelect },
   fightsAsA: { select: analysedSelect },
   fightsAsB: { select: analysedSelect },
   careerBouts: { orderBy: { date: "desc" }, include: { opponent: { select: { slug: true } } } },
@@ -161,6 +179,66 @@ export class PrismaFightRepository implements FightRepository {
     return { items: rows.map(toFighterSummary), total };
   }
 
+  async listRanked() {
+    const rows = await this.prisma.fighterRating.findMany({
+      where: { divisionRank: { not: null } },
+      select: {
+        ...ratingSelect,
+        fighter: {
+          select: {
+            ...fighterSelect,
+            officialRanks: { select: officialSelect },
+            ratingChanges: {
+              orderBy: { fight: { event: { date: "desc" } } },
+              take: 1,
+              select: { before: true, after: true, fight: { select: { event: { select: { date: true } } } } },
+            },
+          },
+        },
+      },
+    });
+    const asOf = rows[0] && toDay(rows[0].asOf);
+    if (!asOf) return null;
+    const fighters = rows.flatMap(({ fighter, elo, division, divisionRank, poundForPoundRank }) => {
+      const last = fighter.ratingChanges[0];
+      if (division === null || divisionRank === null || poundForPoundRank === null) return [];
+      const lastFight = last ? { date: toDay(last.fight.event.date), change: { before: last.before, after: last.after } } : null;
+      return [{ fighter: toFighter(fighter), elo, division, divisionRank, poundForPoundRank, lastFight, official: fighter.officialRanks.map(toOfficial) }];
+    });
+    return { asOf, fighters };
+  }
+
+  async listEloHistory(slugs: readonly string[]) {
+    const rows = await this.prisma.fighter.findMany({
+      where: { slug: { in: [...slugs] } },
+      select: {
+        slug: true,
+        ratingChanges: { orderBy: { number: "asc" }, select: { after: true, fight: { select: { event: { select: { date: true } } } } } },
+      },
+    });
+    return rows.map(({ slug, ratingChanges }) => ({
+      slug,
+      points: ratingChanges.map(({ after, fight }) => ({ date: toDay(fight.event.date), elo: after })),
+    }));
+  }
+
+  async listPeaks(limit: number) {
+    const best = await this.prisma.ratingChange.groupBy({
+      by: ["fighterId"],
+      _max: { after: true },
+      orderBy: { _max: { after: "desc" } },
+      take: limit,
+    });
+    const rows = await this.prisma.ratingChange.findMany({
+      where: { OR: best.map(({ fighterId, _max }) => ({ fighterId, after: _max.after ?? 0 })) },
+      orderBy: [{ after: "desc" }, { number: "asc" }],
+      select: { fighterId: true, after: true, fighter: { select: fighterSelect }, fight: { select: { event: { select: { name: true, date: true } } } } },
+    });
+    return rows
+      .filter((row, i) => rows.findIndex((r) => r.fighterId === row.fighterId) === i)
+      .map(({ fighter, after, fight }) => ({ fighter: toFighter(fighter), elo: after, date: toDay(fight.event.date), eventName: fight.event.name }));
+  }
+
   async listFighterIndex() {
     return this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { slug: true, updatedAt: true } });
   }
@@ -230,11 +308,15 @@ function toFighterSummary(row: FighterSummaryRow): FighterSummary {
 }
 
 function toProfile(row: ProfileRow): FighterProfile {
-  const analysed = (corner: "a" | "b") => (fight: ProfileRow["fightsAsA"][number]) => ({
-    fight: toSummary(fight),
-    corner,
-    rounds: fight.rounds.map((r) => ({ seconds: r.seconds, stats: statsSchema.parse(r.stats) })),
-  });
+  const analysed = (corner: "a" | "b") => (row: ProfileRow["fightsAsA"][number]) => {
+    const fight = toSummary(row);
+    return {
+      fight,
+      corner,
+      rounds: row.rounds.map((r) => ({ seconds: r.seconds, stats: statsSchema.parse(r.stats) })),
+      elo: fight.elo?.sides[corner] ?? null,
+    };
+  };
   return {
     ...toFighterSummary(row),
     birthDate: row.birthDate && toDay(row.birthDate),
@@ -242,6 +324,8 @@ function toProfile(row: ProfileRow): FighterProfile {
     reachInches: row.reachInches,
     stance: row.stance,
     team: row.team,
+    rating: row.rating && { ...row.rating, asOf: toDay(row.rating.asOf) },
+    official: row.officialRanks.map(toOfficial),
     // Tournaments had several fights a night: the last one is the highest on the card.
     fights: [...row.fightsAsA.map(analysed("a")), ...row.fightsAsB.map(analysed("b"))].sort(
       (x, y) => y.fight.event.date.localeCompare(x.fight.event.date) || x.fight.position - y.fight.position,
@@ -274,6 +358,21 @@ function toSummary(row: SummaryRow): FightSummary {
     endSecond: row.endSecond,
     ai: row.aiTotalA !== null && row.aiTotalB !== null ? { a: row.aiTotalA, b: row.aiTotalB } : null,
     aiDisagrees: row.aiDisagrees,
+    elo: toElo(row),
+  };
+}
+
+const toOfficial = (row: { division: string; rank: number; asOf: Date }) => ({ ...row, asOf: toDay(row.asOf) });
+
+function toElo({ ratingChanges, fighterAId, fighterBId }: SummaryRow): FightElo | null {
+  const rows = { a: ratingChanges.find((c) => c.fighterId === fighterAId), b: ratingChanges.find((c) => c.fighterId === fighterBId) };
+  const side = (row: typeof rows.a) => (row ? { before: row.before, after: row.after, number: row.number } : null);
+  const first = rows.a ?? rows.b;
+  if (!first) return null;
+  const { weight, winnerAhead, passed } = first;
+  return {
+    sides: { a: side(rows.a), b: side(rows.b) },
+    why: rows.a && rows.b && weight !== null ? { weight, winnerAhead, passed } : null,
   };
 }
 

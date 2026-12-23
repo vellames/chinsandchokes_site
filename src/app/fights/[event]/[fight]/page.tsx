@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { EloChange } from "@/components/atoms/elo-change";
 import { FighterPhoto } from "@/components/atoms/fighter-photo";
+import { EloReasonText } from "@/components/molecules/elo-reason";
 import { PhotoCredits } from "@/components/molecules/photo-credits";
 import { SectionHeading } from "@/components/molecules/section-heading";
 import { ArticleGrid } from "@/components/organisms/article-grid";
@@ -11,7 +13,7 @@ import { RoundExplorer } from "@/components/organisms/round-explorer";
 import { RoundPanel } from "@/components/organisms/round-panel";
 import { Scorecards } from "@/components/organisms/scorecards";
 import { ShareBar } from "@/components/organisms/share-bar";
-import { type Fight, getFight, getFightsHub, scoring, story } from "@/modules/fights";
+import { eloReason, type Fight, getFight, getFightsHub, rating, scoring, story } from "@/modules/fights";
 import { getArticlesMentioning } from "@/modules/news";
 import { formatDay } from "@/lib/dates";
 import { paths, siteUrl } from "@/lib/site";
@@ -133,6 +135,8 @@ async function FightView({ params }: Pick<Props, "params">) {
         </div>
       </section>
 
+      <EloSection fight={fight} />
+
       {articles.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
           <SectionHeading>Stories with both fighters</SectionHeading>
@@ -227,6 +231,50 @@ function Results({ fight, officialTotals }: { fight: Fight; officialTotals: stri
         </div>
       )}
     </div>
+  );
+}
+
+/** What the fight did to both numbers, and why. Lists link here with #elo. */
+function EloSection({ fight }: { fight: Fight }) {
+  const names = story.names(fight.fighters);
+  const first = fight.winner ?? "a";
+  const sides = ([first, scoring.other(first)] as const).flatMap((corner) => {
+    const side = fight.elo?.sides[corner];
+    return side ? [{ corner, side, reason: eloReason(fight, corner) }] : [];
+  });
+  if (sides.length === 0) return null;
+  return (
+    <section id="elo" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-16 sm:px-6">
+      <h2 className="headline text-4xl sm:text-5xl">What it did to our Elo</h2>
+      <p className="mt-2.5 mb-7 max-w-2xl text-muted">
+        A surprising result moves the number more, and so does a clear win.{" "}
+        <Link href={`${paths.rankings()}#how`} className="text-lime underline underline-offset-2">
+          How it works
+        </Link>
+      </p>
+      <div className="grid gap-x-14 gap-y-10 md:grid-cols-2">
+        {sides.map(({ corner, side, reason }) => (
+          <div key={corner} className={`border-t-4 pt-4 ${fight.winner === corner ? "border-lime" : "border-muted/50"}`}>
+            <h3 className="headline text-3xl">
+              <Link href={paths.fighter(fight.fighters[corner].slug)} className="hover:text-lime">
+                {fight.fighters[corner].name}
+              </Link>
+            </h3>
+            <p className="mt-2 mb-5 flex items-baseline gap-3">
+              <EloChange change={rating.difference(side)} className="text-4xl" />
+              <span className="text-muted tabular-nums">
+                {side.before} to {side.after}
+              </span>
+            </p>
+            {reason ? (
+              <EloReasonText reason={reason} name={names[corner]} />
+            ) : (
+              <p className="leading-relaxed text-muted">There was more than one fight that night, so this is the change for the whole night.</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

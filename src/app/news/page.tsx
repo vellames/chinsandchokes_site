@@ -3,20 +3,20 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ListingPage } from "@/components/templates/listing-page";
 import { ListingSkeleton } from "@/components/templates/listing-skeleton";
-import { getLatestPage, parsePageNumber } from "@/modules/news";
-import { paths } from "@/lib/site";
+import { getLatestPage, getNavigation, parsePageNumber } from "@/modules/news";
+import { newsSections, paths } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Latest",
+  title: "News and breakdowns",
   description: "Every story, newest first.",
   alternates: { canonical: paths.latest() },
 };
 
 async function Latest({ searchParams }: Pick<PageProps<"/news">, "searchParams">) {
   const page = parsePageNumber((await searchParams).page);
-  const articles = page === null ? null : await getLatestPage(page);
+  const [articles, categories] = await Promise.all([page === null ? null : getLatestPage(page), getNavigation()]);
   if (!articles) notFound();
-  return <ListingPage kicker="All stories" title="Latest" articles={articles} pageHref={paths.latest} />;
+  return <ListingPage kicker="All stories" title="News and breakdowns" articles={articles} pageHref={paths.latest} sections={newsSections(categories)} />;
 }
 
 export default function LatestPage(props: PageProps<"/news">) {

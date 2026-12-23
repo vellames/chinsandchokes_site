@@ -1,4 +1,5 @@
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
+import type { EloHistory, EloPeak, RankedFighter } from "../domain/rating";
 import type { Agreement, EventSummary, Fight, FightSummary } from "../domain/fight";
 
 /** Port: where finished fights come from. */
@@ -14,6 +15,12 @@ export interface FightRepository {
   findFighter(slug: string): Promise<FighterProfile | null>;
   /** In alphabetical order. */
   searchFighters(query: FighterQuery): Promise<{ items: FighterSummary[]; total: number }>;
+  /** Every ranked fighter of every division, in any order; null before the first ratings import. */
+  listRanked(): Promise<{ asOf: string; fighters: RankedFighter[] } | null>;
+  /** In any order; unknown fighters are left out. */
+  listEloHistory(slugs: readonly string[]): Promise<EloHistory[]>;
+  /** The highest Elos ever reached, one per fighter, best first. */
+  listPeaks(limit: number): Promise<EloPeak[]>;
   /** Address and last update of every fighter, for the sitemap. */
   listFighterIndex(): Promise<{ slug: string; updatedAt: Date }[]>;
   /** Address and last update of every fight, for the sitemap. */

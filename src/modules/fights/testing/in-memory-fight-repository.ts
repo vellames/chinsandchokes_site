@@ -1,5 +1,6 @@
 import type { FighterQuery, FightQuery, FightRepository } from "../application/fight-repository";
 import type { FighterProfile } from "../domain/fighter";
+import type { EloHistory, EloPeak, FightElo, RankedFighter } from "../domain/rating";
 import type { Corner, CornerStats, EventSummary, Fight, FighterRef, Round, Scorecard } from "../domain/fight";
 import { isDecision, leader, wentToCards } from "../domain/scoring";
 
@@ -8,6 +9,7 @@ export class InMemoryFightRepository implements FightRepository {
   constructor(
     private readonly fights: readonly Fight[] = [],
     private readonly fighters: readonly FighterProfile[] = [],
+    private readonly ranked: readonly RankedFighter[] = [],
   ) {}
 
   async listEvents(): Promise<EventSummary[]> {
@@ -49,6 +51,30 @@ export class InMemoryFightRepository implements FightRepository {
       .sort((x, y) => x.slug.localeCompare(y.slug));
     return { items: items.slice(offset, offset + limit), total: items.length };
   }
+  async listRanked() {
+    return this.ranked.length > 0 ? { asOf: "2026-12-12", fighters: [...this.ranked] } : null;
+  }
+  async listEloHistory(slugs: readonly string[]): Promise<EloHistory[]> {
+    return slugs.map((slug) => ({
+      slug,
+      points: this.sides()
+        .filter((s) => s.fighter.slug === slug)
+        .map(({ date, elo }) => ({ date, elo }))
+        .sort((x, y) => x.date.localeCompare(y.date)),
+    }));
+  }
+  async listPeaks(limit: number): Promise<EloPeak[]> {
+    const best = this.sides().sort((x, y) => y.elo - x.elo);
+    return best.filter((s, i) => best.findIndex((t) => t.fighter.slug === s.fighter.slug) === i).slice(0, limit);
+  }
+  private sides(): EloPeak[] {
+    return this.fights.flatMap(({ elo, fighters, event }) =>
+      (["a", "b"] as const).flatMap((corner) => {
+        const side = elo?.sides[corner];
+        return side ? [{ fighter: fighters[corner], elo: side.after, date: event.date, eventName: event.name }] : [];
+      }),
+    );
+  }
   async listFighterIndex() {
     return this.fighters.map(({ slug }) => ({ slug, updatedAt: new Date("2026-05-10T00:00:00Z") }));
   }
@@ -87,10 +113,22 @@ export function aProfile(name: string, overrides: Partial<FighterProfile> = {}):
     reachInches: null,
     stance: null,
     team: null,
+    rating: null,
+    official: [],
     fights: [],
     bouts: [],
     ...overrides,
   };
+}
+
+export function aRanked(name: string, overrides: Partial<RankedFighter> = {}): RankedFighter {
+  return { fighter: aFighter(name), elo: 2000, division: "Lightweight", divisionRank: 1, poundForPoundRank: 1, lastFight: null, official: [], ...overrides };
+}
+
+/** anElo([before, after] of corner a, [before, after] of corner b). */
+export function anElo(a: [number, number], b: [number, number], why: Partial<NonNullable<FightElo["why"]>> = {}, number = 10): FightElo {
+  const side = ([before, after]: [number, number]) => ({ before, after, number });
+  return { sides: { a: side(a), b: side(b) }, why: { weight: 50, winnerAhead: null, passed: false, ...why } };
 }
 
 export function aRound(number: number, winner: Corner | null, stats: Partial<Record<Corner, Partial<CornerStats>>> = {}): Round {
@@ -129,6 +167,7 @@ export function aFight(overrides: Partial<Fight> = {}): Fight {
     endSecond: 300,
     ai: { a: 29, b: 28 },
     aiDisagrees: true,
+    elo: null,
     scheduledRounds: 3,
     referee: null,
     deductions: [],

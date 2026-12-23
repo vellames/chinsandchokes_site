@@ -1,4 +1,5 @@
 import type { Corner, FighterRef, FightSummary, Round } from "./fight";
+import type { FighterRating, OfficialRank, RatingChange } from "./rating";
 
 export interface FightRecord {
   readonly wins: number;
@@ -27,6 +28,8 @@ export interface AnalysedFight {
   readonly fight: FightSummary;
   readonly corner: Corner;
   readonly rounds: readonly Pick<Round, "seconds" | "stats">[];
+  /** What the fight night did to our Elo. Null for no contests, disqualifications and all but the last fight of a tournament night. */
+  readonly elo: RatingChange | null;
 }
 
 export interface FighterSummary extends FighterRef {
@@ -42,6 +45,9 @@ export interface FighterProfile extends FighterSummary {
   readonly reachInches: number | null;
   readonly stance: string | null;
   readonly team: string | null;
+  /** Null before the first ratings import. */
+  readonly rating: FighterRating | null;
+  readonly official: readonly OfficialRank[];
   /** Newest first. */
   readonly fights: readonly AnalysedFight[];
   /** Newest first. */

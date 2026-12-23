@@ -60,6 +60,11 @@ Rules:
   (`/fighters/<slug>`). It is built for several promotions: never assume UFC in code, use `event.promotion`. All of it is read
   from Postgres; never call UFCalendar or the round judge from the site.
 - `domain/story.ts` writes the text from the numbers. Only state what the data says: no guesses about damage, no "robbery".
+- Elo (`/rankings` and the fighter page) is computed in `../referee_model` (ranking v3) and only shown here. An active fighter shows
+  today's number; anyone else shows the number after the last UFC fight. Say "retired" only when `FighterRating.retired` is true.
+- The UFC's own ranking (`OfficialRank`, the "C" badge) is there for reference. It never feeds our Elo.
+- The home page headlines (`domain/headlines.ts`) and the "Why +N" texts (`domain/elo-reason.ts`) are written from the data, so
+  they change by themselves after each import. A reason may only cite numbers the ranking used.
 - The data is licensed. **This repository is public: never commit the export JSON**, and never expose the data as a readable API,
   feed or download.
 - Fighter photos are placeholders for now. A photo needs its author, license and source (checked in the database).

@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
+import { ChampionBadge } from "@/components/atoms/champion-badge";
+import { EloChange } from "@/components/atoms/elo-change";
 import { FighterPhoto } from "@/components/atoms/fighter-photo";
 import { PhotoCredits } from "@/components/molecules/photo-credits";
 import { SectionHeading } from "@/components/molecules/section-heading";
 import { ArticleGrid } from "@/components/organisms/article-grid";
 import { CareerList } from "@/components/organisms/career-list";
+import { EloChart } from "@/components/organisms/elo-chart";
 import { ListingSkeleton } from "@/components/templates/listing-skeleton";
-import { type AnalysedFight, career, type FighterProfile, getFighter, getFightsHub } from "@/modules/fights";
+import { type AnalysedFight, career, type FighterProfile, getFighter, getFightsHub, headlines, rating as elo } from "@/modules/fights";
 import { getArticlesMentioning } from "@/modules/news";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 
 type Props = PageProps<"/fighters/[slug]">;
+
+const RECENT_FIGHTS = 10;
 
 export async function generateStaticParams() {
   // Prerender the fighters of the latest card; every other page renders on its first visit and is then cached.
@@ -38,22 +43,39 @@ async function FighterView({ params }: Pick<Props, "params">) {
   if (!fighter) notFound();
   const articles = await getArticlesMentioning([fighter.name]);
   const entries = career.timeline(fighter);
+  // A few more than the limit isn't worth a click.
+  const shown = entries.length > RECENT_FIGHTS + 3 ? RECENT_FIGHTS : entries.length;
   const elsewhere = entries.some((entry) => entry.kind === "bout");
   return (
     <article>
       <Header fighter={fighter} />
-      {fighter.fights.length > 0 && <Numbers fights={fighter.fights} />}
+      <Career fighter={fighter} />
       {entries.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-          <h2 className="headline text-4xl sm:text-5xl">Fight by fight</h2>
+          <h2 className="headline text-4xl sm:text-5xl">{fighter.rating ? "What each fight was worth" : "Fight by fight"}</h2>
           <p className="mt-2.5 mb-6 max-w-2xl text-muted">
-            {elsewhere
-              ? "Professional MMA fights we have on record, in every promotion. The ones we break down have a round by round link."
-              : "Professional MMA fights we have on record, newest first."}
+            {fighter.rating && "Points won or lost in our Elo. Open “Why” to see where they came from. "}
+            {elsewhere && "Fights in other promotions are here too, but only the UFC, the Contender Series and Road to UFC move our Elo."}
           </p>
-          <CareerList entries={entries} />
+          <CareerList entries={entries.slice(0, shown)} />
+          {entries.length > shown && (
+            <details className="group">
+              <summary className="mt-4 flex min-h-12 w-fit cursor-pointer list-none items-center border border-lime px-5 font-semibold text-lime hover:bg-lime hover:text-charcoal group-open:hidden [&::-webkit-details-marker]:hidden">
+                Show {entries.length - shown} older fights
+              </summary>
+              <CareerList entries={entries.slice(shown)} />
+            </details>
+          )}
+          {fighter.rating && (
+            <p className="mt-4 max-w-3xl text-sm text-muted">
+              Elo shows the number before and after the fight, using only what had happened by that night. Results on the same night count too,
+              so once in a while a win costs a few points. Between fights it moves when past opponents win or lose. No contests and
+              disqualifications don&apos;t count. Old tournaments had several fights a night: the change for the whole night is on the last one.
+            </p>
+          )}
         </section>
       )}
+      {fighter.fights.length > 0 && <Numbers fights={fighter.fights} />}
       {articles.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
           <SectionHeading>Stories about {fighter.name}</SectionHeading>
@@ -73,63 +95,153 @@ async function FighterView({ params }: Pick<Props, "params">) {
   );
 }
 
+/** Name and number side by side, then the facts a fan looks for first. */
 function Header({ fighter }: { fighter: FighterProfile }) {
-  const division = career.divisionOf(fighter.fights);
+  const { rating, official } = fighter;
+  const division = rating?.division ?? career.divisionOf(fighter.fights);
+  const summary = rating && career.eloSummary(rating, career.eloPoints(fighter.fights));
   const record = career.proRecord(fighter);
   const inside = career.recordsByPromotion(fighter.fights);
-  const hasDraws = [record, ...inside.map((p) => p.record)].some((r) => r && r.draws > 0);
-  const facts: [string, string | null][] = [
+  const women = division !== null && elo.isWomens(division);
+  const pound = rating?.poundForPoundRank ?? null;
+  const place = elo.officialLine(official, division);
+  const facts: { value: ReactNode; label: string; href?: string }[] = [
+    ...(rating?.divisionRank && division ? [{ value: `No. ${rating.divisionRank}`, label: `at ${division}, our ranking`, href: paths.ranking(elo.divisionSlug(division)) }] : []),
+    ...(rating?.active && rating.divisionRank ? [{ value: place?.replace(/^UFC /, "").replace(/ at .*/, "") ?? "Not ranked", label: officialNote(official, division) }] : []),
+    ...(pound !== null && pound <= elo.POUND_FOR_POUND_SIZE
+      ? [{ value: `No. ${pound}`, label: `${women ? "women's" : "men's"} pound for pound, our ranking`, href: paths.ranking(women ? "womens-pound-for-pound" : "pound-for-pound") }]
+      : []),
+    ...(summary ? [{ value: summary.peak, label: `highest Elo, ${summary.peakDate ? formatDay(summary.peakDate) : "right now"}` }] : []),
+    ...(record ? [{ value: career.recordLine(record), label: `professional record, wins first${record.draws > 0 ? " and draws last" : ""}` }] : []),
+    ...inside.map(({ promotion, record: here }) => ({ value: career.recordLine(here), label: `in the ${promotion.shortName}` })),
+  ];
+  const body = [
     ["Height", fighter.heightInches && career.feet(fighter.heightInches)],
     ["Reach", fighter.reachInches && `${fighter.reachInches}″`],
     ["Stance", fighter.stance],
     ["Born", fighter.birthDate && formatDay(fighter.birthDate)],
     ["Team", fighter.team],
-  ].map(([label, value]) => [String(label), value ? String(value) : null]);
+  ] as const;
   return (
-    <header className="border-b border-line">
-      <div className="mx-auto grid max-w-7xl gap-x-14 gap-y-8 px-4 py-10 sm:px-6 sm:py-12 md:grid-cols-[1fr_260px]">
-        <div>
-          <p className="text-[0.95rem] text-muted">
-            <Link href={paths.fighters()} className="text-lime hover:text-bone">
-              All fighters
-            </Link>
-            {division && ` · ${division}`}
-            {fighter.country && ` · ${fighter.country}`}
-          </p>
-          <h1 className="headline mt-4 text-5xl sm:text-7xl xl:text-[5.5rem]">{fighter.name}</h1>
-          {fighter.nickname && <p className="mt-2 text-xl text-muted">“{fighter.nickname}”</p>}
-          <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-6">
-            {record && (
-              <div className="border-t border-lime pt-3">
-                <dt className="text-[0.95rem] text-lime">Professional record</dt>
-                <dd className="headline mt-1 text-4xl sm:text-5xl">{career.recordLine(record)}</dd>
-              </div>
-            )}
-            {inside.map(({ promotion, record: here }) => (
-              <div key={promotion.slug} className="border-t border-line pt-3">
-                <dt className="text-[0.95rem] text-muted">In the {promotion.shortName}</dt>
-                <dd className="headline mt-1 text-4xl sm:text-5xl">{career.recordLine(here)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-3 text-sm text-muted">Wins first, then losses{hasDraws && ", then draws"}.</p>
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
-            {facts.map(
-              ([label, value]) =>
-                value && (
-                  <div key={label}>
-                    <dt className="text-sm text-muted">{label}</dt>
-                    <dd className="font-semibold">{value}</dd>
-                  </div>
-                ),
-            )}
-          </dl>
+    <header className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
+      <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-7">
+        <div className="flex min-w-0 flex-[1_1_20rem] items-end gap-7">
+          {fighter.photo && (
+            <div className="hidden w-44 shrink-0 sm:block">
+              <FighterPhoto fighter={fighter} sizes="176px" />
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="text-[0.95rem] text-muted">{[division, fighter.country, fighter.nickname && `“${fighter.nickname}”`].filter(Boolean).join(", ")}</p>
+            <h1 className="headline mt-2 text-6xl leading-[0.88] sm:text-8xl xl:text-9xl">
+              {fighter.name} {elo.isChampion(official) && <ChampionBadge className="ml-1 -translate-y-[0.12em] !text-[0.3em]" />}
+            </h1>
+          </div>
         </div>
-        <div className="max-w-[200px] md:max-w-none">
-          <FighterPhoto fighter={fighter} sizes="260px" />
-        </div>
+        {summary && (
+          <div>
+            <p className="headline text-8xl leading-[0.8] text-lime sm:text-9xl">{summary.elo}</p>
+            <p className="mt-3 max-w-[18rem] text-muted">{eloNote(rating, summary)}</p>
+          </div>
+        )}
       </div>
+      <dl className="mt-9 grid grid-cols-2 gap-x-7 gap-y-5 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+        {facts.map(({ value, label, href }) => (
+          <div key={label} className="flex flex-col-reverse justify-end border-t border-line pt-3">
+            <dt className="mt-1 text-[0.95rem] text-muted">{label}</dt>
+            <dd className="headline text-3xl sm:text-4xl">
+              {href ? (
+                <Link href={href} className="underline decoration-line decoration-2 underline-offset-4 hover:text-lime">
+                  {value}
+                </Link>
+              ) : (
+                value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <dl className="mt-7 flex flex-wrap gap-x-9 gap-y-2 text-[0.95rem]">
+        {body.map(
+          ([label, value]) =>
+            value && (
+              <div key={label} className="flex gap-2">
+                <dt className="text-muted">{label}</dt>
+                <dd className="font-semibold">{value}</dd>
+              </div>
+            ),
+        )}
+      </dl>
     </header>
+  );
+}
+
+function officialNote(official: FighterProfile["official"], division: string | null): string {
+  const place = elo.officialLine(official, division);
+  const elsewhere = place?.match(/ at (.*)$/)?.[1];
+  const others = official.filter((o) => o.division !== division && o.division !== elsewhere);
+  const more = others.map((o) => `${o.rank === 0 ? "champion" : `No. ${o.rank}`} at ${o.division}`);
+  if (!place) return "in the UFC's own top 15";
+  return [`${elsewhere ? `at ${elsewhere}, ` : ""}in the UFC's own ranking`, ...more].join(", ");
+}
+
+function eloNote(rating: NonNullable<FighterProfile["rating"]>, { elo, lastDate, afterLast }: career.EloSummary): string {
+  if (rating.active) {
+    return [
+      `Our Elo, fights through ${formatDay(rating.asOf)}.`,
+      afterLast !== elo && `It was ${afterLast} right after the last fight.`,
+      rating.divisionRank === null && "Not ranked yet: that takes three UFC fights.",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+  return rating.retired ? `Final Elo before retiring, after the fight on ${formatDay(lastDate)}` : `Our Elo after the last UFC fight, on ${formatDay(lastDate)}`;
+}
+
+const RESULT = { win: "Win", loss: "Loss", draw: "Draw", no_contest: "No contest" } as const;
+
+function Career({ fighter }: { fighter: FighterProfile }) {
+  const points = career.eloPoints(fighter.fights);
+  const summary = fighter.rating && career.eloSummary(fighter.rating, points);
+  if (!summary || points.length < 2) return null;
+  const best = points.reduce((x, y) => (y.change > x.change ? y : x));
+  const worst = points.reduce((x, y) => (y.change < x.change ? y : x));
+  return (
+    <section className="border-y border-line bg-graphite-2">
+      <div className="mx-auto max-w-7xl px-4 py-11 sm:px-6 sm:py-14">
+        <h2 className="headline mb-7 max-w-[40ch] text-4xl text-balance sm:text-5xl lg:text-6xl">{headlines.careerHeadline(summary, fighter.rating?.active ?? false, formatDay)}</h2>
+        <EloChart
+          name={fighter.name}
+          points={points.map((p) => ({
+            date: p.date,
+            day: formatDay(p.date),
+            elo: p.elo,
+            change: elo.signed(p.change),
+            result: RESULT[p.result],
+            won: p.result === "win",
+            opponent: p.opponent,
+          }))}
+        />
+        <dl className="mt-7 grid gap-x-12 gap-y-4 sm:grid-cols-2">
+          {best.change > 0 && <Extreme label="Most points won" point={best} />}
+          {worst.change < 0 && <Extreme label="Most points lost" point={worst} />}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+function Extreme({ label, point }: { label: string; point: ReturnType<typeof career.eloPoints>[number] }) {
+  return (
+    <div className="border-t border-line pt-3">
+      <dt className="text-[0.95rem] text-muted">{label}</dt>
+      <dd className="mt-1 flex flex-wrap items-baseline gap-x-3">
+        <EloChange change={point.change} className="text-2xl" />
+        <span>
+          vs. {point.opponent}, {formatDay(point.date)}
+        </span>
+      </dd>
+    </div>
   );
 }
 
@@ -153,7 +265,7 @@ function Numbers({ fights }: { fights: readonly AnalysedFight[] }) {
     ...(average.control !== null ? [{ value: percent(average.control), label: "of the time in control of the opponent", note: null }] : []),
   ];
   return (
-    <section className="bg-graphite-2">
+    <section className="mt-16 border-y border-line bg-graphite-2">
       <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
         {stats && (
           <div>

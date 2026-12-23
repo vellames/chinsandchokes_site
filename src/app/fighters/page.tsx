@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Pagination } from "@/components/molecules/pagination";
 import { career, MAX_NAME_LENGTH, parseLetter, parseName, searchFighters } from "@/modules/fights";
@@ -33,6 +33,8 @@ async function Results({ searchParams }: { searchParams: PageProps<"/fighters">[
   if (page === null) notFound();
   const results = await searchFighters(name, letter, page);
   if (!results) notFound();
+  const [only] = results.items;
+  if (name && only && results.total === 1) redirect(paths.fighter(only.slug));
   return (
     <>
       <Form action={paths.fighters()} scroll={false} role="search" className="flex max-w-xl items-end gap-2">

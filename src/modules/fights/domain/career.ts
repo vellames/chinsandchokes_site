@@ -1,5 +1,6 @@
 import type { FightMethod, PromotionRef } from "./fight";
 import type { AnalysedFight, BoutMethod, BoutResult, CareerBout, FighterProfile, FighterSummary, FightRecord } from "./fighter";
+import type { FighterRating } from "./rating";
 import { isDecision, leader } from "./scoring";
 
 /** What a fighter's page says about the career, worked out from the fights. */
@@ -149,4 +150,45 @@ export function feet(inches: number): string {
 
 export function summaryRecord(fighter: Pick<FighterSummary, "record">): string | null {
   return fighter.record && recordLine(fighter.record);
+}
+
+export interface EloPoint {
+  readonly date: string;
+  readonly elo: number;
+  readonly change: number;
+  readonly result: BoutResult;
+  readonly opponent: string;
+}
+
+/** Elo after each fight night, oldest first. */
+export function eloPoints(fights: readonly AnalysedFight[]): EloPoint[] {
+  return fights
+    .flatMap((entry) => {
+      const { fight, corner, elo } = entry;
+      if (!elo) return [];
+      const opponent = fight.fighters[corner === "a" ? "b" : "a"].name;
+      return [{ date: fight.event.date, elo: elo.after, change: elo.after - elo.before, result: resultOf(entry), opponent }];
+    })
+    .reverse();
+}
+
+export interface EloSummary {
+  /** Today's number for active fighters; the one they left with for everyone else. */
+  readonly elo: number;
+  readonly peak: number;
+  /** Null when the peak is today. */
+  readonly peakDate: string | null;
+  /** Right after the last fight. An active fighter's number keeps moving with the results of past opponents. */
+  readonly afterLast: number;
+  /** Day of the last fight that counted. */
+  readonly lastDate: string;
+}
+
+export function eloSummary(rating: FighterRating, points: readonly EloPoint[]): EloSummary | null {
+  const last = points.at(-1);
+  if (!last) return null;
+  const elo = rating.active ? rating.elo : last.elo;
+  const best = points.reduce((x, y) => (y.elo > x.elo ? y : x));
+  const now = { elo, afterLast: last.elo, lastDate: last.date };
+  return elo > best.elo ? { ...now, peak: elo, peakDate: null } : { ...now, peak: best.elo, peakDate: best.date };
 }

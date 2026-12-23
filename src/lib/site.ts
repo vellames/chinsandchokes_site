@@ -3,7 +3,7 @@ export const site = {
   name: "Chins & Chokes",
   tagline: "From striking to grappling",
   description:
-    "Fight news and breakdowns for curious fans — what happened in the cage, on the mat and in the ring, and why it mattered.",
+    "An Elo for every UFC fighter, an AI judge for every round, and the fight news that matters.",
   /** Audience is mostly in the US: times are shown in Eastern Time (persona/guideline.md). */
   timeZone: "America/New_York",
   socials: [
@@ -33,6 +33,14 @@ export const paths = {
   fightYear: (year: string) => `/fights/year/${year}`,
   fighters: () => "/fighters",
   fighter: (slug: string) => `/fighters/${slug}`,
+  rankings: () => "/rankings",
+  ranking: (slug: string) => `/rankings/${slug}`,
   fight: (event: string, fight: string) => `/fights/${event}/${fight}`,
   feed: () => "/feed.xml",
 };
+
+/** Every news list, for the links between them. */
+export const newsSections = (categories: readonly { slug: string; name: string }[]) => [
+  { href: paths.latest(), label: "Latest" },
+  ...categories.map((c) => ({ href: paths.category(c.slug), label: c.name })),
+];

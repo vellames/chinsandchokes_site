@@ -2,12 +2,19 @@ import { type Page, pageCount } from "@/modules/news/domain/pagination";
 import { isValidSlug } from "@/modules/news/domain/slug";
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { Agreement, EventSummary, Fight, FightSummary } from "../domain/fight";
+import { type EloHistory, type EloPeak, POUND_FOR_POUND_SIZE, type RankedFighter, type Rankings, toRankings } from "../domain/rating";
 import { FIGHT_FILTERS, type FightFilter, type FightRepository } from "./fight-repository";
 
 export const FIGHT_PAGE_SIZE = 40;
 export const FIGHTER_PAGE_SIZE = 60;
 export const MAX_NAME_LENGTH = 60;
-const HOME_FIGHTS = 5;
+const LEADERS = 5;
+const PEAKS = 5;
+const HOME_FIGHTS = 4;
+/** The home page picks its scorecard among the newest fights our AI judge saw differently. */
+const RECENT_DISAGREEMENTS = 10;
+/** A card can be on the site before its ratings are, so look a few events back. */
+const RECENT_EVENTS = 3;
 const DISAGREEMENTS = 3;
 
 export interface FightsHub {
@@ -17,15 +24,36 @@ export interface FightsHub {
   readonly agreement: Agreement;
 }
 
-export interface FightsTeaser {
-  /** The fight shown with its scorecards. */
-  readonly feature: Fight;
-  readonly more: readonly FightSummary[];
+export interface FightsHome {
+  /** Men's pound for pound top five with their Elo after every fight. Null before the first ratings import. */
+  readonly leaders: { readonly fighters: readonly RankedFighter[]; readonly history: readonly EloHistory[]; readonly listed: number } | null;
+  readonly rankings: Rankings | null;
+  readonly peaks: readonly EloPeak[];
+  /** The top of the newest card that moved the ratings. */
+  readonly moves: { readonly event: EventSummary; readonly card: readonly FightSummary[]; readonly top: readonly FightSummary[] } | null;
+  /** A recent fight our AI judge saw differently, with its scorecards, and two more. */
+  readonly disagreement: { readonly feature: Fight; readonly more: readonly FightSummary[] } | null;
 }
 
 /** Use cases of the fight analysis section. */
 export function createFightService({ repository }: { repository: FightRepository }) {
   const disagreed = (limit: number) => repository.search({ name: null, filter: "disagreed", limit, offset: 0 });
+
+  async function latestMoves(events: readonly EventSummary[]): Promise<FightsHome["moves"]> {
+    for (const event of events.slice(0, RECENT_EVENTS)) {
+      const card = await repository.listEventFights(event.slug);
+      const top = card.filter((f) => f.elo?.sides.a && f.elo.sides.b).slice(0, HOME_FIGHTS);
+      if (top.length > 0) return { event, card, top };
+    }
+    return null;
+  }
+
+  /** A title fight when there is a recent one, else the newest. */
+  async function pickDisagreement(recent: readonly FightSummary[]): Promise<FightsHome["disagreement"]> {
+    const pick = recent.find((f) => f.isTitle) ?? recent[0];
+    const feature = pick && (await repository.findFight(pick.event.slug, pick.slug));
+    return feature ? { feature, more: recent.filter((f) => f.id !== feature.id).slice(0, 2) } : null;
+  }
 
   return {
     async getHub(): Promise<FightsHub> {
@@ -65,14 +93,24 @@ export function createFightService({ repository }: { repository: FightRepository
       return page > pages ? null : { items, page, pageCount: pages, total };
     },
 
-    /** Home page strip: the latest fight our AI judge saw differently, then the top of the latest card. */
-    async getTeaser(): Promise<FightsTeaser | null> {
-      const [events, { items }] = await Promise.all([repository.listEvents(), disagreed(1)]);
-      const card = events[0] ? await repository.listEventFights(events[0].slug) : [];
-      const pick = items[0] ?? card[0];
-      if (!pick) return null;
-      const feature = await repository.findFight(pick.event.slug, pick.slug);
-      return feature ? { feature, more: card.filter((f) => f.id !== feature.id).slice(0, HOME_FIGHTS) } : null;
+    async getHome(): Promise<FightsHome> {
+      const [ranked, events, { items }, peaks] = await Promise.all([
+        repository.listRanked(),
+        repository.listEvents(),
+        disagreed(RECENT_DISAGREEMENTS),
+        repository.listPeaks(PEAKS),
+      ]);
+      const rankings = ranked && toRankings(ranked.fighters, ranked.asOf);
+      const pound = rankings?.poundForPound[0];
+      const fighters = pound?.fighters.slice(0, LEADERS) ?? [];
+      const history = await repository.listEloHistory(fighters.map((f) => f.fighter.slug));
+      return {
+        leaders: pound ? { fighters, history, listed: Math.min(pound.fighters.length, POUND_FOR_POUND_SIZE) } : null,
+        rankings,
+        peaks,
+        moves: await latestMoves(events),
+        disagreement: await pickDisagreement(items),
+      };
     },
 
     async getFighter(slug: string): Promise<FighterProfile | null> {
@@ -89,6 +127,11 @@ export function createFightService({ repository }: { repository: FightRepository
       });
       const pages = pageCount(total, FIGHTER_PAGE_SIZE);
       return page > pages ? null : { items, page, pageCount: pages, total };
+    },
+
+    async getRankings(): Promise<Rankings | null> {
+      const ranked = await repository.listRanked();
+      return ranked && toRankings(ranked.fighters, ranked.asOf);
     },
 
     getFighterIndex() {

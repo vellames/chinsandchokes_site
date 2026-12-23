@@ -1,0 +1,147 @@
+import type { Corner, FighterRef } from "./fight";
+
+/** Our Elo right before and right after a fight night, knowing only what had happened by then. */
+export interface RatingChange {
+  readonly before: number;
+  readonly after: number;
+}
+
+export interface EloSide extends RatingChange {
+  /** 1 for the first fight night that counted, then 2, 3... */
+  readonly number: number;
+}
+
+export interface FightElo {
+  /** Null for a corner whose night is booked on a later fight of the same tournament. */
+  readonly sides: Readonly<Record<Corner, EloSide | null>>;
+  /** Null when either fighter had several fights that night: the change can't be pinned on this one. */
+  readonly why: {
+    /** How much the result counted, 0 to 100 (the most any result can). */
+    readonly weight: number;
+    /** For a finish: whether the winner was ahead on the stats. Null when we can't tell. */
+    readonly winnerAhead: boolean | null;
+    /** A clear win put the winner ahead of a fighter who had the higher Elo before the fight. */
+    readonly passed: boolean;
+  } | null;
+}
+
+/** A place in the UFC's own ranking. */
+export interface OfficialRank {
+  readonly division: string;
+  /** 0 is the champion. */
+  readonly rank: number;
+  /** Day the UFC published it. */
+  readonly asOf: string;
+}
+
+export interface FighterRating {
+  readonly elo: number;
+  /** Last fight day the calculation includes, "2026-12-12". */
+  readonly asOf: string;
+  /** Fought in the UFC in the last 18 months, didn't leave and didn't retire. */
+  readonly active: boolean;
+  /** Only when the retirement was confirmed; false says nothing about older careers. */
+  readonly retired: boolean;
+  readonly division: string | null;
+  readonly divisionRank: number | null;
+  readonly poundForPoundRank: number | null;
+}
+
+export interface RankedFighter {
+  readonly fighter: FighterRef;
+  readonly elo: number;
+  readonly division: string;
+  readonly divisionRank: number;
+  readonly poundForPoundRank: number;
+  readonly lastFight: { readonly date: string; readonly change: RatingChange } | null;
+  readonly official: readonly OfficialRank[];
+}
+
+export interface RankingTable {
+  readonly slug: string;
+  readonly name: string;
+  readonly fighters: readonly RankedFighter[];
+}
+
+export interface EloHistory {
+  readonly slug: string;
+  /** Elo after each fight night, oldest first. */
+  readonly points: readonly { readonly date: string; readonly elo: number }[];
+}
+
+/** The best number a fighter ever had right after a fight. */
+export interface EloPeak {
+  readonly fighter: FighterRef;
+  readonly elo: number;
+  readonly date: string;
+  readonly eventName: string;
+}
+
+export interface Rankings {
+  readonly asOf: string;
+  /** Day of the UFC ranking shown next to ours; null when there is none. */
+  readonly officialAsOf: string | null;
+  readonly poundForPound: readonly RankingTable[];
+  readonly divisions: readonly RankingTable[];
+}
+
+/** Lightest to heaviest, men first. */
+const DIVISIONS = [
+  "Flyweight",
+  "Bantamweight",
+  "Featherweight",
+  "Lightweight",
+  "Welterweight",
+  "Middleweight",
+  "Light Heavyweight",
+  "Heavyweight",
+  "Women's Strawweight",
+  "Women's Flyweight",
+  "Women's Bantamweight",
+  "Women's Featherweight",
+];
+
+export const isWomens = (division: string) => division.startsWith("Women's ");
+export const divisionSlug = (division: string) => division.toLowerCase().replace(/'/g, "").replace(/ /g, "-");
+
+/** The pound for pound lists stop here: comparing number 200 with number 201 across divisions says nothing. */
+export const POUND_FOR_POUND_SIZE = 50;
+
+/** Every list from the ranked fighters of all divisions, in any order. */
+export function toRankings(fighters: readonly RankedFighter[], asOf: string): Rankings {
+  const pound = (women: boolean) =>
+    fighters
+      .filter((f) => isWomens(f.division) === women && f.poundForPoundRank <= POUND_FOR_POUND_SIZE)
+      .sort((x, y) => x.poundForPoundRank - y.poundForPoundRank);
+  const order = (division: string) => (DIVISIONS.indexOf(division) + 1 || DIVISIONS.length + 1);
+  const names = [...new Set(fighters.map((f) => f.division))].sort((x, y) => order(x) - order(y) || x.localeCompare(y));
+  return {
+    asOf,
+    officialAsOf: fighters.find((f) => f.official.length > 0)?.official[0]?.asOf ?? null,
+    poundForPound: [
+      { slug: "pound-for-pound", name: "Men's pound for pound", fighters: pound(false) },
+      { slug: "womens-pound-for-pound", name: "Women's pound for pound", fighters: pound(true) },
+    ].filter((table) => table.fighters.length > 0),
+    divisions: names.map((name) => ({
+      slug: divisionSlug(name),
+      name,
+      fighters: fighters.filter((f) => f.division === name).sort((x, y) => x.divisionRank - y.divisionRank),
+    })),
+  };
+}
+
+/** "+45", "−112", "0". */
+export function signed(change: number): string {
+  return change > 0 ? `+${change}` : change < 0 ? `−${-change}` : "0";
+}
+
+export const difference = ({ before, after }: RatingChange) => after - before;
+
+export const isChampion = (official: readonly OfficialRank[]) => official.some((o) => o.rank === 0);
+
+/** "UFC champion", "UFC No. 2", "UFC No. 1 at Light Heavyweight", or null outside the UFC's top 15. `division` is ours. */
+export function officialLine(official: readonly OfficialRank[], division: string | null): string | null {
+  const place = official.find((o) => o.division === division) ?? [...official].sort((x, y) => x.rank - y.rank)[0];
+  if (!place) return null;
+  return `UFC ${place.rank === 0 ? "champion" : `No. ${place.rank}`}${place.division === division ? "" : ` at ${place.division}`}`;
+}

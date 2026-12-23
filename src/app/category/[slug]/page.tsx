@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ListingPage } from "@/components/templates/listing-page";
 import { ListingSkeleton } from "@/components/templates/listing-skeleton";
 import { getCategoryPage, getNavigation, parsePageNumber } from "@/modules/news";
-import { paths } from "@/lib/site";
+import { newsSections, paths } from "@/lib/site";
 
 type Props = PageProps<"/category/[slug]">;
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function Category({ params, searchParams }: Props) {
   const { slug } = await params;
   const page = parsePageNumber((await searchParams).page);
-  const result = page === null ? null : await getCategoryPage(slug, page);
+  const [result, categories] = await Promise.all([page === null ? null : getCategoryPage(slug, page), getNavigation()]);
   if (!result) notFound();
   return (
     <ListingPage
@@ -37,6 +37,7 @@ async function Category({ params, searchParams }: Props) {
       description={result.category.description}
       articles={result.articles}
       pageHref={(p) => paths.category(slug, p)}
+      sections={newsSections(categories)}
     />
   );
 }

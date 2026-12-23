@@ -145,16 +145,16 @@ model FightEvent {
 }
 
 model Fighter {
-  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  sourceId         Int          @unique
-  slug             String       @unique
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceId         Int            @unique
+  slug             String         @unique
   name             String
   /// Name used in running text: "Strickland", "Song", "Della Maddalena".
   shortName        String
   nickname         String?
   /// Country the fighter represents.
   country          String?
-  birthDate        DateTime?    @db.Date
+  birthDate        DateTime?      @db.Date
   heightInches     Float?
   reachInches      Float?
   stance           String?
@@ -165,7 +165,7 @@ model Fighter {
   recordLosses     Int?
   recordDraws      Int?
   recordNoContests Int?
-  recordDate       DateTime?    @db.Date
+  recordDate       DateTime?      @db.Date
   /// Openly licensed photo. Never set without its author, license and source (checked by a constraint).
   /// photoLicenseUrl is null for public domain photos, which have no license page.
   photoUrl         String?
@@ -173,12 +173,15 @@ model Fighter {
   photoLicense     String?
   photoLicenseUrl  String?
   photoSourceUrl   String?
-  fightsAsA        Fight[]      @relation("fighterA")
-  fightsAsB        Fight[]      @relation("fighterB")
-  careerBouts      CareerBout[] @relation("careerBouts")
-  careerOpponents  CareerBout[] @relation("careerOpponents")
-  createdAt        DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt        DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+  fightsAsA        Fight[]        @relation("fighterA")
+  fightsAsB        Fight[]        @relation("fighterB")
+  careerBouts      CareerBout[]   @relation("careerBouts")
+  careerOpponents  CareerBout[]   @relation("careerOpponents")
+  rating           FighterRating?
+  ratingChanges    RatingChange[]
+  officialRanks    OfficialRank[]
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
 }
 
 enum BoutResult {
@@ -245,21 +248,21 @@ enum FightMethod {
 }
 
 model Fight {
-  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  sourceId        Int          @unique
-  eventId         String       @db.Uuid
-  event           FightEvent   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceId        Int            @unique
+  eventId         String         @db.Uuid
+  event           FightEvent     @relation(fields: [eventId], references: [id], onDelete: Cascade)
   /// Unique inside the event: "khamzat-chimaev-vs-sean-strickland".
   slug            String
   /// Order on the card, 1 = main event.
   position        Int
   weightClass     String
-  isTitle         Boolean      @default(false)
+  isTitle         Boolean        @default(false)
   scheduledRounds Int
-  fighterAId      String       @db.Uuid
-  fighterA        Fighter      @relation("fighterA", fields: [fighterAId], references: [id], onDelete: Restrict)
-  fighterBId      String       @db.Uuid
-  fighterB        Fighter      @relation("fighterB", fields: [fighterBId], references: [id], onDelete: Restrict)
+  fighterAId      String         @db.Uuid
+  fighterA        Fighter        @relation("fighterA", fields: [fighterAId], references: [id], onDelete: Restrict)
+  fighterBId      String         @db.Uuid
+  fighterB        Fighter        @relation("fighterB", fields: [fighterBId], references: [id], onDelete: Restrict)
   method          FightMethod
   /// "Rear-Naked Choke", "Punches"...
   methodDetail    String?
@@ -269,24 +272,92 @@ model Fight {
   endSecond       Int
   referee         String?
   /// Points the referee took: JSON array of { corner, round, points }.
-  deductions      Json         @default("[]")
+  deductions      Json           @default("[]")
   /// Our AI judge's total over the completed rounds. Null when no round was completed.
   aiTotalA        Int?
   aiTotalB        Int?
   /// True when the fight went to the cards and our AI judge had the other fighter ahead.
-  aiDisagrees     Boolean      @default(false)
+  aiDisagrees     Boolean        @default(false)
   /// Hand-written headline and intro. Without them the page writes its own from the numbers.
   headline        String?
   dek             String?
   rounds          FightRound[]
   scores          JudgeScore[]
-  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+  ratingChanges   RatingChange[]
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
 
   @@unique([eventId, slug])
   @@index([eventId, position])
   @@index([fighterAId])
   @@index([fighterBId])
+}
+
+/// Our Elo for one fighter today. Computed in referee_model (v3) and replaced by scripts/import-ratings.mjs.
+model FighterRating {
+  fighterId         String   @id @db.Uuid
+  fighter           Fighter  @relation(fields: [fighterId], references: [id], onDelete: Cascade)
+  /// Counts every fight up to asOf.
+  elo               Int
+  /// Last fight day the calculation includes.
+  asOf              DateTime @db.Date
+  /// Fought in the UFC in the 18 months before asOf, didn't leave and didn't retire.
+  active            Boolean
+  /// True when the retirement was confirmed in the news.
+  retired           Boolean  @default(false)
+  /// Division of the ranking: the last one at a fixed weight.
+  division          String?
+  /// Null when the fighter isn't ranked.
+  divisionRank      Int?
+  /// Men and women have separate lists: they never fight each other, so their numbers can't be compared.
+  poundForPoundRank Int?
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([division, divisionRank])
+  @@index([poundForPoundRank])
+}
+
+/// Our Elo right before and right after a fight night, knowing only what had happened up to that night.
+/// A night with several fights (old tournaments) has one row, on its last fight.
+model RatingChange {
+  fighterId   String   @db.Uuid
+  fighter     Fighter  @relation(fields: [fighterId], references: [id], onDelete: Cascade)
+  fightId     String   @db.Uuid
+  fight       Fight    @relation(fields: [fightId], references: [id], onDelete: Cascade)
+  before      Int
+  after       Int
+  /// 1 for the fighter's first fight night that counted, then 2, 3...
+  number      Int
+  /// How much the result counted, 0 to 100 (the most any result can). Null when the fighter had several fights that night.
+  weight      Int?
+  /// For a finish: whether the winner was ahead on the stats. Null for decisions and when we can't tell.
+  winnerAhead Boolean?
+  /// A clear win put the winner ahead of a fighter who had the higher Elo before the fight.
+  passed      Boolean  @default(false)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@id([fighterId, fightId])
+  @@index([fightId])
+  @@index([after(sort: Desc)])
+}
+
+/// The UFC's own ranking, shown next to ours for reference. It never touches our numbers.
+model OfficialRank {
+  fighterId String   @db.Uuid
+  fighter   Fighter  @relation(fields: [fighterId], references: [id], onDelete: Cascade)
+  /// A fighter can be ranked in two divisions.
+  division  String
+  /// 0 is the champion.
+  rank      Int
+  /// Day the UFC published it.
+  asOf      DateTime @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@id([fighterId, division])
+  @@unique([division, rank])
 }
 
 /// One round: what each fighter did and how our AI judge scored it (computed once, at import).

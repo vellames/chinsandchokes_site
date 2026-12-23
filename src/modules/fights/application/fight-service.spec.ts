@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { InMemoryFightRepository, UFC, aFight, aFighter, aProfile } from "../testing/in-memory-fight-repository";
+import { InMemoryFightRepository, UFC, aFight, aFighter, anElo, aProfile, aRanked } from "../testing/in-memory-fight-repository";
 import { FIGHT_PAGE_SIZE, createFightService, parseFilter, parseLetter, parseName, yearsOf } from "./fight-service";
 
 const service = (...fights: ReturnType<typeof aFight>[]) => createFightService({ repository: new InMemoryFightRepository(fights) });
@@ -9,7 +9,7 @@ describe("getHub", () => {
   it("is empty before the first import", async () => {
     const hub = await service().getHub();
     expect(hub.latest).toBeNull();
-    expect(await service().getTeaser()).toBeNull();
+    expect(await service().getHome()).toEqual({ leaders: null, rankings: null, peaks: [], moves: null, disagreement: null });
   });
 
   it("opens on the newest card and counts how often the AI judge agreed", async () => {
@@ -22,13 +22,29 @@ describe("getHub", () => {
   });
 });
 
-describe("getTeaser", () => {
-  it("features a fight the AI judge saw differently, without repeating it", async () => {
-    const plain = aFight({ aiDisagrees: false });
-    const different = aFight();
-    const teaser = await service(plain, different).getTeaser();
-    expect(teaser?.feature.id).toBe(different.id);
-    expect(teaser?.more.map((f) => f.id)).toEqual([plain.id]);
+describe("getHome", () => {
+  const rated = (date: string, slug: string, over: Parameters<typeof aFight>[0] = {}) =>
+    aFight({ event: event(slug, date), aiDisagrees: false, elo: anElo([1500, 1450], [1500, 1600]), ...over });
+
+  it("shows the newest card that has ratings", async () => {
+    const [fresh, old] = [rated("2026-03-01", "fresh", { elo: null }), rated("2026-02-01", "old")];
+    const { moves } = await service(fresh, old).getHome();
+    expect([moves?.event.slug, moves?.top.map((f) => f.id)]).toEqual(["old", [old.id]]);
+  });
+
+  it("prefers a title fight for the scorecard and doesn't repeat it", async () => {
+    const [plain, title] = [aFight(), aFight({ isTitle: true })];
+    const { disagreement } = await service(plain, title).getHome();
+    expect(disagreement?.feature.id).toBe(title.id);
+    expect(disagreement?.more.map((f) => f.id)).toEqual([plain.id]);
+  });
+
+  it("draws the leaders' history and lists one peak per fighter", async () => {
+    const fights = [rated("2026-03-01", "two", { elo: anElo([1450, 1400], [1600, 1700]) }), rated("2026-02-01", "one")];
+    const repository = new InMemoryFightRepository(fights, [], [aRanked("Bia Braga")]);
+    const home = await createFightService({ repository }).getHome();
+    expect(home.leaders?.history).toEqual([{ slug: "bia-braga", points: [{ date: "2026-02-01", elo: 1600 }, { date: "2026-03-01", elo: 1700 }] }]);
+    expect(home.peaks.map((p) => [p.fighter.name, p.elo])).toEqual([["Bia Braga", 1700], ["Ana Alves", 1450]]);
   });
 });
 

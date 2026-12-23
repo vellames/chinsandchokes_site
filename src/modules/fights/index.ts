@@ -5,8 +5,10 @@ import type { FightFilter } from "./application/fight-repository";
 import { createFightService, type FightService } from "./application/fight-service";
 import { eventImportSchema } from "./domain/event-import";
 import { fightersImportSchema } from "./domain/fighter-import";
+import { ratingsImportSchema } from "./domain/rating-import";
 import { importEvent } from "./infra/prisma-event-importer";
 import { importFighters } from "./infra/prisma-fighter-importer";
+import { importRatings } from "./infra/prisma-rating-importer";
 import { PrismaFightRepository } from "./infra/prisma-fight-repository";
 
 /**
@@ -53,10 +55,10 @@ export async function getFight(eventSlug: string, fightSlug: string) {
   return fights().getFight(eventSlug, fightSlug);
 }
 
-export async function getFightsTeaser() {
+export async function getFightsHome() {
   "use cache";
   cached();
-  return fights().getTeaser();
+  return fights().getHome();
 }
 
 export async function getFightIndex() {
@@ -69,6 +71,12 @@ export async function getFighter(slug: string) {
   "use cache";
   cached();
   return fights().getFighter(slug);
+}
+
+export async function getRankings() {
+  "use cache";
+  cached();
+  return fights().getRankings();
 }
 
 export async function getFighterIndex() {
@@ -100,13 +108,24 @@ export async function importFighterProfiles(input: unknown) {
   return result;
 }
 
+/** Replaces every rating and refreshes the public pages. Throws a ZodError on bad input. */
+export async function importFighterRatings(input: unknown) {
+  const result = await importRatings(db(), ratingsImportSchema.parse(input));
+  revalidateTag(FIGHTS_CACHE_TAG, { expire: 0 });
+  return result;
+}
+
 export type { FightFilter } from "./application/fight-repository";
 export { FIGHT_FILTERS } from "./application/fight-repository";
 export { MAX_NAME_LENGTH, parseFilter, parseLetter, parseName, yearsOf } from "./application/fight-service";
-export type { FightsHub, FightsTeaser } from "./application/fight-service";
+export type { FightsHome, FightsHub } from "./application/fight-service";
 export type * from "./domain/fight";
 export type * from "./domain/fighter";
+export type { EloHistory, EloPeak, FightElo, FighterRating, OfficialRank, RankedFighter, Rankings, RankingTable, RatingChange } from "./domain/rating";
 export type { CareerEntry } from "./domain/career";
 export * as career from "./domain/career";
+export { type EloReason, eloReason } from "./domain/elo-reason";
+export * as headlines from "./domain/headlines";
+export * as rating from "./domain/rating";
 export * as scoring from "./domain/scoring";
 export * as story from "./domain/story";
