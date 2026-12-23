@@ -5,8 +5,10 @@ import type { FightFilter } from "./application/fight-repository";
 import { createFightService, type FightService } from "./application/fight-service";
 import { eventImportSchema } from "./domain/event-import";
 import { fightersImportSchema } from "./domain/fighter-import";
+import { type GroupKind, groupSlug, rankedIn, rated } from "./domain/group";
 import { mentioned } from "./domain/mentions";
 import { ratingsImportSchema } from "./domain/rating-import";
+import { teamsOf } from "./domain/team";
 import { importEvent } from "./infra/prisma-event-importer";
 import { importFighters } from "./infra/prisma-fighter-importer";
 import { importRatings } from "./infra/prisma-rating-importer";
@@ -86,6 +88,45 @@ export async function getRecords() {
   return fights().getRecords();
 }
 
+/** The tables of the countries or the teams, and the address and size of each one, in alphabetical order. */
+export async function getGroupTables(kind: GroupKind) {
+  "use cache";
+  cached();
+  const { groups, rankings, today, ever } = await fights().getGroups(kind);
+  return { asOf: rankings?.asOf ?? null, today, ever, all: groups.map(({ slug, name, fighters }) => ({ slug, name, size: fighters.length })) };
+}
+
+/** One country or team: who is ranked today and its best ever, at most `limit` men and women. */
+export async function getGroup(kind: GroupKind, slug: string, limit: number) {
+  "use cache";
+  cached();
+  const { groups, rankings, today, ever } = await fights().getGroups(kind);
+  const group = groups.find((g) => g.slug === slug);
+  if (!group) return null;
+  const list = (women: boolean) => {
+    const best = rated(group.fighters, women);
+    return { ranked: rankedIn(group, rankings, women), best: best.slice(0, limit), total: best.length };
+  };
+  return {
+    slug,
+    name: group.name,
+    size: group.fighters.length,
+    asOf: rankings?.asOf ?? null,
+    today: today.find((s) => s.slug === slug) ?? null,
+    ever: ever.find((s) => s.slug === slug) ?? null,
+    men: list(false),
+    women: list(true),
+  };
+}
+
+/** The fighter's teams, each with its address when it has a page. */
+export async function getTeamLinks(field: string | null) {
+  const names = teamsOf(field);
+  if (names.length === 0) return [];
+  const { all } = await getGroupTables("team");
+  return names.map(({ name }) => ({ name, slug: all.find((t) => t.slug === groupSlug(name) && t.slug)?.slug ?? null }));
+}
+
 export async function getFighterIndex() {
   "use cache";
   cached();
@@ -145,6 +186,8 @@ export type { EloPeak, FightElo, FighterRating, OfficialRank, RankedFighter, Ran
 export type { CareerEntry } from "./domain/career";
 export * as career from "./domain/career";
 export { type EloReason, eloReason } from "./domain/elo-reason";
+export * as group from "./domain/group";
+export type { AllTimeStanding, GroupKind, RatedFighter, Standing } from "./domain/group";
 export * as headlines from "./domain/headlines";
 export * as matchups from "./domain/matchup";
 export type { Matchup, SharedOpponent } from "./domain/matchup";

@@ -1,6 +1,6 @@
 import type { FighterQuery, FightQuery, FightRepository } from "../application/fight-repository";
 import type { FighterProfile } from "../domain/fighter";
-import type { EloPeak, FightElo, RankedFighter } from "../domain/rating";
+import { type EloPeak, type FightElo, isWomens, type RankedFighter } from "../domain/rating";
 import type { Corner, CornerStats, EventSummary, Fight, FighterRef, Round, Scorecard } from "../domain/fight";
 import { isDecision, leader, wentToCards } from "../domain/scoring";
 
@@ -77,6 +77,12 @@ export class InMemoryFightRepository implements FightRepository {
       return mine && theirs && mine.number > nights && theirs.number > nights ? theirs.before - mine.before : 0;
     };
     return this.fights.filter((f) => gap(f) > 0).sort((x, y) => gap(y) - gap(x)).slice(0, limit);
+  }
+  async listRoster() {
+    const peaks = new Map((await this.listPeaks(Infinity)).map(({ fighter, ...peak }) => [fighter.slug, peak]));
+    return this.fighters.map(({ slug, name, shortName, country, team, rating }) => ({
+      slug, name, shortName, country, team, women: isWomens(rating?.division ?? ""), peak: peaks.get(slug) ?? null,
+    }));
   }
   async listFighterIndex() {
     return this.fighters.map(({ slug, name, shortName, country }) => ({ slug, name, shortName, country, updatedAt: new Date("2026-05-10T00:00:00Z") }));

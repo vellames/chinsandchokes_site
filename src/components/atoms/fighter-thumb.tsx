@@ -15,7 +15,7 @@ export function FighterThumb({ fighter, className = "" }: { fighter: Named; clas
       className={`relative grid size-10 shrink-0 place-items-center rounded-lg bg-tile text-sm font-semibold text-bone ${className}`}
     >
       {initials(fighter)}
-      <Flag country={fighter.country} className="-right-1 -bottom-1 w-4 rounded-[2px]" />
+      <Flag country={fighter.country} className="absolute -right-1 -bottom-1 w-4 rounded-[2px]" />
     </span>
   );
 }

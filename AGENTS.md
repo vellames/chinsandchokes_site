@@ -76,6 +76,10 @@ Clarity comes before a strong identity. The roles and utilities are in `src/app/
   `../referee_model/src/site_ranking/chance_scale.py`). Never use the 400 of chess: it promises 85% and delivers 69%. Say who our Elo
   favors, never who will win, and never as betting advice.
 - `/compare/<a>-vs-<b>` (`domain/matchup.ts`) has one address per pair, in alphabetical order. `/records` lists peaks and upsets.
+- `/countries` and `/teams` (`domain/group.ts`) are worked out from `Fighter.country` and `Fighter.team` on each import; there are no
+  tables for them. Today's table gives points to our top 15 of each division, so men and women count alike. The all-time one counts the
+  best 100 men and 25 women by highest Elo, only for countries: we know just the latest team of each fighter.
+- The data spells one gym in several ways. `domain/team.ts` joins the spellings; add a line there only when it's surely the same gym.
 - Pictures for shared links are drawn in `lib/share-image.tsx` (`opengraph-image.tsx` next to each page).
 - The UFC's own ranking (`OfficialRank`, the "C" badge) is there for reference. It never feeds our Elo.
 - The home page headlines (`domain/headlines.ts`) and the "Why +N" texts (`domain/elo-reason.ts`) are written from the data, so

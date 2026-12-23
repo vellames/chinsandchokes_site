@@ -2,6 +2,7 @@ import { type Page, pageCount } from "@/modules/news/domain/pagination";
 import { isValidSlug } from "@/modules/news/domain/slug";
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { Agreement, EventSummary, Fight, FightSummary } from "../domain/fight";
+import { allTime, type AllTimeStanding, type Group, type GroupKind, groupsOf, type Standing, standings, TEAM_IN_TABLE } from "../domain/group";
 import { type EloPeak, POUND_FOR_POUND_SIZE, type RankedFighter, type Rankings, toRankings } from "../domain/rating";
 import { FIGHT_FILTERS, type FightFilter, type FightRepository } from "./fight-repository";
 
@@ -148,6 +149,14 @@ export function createFightService({ repository }: { repository: FightRepository
     async getRecords(): Promise<{ peaks: readonly EloPeak[]; upsets: readonly FightSummary[]; years: readonly EloPeak[] }> {
       const [peaks, upsets, years] = await Promise.all([repository.listPeaks(RECORDS), repository.listUpsets(RECORDS, ENOUGH_NIGHTS), repository.listYearLeaders()]);
       return { peaks, upsets, years };
+    },
+
+    /** Everyone by country or team, with the table of today and the all-time one. */
+    async getGroups(kind: GroupKind): Promise<{ groups: readonly Group[]; rankings: Rankings | null; today: readonly Standing[]; ever: readonly AllTimeStanding[] }> {
+      const [roster, ranked] = await Promise.all([repository.listRoster(), repository.listRanked()]);
+      const rankings = ranked && toRankings(ranked.fighters, ranked.asOf);
+      const groups = groupsOf(kind, roster, rankings);
+      return { groups, rankings, today: standings(groups, rankings, kind === "team" ? TEAM_IN_TABLE : 1), ever: allTime(groups, roster) };
     },
 
     getFighterIndex() {

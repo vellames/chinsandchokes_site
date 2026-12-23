@@ -3,7 +3,7 @@ import type { FighterQuery, FightQuery, FightRepository } from "../application/f
 import { lastName } from "../domain/last-name";
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { EventRef, Fight, FighterRef, FightSummary, Round, Scorecard } from "../domain/fight";
-import type { FightElo } from "../domain/rating";
+import { type FightElo, isWomens } from "../domain/rating";
 import { deductionsSchema, statsSchema, takedownsSchema } from "../domain/round-json";
 
 const eventSelect = {
@@ -259,6 +259,25 @@ export class PrismaFightRepository implements FightRepository {
     const rows = await this.prisma.fight.findMany({ where: { id: { in: best.map((r) => r.id) } }, select: summarySelect });
     const order = new Map(best.map(({ id }, i) => [id, i]));
     return rows.sort((x, y) => (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0)).map(toSummary);
+  }
+
+  async listRoster() {
+    const [fighters, peaks] = await Promise.all([
+      this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { id: true, slug: true, name: true, shortName: true, country: true, team: true, rating: { select: { division: true } } } }),
+      this.prisma.$queryRaw<{ fighterId: string; elo: number; date: Date; eventName: string; weightClass: string }[]>`
+        SELECT DISTINCT ON (r."fighterId") r."fighterId", r."after" AS "elo", e."date", e."name" AS "eventName", f."weightClass"
+        FROM "RatingChange" r JOIN "Fight" f ON f."id" = r."fightId" JOIN "FightEvent" e ON e."id" = f."eventId"
+        ORDER BY r."fighterId", r."after" DESC, r."number"`,
+    ]);
+    const best = new Map(peaks.map((p) => [p.fighterId, p]));
+    return fighters.map(({ id, rating, ...fighter }) => {
+      const peak = best.get(id);
+      return {
+        ...fighter,
+        women: isWomens(rating?.division ?? peak?.weightClass ?? ""),
+        peak: peak ? { elo: peak.elo, date: toDay(peak.date), eventName: peak.eventName } : null,
+      };
+    });
   }
 
   async listFighterIndex() {

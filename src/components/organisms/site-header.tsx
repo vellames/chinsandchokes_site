@@ -6,7 +6,7 @@ import { MainNav, NavList, type NavLink } from "./main-nav";
 import { ThemeSwitch } from "./theme-picker";
 
 const LINKS: readonly NavLink[] = [
-  { href: paths.rankings(), label: "Rankings" },
+  { href: paths.rankings(), label: "Rankings", also: [paths.countries(), paths.teams()] },
   { href: paths.fighters(), label: "Fighters" },
   { href: paths.compare(), label: "Compare" },
   { href: paths.fights(), label: "AI judge", also: [paths.judge()] },

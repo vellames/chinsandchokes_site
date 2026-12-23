@@ -33,6 +33,10 @@ export const paths = {
   fightYear: (year: string) => `/fights/year/${year}`,
   fighters: () => "/fighters",
   fighter: (slug: string) => `/fighters/${slug}`,
+  countries: () => "/countries",
+  country: (slug: string) => `/countries/${slug}`,
+  teams: () => "/teams",
+  team: (slug: string) => `/teams/${slug}`,
   compare: () => "/compare",
   /** `pair` comes from matchups.pairSlug. */
   matchup: (pair: string) => `/compare/${pair}`,

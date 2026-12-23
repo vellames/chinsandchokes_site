@@ -1,4 +1,5 @@
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
+import type { RosterFighter } from "../domain/group";
 import type { EloPeak, RankedFighter } from "../domain/rating";
 import type { Agreement, EventSummary, Fight, FightSummary } from "../domain/fight";
 
@@ -19,11 +20,13 @@ export interface FightRepository {
   listRanked(): Promise<{ asOf: string; fighters: RankedFighter[] } | null>;
   /** The highest Elos ever reached, one per fighter, best first. */
   listPeaks(limit: number): Promise<EloPeak[]>;
-  /** Address and last update of every fighter, for the sitemap. */
   /** Each year's highest Elo right after a fighter's last fight of that year, newest year first. */
   listYearLeaders(): Promise<EloPeak[]>;
   /** Wins by the fighter with the lower Elo, widest gap first, when both had at least `nights` rated nights behind them. */
   listUpsets(limit: number, nights: number): Promise<FightSummary[]>;
+  /** Every fighter in short, with the best number ever. */
+  listRoster(): Promise<RosterFighter[]>;
+  /** Address and last update of every fighter, for the sitemap. */
   listFighterIndex(): Promise<{ slug: string; name: string; shortName: string; country: string | null; updatedAt: Date }[]>;
   /** Address and last update of every fight, for the sitemap. */
   listFightIndex(): Promise<{ eventSlug: string; slug: string; updatedAt: Date }[]>;

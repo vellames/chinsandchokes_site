@@ -12,7 +12,7 @@ import { FighterCareer } from "@/components/organisms/fighter-career";
 import { FighterHeader } from "@/components/organisms/fighter-header";
 import { FighterNumbers } from "@/components/organisms/fighter-numbers";
 import { ListingSkeleton } from "@/components/templates/listing-skeleton";
-import { career, type FighterProfile, getFighter, getFightsHub, getRankings, getRecords, matchups, rating } from "@/modules/fights";
+import { career, type FighterProfile, getFighter, getFightsHub, getRankings, getRecords, getTeamLinks, matchups, rating } from "@/modules/fights";
 import { getArticlesMentioning } from "@/modules/news";
 import { paths, siteUrl } from "@/lib/site";
 
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function FighterView({ params }: Pick<Props, "params">) {
   const fighter = await getFighter((await params).slug);
   if (!fighter) notFound();
-  const [articles, links] = await Promise.all([getArticlesMentioning([fighter.name]), exploreLinks(fighter)]);
+  const [articles, links, teams] = await Promise.all([getArticlesMentioning([fighter.name]), exploreLinks(fighter), getTeamLinks(fighter.team)]);
   const entries = career.timeline(fighter);
   // A few more than the limit isn't worth a click.
   const shown = entries.length > RECENT_FIGHTS + 3 ? RECENT_FIGHTS : entries.length;
@@ -50,7 +50,7 @@ async function FighterView({ params }: Pick<Props, "params">) {
   return (
     <article>
       <JsonLd data={personData(fighter)} />
-      <FighterHeader fighter={fighter} />
+      <FighterHeader fighter={fighter} teams={teams} />
       <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
         <PageActions
           main={{ href: `${paths.compare()}?a=${fighter.slug}`, label: "Compare with another fighter" }}

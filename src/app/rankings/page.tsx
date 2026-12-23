@@ -62,6 +62,19 @@ export default async function RankingsPage() {
       <div className="mt-8">
         <ChipLinks label="Rankings" links={[...rankings.poundForPound, ...rankings.divisions].map(({ slug, name }) => ({ href: paths.ranking(slug), label: name }))} />
       </div>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+        {[
+          { href: paths.countries(), title: "By country", note: "Who has the best fighters, today and in history." },
+          { href: paths.teams(), title: "By team", note: "The best gyms right now, and who trains there." },
+        ].map(({ href, title, note }) => (
+          <li key={href}>
+            <Link href={href} className="card group block p-4 hover:border-edge">
+              <span className="block font-semibold group-hover:underline">{title}</span>
+              <span className="block text-sm text-muted">{note}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
       <section className="mt-12">
         <SectionHeading>Pound for pound</SectionHeading>
         <p className="-mt-3 mb-8 max-w-2xl text-muted">The best fighters whatever they weigh. Men and women never meet, so each has a list.</p>

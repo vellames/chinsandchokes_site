@@ -1,12 +1,14 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { career, type FighterProfile, rating as elo } from "@/modules/fights";
+import { Fragment, type ReactNode } from "react";
+import { career, type FighterProfile, group, rating as elo } from "@/modules/fights";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 import { FighterPhoto } from "../atoms/fighter-photo";
 
+const INLINE_LINK = "underline decoration-mark decoration-2 underline-offset-4";
+
 /** Name, the facts a fan looks for first, then the details. */
-export function FighterHeader({ fighter }: { fighter: FighterProfile }) {
+export function FighterHeader({ fighter, teams }: { fighter: FighterProfile; teams: readonly { name: string; slug: string | null }[] }) {
   const { rating, official } = fighter;
   const division = rating?.division ?? career.divisionOf(fighter.fights);
   const summary = rating && career.eloSummary(rating, career.eloPoints(fighter.fights));
@@ -40,7 +42,21 @@ export function FighterHeader({ fighter }: { fighter: FighterProfile }) {
     { label: "Reach", value: fighter.reachInches && `${fighter.reachInches}″` },
     { label: "Stance", value: fighter.stance },
     { label: "Born", value: fighter.birthDate && formatDay(fighter.birthDate) },
-    { label: "Team", value: fighter.team },
+    {
+      label: teams.length > 1 ? "Teams" : "Team",
+      value: teams.length > 0 && teams.map(({ name, slug }, i) => (
+        <Fragment key={name}>
+          {i > 0 && ", "}
+          {slug ? (
+            <Link href={paths.team(slug)} className={INLINE_LINK}>
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
+        </Fragment>
+      )),
+    },
   ];
   return (
     <header className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
@@ -50,7 +66,25 @@ export function FighterHeader({ fighter }: { fighter: FighterProfile }) {
         </div>
         <div className="min-w-0">
           <h1 className="headline text-4xl sm:text-6xl">{fighter.name}</h1>
-          <p className="mt-2 text-muted">{[division, fighter.country, fighter.nickname && `“${fighter.nickname}”`].filter(Boolean).join(", ")}</p>
+          <p className="mt-2 text-muted">
+            {[
+              division,
+              // "England" stays as the fighter's country and opens the page of the United Kingdom.
+              ...(fighter.country?.split(" / ") ?? []).map((name) => (
+                <Link key={name} href={paths.country(group.groupSlug(group.countriesOf(name)[0] ?? name))} className={INLINE_LINK}>
+                  {name}
+                </Link>
+              )),
+              fighter.nickname && `“${fighter.nickname}”`,
+            ]
+              .filter(Boolean)
+              .map((part, i) => (
+                <Fragment key={i}>
+                  {i > 0 && ", "}
+                  {part}
+                </Fragment>
+              ))}
+          </p>
         </div>
       </div>
       {facts.length > 0 && (

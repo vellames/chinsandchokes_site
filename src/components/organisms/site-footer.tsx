@@ -5,6 +5,8 @@ import { ThemePicker } from "./theme-picker";
 
 const EXPLORE = [
   { href: paths.rankings(), label: "Elo rankings" },
+  { href: paths.countries(), label: "Rankings by country" },
+  { href: paths.teams(), label: "Rankings by team" },
   { href: paths.records(), label: "Best numbers and biggest upsets" },
   { href: paths.fighters(), label: "Every fighter" },
   { href: paths.compare(), label: "Compare two fighters" },
