@@ -8,7 +8,7 @@ export function ListingSkeleton() {
       <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i}>
-            <div className="aspect-[16/10] bg-fill" />
+            <div className="aspect-video bg-fill" />
             <div className="mt-4 h-8 w-5/6 bg-fill" />
             <div className="mt-2 h-4 w-full bg-card" />
           </div>

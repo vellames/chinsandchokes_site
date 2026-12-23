@@ -36,7 +36,7 @@ export function ArticleCard({ article, variant = "grid" }: { article: ArticleSum
 
   return (
     <article className="group relative flex flex-col">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-fill">
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-fill">
         {article.cover ? (
           <CoverImage
             src={article.cover.url}
