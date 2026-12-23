@@ -58,7 +58,11 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted sm:px-6">
-          © {site.name}. Photos are credited on each page. Fight data: UFCalendar. Not affiliated with the UFC: our Elo and AI judge are not official rankings or scorecards.
+          © {site.name}. Photos are credited on each page, and the fighter drawings in{" "}
+          <Link href={paths.imageCredits()} className="underline underline-offset-2">
+            image credits
+          </Link>
+          {". "}Fight data: UFCalendar. Not affiliated with the UFC: our Elo and AI judge are not official rankings or scorecards.
         </p>
       </div>
     </footer>

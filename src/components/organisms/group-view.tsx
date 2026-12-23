@@ -83,7 +83,7 @@ export function GroupView({ view, kind, record = null }: { view: View; kind: gro
 }
 
 interface Row {
-  readonly fighter: Pick<RatedFighter, "slug" | "name" | "shortName" | "country">;
+  readonly fighter: Pick<RatedFighter, "slug" | "name" | "shortName" | "country" | "photo">;
   readonly note: string;
   readonly elo: number;
 }

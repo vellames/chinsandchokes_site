@@ -100,7 +100,7 @@ const profileSelect = {
   officialRanks: { select: officialSelect },
   fightsAsA: { select: analysedSelect },
   fightsAsB: { select: analysedSelect },
-  careerBouts: { orderBy: { date: "desc" }, include: { opponent: { select: { slug: true, shortName: true, country: true } } } },
+  careerBouts: { orderBy: { date: "desc" }, include: { opponent: { select: fighterSelect } } },
 } satisfies Prisma.FighterSelect;
 
 type FighterSummaryRow = Prisma.FighterGetPayload<{ select: typeof fighterSummarySelect }>;
@@ -267,17 +267,18 @@ export class PrismaFightRepository implements FightRepository {
 
   async listRoster() {
     const [fighters, peaks] = await Promise.all([
-      this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { id: true, slug: true, name: true, shortName: true, country: true, team: true, rating: { select: { division: true } } } }),
+      this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { ...fighterSelect, id: true, team: true, rating: { select: { division: true } } } }),
       this.prisma.$queryRaw<{ fighterId: string; elo: number; date: Date; eventName: string; weightClass: string }[]>`
         SELECT DISTINCT ON (r."fighterId") r."fighterId", r."after" AS "elo", e."date", e."name" AS "eventName", f."weightClass"
         FROM "RatingChange" r JOIN "Fight" f ON f."id" = r."fightId" JOIN "FightEvent" e ON e."id" = f."eventId"
         ORDER BY r."fighterId", r."after" DESC, r."number"`,
     ]);
     const best = new Map(peaks.map((p) => [p.fighterId, p]));
-    return fighters.map(({ id, rating, ...fighter }) => {
+    return fighters.map(({ id, rating, team, ...fighter }) => {
       const peak = best.get(id);
       return {
-        ...fighter,
+        ...toFighter(fighter),
+        team,
         women: isWomens(rating?.division ?? peak?.weightClass ?? ""),
         peak: peak ? { elo: peak.elo, date: toDay(peak.date), eventName: peak.eventName } : null,
       };
@@ -296,7 +297,8 @@ export class PrismaFightRepository implements FightRepository {
   }
 
   async listFighterIndex() {
-    return this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { slug: true, name: true, shortName: true, country: true, updatedAt: true } });
+    const rows = await this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { ...fighterSelect, updatedAt: true } });
+    return rows.map(({ updatedAt, ...fighter }) => ({ ...toFighter(fighter), updatedAt }));
   }
 
   async listFightIndex() {
@@ -388,7 +390,9 @@ function toProfile(row: ProfileRow): FighterProfile {
     ),
     bouts: row.careerBouts.map((bout) => ({
       date: toDay(bout.date),
-      opponent: { name: bout.opponentName, shortName: bout.opponent?.shortName ?? lastName(bout.opponentName), slug: bout.opponent?.slug ?? null, country: bout.opponent?.country ?? null },
+      opponent: bout.opponent
+        ? { ...toFighter(bout.opponent), name: bout.opponentName }
+        : { name: bout.opponentName, shortName: lastName(bout.opponentName), slug: null, country: null, photo: null },
       eventName: bout.eventName,
       result: bout.result,
       method: bout.method,

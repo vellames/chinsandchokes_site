@@ -7,6 +7,7 @@ const fighter = (slug: string, country: string | null, team: string | null = nul
   slug,
   name: slug,
   shortName: slug,
+  photo: null,
   country,
   team,
   women,

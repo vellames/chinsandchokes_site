@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import type { EventImport } from "../domain/event-import";
+import { photoColumns } from "./photo-columns";
 
 /**
  * Creates or updates one event with its fights, all or nothing. Rows are matched by the source's ids;
@@ -28,18 +29,7 @@ export async function importEvent(prisma: PrismaClient, { event, fighters, judge
 
       const fighterIds = new Map<number, string>();
       for (const { photo, ...fighter } of bySource(fighters)) {
-        const data = {
-          ...fighter,
-          ...(photo === undefined
-            ? {}
-            : {
-                photoUrl: photo?.url ?? null,
-                photoAuthor: photo?.author ?? null,
-                photoLicense: photo?.license ?? null,
-                photoLicenseUrl: photo?.licenseUrl ?? null,
-                photoSourceUrl: photo?.sourceUrl ?? null,
-              }),
-        };
+        const data = { ...fighter, ...photoColumns(photo) };
         const row = await tx.fighter.upsert({ where: { sourceId: fighter.sourceId }, create: data, update: data, select: { id: true } });
         fighterIds.set(fighter.sourceId, row.id);
       }

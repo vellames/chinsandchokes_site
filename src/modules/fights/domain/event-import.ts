@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { photoSchema } from "./photo";
 import { deductionsSchema, statsSchema, takedownsSchema } from "./round-json";
 
 /**
@@ -13,14 +14,6 @@ const score = z.number().int().min(0).max(10);
 const roundNumber = z.number().int().min(1).max(5);
 /** Rounds last 5 minutes today; before 2001 some lasted up to 30. */
 const roundSeconds = z.number().int().min(0).max(1800);
-
-const photo = z.object({
-  url: z.string().regex(/^\/fighters\/[a-z0-9-]+\.webp$/),
-  author: text,
-  license: text,
-  licenseUrl: z.url({ protocol: /^https?$/ }).nullable(),
-  sourceUrl: z.url({ protocol: /^https$/ }),
-});
 
 const round = z.object({
   number: roundNumber,
@@ -80,7 +73,7 @@ export const eventImportSchema = z
       fights: z.array(fight).min(1).max(30),
     }),
     /** A fighter sent without `photo` keeps the one already stored; null removes it. */
-    fighters: z.array(z.object({ sourceId: id, slug, name: text, shortName: text, photo: photo.nullish() })).max(60),
+    fighters: z.array(z.object({ sourceId: id, slug, name: text, shortName: text, photo: photoSchema.nullish() })).max(60),
     judges: z.array(z.object({ sourceId: id, slug, name: text })).max(60),
   })
   .superRefine(({ event, fighters, judges }, ctx) => {

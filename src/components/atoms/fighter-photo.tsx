@@ -4,8 +4,8 @@ import { CARD_FLAG, Flag } from "./flag";
 import { NameCard } from "./name-card";
 
 /**
- * A 4:5 portrait, in color with the brand's light grade, or the name card while we have no photo
- * we may use. Show <PhotoCredits> on the same page.
+ * The fighter's 4:5 card: our drawing, made from an openly licensed photo, or the name card while
+ * there is no photo we may use. Show <PhotoCredits> on the same page.
  */
 export function FighterPhoto({ fighter, sizes }: { fighter: FighterRef; sizes: string }) {
   return (
@@ -13,10 +13,10 @@ export function FighterPhoto({ fighter, sizes }: { fighter: FighterRef; sizes: s
       {fighter.photo ? (
         <Image
           src={fighter.photo.url}
-          alt={fighter.name}
+          alt={`Drawing of ${fighter.name}`}
           fill
           sizes={sizes}
-          className="object-cover brightness-[0.97] contrast-[1.06]"
+          className="object-cover"
         />
       ) : (
         <NameCard name={fighter.shortName} />

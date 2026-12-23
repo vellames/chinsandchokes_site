@@ -1,13 +1,9 @@
 import Link from "next/link";
-import { type RankedFighter, rating } from "@/modules/fights";
+import { type FighterRef, type RankedFighter, rating } from "@/modules/fights";
 import { paths } from "@/lib/site";
 import { FighterThumb } from "../atoms/fighter-thumb";
 
-export interface NamedFighter {
-  readonly slug: string;
-  readonly name: string;
-  readonly shortName: string;
-  readonly country: string | null;
+export interface NamedFighter extends FighterRef {
   readonly ranked: RankedFighter | null;
 }
 
@@ -18,13 +14,13 @@ export function NamedFighters({ fighters }: { fighters: readonly NamedFighter[] 
     <aside className="mt-12">
       <h2 className="subtitle">{fighters.length === 1 ? "The fighter in this story" : "Fighters in this story"}</h2>
       <ul className="mt-3">
-        {fighters.map(({ slug, name, shortName, country, ranked }) => (
-          <li key={slug} className="-mb-px border-b border-line">
-            <Link href={paths.fighter(slug)} className="group flex min-h-14 items-center gap-3.5 px-4 py-2.5 -outline-offset-2 hover:bg-fill">
-              <FighterThumb fighter={{ name, shortName, country }} />
+        {fighters.map(({ ranked, ...fighter }) => (
+          <li key={fighter.slug} className="-mb-px border-b border-line">
+            <Link href={paths.fighter(fighter.slug)} className="group flex min-h-14 items-center gap-3.5 px-4 py-2.5 -outline-offset-2 hover:bg-fill">
+              <FighterThumb fighter={fighter} />
               <span className="min-w-0 grow">
                 <span className="block font-semibold group-hover:underline">
-                  {name}
+                  {fighter.name}
                 </span>
                 <span className="text-sm text-muted">{ranked ? [rating.isChampion(ranked.official) && "UFC champion", `No. ${ranked.divisionRank} at ${ranked.division} in our ranking`].filter(Boolean).join(". ") : "Record and every fight"}</span>
               </span>

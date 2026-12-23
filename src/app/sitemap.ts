@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     { url: url(paths.records()), changeFrequency: "weekly", priority: 0.7 },
     { url: url(paths.judge()), changeFrequency: "monthly", priority: 0.6 },
+    { url: url(paths.imageCredits()), changeFrequency: "monthly", priority: 0.2 },
     { url: url(paths.compare()), changeFrequency: "weekly", priority: 0.7 },
     ...(rankings ? [paths.rankings(), ...[...rankings.poundForPound, ...rankings.divisions].map((t) => paths.ranking(t.slug))] : []).map((path) => ({
       url: url(path),

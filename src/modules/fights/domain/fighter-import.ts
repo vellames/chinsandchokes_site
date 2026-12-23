@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { gymsSchema } from "./gym";
+import { photoSchema } from "./photo";
 
 /** Profiles as referee_model/src/export_fighters.py writes them. Replaces the profile and the bouts of each fighter. */
 const id = z.number().int().positive();
@@ -31,6 +32,8 @@ export const fightersImportSchema = z.object({
         stance: text.nullable(),
         team: text.nullable(),
         gyms: gymsSchema,
+        /** Sent without it, the fighter keeps the photo already stored; null removes it. */
+        photo: photoSchema.nullish(),
         record: z.object({ wins: count, losses: count, draws: count, noContests: count, date: z.iso.date() }).nullable(),
         bouts: z.array(bout).max(500),
       }),

@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { FightersImport } from "../domain/fighter-import";
+import { photoColumns } from "./photo-columns";
 
 const day = (date: string) => new Date(`${date}T00:00:00Z`);
 
@@ -36,6 +37,7 @@ export async function importFighters(prisma: PrismaClient, { fighters }: Fighter
             stance: f.stance,
             team: f.team,
             gyms: f.gyms,
+            ...photoColumns(f.photo),
             recordWins: f.record?.wins ?? null,
             recordLosses: f.record?.losses ?? null,
             recordDraws: f.record?.draws ?? null,

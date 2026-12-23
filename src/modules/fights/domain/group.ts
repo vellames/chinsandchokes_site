@@ -1,12 +1,9 @@
+import type { FighterRef } from "./fight";
 import { type RankedFighter, type Rankings, isWomens } from "./rating";
 import { teamsOf } from "./team";
 
 /** Every fighter in short, with the best number ever, to group them by country or team. */
-export interface RosterFighter {
-  readonly slug: string;
-  readonly name: string;
-  readonly shortName: string;
-  readonly country: string | null;
+export interface RosterFighter extends FighterRef {
   readonly team: string | null;
   readonly women: boolean;
   /** Right after a fight. Null when no fight counted for our Elo. */

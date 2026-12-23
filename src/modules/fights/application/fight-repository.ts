@@ -2,7 +2,7 @@ import type { Gym } from "../domain/gym";
 import type { FighterProfile, FighterSummary } from "../domain/fighter";
 import type { RosterFighter } from "../domain/group";
 import type { EloPeak, RankedFighter } from "../domain/rating";
-import type { Agreement, EventSummary, Fight, FightSummary } from "../domain/fight";
+import type { Agreement, EventSummary, Fight, FighterRef, FightSummary } from "../domain/fight";
 
 /** Port: where finished fights come from. */
 export interface FightRepository {
@@ -31,8 +31,8 @@ export interface FightRepository {
   listGyms(): Promise<{ slug: string; gyms: readonly Gym[] }[]>;
   /** Every fight of these fighters. */
   listFightsOf(slugs: readonly string[]): Promise<FightSummary[]>;
-  /** Address and last update of every fighter, for the sitemap. */
-  listFighterIndex(): Promise<{ slug: string; name: string; shortName: string; country: string | null; updatedAt: Date }[]>;
+  /** Every fighter with the last update, for the sitemap, the stories and the image credits. */
+  listFighterIndex(): Promise<(FighterRef & { updatedAt: Date })[]>;
   /** Address and last update of every fight, for the sitemap. */
   listFightIndex(): Promise<{ eventSlug: string; slug: string; updatedAt: Date }[]>;
 }

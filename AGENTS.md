@@ -90,7 +90,10 @@ Clarity comes before a strong identity. The roles and utilities are in `src/app/
   they change by themselves after each import. A reason may only cite numbers the ranking used.
 - The data is licensed. **This repository is public: never commit the export JSON**, and never expose the data as a readable API,
   feed or download.
-- Fighter photos are placeholders for now. A photo needs its author, license and source (checked in the database).
+- A fighter's picture is our own color drawing, made with AI from an openly licensed photo (`public/fighters/<slug>.webp`, 640×800, from
+  `referee_model/src/site_photos`): no hats, caps or glasses. It needs the photo's author, license and source (checked in the database), shown by
+  `PhotoCredits` and on `/image-credits`. Never use a UFC or agency photo as the base. Without a picture the card shows the name.
+- Pictures go up with the profile import (`photo` in the JSON), after the file itself is live.
 
 ## Publishing API
 

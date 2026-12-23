@@ -144,13 +144,18 @@ export async function getFighterIndex() {
   return fights().getFighterIndex();
 }
 
+/** Fighters with a picture, in alphabetical order, for the credits. */
+export async function getPicturedFighters() {
+  return (await getFighterIndex()).filter((f) => f.photo !== null);
+}
+
 /** Fighters named in a story, at most `limit`, with their place in our ranking when they have one. */
 export async function getFightersNamed(text: string, limit: number) {
   const [index, rankings] = await Promise.all([getFighterIndex(), getRankings()]);
   const ranked = new Map(rankings?.divisions.flatMap((table) => table.fighters.map((f) => [f.fighter.slug, f] as const)));
   return mentioned(text, index)
     .slice(0, limit)
-    .map(({ slug, name, shortName, country }) => ({ slug, name, shortName, country, ranked: ranked.get(slug) ?? null }));
+    .map(({ slug, name, shortName, country, photo }) => ({ slug, name, shortName, country, photo, ranked: ranked.get(slug) ?? null }));
 }
 
 /** Free-text searches are not cached: the possible values are endless and the query is cheap. */

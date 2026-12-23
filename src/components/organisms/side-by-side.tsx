@@ -3,6 +3,7 @@ import { career, type FighterProfile, matchups, rating } from "@/modules/fights"
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
 import { FighterPhoto } from "../atoms/fighter-photo";
+import { PhotoCredits } from "../molecules/photo-credits";
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const percent = (share: number | null) => (share === null ? null : `${Math.round(100 * share)}%`);
@@ -92,6 +93,7 @@ export function SideBySide({ a, b, comparable }: { a: FighterProfile; b: Fighter
         </table>
         </div>
         <p className="mt-4 text-sm text-muted">Lime marks the better number. Averages cover the UFC, Contender Series and Road to UFC fights on this site.</p>
+        <PhotoCredits fighters={[a, b]} className="mt-2" />
       </div>
     </section>
   );

@@ -43,6 +43,8 @@ export const paths = {
   records: () => "/records",
   /** How the AI judge works. */
   judge: () => "/ai-judge",
+  /** Where the drawings of the fighters come from. */
+  imageCredits: () => "/image-credits",
   rankings: () => "/rankings",
   ranking: (slug: string) => `/rankings/${slug}`,
   fight: (event: string, fight: string) => `/fights/${event}/${fight}`,

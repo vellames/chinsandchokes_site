@@ -80,8 +80,8 @@ export class InMemoryFightRepository implements FightRepository {
   }
   async listRoster() {
     const peaks = new Map((await this.listPeaks(Infinity)).map(({ fighter, ...peak }) => [fighter.slug, peak]));
-    return this.fighters.map(({ slug, name, shortName, country, team, rating }) => ({
-      slug, name, shortName, country, team, women: isWomens(rating?.division ?? ""), peak: peaks.get(slug) ?? null,
+    return this.fighters.map(({ slug, name, shortName, country, photo, team, rating }) => ({
+      slug, name, shortName, country, photo, team, women: isWomens(rating?.division ?? ""), peak: peaks.get(slug) ?? null,
     }));
   }
   async listGyms() {
@@ -91,7 +91,7 @@ export class InMemoryFightRepository implements FightRepository {
     return this.fights.filter((f) => slugs.includes(f.fighters.a.slug) || slugs.includes(f.fighters.b.slug));
   }
   async listFighterIndex() {
-    return this.fighters.map(({ slug, name, shortName, country }) => ({ slug, name, shortName, country, updatedAt: new Date("2026-05-10T00:00:00Z") }));
+    return this.fighters.map(({ slug, name, shortName, country, photo }) => ({ slug, name, shortName, country, photo, updatedAt: new Date("2026-05-10T00:00:00Z") }));
   }
   async listFightIndex() {
     return this.fights.map(({ slug, event, updatedAt }) => ({ eventSlug: event.slug, slug, updatedAt }));
