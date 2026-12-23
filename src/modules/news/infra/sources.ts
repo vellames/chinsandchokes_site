@@ -1,5 +1,5 @@
-import { z } from "zod";
-import type { Source } from "../domain/article";
+import { z } from 'zod';
+import type { Source } from '../domain/article';
 
 const sourceSchema = z.object({
   label: z.string().trim().min(1).max(300),

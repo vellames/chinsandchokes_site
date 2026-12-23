@@ -1,15 +1,26 @@
-import Form from "next/form";
-import { MAX_NAME_LENGTH } from "@/modules/fights";
-import { paths } from "@/lib/site";
+import Form from 'next/form';
+import { MAX_NAME_LENGTH } from '@/modules/fights';
+import { paths } from '@/lib/site';
 
 /** Two names in, one comparison out. The ranked fighters are offered while typing; anyone else can be typed too. */
-export function CompareForm({ a = "", b = "", suggestions }: { a?: string; b?: string; suggestions: readonly string[] }) {
+export function CompareForm({
+  a = '',
+  b = '',
+  suggestions,
+}: {
+  a?: string;
+  b?: string;
+  suggestions: readonly string[];
+}) {
   return (
-    <Form action={paths.compare()} className="grid items-end gap-x-4 gap-y-4 sm:grid-cols-[1fr_1fr_auto]">
+    <Form
+      action={paths.compare()}
+      className="grid items-end gap-x-4 gap-y-4 sm:grid-cols-[1fr_1fr_auto]"
+    >
       {(
         [
-          ["a", "First fighter", a],
-          ["b", "Second fighter", b],
+          ['a', 'First fighter', a],
+          ['b', 'Second fighter', b],
         ] as const
       ).map(([name, label, value]) => (
         <div key={name}>

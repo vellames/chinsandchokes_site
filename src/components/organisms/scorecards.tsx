@@ -1,24 +1,25 @@
-import { type Corner, type Fight, type ScorePair, scoring, story } from "@/modules/fights";
+import { type Corner, type Fight, type ScorePair, scoring, story } from '@/modules/fights';
 
 /** The round or fight winner's points first: "10–9", and "8–9" when deductions cost them the lead. */
 function points(score: ScorePair, winner: Corner | null): string {
-  const first = winner ?? "a";
+  const first = winner ?? 'a';
   return `${score[first]}–${score[scoring.other(first)]}`;
 }
 
-const TINT: Record<Corner | "even", string> = {
-  a: "border-ink bg-ink font-semibold text-page",
-  b: "border-edge font-semibold",
-  even: "border-line text-muted",
+const TINT: Record<Corner | 'even', string> = {
+  a: 'border-ink bg-ink font-semibold text-page',
+  b: 'border-edge font-semibold',
+  even: 'border-line text-muted',
 };
 
-const USUAL = "10–9";
+const USUAL = '10–9';
 
 /** Three letters for small screens; more when both fighters would look the same. */
 function abbreviations(names: Readonly<Record<Corner, string>>): Record<Corner, string> {
-  const cut = (corner: Corner, length: number) => names[corner].replace(/[^\p{L}]/gu, "").slice(0, length);
-  const length = cut("a", 3) === cut("b", 3) ? 5 : 3;
-  return { a: cut("a", length), b: cut("b", length) };
+  const cut = (corner: Corner, length: number) =>
+    names[corner].replace(/[^\p{L}]/gu, '').slice(0, length);
+  const length = cut('a', 3) === cut('b', 3) ? 5 : 3;
+  return { a: cut('a', length), b: cut('b', length) };
 }
 
 /** Who won each round for every official judge and for ours. The points only show when a round wasn't the usual 10–9. */
@@ -39,16 +40,18 @@ export function Scorecards({ fight }: { fight: Fight }) {
         </abbr>
       </>
     ) : (
-      "Even"
+      'Even'
     );
 
   const roundCell = (score: ScorePair, round: number, winner: Corner | null) => {
     const text = points(score, winner);
     return (
       <td key={round} className="px-0.5 py-1.5 sm:px-1 sm:py-2">
-        <div className={`rounded-md border px-0.5 py-1.5 text-center text-xs sm:text-sm ${TINT[winner ?? "even"]}`}>
+        <div
+          className={`rounded-md border px-0.5 py-1.5 text-center text-xs sm:text-sm ${TINT[winner ?? 'even']}`}
+        >
           <span className="block truncate">{label(winner)}</span>
-          <span className={text === USUAL ? "sr-only" : "block font-normal"}>{text}</span>
+          <span className={text === USUAL ? 'sr-only' : 'block font-normal'}>{text}</span>
         </div>
       </td>
     );
@@ -58,7 +61,8 @@ export function Scorecards({ fight }: { fight: Fight }) {
     const lead = scoring.leader(score);
     return (
       <td className="py-2 pr-3 text-right text-sm sm:pr-4 sm:text-base">
-        <b className="font-bold tabular-nums">{points(score, lead)}</b> <span className="block truncate sm:inline">{label(lead)}</span>
+        <b className="font-bold tabular-nums">{points(score, lead)}</b>{' '}
+        <span className="block truncate sm:inline">{label(lead)}</span>
       </td>
     );
   };
@@ -85,22 +89,34 @@ export function Scorecards({ fight }: { fight: Fight }) {
         <tbody>
           {fight.scorecards.map((card) => (
             <tr key={card.judge} className="border-t border-line">
-              <th scope="row" className="py-2 pr-1 pl-3 text-left text-sm font-normal sm:pl-4 sm:text-base">
+              <th
+                scope="row"
+                className="py-2 pr-1 pl-3 text-left text-sm font-normal sm:pl-4 sm:text-base"
+              >
                 {card.judge}
               </th>
               {scored.map((r) => {
                 const score = card.rounds[r.number - 1];
-                return score ? roundCell(score, r.number, scoring.roundWinner(score, r.number, fight.deductions)) : <td key={r.number} />;
+                return score ? (
+                  roundCell(score, r.number, scoring.roundWinner(score, r.number, fight.deductions))
+                ) : (
+                  <td key={r.number} />
+                );
               })}
               {totalCell(scoring.total(card))}
             </tr>
           ))}
           {ours && (
             <tr className="border-t border-line bg-fill">
-              <th scope="row" className="py-2 pr-1 pl-3 text-left text-sm font-bold sm:pl-4 sm:text-base">
+              <th
+                scope="row"
+                className="py-2 pr-1 pl-3 text-left text-sm font-bold sm:pl-4 sm:text-base"
+              >
                 Our AI judge
               </th>
-              {scored.map((r) => (r.ai ? roundCell(r.ai.score, r.number, r.ai.winner) : <td key={r.number} />))}
+              {scored.map((r) =>
+                r.ai ? roundCell(r.ai.score, r.number, r.ai.winner) : <td key={r.number} />,
+              )}
               {fight.ai ? totalCell(fight.ai) : <td />}
             </tr>
           )}
@@ -110,7 +126,10 @@ export function Scorecards({ fight }: { fight: Fight }) {
                 How sure it is
               </th>
               {scored.map((r) => (
-                <td key={r.number} className={`pb-3 text-center tabular-nums ${r.ai && r.ai.confidence < 0.6 ? "font-bold text-ink" : ""}`}>
+                <td
+                  key={r.number}
+                  className={`pb-3 text-center tabular-nums ${r.ai && r.ai.confidence < 0.6 ? 'font-bold text-ink' : ''}`}
+                >
                   {r.ai && `${Math.round(r.ai.confidence * 100)}%`}
                 </td>
               ))}

@@ -1,8 +1,8 @@
-import { divisionOf, eloPoints, eloSummary, resultOf } from "./career";
-import type { Corner, FighterRef, FightSummary } from "./fight";
-import type { AnalysedFight, BoutResult, FighterProfile } from "./fighter";
-import { isWomens, winChance } from "./rating";
-import { other } from "./scoring";
+import { divisionOf, eloPoints, eloSummary, resultOf } from './career';
+import type { Corner, FighterRef, FightSummary } from './fight';
+import type { AnalysedFight, BoutResult, FighterProfile } from './fighter';
+import { isWomens, winChance } from './rating';
+import { other } from './scoring';
 
 /** Two fighters side by side: who our Elo favors, the fights between them and the opponents they share. */
 export interface Matchup {
@@ -23,7 +23,7 @@ export interface SharedOpponent {
   readonly results: Readonly<Record<Corner, readonly BoutResult[]>>;
 }
 
-const SEPARATOR = "-vs-";
+const SEPARATOR = '-vs-';
 const FEW_NIGHTS = 3;
 
 /** One address per pair, whoever comes first. */
@@ -34,24 +34,47 @@ export function parsePair(slug: string): readonly [string, string] | null {
   return a && b && a !== b && rest.length === 0 ? [a, b] : null;
 }
 
-export const currentElo = (fighter: Pick<FighterProfile, "rating" | "fights">) =>
+export const currentElo = (fighter: Pick<FighterProfile, 'rating' | 'fights'>) =>
   fighter.rating && (eloSummary(fighter.rating, eloPoints(fighter.fights))?.elo ?? null);
 
-export const divisionNow = ({ rating, fights }: Pick<FighterProfile, "rating" | "fights">) => rating?.division ?? divisionOf(fights);
+export const divisionNow = ({ rating, fights }: Pick<FighterProfile, 'rating' | 'fights'>) =>
+  rating?.division ?? divisionOf(fights);
 
 export function matchup(a: FighterProfile, b: FighterProfile): Matchup {
   const [eloA, eloB] = [currentElo(a), currentElo(b)];
   const [divisionA, divisionB] = [divisionNow(a), divisionNow(b)];
-  const couldMeet = isWomens(divisionA ?? "") === isWomens(divisionB ?? "");
+  const couldMeet = isWomens(divisionA ?? '') === isWomens(divisionB ?? '');
   const base = { meetings: meetings(a, b), shared: sharedOpponents(a, b) };
-  if (!couldMeet) return { ...base, comparable: false, chance: null, caveats: ["Men and women never meet in the UFC, so our Elo can't compare them."] };
-  if (eloA === null || eloB === null) return { ...base, comparable: true, chance: null, caveats: ["Our Elo needs a rated fight from both, so there is no chance to show."] };
+  if (!couldMeet)
+    return {
+      ...base,
+      comparable: false,
+      chance: null,
+      caveats: ["Men and women never meet in the UFC, so our Elo can't compare them."],
+    };
+  if (eloA === null || eloB === null)
+    return {
+      ...base,
+      comparable: true,
+      chance: null,
+      caveats: ['Our Elo needs a rated fight from both, so there is no chance to show.'],
+    };
   const share = Math.round(100 * winChance(eloA, eloB));
   const caveats = [
-    divisionA !== divisionB && "They fight at different weights, and our Elo knows nothing about size.",
-    ...[a, b].map((f) => !f.rating?.active && `${f.name} isn't active in the UFC, so this uses the Elo after the last fight that counted.`),
-    ...[a, b].map((f) => f.rating?.active && eloPoints(f.fights).length < FEW_NIGHTS && `${f.name} is new to our ranking, so the number can still move a lot.`),
-  ].filter((text) => typeof text === "string");
+    divisionA !== divisionB &&
+      'They fight at different weights, and our Elo knows nothing about size.',
+    ...[a, b].map(
+      (f) =>
+        !f.rating?.active &&
+        `${f.name} isn't active in the UFC, so this uses the Elo after the last fight that counted.`,
+    ),
+    ...[a, b].map(
+      (f) =>
+        f.rating?.active &&
+        eloPoints(f.fights).length < FEW_NIGHTS &&
+        `${f.name} is new to our ranking, so the number can still move a lot.`,
+    ),
+  ].filter((text) => typeof text === 'string');
   return { ...base, comparable: true, chance: { a: share, b: 100 - share }, caveats };
 }
 
@@ -62,7 +85,8 @@ function meetings(a: FighterProfile, b: FighterProfile): FightSummary[] {
 }
 
 function sharedOpponents(a: FighterProfile, b: FighterProfile): SharedOpponent[] {
-  const against = (fighter: FighterProfile, slug: string) => fighter.fights.filter((f) => opponentOf(f).slug === slug).map(resultOf);
+  const against = (fighter: FighterProfile, slug: string) =>
+    fighter.fights.filter((f) => opponentOf(f).slug === slug).map(resultOf);
   const opponents = new Map(a.fights.map((f) => [opponentOf(f).slug, opponentOf(f)]));
   return [...opponents.values()].flatMap((opponent) => {
     const results = { a: against(a, opponent.slug), b: against(b, opponent.slug) };
@@ -71,7 +95,10 @@ function sharedOpponents(a: FighterProfile, b: FighterProfile): SharedOpponent[]
 }
 
 /** Says who our Elo favors and by how much, never who will win. */
-export function matchupHeadline(chance: Matchup["chance"], names: Readonly<Record<Corner, string>>): string {
+export function matchupHeadline(
+  chance: Matchup['chance'],
+  names: Readonly<Record<Corner, string>>,
+): string {
   if (!chance) return `${names.a} and ${names.b}, side by side`;
   if (Math.abs(chance.a - chance.b) <= 6) return "Our Elo can't split them";
   const [favorite, share] = chance.a > chance.b ? [names.a, chance.a] : [names.b, chance.b];

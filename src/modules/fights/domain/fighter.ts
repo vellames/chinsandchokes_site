@@ -1,6 +1,6 @@
-import type { Stint } from "./gym";
-import type { Corner, FighterRef, FightSummary, Round } from "./fight";
-import type { FighterRating, OfficialRank, RatingChange } from "./rating";
+import type { Stint } from './gym';
+import type { Corner, FighterRef, FightSummary, Round } from './fight';
+import type { FighterRating, OfficialRank, RatingChange } from './rating';
 
 export interface FightRecord {
   readonly wins: number;
@@ -9,14 +9,14 @@ export interface FightRecord {
   readonly noContests: number;
 }
 
-export type BoutResult = "win" | "loss" | "draw" | "no_contest";
-export type BoutMethod = "decision" | "ko_tko" | "submission" | "dq";
+export type BoutResult = 'win' | 'loss' | 'draw' | 'no_contest';
+export type BoutMethod = 'decision' | 'ko_tko' | 'submission' | 'dq';
 
 /** A fight of the fighter's career that has no page here, usually in another promotion. */
 export interface CareerBout {
   /** Calendar day, "2026-05-09". */
   readonly date: string;
-  readonly opponent: Omit<FighterRef, "slug"> & { readonly slug: string | null };
+  readonly opponent: Omit<FighterRef, 'slug'> & { readonly slug: string | null };
   readonly eventName: string | null;
   readonly result: BoutResult;
   readonly method: BoutMethod | null;
@@ -28,7 +28,7 @@ export interface CareerBout {
 export interface AnalysedFight {
   readonly fight: FightSummary;
   readonly corner: Corner;
-  readonly rounds: readonly Pick<Round, "seconds" | "stats">[];
+  readonly rounds: readonly Pick<Round, 'seconds' | 'stats'>[];
   /** What the fight night did to our Elo. Null for no contests, disqualifications and all but the last fight of a tournament night. */
   readonly elo: RatingChange | null;
 }

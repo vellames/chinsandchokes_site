@@ -1,9 +1,15 @@
-"use client";
+'use client';
 
-import { type ReactNode, useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from 'react';
 
 /** Round tabs. Every panel is in the page (search engines read them all); one shows at a time. */
-export function RoundExplorer({ rounds, initial }: { rounds: readonly { number: number; panel: ReactNode }[]; initial: number }) {
+export function RoundExplorer({
+  rounds,
+  initial,
+}: {
+  rounds: readonly { number: number; panel: ReactNode }[];
+  initial: number;
+}) {
   const [current, setCurrent] = useState(initial);
   const tabs = useRef(new Map<number, HTMLButtonElement>());
   const id = useId();
@@ -37,8 +43,8 @@ export function RoundExplorer({ rounds, initial }: { rounds: readonly { number: 
               tabIndex={on ? 0 : -1}
               onClick={() => setCurrent(number)}
               onKeyDown={(event) => {
-                if (event.key === "ArrowRight") move(1);
-                if (event.key === "ArrowLeft") move(-1);
+                if (event.key === 'ArrowRight') move(1);
+                if (event.key === 'ArrowLeft') move(-1);
               }}
               className="chip min-w-14"
             >

@@ -1,8 +1,8 @@
-import type { MetadataRoute } from "next";
-import { connection } from "next/server";
-import { getFighterIndex, getFightIndex, getGroupTables, getRankings } from "@/modules/fights";
-import { getArticleIndex, getNavigation } from "@/modules/news";
-import { paths, siteUrl } from "@/lib/site";
+import type { MetadataRoute } from 'next';
+import { connection } from 'next/server';
+import { getFighterIndex, getFightIndex, getGroupTables, getRankings } from '@/modules/fights';
+import { getArticleIndex, getNavigation } from '@/modules/news';
+import { paths, siteUrl } from '@/lib/site';
 
 /** Built per request from cached lists. Prerendered, it would keep the list from the last deploy. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -13,33 +13,63 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getFightIndex(),
     getFighterIndex(),
     getRankings(),
-    getGroupTables("country"),
-    getGroupTables("team"),
+    getGroupTables('country'),
+    getGroupTables('team'),
   ]);
   const url = (path: string) => new URL(path, siteUrl()).toString();
   return [
-    { url: url(paths.home()), changeFrequency: "hourly", priority: 1 },
-    { url: url(paths.latest()), changeFrequency: "hourly", priority: 0.8 },
-    { url: url(paths.fights()), changeFrequency: "weekly", priority: 0.8 },
-    { url: url(paths.fighters()), changeFrequency: "weekly", priority: 0.7 },
-    ...[paths.countries(), ...countries.all.map((c) => paths.country(c.slug)), paths.teams(), ...teams.all.map((t) => paths.team(t.slug))].map((path) => ({
+    { url: url(paths.home()), changeFrequency: 'hourly', priority: 1 },
+    { url: url(paths.latest()), changeFrequency: 'hourly', priority: 0.8 },
+    { url: url(paths.fights()), changeFrequency: 'weekly', priority: 0.8 },
+    { url: url(paths.fighters()), changeFrequency: 'weekly', priority: 0.7 },
+    ...[
+      paths.countries(),
+      ...countries.all.map((c) => paths.country(c.slug)),
+      paths.teams(),
+      ...teams.all.map((t) => paths.team(t.slug)),
+    ].map((path) => ({
       url: url(path),
-      changeFrequency: "weekly" as const,
+      changeFrequency: 'weekly' as const,
       priority: 0.6,
     })),
-    { url: url(paths.records()), changeFrequency: "weekly", priority: 0.7 },
-    { url: url(paths.judge()), changeFrequency: "monthly", priority: 0.6 },
-    { url: url(paths.imageCredits()), changeFrequency: "monthly", priority: 0.2 },
-    { url: url(paths.compare()), changeFrequency: "weekly", priority: 0.7 },
-    ...(rankings ? [paths.rankings(), ...[...rankings.poundForPound, ...rankings.divisions].map((t) => paths.ranking(t.slug))] : []).map((path) => ({
+    { url: url(paths.records()), changeFrequency: 'weekly', priority: 0.7 },
+    { url: url(paths.judge()), changeFrequency: 'monthly', priority: 0.6 },
+    { url: url(paths.imageCredits()), changeFrequency: 'monthly', priority: 0.2 },
+    { url: url(paths.compare()), changeFrequency: 'weekly', priority: 0.7 },
+    ...(rankings
+      ? [
+          paths.rankings(),
+          ...[...rankings.poundForPound, ...rankings.divisions].map((t) => paths.ranking(t.slug)),
+        ]
+      : []
+    ).map((path) => ({
       url: url(path),
-      changeFrequency: "weekly" as const,
+      changeFrequency: 'weekly' as const,
       priority: 0.8,
     })),
-    ...[...new Set(fights.map((f) => f.eventSlug))].map((slug) => ({ url: url(paths.fightEvent(slug)), priority: 0.6 })),
-    ...fights.map((f) => ({ url: url(paths.fight(f.eventSlug, f.slug)), lastModified: f.updatedAt, priority: 0.5 })),
-    ...fighters.map((f) => ({ url: url(paths.fighter(f.slug)), lastModified: f.updatedAt, priority: 0.6 })),
-    ...categories.map((c) => ({ url: url(paths.category(c.slug)), changeFrequency: "daily" as const, priority: 0.6 })),
-    ...articles.map((a) => ({ url: url(paths.article(a.slug)), lastModified: a.updatedAt, priority: 0.7 })),
+    ...[...new Set(fights.map((f) => f.eventSlug))].map((slug) => ({
+      url: url(paths.fightEvent(slug)),
+      priority: 0.6,
+    })),
+    ...fights.map((f) => ({
+      url: url(paths.fight(f.eventSlug, f.slug)),
+      lastModified: f.updatedAt,
+      priority: 0.5,
+    })),
+    ...fighters.map((f) => ({
+      url: url(paths.fighter(f.slug)),
+      lastModified: f.updatedAt,
+      priority: 0.6,
+    })),
+    ...categories.map((c) => ({
+      url: url(paths.category(c.slug)),
+      changeFrequency: 'daily' as const,
+      priority: 0.6,
+    })),
+    ...articles.map((a) => ({
+      url: url(paths.article(a.slug)),
+      lastModified: a.updatedAt,
+      priority: 0.7,
+    })),
   ];
 }

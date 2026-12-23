@@ -1,5 +1,5 @@
-import Image from "next/image";
-import { isOptimizable } from "@/lib/images";
+import Image from 'next/image';
+import { isOptimizable } from '@/lib/images';
 
 interface Props {
   src: string;
@@ -14,25 +14,45 @@ interface Props {
  * vertical Reels cover sits over a blurred, darkened copy of itself instead of being cropped.
  * Our covers are designed in the Studio (B&W photo + lime), so no filter is applied here.
  */
-export function CoverImage({ src, alt, sizes, priority = false, className = "" }: Props) {
+export function CoverImage({ src, alt, sizes, priority = false, className = '' }: Props) {
   return (
     <>
-      <Picture src={src} alt="" sizes={sizes} priority={priority} className="scale-110 object-cover opacity-40 blur-2xl" />
-      <Picture src={src} alt={alt} sizes={sizes} priority={priority} className={`object-contain ${className}`} />
+      <Picture
+        src={src}
+        alt=""
+        sizes={sizes}
+        priority={priority}
+        className="scale-110 object-cover opacity-40 blur-2xl"
+      />
+      <Picture
+        src={src}
+        alt={alt}
+        sizes={sizes}
+        priority={priority}
+        className={`object-contain ${className}`}
+      />
     </>
   );
 }
 
-function Picture({ src, alt, sizes, priority, className }: Required<Omit<Props, "className">> & { className: string }) {
+function Picture({
+  src,
+  alt,
+  sizes,
+  priority,
+  className,
+}: Required<Omit<Props, 'className'>> & { className: string }) {
   if (isOptimizable(src)) {
-    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={className} />;
+    return (
+      <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={className} />
+    );
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- host not in the optimizer allowlist (see lib/images.ts)
     <img
       src={src}
       alt={alt}
-      loading={priority ? "eager" : "lazy"}
+      loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       className={`absolute inset-0 h-full w-full ${className}`}
     />

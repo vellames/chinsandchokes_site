@@ -1,33 +1,83 @@
-import Link from "next/link";
-import { career, type getGroup, type getTeamRecord, group as groups, type RankedFighter, type RatedFighter } from "@/modules/fights";
-import { formatDay } from "@/lib/dates";
-import { paths } from "@/lib/site";
-import { FighterThumb } from "../atoms/fighter-thumb";
-import { Flag } from "../atoms/flag";
-import { Folded } from "./standings-table";
-import { TeamFights } from "./team-fights";
+import Link from 'next/link';
+import {
+  career,
+  type getGroup,
+  type getTeamRecord,
+  group as groups,
+  type RankedFighter,
+  type RatedFighter,
+} from '@/modules/fights';
+import { formatDay } from '@/lib/dates';
+import { paths } from '@/lib/site';
+import { FighterThumb } from '../atoms/fighter-thumb';
+import { Flag } from '../atoms/flag';
+import { Folded } from './standings-table';
+import { TeamFights } from './team-fights';
 
 type View = NonNullable<Awaited<ReturnType<typeof getGroup>>>;
 
 const FIRST = 10;
 
 /** One country or team: its place, who is ranked today and its best ever. A team also has its fights. */
-export function GroupView({ view, kind, record = null }: { view: View; kind: groups.GroupKind; record?: Awaited<ReturnType<typeof getTeamRecord>> }) {
+export function GroupView({
+  view,
+  kind,
+  record = null,
+}: {
+  view: View;
+  kind: groups.GroupKind;
+  record?: Awaited<ReturnType<typeof getTeamRecord>>;
+}) {
   const { name, size, today, ever, men, women, asOf } = view;
-  const country = kind === "country";
-  const home = country ? { href: paths.countries(), label: "All countries" } : { href: paths.teams(), label: "All teams" };
+  const country = kind === 'country';
+  const home = country
+    ? { href: paths.countries(), label: 'All countries' }
+    : { href: paths.teams(), label: 'All teams' };
   const facts = [
-    ...(today ? [{ value: `No. ${today.place}`, label: `${country ? "country" : "team"} today, with ${today.points} points` }] : []),
-    ...(record && record.team.winRate !== null ? [{ value: `${Math.round(100 * record.team.winRate)}%`, label: "of the fights won" }] : []),
-    ...(record ? [{ value: career.recordLine({ ...record.team.record, noContests: 0 }), label: `wins and losses${record.team.record.draws > 0 ? ", draws last" : ""}` }] : []),
-    ...(record?.team.titles ? [{ value: career.recordLine({ ...record.team.titles, noContests: 0 }), label: "in title fights" }] : []),
+    ...(today
+      ? [
+          {
+            value: `No. ${today.place}`,
+            label: `${country ? 'country' : 'team'} today, with ${today.points} points`,
+          },
+        ]
+      : []),
+    ...(record && record.team.winRate !== null
+      ? [{ value: `${Math.round(100 * record.team.winRate)}%`, label: 'of the fights won' }]
+      : []),
+    ...(record
+      ? [
+          {
+            value: career.recordLine({ ...record.team.record, noContests: 0 }),
+            label: `wins and losses${record.team.record.draws > 0 ? ', draws last' : ''}`,
+          },
+        ]
+      : []),
+    ...(record?.team.titles
+      ? [
+          {
+            value: career.recordLine({ ...record.team.titles, noContests: 0 }),
+            label: 'in title fights',
+          },
+        ]
+      : []),
     { value: String(today?.top.length ?? 0), label: `in our top ${groups.TOP} of a division` },
-    ...(country ? [{ value: String(ever?.best.length ?? 0), label: `among the ${groups.BEST_MEN} best men and ${groups.BEST_WOMEN} best women ever` }] : []),
-    { value: size.toLocaleString("en-US"), label: size === 1 ? "fighter on this site" : "fighters on this site" },
+    ...(country
+      ? [
+          {
+            value: String(ever?.best.length ?? 0),
+            label: `among the ${groups.BEST_MEN} best men and ${groups.BEST_WOMEN} best women ever`,
+          },
+        ]
+      : []),
+    {
+      value: size.toLocaleString('en-US'),
+      label: size === 1 ? 'fighter on this site' : 'fighters on this site',
+    },
   ];
   const lists = [
-    { ...men, label: "Men" },
-    { ...women, label: "Women" },
+    { ...men, label: 'Men' },
+    { ...women, label: 'Women' },
   ];
   const ranked = lists.filter((l) => l.ranked.length > 0);
   const best = lists.filter((l) => l.best.length > 0);
@@ -48,14 +98,16 @@ export function GroupView({ view, kind, record = null }: { view: View; kind: gro
         {facts.map(({ value, label }) => (
           <div key={label} className="flex flex-col-reverse justify-end bg-card p-4 sm:p-5">
             <dt className="mt-1 text-sm text-muted">{label}</dt>
-            <dd className="text-2xl font-bold tabular-nums sm:text-[2rem] sm:leading-tight">{value}</dd>
+            <dd className="text-2xl font-bold tabular-nums sm:text-[2rem] sm:leading-tight">
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
       {!country && (
         <p className="mt-4 max-w-2xl text-sm text-muted">
           {record
-            ? "The record counts only the fights when we know the fighter trained here. The other numbers use the latest team listed for each fighter."
+            ? 'The record counts only the fights when we know the fighter trained here. The other numbers use the latest team listed for each fighter.'
             : "We don't know in which years the fighters trained here, so there's no record. The lists use the latest team listed for each fighter."}
         </p>
       )}
@@ -65,17 +117,34 @@ export function GroupView({ view, kind, record = null }: { view: View; kind: gro
           <p className="mt-2 text-muted">Nobody from {name} is in our rankings right now.</p>
         ) : (
           <>
-            <p className="mt-2 mb-6 max-w-2xl text-muted">Active UFC fighters by our Elo{asOf && `, fights through ${formatDay(asOf)}`}.</p>
-            <Columns lists={ranked.map(({ label, ranked: rows }) => ({ label, count: rows.length, rows: rows.map(toRanked) }))} />
+            <p className="mt-2 mb-6 max-w-2xl text-muted">
+              Active UFC fighters by our Elo{asOf && `, fights through ${formatDay(asOf)}`}.
+            </p>
+            <Columns
+              lists={ranked.map(({ label, ranked: rows }) => ({
+                label,
+                count: rows.length,
+                rows: rows.map(toRanked),
+              }))}
+            />
           </>
         )}
       </section>
       {record && <TeamFights name={name} {...record} />}
       {best.length > 0 && (
         <section className="mt-16">
-          <h2 className="title">{country ? "The best ever" : "Everyone listed here"}</h2>
-          <p className="mt-2 mb-6 max-w-2xl text-muted">By the highest Elo each fighter reached right after a fight. It counts everyone, active or not{!country && ", even when that night came before or after this gym"}.</p>
-          <Columns lists={best.map(({ label, best: rows, total }) => ({ label, count: total, rows: rows.map(toBest) }))} />
+          <h2 className="title">{country ? 'The best ever' : 'Everyone listed here'}</h2>
+          <p className="mt-2 mb-6 max-w-2xl text-muted">
+            By the highest Elo each fighter reached right after a fight. It counts everyone, active
+            or not{!country && ', even when that night came before or after this gym'}.
+          </p>
+          <Columns
+            lists={best.map(({ label, best: rows, total }) => ({
+              label,
+              count: total,
+              rows: rows.map(toBest),
+            }))}
+          />
         </section>
       )}
     </div>
@@ -83,15 +152,27 @@ export function GroupView({ view, kind, record = null }: { view: View; kind: gro
 }
 
 interface Row {
-  readonly fighter: Pick<RatedFighter, "slug" | "name" | "shortName" | "country" | "photo">;
+  readonly fighter: Pick<RatedFighter, 'slug' | 'name' | 'shortName' | 'country' | 'photo'>;
   readonly note: string;
   readonly elo: number;
 }
 
-const toRanked = ({ fighter, division, divisionRank, elo }: RankedFighter): Row => ({ fighter, elo, note: `No. ${divisionRank} at ${division}` });
-const toBest = ({ peak, ...fighter }: RatedFighter): Row => ({ fighter, elo: peak.elo, note: `After ${peak.eventName}, ${formatDay(peak.date)}` });
+const toRanked = ({ fighter, division, divisionRank, elo }: RankedFighter): Row => ({
+  fighter,
+  elo,
+  note: `No. ${divisionRank} at ${division}`,
+});
+const toBest = ({ peak, ...fighter }: RatedFighter): Row => ({
+  fighter,
+  elo: peak.elo,
+  note: `After ${peak.eventName}, ${formatDay(peak.date)}`,
+});
 
-function Columns({ lists }: { lists: readonly { label: string; count: number; rows: readonly Row[] }[] }) {
+function Columns({
+  lists,
+}: {
+  lists: readonly { label: string; count: number; rows: readonly Row[] }[];
+}) {
   return (
     <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
       {lists.map(({ label, count, rows }) => {
@@ -99,9 +180,15 @@ function Columns({ lists }: { lists: readonly { label: string; count: number; ro
         return (
           <div key={label}>
             <h3 className="subtitle mb-4">
-              {label} <span className="font-normal text-muted">({count.toLocaleString("en-US")})</span>
+              {label}{' '}
+              <span className="font-normal text-muted">({count.toLocaleString('en-US')})</span>
             </h3>
-            <Folded label={rows.length < count ? `Show the top ${rows.length}` : `Show all ${rows.length}`} more={shown < rows.length && <Fighters rows={rows.slice(shown)} from={shown} />}>
+            <Folded
+              label={
+                rows.length < count ? `Show the top ${rows.length}` : `Show all ${rows.length}`
+              }
+              more={shown < rows.length && <Fighters rows={rows.slice(shown)} from={shown} />}
+            >
               <Fighters rows={rows.slice(0, shown)} from={0} />
             </Folded>
           </div>
@@ -116,7 +203,10 @@ function Fighters({ rows, from }: { rows: readonly Row[]; from: number }) {
     <ol className="card" start={from + 1}>
       {rows.map(({ fighter, note, elo }, i) => (
         <li key={fighter.slug} className="-mb-px border-b border-line">
-          <Link href={paths.fighter(fighter.slug)} className="group grid grid-cols-[1.75rem_auto_1fr_auto] items-center gap-x-3 px-4 py-3 -outline-offset-2 hover:bg-fill">
+          <Link
+            href={paths.fighter(fighter.slug)}
+            className="group grid grid-cols-[1.75rem_auto_1fr_auto] items-center gap-x-3 px-4 py-3 -outline-offset-2 hover:bg-fill"
+          >
             <span className="text-muted tabular-nums">{from + i + 1}</span>
             <FighterThumb fighter={fighter} />
             <span className="min-w-0">

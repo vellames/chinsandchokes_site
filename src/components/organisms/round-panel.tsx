@@ -1,15 +1,23 @@
-import { type Corner, type Fight, type Round, story } from "@/modules/fights";
+import { type Corner, type Fight, type Round, story } from '@/modules/fights';
 
 export function RoundPanel({ fight, round }: { fight: Fight; round: Round }) {
   const names = story.names(fight.fighters);
   const { a, b } = round.stats;
   const rows = [
-    { label: "Head strikes", a: a.headLanded, b: b.headLanded },
-    { label: "Body strikes", a: a.bodyLanded, b: b.bodyLanded },
-    { label: "Leg strikes", a: a.legLanded, b: b.legLanded },
-    { label: "Takedowns", a: a.takedownsLanded, b: b.takedownsLanded },
+    { label: 'Head strikes', a: a.headLanded, b: b.headLanded },
+    { label: 'Body strikes', a: a.bodyLanded, b: b.bodyLanded },
+    { label: 'Leg strikes', a: a.legLanded, b: b.legLanded },
+    { label: 'Takedowns', a: a.takedownsLanded, b: b.takedownsLanded },
     ...(a.controlSeconds !== null && b.controlSeconds !== null
-      ? [{ label: "Control", a: a.controlSeconds, b: b.controlSeconds, format: story.clock, scale: 60 }]
+      ? [
+          {
+            label: 'Control',
+            a: a.controlSeconds,
+            b: b.controlSeconds,
+            format: story.clock,
+            scale: 60,
+          },
+        ]
       : []),
   ];
   return (
@@ -19,15 +27,17 @@ export function RoundPanel({ fight, round }: { fight: Fight; round: Round }) {
         <p className="mt-4 max-w-xl leading-relaxed">{story.roundText(fight, round)}</p>
         {round.ai ? (
           <p className="mt-5 max-w-xl text-muted">
-            Our AI judge gave it to{" "}
-            <span className="font-semibold text-ink">{round.ai.winner ? names[round.ai.winner] : "neither fighter"}</span> and was{" "}
-            {Math.round(round.ai.confidence * 100)}% sure.
-            {round.ai.factors.length > 0 && ` What moved it most: ${round.ai.factors.join(", ")}.`}
+            Our AI judge gave it to{' '}
+            <span className="font-semibold text-ink">
+              {round.ai.winner ? names[round.ai.winner] : 'neither fighter'}
+            </span>{' '}
+            and was {Math.round(round.ai.confidence * 100)}% sure.
+            {round.ai.factors.length > 0 && ` What moved it most: ${round.ai.factors.join(', ')}.`}
           </p>
         ) : (
           <p className="mt-5 max-w-xl text-muted">
             {story.cutShort(fight, round.number)
-              ? "Judges only score rounds that finish, so this one has no score."
+              ? 'Judges only score rounds that finish, so this one has no score.'
               : "Our AI judge didn't score this round. It needs complete stats and five-minute rounds under today's rules."}
           </p>
         )}
@@ -88,8 +98,20 @@ function StatBar({
 
 const ROUND_SECONDS = 300;
 
-function TakedownTimeline({ round, names }: { round: Round; names: Readonly<Record<Corner, string>> }) {
-  if (!round.takedowns || round.takedowns.length === 0 || round.seconds === null || round.seconds > ROUND_SECONDS) return null;
+function TakedownTimeline({
+  round,
+  names,
+}: {
+  round: Round;
+  names: Readonly<Record<Corner, string>>;
+}) {
+  if (
+    !round.takedowns ||
+    round.takedowns.length === 0 ||
+    round.seconds === null ||
+    round.seconds > ROUND_SECONDS
+  )
+    return null;
   // 4% of padding on each side keeps the first and last marks inside the frame.
   const left = (second: number) => `${4 + (92 * Math.min(second, ROUND_SECONDS)) / ROUND_SECONDS}%`;
   return (
@@ -104,17 +126,21 @@ function TakedownTimeline({ round, names }: { round: Round; names: Readonly<Reco
           {names.b}
         </li>
         {round.seconds < ROUND_SECONDS && (
-          <li aria-hidden className="absolute inset-y-0 right-0 bg-fill" style={{ left: left(round.seconds) }} />
+          <li
+            aria-hidden
+            className="absolute inset-y-0 right-0 bg-fill"
+            style={{ left: left(round.seconds) }}
+          />
         )}
         {round.takedowns.map((t, i) => (
           <li
             key={i}
-            title={`${story.clock(t.second)} ${names[t.corner]}, ${t.landed ? "landed" : "stopped"}`}
-            className={`absolute -ml-[7px] h-3.5 w-3.5 rotate-45 border-2 border-ink ${t.landed ? "bg-ink" : "bg-page"}`}
-            style={{ left: left(t.second), top: t.corner === "a" ? 32 : 72 }}
+            title={`${story.clock(t.second)} ${names[t.corner]}, ${t.landed ? 'landed' : 'stopped'}`}
+            className={`absolute -ml-[7px] h-3.5 w-3.5 rotate-45 border-2 border-ink ${t.landed ? 'bg-ink' : 'bg-page'}`}
+            style={{ left: left(t.second), top: t.corner === 'a' ? 32 : 72 }}
           >
             <span className="sr-only">
-              {story.clock(t.second)}: {names[t.corner]}, {t.landed ? "landed" : "stopped"}
+              {story.clock(t.second)}: {names[t.corner]}, {t.landed ? 'landed' : 'stopped'}
             </span>
           </li>
         ))}

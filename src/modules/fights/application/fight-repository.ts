@@ -1,8 +1,8 @@
-import type { Gym } from "../domain/gym";
-import type { FighterProfile, FighterSummary } from "../domain/fighter";
-import type { RosterFighter } from "../domain/group";
-import type { EloPeak, RankedFighter } from "../domain/rating";
-import type { Agreement, EventSummary, Fight, FighterRef, FightSummary } from "../domain/fight";
+import type { Gym } from '../domain/gym';
+import type { FighterProfile, FighterSummary } from '../domain/fighter';
+import type { RosterFighter } from '../domain/group';
+import type { EloPeak, RankedFighter } from '../domain/rating';
+import type { Agreement, EventSummary, Fight, FighterRef, FightSummary } from '../domain/fight';
 
 /** Port: where finished fights come from. */
 export interface FightRepository {
@@ -54,5 +54,5 @@ export interface FighterQuery {
   readonly offset: number;
 }
 
-export const FIGHT_FILTERS = ["all", "decisions", "finishes", "disagreed"] as const;
+export const FIGHT_FILTERS = ['all', 'decisions', 'finishes', 'disagreed'] as const;
 export type FightFilter = (typeof FIGHT_FILTERS)[number];

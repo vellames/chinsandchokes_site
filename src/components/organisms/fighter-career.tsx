@@ -1,12 +1,12 @@
-import Link from "next/link";
-import { career, type FighterProfile, headlines, rating as elo, story } from "@/modules/fights";
-import { formatDay } from "@/lib/dates";
-import { paths } from "@/lib/site";
-import { EloChange } from "../atoms/elo-change";
-import { FighterThumb } from "../atoms/fighter-thumb";
-import { EloChart } from "./elo-chart";
+import Link from 'next/link';
+import { career, type FighterProfile, headlines, rating as elo, story } from '@/modules/fights';
+import { formatDay } from '@/lib/dates';
+import { paths } from '@/lib/site';
+import { EloChange } from '../atoms/elo-change';
+import { FighterThumb } from '../atoms/fighter-thumb';
+import { EloChart } from './elo-chart';
 
-const RESULT = { win: "Win", loss: "Loss", draw: "Draw", no_contest: "No contest" } as const;
+const RESULT = { win: 'Win', loss: 'Loss', draw: 'Draw', no_contest: 'No contest' } as const;
 
 /** The Elo of a whole career in one chart. Nothing to draw before the second rated night. */
 export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
@@ -19,21 +19,23 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
   return (
     <section id="elo" className="scroll-mt-28">
       <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-        <h2 className="title">{headlines.careerHeadline(summary, fighter.rating?.active ?? false, formatDay)}</h2>
+        <h2 className="title">
+          {headlines.careerHeadline(summary, fighter.rating?.active ?? false, formatDay)}
+        </h2>
         <p className="mt-1 mb-5 text-muted">Our Elo right after each fight.</p>
         <div className="card overflow-visible p-4 sm:p-6">
-        <EloChart
-          name={fighter.name}
-          points={points.map((p) => ({
-            date: p.date,
-            day: formatDay(p.date),
-            elo: p.elo,
-            change: elo.signed(p.change),
-            result: RESULT[p.result],
-            won: p.result === "win",
-            opponent: p.opponent,
-          }))}
-        />
+          <EloChart
+            name={fighter.name}
+            points={points.map((p) => ({
+              date: p.date,
+              day: formatDay(p.date),
+              elo: p.elo,
+              change: elo.signed(p.change),
+              result: RESULT[p.result],
+              won: p.result === 'win',
+              opponent: p.opponent,
+            }))}
+          />
         </div>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           {best.change > 0 && <Extreme label="Most points won" point={best} />}
@@ -42,11 +44,16 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
         {wins.length > 0 && (
           <div className="mt-11">
             <h3 className="subtitle">Best wins</h3>
-            <p className="mt-1.5 text-muted">The strongest fighters {fighter.name} beat, by the Elo they had that night.</p>
+            <p className="mt-1.5 text-muted">
+              The strongest fighters {fighter.name} beat, by the Elo they had that night.
+            </p>
             <ol className="mt-4 grid gap-4 md:grid-cols-3">
               {wins.map(({ fight, opponent, opponentElo }) => (
                 <li key={fight.id}>
-                  <Link href={paths.fight(fight.event.slug, fight.slug)} className="card group flex h-full items-center gap-3 p-4 hover:border-edge">
+                  <Link
+                    href={paths.fight(fight.event.slug, fight.slug)}
+                    className="card group flex h-full items-center gap-3 p-4 hover:border-edge"
+                  >
                     <FighterThumb fighter={opponent} />
                     <span className="min-w-0 grow">
                       <span className="flex items-baseline justify-between gap-3">
@@ -68,7 +75,13 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
   );
 }
 
-function Extreme({ label, point }: { label: string; point: ReturnType<typeof career.eloPoints>[number] }) {
+function Extreme({
+  label,
+  point,
+}: {
+  label: string;
+  point: ReturnType<typeof career.eloPoints>[number];
+}) {
   return (
     <div className="card p-4">
       <dt className="text-sm text-muted">{label}</dt>

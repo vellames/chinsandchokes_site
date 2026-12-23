@@ -1,5 +1,5 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
+import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 /** Small label over a headline, like the section of a story. */
 export function Kicker({ children, href }: { children: ReactNode; href?: string }) {

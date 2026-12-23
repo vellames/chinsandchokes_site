@@ -1,6 +1,6 @@
-import { z } from "zod";
-import { gymsSchema } from "./gym";
-import { photoSchema } from "./photo";
+import { z } from 'zod';
+import { gymsSchema } from './gym';
+import { photoSchema } from './photo';
 
 /** Profiles as referee_model/src/export_fighters.py writes them. Replaces the profile and the bouts of each fighter. */
 const id = z.number().int().positive();
@@ -13,8 +13,8 @@ const bout = z.object({
   /** Id in the data source; ignored when we have no page for that fighter. */
   opponent: id.nullable(),
   eventName: text.nullable(),
-  result: z.enum(["win", "loss", "draw", "no_contest"]),
-  method: z.enum(["decision", "ko_tko", "submission", "dq"]).nullable(),
+  result: z.enum(['win', 'loss', 'draw', 'no_contest']),
+  method: z.enum(['decision', 'ko_tko', 'submission', 'dq']).nullable(),
   endRound: z.number().int().min(1).max(30).nullable(),
   endSecond: z.number().int().min(0).max(5400).nullable(),
 });
@@ -34,7 +34,15 @@ export const fightersImportSchema = z.object({
         gyms: gymsSchema,
         /** Sent without it, the fighter keeps the photo already stored; null removes it. */
         photo: photoSchema.nullish(),
-        record: z.object({ wins: count, losses: count, draws: count, noContests: count, date: z.iso.date() }).nullable(),
+        record: z
+          .object({
+            wins: count,
+            losses: count,
+            draws: count,
+            noContests: count,
+            date: z.iso.date(),
+          })
+          .nullable(),
         bouts: z.array(bout).max(500),
       }),
     )

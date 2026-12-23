@@ -22,15 +22,15 @@ PGlite runs one backend for every connection, so set `DATABASE_POOL_MAX=1` and e
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Dev server |
-| `npm run check` | Lint, typecheck, unit tests and production build |
-| `npm test` | Unit tests (Vitest) |
-| `npm run db:migrate` | Apply pending migrations |
+| Script                                  | What it does                                            |
+| --------------------------------------- | ------------------------------------------------------- |
+| `npm run dev`                           | Dev server                                              |
+| `npm run check`                         | Lint, typecheck, unit tests and production build        |
+| `npm test`                              | Unit tests (Vitest)                                     |
+| `npm run db:migrate`                    | Apply pending migrations                                |
 | `npm run db:migration -- --name <name>` | Create a migration from schema changes (review the SQL) |
-| `npm run db:seed-dev` | Load `prisma/seed-dev.sql` (never in production) |
-| `npm run db:studio` | Prisma Studio, a quick table editor |
+| `npm run db:seed-dev`                   | Load `prisma/seed-dev.sql` (never in production)        |
+| `npm run db:studio`                     | Prisma Studio, a quick table editor                     |
 
 ## Deploy (Vercel + Supabase)
 
@@ -65,15 +65,15 @@ Supabase branch/database.
 
 ### How it is stored
 
-| Table | What it holds |
-| --- | --- |
-| `Promotion` | Who runs the events: UFC, Contender Series, Road to UFC. A new one is created by the import (`event.promotion`). |
-| `FightEvent`, `Fight`, `FightRound`, `JudgeScore`, `Judge` | Every fight we break down, from any promotion. |
-| `Fighter` | One row per person, whatever the promotion: names, bio, photo and the published professional record with its date. |
-| `FighterRating` | Our Elo today, whether the fighter is active, and the division and pound for pound ranks. |
-| `RatingChange` | Elo right before and after each fight night, one row per fighter and night (on the last fight of a tournament), plus why it moved: how much the result counted (0 to 100), who was ahead at the finish, whether the winner had to pass the loser. |
-| `OfficialRank` | The UFC's own ranking (0 is the champion), shown next to ours for reference. |
-| `CareerBout` | Fights we list but don't break down, usually in other promotions. |
+| Table                                                      | What it holds                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Promotion`                                                | Who runs the events: UFC, Contender Series, Road to UFC. A new one is created by the import (`event.promotion`).                                                                                                                                  |
+| `FightEvent`, `Fight`, `FightRound`, `JudgeScore`, `Judge` | Every fight we break down, from any promotion.                                                                                                                                                                                                    |
+| `Fighter`                                                  | One row per person, whatever the promotion: names, bio, photo and the published professional record with its date.                                                                                                                                |
+| `FighterRating`                                            | Our Elo today, whether the fighter is active, and the division and pound for pound ranks.                                                                                                                                                         |
+| `RatingChange`                                             | Elo right before and after each fight night, one row per fighter and night (on the last fight of a tournament), plus why it moved: how much the result counted (0 to 100), who was ahead at the finish, whether the winner had to pass the loser. |
+| `OfficialRank`                                             | The UFC's own ranking (0 is the champion), shown next to ours for reference.                                                                                                                                                                      |
+| `CareerBout`                                               | Fights we list but don't break down, usually in other promotions.                                                                                                                                                                                 |
 
 To cover another promotion, import its events with their own `promotion`. Nothing else changes: the fighter page counts a
 record per promotion, and a `Fight` hides the `CareerBout` of the same day.
@@ -101,14 +101,14 @@ redeploy. The server only stores hashes. With no hash set, `/api/v1` answers 404
 
 **Auth:** `Authorization: Bearer <key>` (or `X-API-Key: <key>`). A missing or wrong key gets 401.
 
-| Method | Path | What it does |
-| --- | --- | --- |
-| `GET` | `/api/v1/articles?status=&category=&tag=&q=&limit=&offset=` | List articles in any status, newest first (`limit` ≤ 100, default 20; `q` matches slug or title) |
-| `POST` | `/api/v1/articles` | Create an article → 201 |
-| `GET` | `/api/v1/articles/:slug` | Read one article (drafts too) |
-| `PATCH` | `/api/v1/articles/:slug` | Change only the fields sent (`slug` too); `tags` and `sources` replace the whole list |
-| `DELETE` | `/api/v1/articles/:slug` | Delete for good → 204 (to hide an article but keep it, PATCH `"status": "archived"`) |
-| `GET` | `/api/v1/categories` | Category slugs for `category` |
+| Method   | Path                                                        | What it does                                                                                     |
+| -------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `GET`    | `/api/v1/articles?status=&category=&tag=&q=&limit=&offset=` | List articles in any status, newest first (`limit` ≤ 100, default 20; `q` matches slug or title) |
+| `POST`   | `/api/v1/articles`                                          | Create an article → 201                                                                          |
+| `GET`    | `/api/v1/articles/:slug`                                    | Read one article (drafts too)                                                                    |
+| `PATCH`  | `/api/v1/articles/:slug`                                    | Change only the fields sent (`slug` too); `tags` and `sources` replace the whole list            |
+| `DELETE` | `/api/v1/articles/:slug`                                    | Delete for good → 204 (to hide an article but keep it, PATCH `"status": "archived"`)             |
+| `GET`    | `/api/v1/categories`                                        | Category slugs for `category`                                                                    |
 
 Article fields (POST needs `slug`, `title`, `dek`, `body`, `category`; the rest are optional):
 
@@ -124,7 +124,11 @@ Article fields (POST needs `slug`, `title`, `dek`, `body`, `category`; the rest 
   "category": "news",
   "author": null,
   "tags": ["ufc", { "slug": "ufc-334", "name": "UFC 334" }],
-  "cover": { "url": "https://<store>.public.blob.vercel-storage.com/covers/x-16x9.jpg", "alt": "…", "credit": "Photo: …" },
+  "cover": {
+    "url": "https://<store>.public.blob.vercel-storage.com/covers/x-16x9.jpg",
+    "alt": "…",
+    "credit": "Photo: …"
+  },
   "youtubeVideoId": "1q-ggI57BzQ",
   "videoOrientation": "portrait",
   "sources": [{ "label": "UFC Stats", "url": "https://ufcstats.com" }],

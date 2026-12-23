@@ -1,5 +1,5 @@
-import type { ArticleSummary } from "@/modules/news";
-import { ArticleCard } from "../molecules/article-card";
+import type { ArticleSummary } from '@/modules/news';
+import { ArticleCard } from '../molecules/article-card';
 
 export function ArticleGrid({ articles }: { articles: readonly ArticleSummary[] }) {
   return (

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { type Ref, useEffect, useRef } from "react";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { type Ref, useEffect, useRef } from 'react';
 
 export interface NavLink {
   readonly href: string;
@@ -11,7 +11,8 @@ export interface NavLink {
   readonly also?: readonly string[];
 }
 
-const LINK = "flex min-h-12 items-center border-b-2 font-medium -outline-offset-2 hover:border-edge";
+const LINK =
+  'flex min-h-12 items-center border-b-2 font-medium -outline-offset-2 hover:border-edge';
 
 /** The sections, with the open one marked. */
 export function MainNav({ links }: { links: readonly NavLink[] }) {
@@ -20,14 +21,29 @@ export function MainNav({ links }: { links: readonly NavLink[] }) {
   const list = useRef<HTMLUListElement>(null);
   // On a phone the menu scrolls sideways: bring the open section into view.
   useEffect(() => {
-    const open = list.current?.querySelector<HTMLElement>("[aria-current]");
-    if (list.current && open) list.current.scrollLeft = open.offsetLeft - (list.current.clientWidth - open.offsetWidth) / 2;
+    const open = list.current?.querySelector<HTMLElement>('[aria-current]');
+    if (list.current && open)
+      list.current.scrollLeft = open.offsetLeft - (list.current.clientWidth - open.offsetWidth) / 2;
   }, [pathname]);
-  return <NavList ref={list} links={links} current={(link) => [link.href, ...(link.also ?? [])].some(inside)} />;
+  return (
+    <NavList
+      ref={list}
+      links={links}
+      current={(link) => [link.href, ...(link.also ?? [])].some(inside)}
+    />
+  );
 }
 
 /** Also the fallback while the address isn't known. */
-export function NavList({ links, current, ref }: { links: readonly NavLink[]; current?: (link: NavLink) => boolean; ref?: Ref<HTMLUListElement> }) {
+export function NavList({
+  links,
+  current,
+  ref,
+}: {
+  links: readonly NavLink[];
+  current?: (link: NavLink) => boolean;
+  ref?: Ref<HTMLUListElement>;
+}) {
   return (
     <ul
       ref={ref}
@@ -37,7 +53,11 @@ export function NavList({ links, current, ref }: { links: readonly NavLink[]; cu
         const on = current?.(link) ?? false;
         return (
           <li key={link.href} className="shrink-0">
-            <Link href={link.href} aria-current={on ? "page" : undefined} className={`${LINK} ${on ? "border-lime" : "border-transparent"}`}>
+            <Link
+              href={link.href}
+              aria-current={on ? 'page' : undefined}
+              className={`${LINK} ${on ? 'border-lime' : 'border-transparent'}`}
+            >
               {link.label}
             </Link>
           </li>

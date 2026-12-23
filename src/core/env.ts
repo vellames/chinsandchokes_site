@@ -1,5 +1,5 @@
-import "server-only";
-import { z } from "zod";
+import 'server-only';
+import { z } from 'zod';
 
 /**
  * Server environment, validated once on first use.
@@ -28,9 +28,10 @@ export function serverEnv() {
   if (!parsed.success) {
     throw new Error(`Invalid environment: ${z.prettifyError(parsed.error)}`);
   }
-  const databaseUrl = parsed.data.DATABASE_URL ?? parsed.data.POSTGRES_PRISMA_URL ?? parsed.data.POSTGRES_URL;
+  const databaseUrl =
+    parsed.data.DATABASE_URL ?? parsed.data.POSTGRES_PRISMA_URL ?? parsed.data.POSTGRES_URL;
   if (!databaseUrl) {
-    throw new Error("Missing database URL: set DATABASE_URL (or connect Supabase on Vercel).");
+    throw new Error('Missing database URL: set DATABASE_URL (or connect Supabase on Vercel).');
   }
   cached = { ...parsed.data, databaseUrl };
   return cached;

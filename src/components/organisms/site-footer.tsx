@@ -1,18 +1,18 @@
-import Link from "next/link";
-import { paths, site } from "@/lib/site";
-import { Logo } from "../atoms/logo";
-import { ThemePicker } from "./theme-picker";
+import Link from 'next/link';
+import { paths, site } from '@/lib/site';
+import { Logo } from '../atoms/logo';
+import { ThemePicker } from './theme-picker';
 
 const EXPLORE = [
-  { href: paths.rankings(), label: "Elo rankings" },
-  { href: paths.countries(), label: "Rankings by country" },
-  { href: paths.teams(), label: "Rankings by team" },
-  { href: paths.records(), label: "Best numbers and biggest upsets" },
-  { href: paths.fighters(), label: "Every fighter" },
-  { href: paths.compare(), label: "Compare two fighters" },
-  { href: paths.fights(), label: "Fights, round by round" },
-  { href: paths.judge(), label: "How our AI judge works" },
-  { href: paths.latest(), label: "News and breakdowns" },
+  { href: paths.rankings(), label: 'Elo rankings' },
+  { href: paths.countries(), label: 'Rankings by country' },
+  { href: paths.teams(), label: 'Rankings by team' },
+  { href: paths.records(), label: 'Best numbers and biggest upsets' },
+  { href: paths.fighters(), label: 'Every fighter' },
+  { href: paths.compare(), label: 'Compare two fighters' },
+  { href: paths.fights(), label: 'Fights, round by round' },
+  { href: paths.judge(), label: 'How our AI judge works' },
+  { href: paths.latest(), label: 'News and breakdowns' },
 ];
 
 export function SiteFooter() {
@@ -43,7 +43,12 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2">
             {site.socials.map((s) => (
               <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-sm text-ink hover:underline">
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-ink hover:underline"
+                >
                   {s.label} <span className="text-muted">@chinsandchokes</span>
                 </a>
               </li>
@@ -58,11 +63,12 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted sm:px-6">
-          © {site.name}. Photos are credited on each page, and the fighter drawings in{" "}
+          © {site.name}. Photos are credited on each page, and the fighter drawings in{' '}
           <Link href={paths.imageCredits()} className="underline underline-offset-2">
             image credits
           </Link>
-          {". "}Fight data: UFCalendar. Not affiliated with the UFC: our Elo and AI judge are not official rankings or scorecards.
+          {'. '}Fight data: UFCalendar. Not affiliated with the UFC: our Elo and AI judge are not
+          official rankings or scorecards.
         </p>
       </div>
     </footer>

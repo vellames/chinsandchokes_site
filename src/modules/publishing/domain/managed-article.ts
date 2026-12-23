@@ -1,4 +1,4 @@
-import type { ArticleStatus } from "./article-input";
+import type { ArticleStatus } from './article-input';
 
 /** An article as the publishing API returns it: every field, any status. */
 export interface ManagedArticle {
@@ -15,7 +15,7 @@ export interface ManagedArticle {
   readonly tags: readonly { slug: string; name: string }[];
   readonly cover: { url: string; alt: string; credit: string | null } | null;
   readonly youtubeVideoId: string | null;
-  readonly videoOrientation: "landscape" | "portrait";
+  readonly videoOrientation: 'landscape' | 'portrait';
   readonly sources: readonly { label: string; url: string | null }[];
   readonly seoTitle: string | null;
   readonly seoDescription: string | null;
@@ -24,11 +24,12 @@ export interface ManagedArticle {
 }
 
 /** The full set of values stored for an article (what create writes and update merges into). */
-export type ArticleData = Omit<ManagedArticle, "id" | "tags" | "createdAt" | "updatedAt"> & {
+export type ArticleData = Omit<ManagedArticle, 'id' | 'tags' | 'createdAt' | 'updatedAt'> & {
   readonly tags: readonly { slug: string; name: string | null }[];
 };
 
-export type PublishingErrorCode = "NOT_FOUND" | "SLUG_TAKEN" | "UNKNOWN_CATEGORY" | "UNKNOWN_AUTHOR" | "INVALID";
+export type PublishingErrorCode =
+  'NOT_FOUND' | 'SLUG_TAKEN' | 'UNKNOWN_CATEGORY' | 'UNKNOWN_AUTHOR' | 'INVALID';
 
 export class PublishingError extends Error {
   constructor(
@@ -36,6 +37,6 @@ export class PublishingError extends Error {
     message: string,
   ) {
     super(message);
-    this.name = "PublishingError";
+    this.name = 'PublishingError';
   }
 }

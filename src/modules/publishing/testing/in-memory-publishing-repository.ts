@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
-import type { PublishingRepository } from "../application/publishing-repository";
-import { type ListArticlesQuery, nameFromSlug } from "../domain/article-input";
-import { type ArticleData, type ManagedArticle, PublishingError } from "../domain/managed-article";
+import { randomUUID } from 'node:crypto';
+import type { PublishingRepository } from '../application/publishing-repository';
+import { type ListArticlesQuery, nameFromSlug } from '../domain/article-input';
+import { type ArticleData, type ManagedArticle, PublishingError } from '../domain/managed-article';
 
 /** In-memory PublishingRepository for use-case tests. */
 export class InMemoryPublishingRepository implements PublishingRepository {
@@ -9,7 +9,7 @@ export class InMemoryPublishingRepository implements PublishingRepository {
   readonly tags = new Map<string, string>();
 
   constructor(
-    readonly categories: string[] = ["news"],
+    readonly categories: string[] = ['news'],
     readonly authors: string[] = [],
   ) {}
 
@@ -34,7 +34,7 @@ export class InMemoryPublishingRepository implements PublishingRepository {
 
   async update(id: string, data: ArticleData) {
     const current = this.articles.get(id);
-    if (!current) throw new PublishingError("NOT_FOUND", "gone");
+    if (!current) throw new PublishingError('NOT_FOUND', 'gone');
     return this.save(id, data, current.createdAt);
   }
 
@@ -48,12 +48,15 @@ export class InMemoryPublishingRepository implements PublishingRepository {
   }
 
   private save(id: string, data: ArticleData, createdAt: Date): ManagedArticle {
-    if (!this.categories.includes(data.category)) throw new PublishingError("UNKNOWN_CATEGORY", data.category);
-    if (data.author && !this.authors.includes(data.author)) throw new PublishingError("UNKNOWN_AUTHOR", data.author);
+    if (!this.categories.includes(data.category))
+      throw new PublishingError('UNKNOWN_CATEGORY', data.category);
+    if (data.author && !this.authors.includes(data.author))
+      throw new PublishingError('UNKNOWN_AUTHOR', data.author);
     if ([...this.articles.values()].some((a) => a.slug === data.slug && a.id !== id)) {
-      throw new PublishingError("SLUG_TAKEN", data.slug);
+      throw new PublishingError('SLUG_TAKEN', data.slug);
     }
-    if (data.status === "published" && !data.publishedAt) throw new Error("constraint: published needs publishedAt");
+    if (data.status === 'published' && !data.publishedAt)
+      throw new Error('constraint: published needs publishedAt');
     const tags = data.tags.map((t) => {
       const name = t.name ?? this.tags.get(t.slug) ?? nameFromSlug(t.slug);
       this.tags.set(t.slug, name);

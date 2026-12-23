@@ -1,7 +1,7 @@
-import Image from "next/image";
-import type { FighterRef } from "@/modules/fights";
-import { CARD_FLAG, Flag } from "./flag";
-import { NameCard } from "./name-card";
+import Image from 'next/image';
+import type { FighterRef } from '@/modules/fights';
+import { CARD_FLAG, Flag } from './flag';
+import { NameCard } from './name-card';
 
 /**
  * The fighter's 4:5 card: our drawing, made from an openly licensed photo, or the name card while

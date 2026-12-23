@@ -1,6 +1,10 @@
-import type { CreateArticleInput, ListArticlesQuery, UpdateArticleInput } from "../domain/article-input";
-import { type ArticleData, type ManagedArticle, PublishingError } from "../domain/managed-article";
-import type { PublishingRepository } from "./publishing-repository";
+import type {
+  CreateArticleInput,
+  ListArticlesQuery,
+  UpdateArticleInput,
+} from '../domain/article-input';
+import { type ArticleData, type ManagedArticle, PublishingError } from '../domain/managed-article';
+import type { PublishingRepository } from './publishing-repository';
 
 export interface Deps {
   readonly repository: PublishingRepository;
@@ -11,7 +15,9 @@ export interface Deps {
 export function createPublishingService({ repository, clock }: Deps) {
   /** Published needs a publish date (DB constraint): default it to now instead of failing. */
   function withPublishDate(data: ArticleData): ArticleData {
-    return data.status === "published" && !data.publishedAt ? { ...data, publishedAt: clock() } : data;
+    return data.status === 'published' && !data.publishedAt
+      ? { ...data, publishedAt: clock() }
+      : data;
   }
 
   return {
@@ -22,7 +28,7 @@ export function createPublishingService({ repository, clock }: Deps) {
 
     async get(slug: string): Promise<ManagedArticle> {
       const article = await repository.findBySlug(slug);
-      if (!article) throw new PublishingError("NOT_FOUND", `No article with slug "${slug}".`);
+      if (!article) throw new PublishingError('NOT_FOUND', `No article with slug "${slug}".`);
       return article;
     },
 
@@ -64,7 +70,8 @@ export function createPublishingService({ repository, clock }: Deps) {
     },
 
     async remove(slug: string): Promise<void> {
-      if (!(await repository.delete(slug))) throw new PublishingError("NOT_FOUND", `No article with slug "${slug}".`);
+      if (!(await repository.delete(slug)))
+        throw new PublishingError('NOT_FOUND', `No article with slug "${slug}".`);
     },
 
     listCategories() {

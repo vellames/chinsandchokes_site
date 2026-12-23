@@ -1,13 +1,17 @@
-import "server-only";
-import { revalidateTag } from "next/cache";
-import { z } from "zod";
-import { type ApiKeyCheck, checkApiKey } from "@/core/api-auth";
-import { db } from "@/core/db";
-import { NEWS_CACHE_TAG } from "@/modules/news";
-import { createPublishingService, type PublishingService } from "./application/publishing-service";
-import { createArticleSchema, listQuerySchema, updateArticleSchema } from "./domain/article-input";
-import { type ManagedArticle, PublishingError, type PublishingErrorCode } from "./domain/managed-article";
-import { PrismaPublishingRepository } from "./infra/prisma-publishing-repository";
+import 'server-only';
+import { revalidateTag } from 'next/cache';
+import { z } from 'zod';
+import { type ApiKeyCheck, checkApiKey } from '@/core/api-auth';
+import { db } from '@/core/db';
+import { NEWS_CACHE_TAG } from '@/modules/news';
+import { createPublishingService, type PublishingService } from './application/publishing-service';
+import { createArticleSchema, listQuerySchema, updateArticleSchema } from './domain/article-input';
+import {
+  type ManagedArticle,
+  PublishingError,
+  type PublishingErrorCode,
+} from './domain/managed-article';
+import { PrismaPublishingRepository } from './infra/prisma-publishing-repository';
 
 /**
  * Composition root of the publishing API (/api/v1). Reads are never cached (they show drafts);
@@ -15,7 +19,10 @@ import { PrismaPublishingRepository } from "./infra/prisma-publishing-repository
  */
 let instance: PublishingService | undefined;
 function publishing(): PublishingService {
-  instance ??= createPublishingService({ repository: new PrismaPublishingRepository(db()), clock: () => new Date() });
+  instance ??= createPublishingService({
+    repository: new PrismaPublishingRepository(db()),
+    clock: () => new Date(),
+  });
   return instance;
 }
 
@@ -28,30 +35,40 @@ const STATUS: Record<PublishingErrorCode, number> = {
 };
 
 /** Wraps a route handler: API key check, then maps domain/validation errors to JSON responses. */
-export function apiHandler<Args extends unknown[]>(run: (request: Request, ...args: Args) => Promise<Response>) {
+export function apiHandler<Args extends unknown[]>(
+  run: (request: Request, ...args: Args) => Promise<Response>,
+) {
   return async (request: Request, ...args: Args): Promise<Response> => {
     const auth: ApiKeyCheck = checkApiKey(request.headers);
-    if (auth === "disabled") return new Response("Not found", { status: 404 });
-    if (auth === "denied") {
+    if (auth === 'disabled') return new Response('Not found', { status: 404 });
+    if (auth === 'denied') {
       return Response.json(
-        { error: { code: "UNAUTHORIZED", message: "Missing or invalid API key." } },
-        { status: 401, headers: { "WWW-Authenticate": "Bearer" } },
+        { error: { code: 'UNAUTHORIZED', message: 'Missing or invalid API key.' } },
+        { status: 401, headers: { 'WWW-Authenticate': 'Bearer' } },
       );
     }
     try {
       return await run(request, ...args);
     } catch (error) {
       if (error instanceof PublishingError) {
-        return Response.json({ error: { code: error.code, message: error.message } }, { status: STATUS[error.code] });
+        return Response.json(
+          { error: { code: error.code, message: error.message } },
+          { status: STATUS[error.code] },
+        );
       }
       if (error instanceof z.ZodError) {
         return Response.json(
-          { error: { code: "INVALID", message: "Invalid request.", issues: z.flattenError(error) } },
+          {
+            error: { code: 'INVALID', message: 'Invalid request.', issues: z.flattenError(error) },
+          },
           { status: 400 },
         );
       }
-      console.error("publishing API error", error);
-      return Response.json({ error: { code: "INTERNAL", message: "Unexpected error." } }, { status: 500 });
+      console.error('publishing API error', error);
+      return Response.json(
+        { error: { code: 'INTERNAL', message: 'Unexpected error.' } },
+        { status: 500 },
+      );
     }
   };
 }
@@ -60,7 +77,7 @@ export async function jsonBody(request: Request): Promise<unknown> {
   try {
     return await request.json();
   } catch {
-    throw new PublishingError("INVALID", "The body must be valid JSON.");
+    throw new PublishingError('INVALID', 'The body must be valid JSON.');
   }
 }
 
@@ -91,7 +108,10 @@ export async function createArticle(request: Request) {
 }
 
 export async function updateArticle(slug: string, request: Request) {
-  const article = await publishing().update(slug, updateArticleSchema.parse(await jsonBody(request)));
+  const article = await publishing().update(
+    slug,
+    updateArticleSchema.parse(await jsonBody(request)),
+  );
   refreshSite();
   return present(article);
 }

@@ -1,14 +1,20 @@
-import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
-import { career, type FighterProfile, group, rating as elo } from "@/modules/fights";
-import { formatDay } from "@/lib/dates";
-import { paths } from "@/lib/site";
-import { FighterPhoto } from "../atoms/fighter-photo";
+import Link from 'next/link';
+import { Fragment, type ReactNode } from 'react';
+import { career, type FighterProfile, group, rating as elo } from '@/modules/fights';
+import { formatDay } from '@/lib/dates';
+import { paths } from '@/lib/site';
+import { FighterPhoto } from '../atoms/fighter-photo';
 
-const INLINE_LINK = "underline decoration-mark decoration-2 underline-offset-4";
+const INLINE_LINK = 'underline decoration-mark decoration-2 underline-offset-4';
 
 /** Name, the facts a fan looks for first, then the details. */
-export function FighterHeader({ fighter, teams }: { fighter: FighterProfile; teams: readonly { name: string; slug: string | null }[] }) {
+export function FighterHeader({
+  fighter,
+  teams,
+}: {
+  fighter: FighterProfile;
+  teams: readonly { name: string; slug: string | null }[];
+}) {
   const { rating, official } = fighter;
   const division = rating?.division ?? career.divisionOf(fighter.fights);
   const summary = rating && career.eloSummary(rating, career.eloPoints(fighter.fights));
@@ -18,10 +24,25 @@ export function FighterHeader({ fighter, teams }: { fighter: FighterProfile; tea
   const pound = rating?.poundForPoundRank ?? null;
   // The four things a fan looks for first. Everything else is one line of details under them.
   const facts: { value: ReactNode; label: string; href?: string }[] = [
-    ...(summary ? [{ value: summary.elo, label: "our Elo" }] : []),
-    ...(rating?.divisionRank && division ? [{ value: `No. ${rating.divisionRank}`, label: `at ${division}, our ranking`, href: paths.ranking(elo.divisionSlug(division)) }] : []),
+    ...(summary ? [{ value: summary.elo, label: 'our Elo' }] : []),
+    ...(rating?.divisionRank && division
+      ? [
+          {
+            value: `No. ${rating.divisionRank}`,
+            label: `at ${division}, our ranking`,
+            href: paths.ranking(elo.divisionSlug(division)),
+          },
+        ]
+      : []),
     ...(rating?.active && rating.divisionRank ? [elo.officialFact(official, division)] : []),
-    ...(record ? [{ value: career.recordLine(record), label: `professional record, wins first${record.draws > 0 ? " and draws last" : ""}` }] : []),
+    ...(record
+      ? [
+          {
+            value: career.recordLine(record),
+            label: `professional record, wins first${record.draws > 0 ? ' and draws last' : ''}`,
+          },
+        ]
+      : []),
   ];
   const details: { label: string; value: ReactNode }[] = [
     ...(pound !== null && pound <= elo.POUND_FOR_POUND_SIZE
@@ -29,33 +50,48 @@ export function FighterHeader({ fighter, teams }: { fighter: FighterProfile; tea
           {
             label: `${women ? "Women's" : "Men's"} pound for pound`,
             value: (
-              <Link href={paths.ranking(women ? "womens-pound-for-pound" : "pound-for-pound")} className="underline decoration-mark decoration-2 underline-offset-4">
+              <Link
+                href={paths.ranking(women ? 'womens-pound-for-pound' : 'pound-for-pound')}
+                className="underline decoration-mark decoration-2 underline-offset-4"
+              >
                 No. {pound}
               </Link>
             ),
           },
         ]
       : []),
-    ...(summary ? [{ label: "Highest Elo", value: `${summary.peak}${summary.peakDate ? `, ${formatDay(summary.peakDate)}` : ""}` }] : []),
-    ...inside.map(({ promotion, record: here }) => ({ label: `In the ${promotion.shortName}`, value: career.recordLine(here) })),
-    { label: "Height", value: fighter.heightInches && career.feet(fighter.heightInches) },
-    { label: "Reach", value: fighter.reachInches && `${fighter.reachInches}″` },
-    { label: "Stance", value: fighter.stance },
-    { label: "Born", value: fighter.birthDate && formatDay(fighter.birthDate) },
+    ...(summary
+      ? [
+          {
+            label: 'Highest Elo',
+            value: `${summary.peak}${summary.peakDate ? `, ${formatDay(summary.peakDate)}` : ''}`,
+          },
+        ]
+      : []),
+    ...inside.map(({ promotion, record: here }) => ({
+      label: `In the ${promotion.shortName}`,
+      value: career.recordLine(here),
+    })),
+    { label: 'Height', value: fighter.heightInches && career.feet(fighter.heightInches) },
+    { label: 'Reach', value: fighter.reachInches && `${fighter.reachInches}″` },
+    { label: 'Stance', value: fighter.stance },
+    { label: 'Born', value: fighter.birthDate && formatDay(fighter.birthDate) },
     {
-      label: teams.length > 1 ? "Teams" : "Team",
-      value: teams.length > 0 && teams.map(({ name, slug }, i) => (
-        <Fragment key={name}>
-          {i > 0 && ", "}
-          {slug ? (
-            <Link href={paths.team(slug)} className={INLINE_LINK}>
-              {name}
-            </Link>
-          ) : (
-            name
-          )}
-        </Fragment>
-      )),
+      label: teams.length > 1 ? 'Teams' : 'Team',
+      value:
+        teams.length > 0 &&
+        teams.map(({ name, slug }, i) => (
+          <Fragment key={name}>
+            {i > 0 && ', '}
+            {slug ? (
+              <Link href={paths.team(slug)} className={INLINE_LINK}>
+                {name}
+              </Link>
+            ) : (
+              name
+            )}
+          </Fragment>
+        )),
     },
   ];
   return (
@@ -70,8 +106,12 @@ export function FighterHeader({ fighter, teams }: { fighter: FighterProfile; tea
             {[
               division,
               // "England" stays as the fighter's country and opens the page of the United Kingdom.
-              ...(fighter.country?.split(" / ") ?? []).map((name) => (
-                <Link key={name} href={paths.country(group.groupSlug(group.countriesOf(name)[0] ?? name))} className={INLINE_LINK}>
+              ...(fighter.country?.split(' / ') ?? []).map((name) => (
+                <Link
+                  key={name}
+                  href={paths.country(group.groupSlug(group.countriesOf(name)[0] ?? name))}
+                  className={INLINE_LINK}
+                >
                   {name}
                 </Link>
               )),
@@ -80,7 +120,7 @@ export function FighterHeader({ fighter, teams }: { fighter: FighterProfile; tea
               .filter(Boolean)
               .map((part, i) => (
                 <Fragment key={i}>
-                  {i > 0 && ", "}
+                  {i > 0 && ', '}
                   {part}
                 </Fragment>
               ))}
@@ -105,7 +145,9 @@ export function FighterHeader({ fighter, teams }: { fighter: FighterProfile; tea
             ),
         )}
       </dl>
-      {summary && <p className="mt-3 text-sm text-muted">{career.eloNote(rating, summary, formatDay)}</p>}
+      {summary && (
+        <p className="mt-3 text-sm text-muted">{career.eloNote(rating, summary, formatDay)}</p>
+      )}
     </header>
   );
 }
@@ -117,7 +159,10 @@ function Fact({ value, label, href }: { value: ReactNode; label: string; href?: 
       <dt className="mt-1 text-sm text-muted">{label}</dt>
       <dd className="text-2xl font-bold tabular-nums sm:text-[2rem] sm:leading-tight">
         {href ? (
-          <Link href={href} className="underline decoration-mark decoration-2 underline-offset-4 hover:decoration-[3px]">
+          <Link
+            href={href}
+            className="underline decoration-mark decoration-2 underline-offset-4 hover:decoration-[3px]"
+          >
             {value}
           </Link>
         ) : (

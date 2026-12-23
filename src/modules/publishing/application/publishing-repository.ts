@@ -1,5 +1,5 @@
-import type { ListArticlesQuery } from "../domain/article-input";
-import type { ArticleData, ManagedArticle } from "../domain/managed-article";
+import type { ListArticlesQuery } from '../domain/article-input';
+import type { ArticleData, ManagedArticle } from '../domain/managed-article';
 
 /**
  * Port: read and write articles in any status. Writes resolve category/author/tag slugs and throw

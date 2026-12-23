@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import { useState } from 'react';
 
 /** Our goal is a story people send to a friend: native share sheet first, then direct links. */
 export function ShareBar({ url, title }: { url: string; title: string }) {
@@ -9,7 +9,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
   const encodedText = encodeURIComponent(title);
 
   async function share() {
-    if (typeof navigator.share === "function") {
+    if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title, url });
         return;
@@ -26,19 +26,34 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
     }
   }
 
-  const link = "chip !min-h-10 text-sm";
+  const link = 'chip !min-h-10 text-sm';
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" onClick={share} className="btn min-h-10 px-4 text-sm">
-        {copied ? "Link copied" : "Send to a friend"}
+        {copied ? 'Link copied' : 'Send to a friend'}
       </button>
-      <a className={link} target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodedText}%20${encodedUrl}`}>
+      <a
+        className={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        href={`https://wa.me/?text=${encodedText}%20${encodedUrl}`}
+      >
         WhatsApp
       </a>
-      <a className={link} target="_blank" rel="noopener noreferrer" href={`https://x.com/intent/post?text=${encodedText}&url=${encodedUrl}`}>
+      <a
+        className={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        href={`https://x.com/intent/post?text=${encodedText}&url=${encodedUrl}`}
+      >
         X
       </a>
-      <a className={link} target="_blank" rel="noopener noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}>
+      <a
+        className={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+      >
         Facebook
       </a>
     </div>

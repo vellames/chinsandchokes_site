@@ -1,17 +1,17 @@
-import Link from "next/link";
-import { Suspense } from "react";
-import { paths } from "@/lib/site";
-import { Logo } from "../atoms/logo";
-import { MainNav, NavList, type NavLink } from "./main-nav";
-import { ThemeSwitch } from "./theme-picker";
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { paths } from '@/lib/site';
+import { Logo } from '../atoms/logo';
+import { MainNav, NavList, type NavLink } from './main-nav';
+import { ThemeSwitch } from './theme-picker';
 
 const LINKS: readonly NavLink[] = [
-  { href: paths.rankings(), label: "Rankings", also: [paths.countries(), paths.teams()] },
-  { href: paths.fighters(), label: "Fighters" },
-  { href: paths.compare(), label: "Compare" },
-  { href: paths.fights(), label: "AI judge", also: [paths.judge()] },
-  { href: paths.latest(), label: "News", also: ["/category", "/tag"] },
-  { href: paths.records(), label: "Records" },
+  { href: paths.rankings(), label: 'Rankings', also: [paths.countries(), paths.teams()] },
+  { href: paths.fighters(), label: 'Fighters' },
+  { href: paths.compare(), label: 'Compare' },
+  { href: paths.fights(), label: 'AI judge', also: [paths.judge()] },
+  { href: paths.latest(), label: 'News', also: ['/category', '/tag'] },
+  { href: paths.records(), label: 'Records' },
 ];
 
 export function SiteHeader() {
@@ -25,8 +25,16 @@ export function SiteHeader() {
           </Suspense>
         </nav>
         <div className="ml-auto flex items-center gap-3">
-          <Link href={paths.fighters()} aria-label="Find a fighter" className="flex size-12 items-center justify-center hover:text-lime">
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 fill-none stroke-current stroke-2">
+          <Link
+            href={paths.fighters()}
+            aria-label="Find a fighter"
+            className="flex size-12 items-center justify-center hover:text-lime"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="size-6 fill-none stroke-current stroke-2"
+            >
               <circle cx="10.5" cy="10.5" r="6.5" />
               <path d="m15.5 15.5 5 5" strokeLinecap="round" />
             </svg>

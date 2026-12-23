@@ -1,9 +1,9 @@
-import Link from "next/link";
-import type { ArticleSummary } from "@/modules/news";
-import { paths } from "@/lib/site";
-import { CoverImage, CoverPlaceholder } from "../atoms/cover-image";
-import { Kicker } from "../atoms/kicker";
-import { ArticleMeta } from "../molecules/article-meta";
+import Link from 'next/link';
+import type { ArticleSummary } from '@/modules/news';
+import { paths } from '@/lib/site';
+import { CoverImage, CoverPlaceholder } from '../atoms/cover-image';
+import { Kicker } from '../atoms/kicker';
+import { ArticleMeta } from '../molecules/article-meta';
 
 /**
  * The home page's top story: giant headline beside the 16:9 cover. The headline never sits over
@@ -25,16 +25,24 @@ export function LeadStory({ article }: { article: ArticleSummary }) {
           ) : (
             <CoverPlaceholder />
           )}
-          <span aria-hidden className="absolute bottom-0 left-0 h-1 w-0 bg-lime transition-all duration-300 group-hover:w-full" />
+          <span
+            aria-hidden
+            className="absolute bottom-0 left-0 h-1 w-0 bg-lime transition-all duration-300 group-hover:w-full"
+          />
         </div>
         <div className="lg:order-1">
           <Kicker>{article.category.name}</Kicker>
           <h1 className="headline mt-3 text-4xl sm:text-5xl">
-            <Link href={paths.article(article.slug)} className="after:absolute after:inset-0 group-hover:underline">
+            <Link
+              href={paths.article(article.slug)}
+              className="after:absolute after:inset-0 group-hover:underline"
+            >
               {article.title}
             </Link>
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink/85 sm:text-lg">{article.dek}</p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink/85 sm:text-lg">
+            {article.dek}
+          </p>
           <ArticleMeta
             publishedAt={article.publishedAt}
             readingMinutes={article.readingMinutes}

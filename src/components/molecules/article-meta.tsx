@@ -1,10 +1,10 @@
-import { formatDate } from "@/lib/dates";
+import { formatDate } from '@/lib/dates';
 
 export function ArticleMeta({
   publishedAt,
   readingMinutes,
   authorName,
-  className = "",
+  className = '',
 }: {
   publishedAt: Date;
   readingMinutes: number;

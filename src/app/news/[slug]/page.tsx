@@ -1,24 +1,24 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { CoverImage } from "@/components/atoms/cover-image";
-import { JsonLd } from "@/components/atoms/json-ld";
-import { Kicker } from "@/components/atoms/kicker";
-import { ArticleMeta } from "@/components/molecules/article-meta";
-import { SectionHeading } from "@/components/molecules/section-heading";
-import { ArticleBody } from "@/components/organisms/article-body";
-import { NamedFighters } from "@/components/organisms/named-fighters";
-import { ArticleGrid } from "@/components/organisms/article-grid";
-import { ShareBar } from "@/components/organisms/share-bar";
-import { SourcesBox } from "@/components/organisms/sources-box";
-import { VideoEmbed } from "@/components/organisms/video-embed";
-import { type Article, getArticle, getFeed } from "@/modules/news";
-import { getFightersNamed } from "@/modules/fights";
-import { formatDateTime } from "@/lib/dates";
-import { paths, site, siteUrl } from "@/lib/site";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { CoverImage } from '@/components/atoms/cover-image';
+import { JsonLd } from '@/components/atoms/json-ld';
+import { Kicker } from '@/components/atoms/kicker';
+import { ArticleMeta } from '@/components/molecules/article-meta';
+import { SectionHeading } from '@/components/molecules/section-heading';
+import { ArticleBody } from '@/components/organisms/article-body';
+import { NamedFighters } from '@/components/organisms/named-fighters';
+import { ArticleGrid } from '@/components/organisms/article-grid';
+import { ShareBar } from '@/components/organisms/share-bar';
+import { SourcesBox } from '@/components/organisms/sources-box';
+import { VideoEmbed } from '@/components/organisms/video-embed';
+import { type Article, getArticle, getFeed } from '@/modules/news';
+import { getFightersNamed } from '@/modules/fights';
+import { formatDateTime } from '@/lib/dates';
+import { paths, site, siteUrl } from '@/lib/site';
 
-type Props = PageProps<"/news/[slug]">;
+type Props = PageProps<'/news/[slug]'>;
 
 /** Fighters listed under a story. */
 const MOST_FIGHTERS = 6;
@@ -27,7 +27,7 @@ export async function generateStaticParams() {
   const latest = await getFeed();
   // Prerender the newest stories; older ones render on first visit and are then cached.
   // Cache Components needs at least one entry; an unknown slug simply renders the 404.
-  return latest.length > 0 ? latest.map(({ slug }) => ({ slug })) : [{ slug: "welcome" }];
+  return latest.length > 0 ? latest.map(({ slug }) => ({ slug })) : [{ slug: 'welcome' }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: paths.article(article.slug) },
     authors: article.author ? [{ name: article.author.name }] : undefined,
     openGraph: {
-      type: "article",
+      type: 'article',
       title: article.seoTitle ?? article.title,
       description,
       publishedTime: article.publishedAt.toISOString(),
@@ -54,12 +54,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function ArticleView({ params }: Pick<Props, "params">) {
+async function ArticleView({ params }: Pick<Props, 'params'>) {
   const { slug } = await params;
   const result = await getArticle(slug);
   if (!result) notFound();
   const { article, related } = result;
-  const fighters = await getFightersNamed([article.title, article.dek, article.body].join("\n"), MOST_FIGHTERS);
+  const fighters = await getFightersNamed(
+    [article.title, article.dek, article.body].join('\n'),
+    MOST_FIGHTERS,
+  );
   const url = new URL(paths.article(article.slug), siteUrl()).toString();
 
   return (
@@ -85,15 +88,24 @@ async function ArticleView({ params }: Pick<Props, "params">) {
           <div className="mx-auto mt-10 max-w-6xl sm:px-6">
             <VideoEmbed video={article.video} title={article.title} />
           </div>
-        ) : article.cover && (
-          <figure className="mx-auto mt-10 max-w-6xl sm:px-6">
-            <div className="relative aspect-[16/9] overflow-hidden bg-fill">
-              <CoverImage src={article.cover.url} alt={article.cover.alt} sizes="(min-width: 1152px) 1104px, 100vw" priority />
-            </div>
-            {article.cover.credit && (
-              <figcaption className="mt-2 px-4 text-sm text-muted sm:px-0">{article.cover.credit}</figcaption>
-            )}
-          </figure>
+        ) : (
+          article.cover && (
+            <figure className="mx-auto mt-10 max-w-6xl sm:px-6">
+              <div className="relative aspect-[16/9] overflow-hidden bg-fill">
+                <CoverImage
+                  src={article.cover.url}
+                  alt={article.cover.alt}
+                  sizes="(min-width: 1152px) 1104px, 100vw"
+                  priority
+                />
+              </div>
+              {article.cover.credit && (
+                <figcaption className="mt-2 px-4 text-sm text-muted sm:px-0">
+                  {article.cover.credit}
+                </figcaption>
+              )}
+            </figure>
+          )
         )}
 
         <div className="mx-auto mt-12 max-w-3xl px-4 sm:px-6">
@@ -157,38 +169,45 @@ function ShareBarOnLime({ url, title }: { url: string; title: string }) {
 
 function articleData(article: Article, url: string) {
   return {
-    "@context": "https://schema.org",
-    "@type": "NewsArticle",
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
     headline: article.title,
     description: article.dek,
     mainEntityOfPage: url,
     datePublished: article.publishedAt.toISOString(),
     dateModified: article.updatedAt.toISOString(),
     articleSection: article.category.name,
-    keywords: article.tags.map((t) => t.name).join(", ") || undefined,
+    keywords: article.tags.map((t) => t.name).join(', ') || undefined,
     image: article.cover ? [article.cover.url] : undefined,
     video: article.video
       ? {
-          "@type": "VideoObject",
+          '@type': 'VideoObject',
           name: article.title,
           description: article.dek,
-          thumbnailUrl: article.cover?.url ?? `https://i.ytimg.com/vi/${article.video.youtubeId}/hqdefault.jpg`,
+          thumbnailUrl:
+            article.cover?.url ?? `https://i.ytimg.com/vi/${article.video.youtubeId}/hqdefault.jpg`,
           uploadDate: article.publishedAt.toISOString(),
           embedUrl: `https://www.youtube-nocookie.com/embed/${article.video.youtubeId}`,
         }
       : undefined,
-    author: article.author ? { "@type": "Person", name: article.author.name } : { "@type": "Organization", name: site.name },
+    author: article.author
+      ? { '@type': 'Person', name: article.author.name }
+      : { '@type': 'Organization', name: site.name },
     publisher: {
-      "@type": "Organization",
+      '@type': 'Organization',
       name: site.name,
-      logo: { "@type": "ImageObject", url: new URL("/brand/mark.png", siteUrl()).toString() },
+      logo: { '@type': 'ImageObject', url: new URL('/brand/mark.png', siteUrl()).toString() },
     },
   };
 }
 
 function ArticleSkeleton() {
   return (
-    <div className="mx-auto max-w-4xl animate-pulse px-4 pt-16 sm:px-6" aria-busy="true" aria-label="Loading">
+    <div
+      className="mx-auto max-w-4xl animate-pulse px-4 pt-16 sm:px-6"
+      aria-busy="true"
+      aria-label="Loading"
+    >
       <div className="h-3 w-24 bg-fill" />
       <div className="mt-5 h-14 w-full bg-fill" />
       <div className="mt-3 h-14 w-2/3 bg-fill" />

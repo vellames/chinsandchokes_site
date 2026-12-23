@@ -1,4 +1,4 @@
-import type { Source } from "@/modules/news";
+import type { Source } from '@/modules/news';
 
 /** "How we know": the sources behind the reporting (persona: show how you know). */
 export function SourcesBox({ sources }: { sources: readonly Source[] }) {
@@ -8,7 +8,7 @@ export function SourcesBox({ sources }: { sources: readonly Source[] }) {
       <p className="subtitle">How we know</p>
       <ul className="mt-3 space-y-2 text-sm">
         {sources.map((s) => (
-          <li key={`${s.label}-${s.url ?? ""}`}>
+          <li key={`${s.label}-${s.url ?? ''}`}>
             {s.url ? (
               <a
                 href={s.url}

@@ -1,27 +1,33 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { ChipLinks } from "@/components/molecules/chip-links";
-import { RankingList } from "@/components/organisms/ranking-list";
-import { ListingSkeleton } from "@/components/templates/listing-skeleton";
-import { getRankings } from "@/modules/fights";
-import { formatDay } from "@/lib/dates";
-import { paths } from "@/lib/site";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { ChipLinks } from '@/components/molecules/chip-links';
+import { RankingList } from '@/components/organisms/ranking-list';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton';
+import { getRankings } from '@/modules/fights';
+import { formatDay } from '@/lib/dates';
+import { paths } from '@/lib/site';
 
-type Props = PageProps<"/rankings/[list]">;
+type Props = PageProps<'/rankings/[list]'>;
 
 async function tables() {
   const rankings = await getRankings();
-  return rankings && { asOf: rankings.asOf, officialAsOf: rankings.officialAsOf, all: [...rankings.poundForPound, ...rankings.divisions] };
+  return (
+    rankings && {
+      asOf: rankings.asOf,
+      officialAsOf: rankings.officialAsOf,
+      all: [...rankings.poundForPound, ...rankings.divisions],
+    }
+  );
 }
 
 export async function generateStaticParams() {
   const lists = (await tables())?.all.map(({ slug }) => ({ list: slug })) ?? [];
-  return lists.length > 0 ? lists : [{ list: "none" }];
+  return lists.length > 0 ? lists : [{ list: 'none' }];
 }
 
-async function load(params: Props["params"]) {
+async function load(params: Props['params']) {
   const { list } = await params;
   const rankings = await tables();
   const table = rankings?.all.find((t) => t.slug === list);
@@ -35,12 +41,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [first, second, third] = table.fighters.map((f) => f.fighter.name);
   return {
     title: `UFC ${table.name} rankings by Elo`,
-    description: `Our own ranking, from results only: ${[first, second, third].filter(Boolean).join(", ")} and ${Math.max(0, table.fighters.length - 3)} more.`,
+    description: `Our own ranking, from results only: ${[first, second, third].filter(Boolean).join(', ')} and ${Math.max(0, table.fighters.length - 3)} more.`,
     alternates: { canonical: paths.ranking(table.slug) },
   };
 }
 
-async function RankingView({ params }: Pick<Props, "params">) {
+async function RankingView({ params }: Pick<Props, 'params'>) {
   const found = await load(params);
   if (!found) notFound();
   const { asOf, officialAsOf, all, table } = found;
@@ -53,18 +59,27 @@ async function RankingView({ params }: Pick<Props, "params">) {
       </p>
       <h1 className="headline mt-4 text-4xl sm:text-6xl">{table.name}</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-        {table.fighters.length} fighters, ordered by our Elo. Fights through {formatDay(asOf)}.{" "}
+        {table.fighters.length} fighters, ordered by our Elo. Fights through {formatDay(asOf)}.{' '}
         <Link href={`${paths.rankings()}#how`} className="link">
           How it works
         </Link>
       </p>
       <div className="mt-8 mb-10">
-        <ChipLinks label="Rankings" links={all.map(({ slug, name }) => ({ href: paths.ranking(slug), label: name }))} current={paths.ranking(table.slug)} />
+        <ChipLinks
+          label="Rankings"
+          links={all.map(({ slug, name }) => ({ href: paths.ranking(slug), label: name }))}
+          current={paths.ranking(table.slug)}
+        />
       </div>
-      <RankingList fighters={table.fighters} showDivision={table.slug.endsWith("pound-for-pound")} wide />
+      <RankingList
+        fighters={table.fighters}
+        showDivision={table.slug.endsWith('pound-for-pound')}
+        wide
+      />
       {officialAsOf && (
         <p className="mt-4 text-sm text-muted">
-          The UFC ranking is the one the UFC published on {formatDay(officialAsOf)}. We show it as a reference; it doesn&apos;t change our numbers.
+          The UFC ranking is the one the UFC published on {formatDay(officialAsOf)}. We show it as a
+          reference; it doesn&apos;t change our numbers.
         </p>
       )}
     </div>

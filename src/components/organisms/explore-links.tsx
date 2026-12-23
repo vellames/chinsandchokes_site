@@ -1,6 +1,6 @@
-import Link from "next/link";
-import type { FighterRef } from "@/modules/fights";
-import { FighterThumb, FightThumbs } from "../atoms/fighter-thumb";
+import Link from 'next/link';
+import type { FighterRef } from '@/modules/fights';
+import { FighterThumb, FightThumbs } from '../atoms/fighter-thumb';
 
 export interface ExploreLink {
   readonly href: string;
@@ -19,7 +19,10 @@ export function ExploreLinks({ title, links }: { title: string; links: readonly 
       <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {links.map(({ href, title: name, note, fighters }) => (
           <li key={href}>
-            <Link href={href} className="card group flex h-full items-center gap-3.5 p-4 hover:border-edge">
+            <Link
+              href={href}
+              className="card group flex h-full items-center gap-3.5 p-4 hover:border-edge"
+            >
               {fighters?.length === 2 && <FightThumbs fighters={fighters} />}
               {fighters?.length === 1 && <FighterThumb fighter={fighters[0]} />}
               <span className="min-w-0">

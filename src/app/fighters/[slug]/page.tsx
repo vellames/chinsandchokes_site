@@ -1,30 +1,44 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { JsonLd } from "@/components/atoms/json-ld";
-import { PageActions } from "@/components/molecules/page-actions";
-import { PhotoCredits } from "@/components/molecules/photo-credits";
-import { SectionHeading } from "@/components/molecules/section-heading";
-import { ArticleGrid } from "@/components/organisms/article-grid";
-import { CareerList } from "@/components/organisms/career-list";
-import { type ExploreLink, ExploreLinks } from "@/components/organisms/explore-links";
-import { FighterCareer } from "@/components/organisms/fighter-career";
-import { FighterHeader } from "@/components/organisms/fighter-header";
-import { FighterNumbers } from "@/components/organisms/fighter-numbers";
-import { TeamHistory } from "@/components/organisms/team-history";
-import { ListingSkeleton } from "@/components/templates/listing-skeleton";
-import { career, type FighterProfile, getFighter, getFightsHub, getRankings, getRecords, getTeamLinks, gyms, linkTeams, matchups, rating } from "@/modules/fights";
-import { getArticlesMentioning } from "@/modules/news";
-import { paths, siteUrl } from "@/lib/site";
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { JsonLd } from '@/components/atoms/json-ld';
+import { PageActions } from '@/components/molecules/page-actions';
+import { PhotoCredits } from '@/components/molecules/photo-credits';
+import { SectionHeading } from '@/components/molecules/section-heading';
+import { ArticleGrid } from '@/components/organisms/article-grid';
+import { CareerList } from '@/components/organisms/career-list';
+import { type ExploreLink, ExploreLinks } from '@/components/organisms/explore-links';
+import { FighterCareer } from '@/components/organisms/fighter-career';
+import { FighterHeader } from '@/components/organisms/fighter-header';
+import { FighterNumbers } from '@/components/organisms/fighter-numbers';
+import { TeamHistory } from '@/components/organisms/team-history';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton';
+import {
+  career,
+  type FighterProfile,
+  getFighter,
+  getFightsHub,
+  getRankings,
+  getRecords,
+  getTeamLinks,
+  gyms,
+  linkTeams,
+  matchups,
+  rating,
+} from '@/modules/fights';
+import { getArticlesMentioning } from '@/modules/news';
+import { paths, siteUrl } from '@/lib/site';
 
-type Props = PageProps<"/fighters/[slug]">;
+type Props = PageProps<'/fighters/[slug]'>;
 
 const RECENT_FIGHTS = 10;
 
 export async function generateStaticParams() {
   // Prerender the fighters of the latest card; every other page renders on its first visit and is then cached.
   const { latest } = await getFightsHub();
-  return latest ? latest.fights.flatMap((f) => [{ slug: f.fighters.a.slug }, { slug: f.fighters.b.slug }]) : [{ slug: "none" }];
+  return latest
+    ? latest.fights.flatMap((f) => [{ slug: f.fighters.a.slug }, { slug: f.fighters.b.slug }])
+    : [{ slug: 'none' }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -34,12 +48,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const fights = fighter.fights.length;
   return {
     title: `${fighter.name}: record, stats and every fight`,
-    description: `${fighter.name}${record ? ` is ${career.recordLine(record)} as a professional` : ""}. ${fights} ${fights === 1 ? "fight" : "fights"} round by round, with the official scorecards and our AI judge.`,
+    description: `${fighter.name}${record ? ` is ${career.recordLine(record)} as a professional` : ''}. ${fights} ${fights === 1 ? 'fight' : 'fights'} round by round, with the official scorecards and our AI judge.`,
     alternates: { canonical: paths.fighter(fighter.slug) },
   };
 }
 
-async function FighterView({ params }: Pick<Props, "params">) {
+async function FighterView({ params }: Pick<Props, 'params'>) {
   const fighter = await getFighter((await params).slug);
   if (!fighter) notFound();
   const [articles, links, teams, stays] = await Promise.all([
@@ -52,47 +66,69 @@ async function FighterView({ params }: Pick<Props, "params">) {
   // A few more than the limit isn't worth a click.
   const shown = entries.length > RECENT_FIGHTS + 3 ? RECENT_FIGHTS : entries.length;
   const between = career.movesBetween(fighter.fights);
-  const elsewhere = entries.some((entry) => entry.kind === "bout");
+  const elsewhere = entries.some((entry) => entry.kind === 'bout');
   return (
     <article>
       <JsonLd data={personData(fighter)} />
       <FighterHeader fighter={fighter} teams={teams} />
       <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
         <PageActions
-          main={{ href: `${paths.compare()}?a=${fighter.slug}`, label: "Compare with another fighter" }}
+          main={{
+            href: `${paths.compare()}?a=${fighter.slug}`,
+            label: 'Compare with another fighter',
+          }}
           parts={[
-            ...(fighter.rating && career.eloPoints(fighter.fights).length > 1 ? [{ id: "elo", label: "Elo over the years" }] : []),
-            ...(entries.length > 0 ? [{ id: "fights", label: "Every fight" }] : []),
-            ...(fighter.gyms.some((g) => gyms.yearsText(g)) ? [{ id: "teams", label: "Teams" }] : []),
-            ...(fighter.fights.length > 0 ? [{ id: "numbers", label: "Stats" }] : []),
-            ...(links.length > 0 ? [{ id: "explore", label: "Keep exploring" }] : []),
+            ...(fighter.rating && career.eloPoints(fighter.fights).length > 1
+              ? [{ id: 'elo', label: 'Elo over the years' }]
+              : []),
+            ...(entries.length > 0 ? [{ id: 'fights', label: 'Every fight' }] : []),
+            ...(fighter.gyms.some((g) => gyms.yearsText(g))
+              ? [{ id: 'teams', label: 'Teams' }]
+              : []),
+            ...(fighter.fights.length > 0 ? [{ id: 'numbers', label: 'Stats' }] : []),
+            ...(links.length > 0 ? [{ id: 'explore', label: 'Keep exploring' }] : []),
           ]}
         />
       </div>
       <FighterCareer fighter={fighter} />
       {entries.length > 0 && (
         <section id="fights" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:px-6">
-          <h2 className="title">{fighter.rating ? "What each fight was worth" : "Fight by fight"}</h2>
+          <h2 className="title">
+            {fighter.rating ? 'What each fight was worth' : 'Fight by fight'}
+          </h2>
           <p className="mt-2.5 mb-6 max-w-2xl text-muted">
-            {fighter.rating && "Points won or lost in our Elo. Open “Why” to see where they came from. The number also moves between fights: when a past opponent wins, the fight with them counts for more, and when they lose, for less. "}
-            {elsewhere && "Fights in other promotions are here too, but only the UFC, the Contender Series and Road to UFC move our Elo."}
+            {fighter.rating &&
+              'Points won or lost in our Elo. Open “Why” to see where they came from. The number also moves between fights: when a past opponent wins, the fight with them counts for more, and when they lose, for less. '}
+            {elsewhere &&
+              'Fights in other promotions are here too, but only the UFC, the Contender Series and Road to UFC move our Elo.'}
           </p>
-          <CareerList entries={entries.slice(0, shown)} between={between} stays={fighter.gyms} name={fighter.shortName} />
+          <CareerList
+            entries={entries.slice(0, shown)}
+            between={between}
+            stays={fighter.gyms}
+            name={fighter.shortName}
+          />
           {entries.length > shown && (
             <details className="group">
               <summary className="link mt-3 flex min-h-11 w-fit cursor-pointer list-none items-center group-open:hidden [&::-webkit-details-marker]:hidden">
                 Show {entries.length - shown} older fights
               </summary>
               <div className="mt-4">
-                <CareerList entries={entries.slice(shown)} between={between} stays={fighter.gyms} name={fighter.shortName} />
+                <CareerList
+                  entries={entries.slice(shown)}
+                  between={between}
+                  stays={fighter.gyms}
+                  name={fighter.shortName}
+                />
               </div>
             </details>
           )}
           {fighter.rating && (
             <p className="mt-4 max-w-3xl text-sm text-muted">
-              Elo shows the number before and after the fight, using only what had happened by that night. Results on the same night count too,
-              so once in a while a win costs a few points. No contests and
-              disqualifications don&apos;t count. Old tournaments had several fights a night: the change for the whole night is on the last one.
+              Elo shows the number before and after the fight, using only what had happened by that
+              night. Results on the same night count too, so once in a while a win costs a few
+              points. No contests and disqualifications don&apos;t count. Old tournaments had
+              several fights a night: the change for the whole night is on the last one.
             </p>
           )}
         </section>
@@ -126,14 +162,30 @@ async function exploreLinks(fighter: FighterProfile): Promise<ExploreLink[]> {
       note: `Who our Elo favors today. ${rival.fighter.name} is our No. ${rival.divisionRank}.`,
       fighters: [fighter, rival.fighter] as const,
     })),
-    ...(near ? [{ href: paths.ranking(near.table.slug), title: `${near.table.name} ranking`, note: `All ${near.table.fighters.length} fighters, by our Elo.` }] : []),
-    ...(peak > 0 ? [{ href: paths.records(), title: `No. ${peak} on the highest Elo ever`, note: "See the best numbers and the biggest upsets." }] : []),
+    ...(near
+      ? [
+          {
+            href: paths.ranking(near.table.slug),
+            title: `${near.table.name} ranking`,
+            note: `All ${near.table.fighters.length} fighters, by our Elo.`,
+          },
+        ]
+      : []),
+    ...(peak > 0
+      ? [
+          {
+            href: paths.records(),
+            title: `No. ${peak} on the highest Elo ever`,
+            note: 'See the best numbers and the biggest upsets.',
+          },
+        ]
+      : []),
     ...(disagreed > 0
       ? [
           {
-            href: `${paths.fights()}?${new URLSearchParams({ fighter: fighter.name, show: "disagreed" })}#browse`,
-            title: "Where our AI judge disagreed",
-            note: `${disagreed} ${disagreed === 1 ? "decision" : "decisions"} with a different winner.`,
+            href: `${paths.fights()}?${new URLSearchParams({ fighter: fighter.name, show: 'disagreed' })}#browse`,
+            title: 'Where our AI judge disagreed',
+            note: `${disagreed} ${disagreed === 1 ? 'decision' : 'decisions'} with a different winner.`,
           },
         ]
       : []),
@@ -143,16 +195,16 @@ async function exploreLinks(fighter: FighterProfile): Promise<ExploreLink[]> {
 function personData(fighter: FighterProfile) {
   const { name, nickname, birthDate, country, heightInches, slug } = fighter;
   return {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
     mainEntity: {
-      "@type": "Person",
+      '@type': 'Person',
       name,
       alternateName: nickname ?? undefined,
       birthDate: birthDate ?? undefined,
       nationality: country ?? undefined,
       height: heightInches ? `${heightInches} in` : undefined,
-      jobTitle: "Mixed martial artist",
+      jobTitle: 'Mixed martial artist',
       url: new URL(paths.fighter(slug), siteUrl()).toString(),
     },
   };

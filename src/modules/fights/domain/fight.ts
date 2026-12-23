@@ -1,18 +1,18 @@
-import type { TeamThen } from "./gym";
-import type { FightElo } from "./rating";
+import type { TeamThen } from './gym';
+import type { FightElo } from './rating';
 
 /** "a" and "b" are the two corners, in the order the bout was announced ("A vs. B"). */
-export type Corner = "a" | "b";
+export type Corner = 'a' | 'b';
 
 export type FightMethod =
-  | "decision_unanimous"
-  | "decision_split"
-  | "decision_majority"
-  | "draw"
-  | "ko_tko"
-  | "submission"
-  | "dq"
-  | "no_contest";
+  | 'decision_unanimous'
+  | 'decision_split'
+  | 'decision_majority'
+  | 'draw'
+  | 'ko_tko'
+  | 'submission'
+  | 'dq'
+  | 'no_contest';
 
 export interface FighterPhoto {
   readonly url: string;

@@ -1,8 +1,8 @@
-import type { Article, Category } from "../domain/article";
-import type { ListQuery, NewsRepository } from "../application/news-repository";
+import type { Article, Category } from '../domain/article';
+import type { ListQuery, NewsRepository } from '../application/news-repository';
 
 export interface StoredArticle extends Article {
-  readonly status: "draft" | "published" | "archived";
+  readonly status: 'draft' | 'published' | 'archived';
   readonly featured: boolean;
 }
 
@@ -15,7 +15,7 @@ export class InMemoryNewsRepository implements NewsRepository {
 
   private visible(now: Date) {
     return this.articles
-      .filter((a) => a.status === "published" && a.publishedAt <= now)
+      .filter((a) => a.status === 'published' && a.publishedAt <= now)
       .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
   }
 
@@ -31,22 +31,29 @@ export class InMemoryNewsRepository implements NewsRepository {
     return this.slice(this.visible(query.now), query);
   }
   async listByCategory(slug: string, query: ListQuery) {
-    return this.slice(this.visible(query.now).filter((a) => a.category.slug === slug), query);
+    return this.slice(
+      this.visible(query.now).filter((a) => a.category.slug === slug),
+      query,
+    );
   }
   async listByTag(slug: string, query: ListQuery) {
-    return this.slice(this.visible(query.now).filter((a) => a.tags.some((t) => t.slug === slug)), query);
+    return this.slice(
+      this.visible(query.now).filter((a) => a.tags.some((t) => t.slug === slug)),
+      query,
+    );
   }
   async findArticle(slug: string, now: Date) {
     return this.visible(now).find((a) => a.slug === slug) ?? null;
   }
-  async listRelated(article: Pick<Article, "id" | "category">, now: Date, limit: number) {
+  async listRelated(article: Pick<Article, 'id' | 'category'>, now: Date, limit: number) {
     const others = this.visible(now).filter((a) => a.id !== article.id);
     const same = others.filter((a) => a.category.slug === article.category.slug);
     const rest = others.filter((a) => a.category.slug !== article.category.slug);
     return [...same, ...rest].slice(0, limit);
   }
   async listMentioning(words: readonly string[], now: Date, limit: number) {
-    const mentions = (a: StoredArticle, word: string) => `${a.title}\n${a.body}`.toLowerCase().includes(word.toLowerCase());
+    const mentions = (a: StoredArticle, word: string) =>
+      `${a.title}\n${a.body}`.toLowerCase().includes(word.toLowerCase());
     return this.visible(now)
       .filter((a) => words.every((word) => mentions(a, word)))
       .slice(0, limit);
@@ -75,14 +82,14 @@ export function anArticle(overrides: Partial<StoredArticle> = {}): StoredArticle
   sequence += 1;
   const publishedAt = overrides.publishedAt ?? new Date(Date.UTC(2026, 10, 1, 12, sequence));
   return {
-    id: `00000000-0000-4000-8000-${String(sequence).padStart(12, "0")}`,
+    id: `00000000-0000-4000-8000-${String(sequence).padStart(12, '0')}`,
     slug: `article-${sequence}`,
     title: `Article ${sequence}`,
-    dek: "Dek",
-    body: "Body",
+    dek: 'Dek',
+    body: 'Body',
     cover: null,
     video: null,
-    category: { slug: "news", name: "News" },
+    category: { slug: 'news', name: 'News' },
     authorName: null,
     author: null,
     tags: [],
@@ -90,7 +97,7 @@ export function anArticle(overrides: Partial<StoredArticle> = {}): StoredArticle
     readingMinutes: 1,
     seoTitle: null,
     seoDescription: null,
-    status: "published",
+    status: 'published',
     featured: false,
     updatedAt: publishedAt,
     ...overrides,

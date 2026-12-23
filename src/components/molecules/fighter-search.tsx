@@ -1,9 +1,17 @@
-import Form from "next/form";
-import { MAX_NAME_LENGTH } from "@/modules/fights";
-import { paths } from "@/lib/site";
+import Form from 'next/form';
+import { MAX_NAME_LENGTH } from '@/modules/fights';
+import { paths } from '@/lib/site';
 
 /** Goes to the fighter, or to the list of names that match. */
-export function FighterSearch({ id, className = "", suggestions = [] }: { id: string; className?: string; suggestions?: readonly string[] }) {
+export function FighterSearch({
+  id,
+  className = '',
+  suggestions = [],
+}: {
+  id: string;
+  className?: string;
+  suggestions?: readonly string[];
+}) {
   return (
     <Form action={paths.fighters()} role="search" className={`flex ${className}`}>
       <label htmlFor={id} className="sr-only">

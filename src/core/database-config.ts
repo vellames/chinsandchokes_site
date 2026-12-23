@@ -1,4 +1,4 @@
-import type { PoolConfig } from "pg";
+import type { PoolConfig } from 'pg';
 
 /**
  * Turns a connection URL into node-postgres settings.
@@ -9,11 +9,16 @@ import type { PoolConfig } from "pg";
  */
 export function poolConfig(databaseUrl: string, caCert?: string, max = 3): PoolConfig {
   const url = new URL(databaseUrl);
-  const sslmode = url.searchParams.get("sslmode");
-  for (const param of ["sslmode", "pgbouncer", "supa", "connection_limit"]) url.searchParams.delete(param);
+  const sslmode = url.searchParams.get('sslmode');
+  for (const param of ['sslmode', 'pgbouncer', 'supa', 'connection_limit'])
+    url.searchParams.delete(param);
 
-  const wantsTls = sslmode !== null && sslmode !== "disable";
-  const ssl = wantsTls ? (caCert ? { ca: caCert, rejectUnauthorized: true } : { rejectUnauthorized: false }) : undefined;
+  const wantsTls = sslmode !== null && sslmode !== 'disable';
+  const ssl = wantsTls
+    ? caCert
+      ? { ca: caCert, rejectUnauthorized: true }
+      : { rejectUnauthorized: false }
+    : undefined;
 
   return {
     connectionString: url.toString(),

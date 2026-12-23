@@ -1,7 +1,7 @@
-import type { Article, ArticleSummary, Category, CategoryRef, TagRef } from "../domain/article";
-import { isValidSlug } from "../domain/slug";
-import { type Page, pageCount } from "../domain/pagination";
-import type { NewsRepository } from "./news-repository";
+import type { Article, ArticleSummary, Category, CategoryRef, TagRef } from '../domain/article';
+import { isValidSlug } from '../domain/slug';
+import { type Page, pageCount } from '../domain/pagination';
+import type { NewsRepository } from './news-repository';
 
 export const HOME_LATEST_COUNT = 9;
 export const LIST_PAGE_SIZE = 12;
@@ -36,7 +36,12 @@ export function createNewsService({ repository, clock }: Deps) {
       const excludeIds = featured ? [featured.id] : [];
       // One extra row tells whether there is more to read.
       const wanted = HOME_LATEST_COUNT + (featured ? 0 : 1);
-      const { items } = await repository.listLatest({ now, limit: wanted + 1, offset: 0, excludeIds });
+      const { items } = await repository.listLatest({
+        now,
+        limit: wanted + 1,
+        offset: 0,
+        excludeIds,
+      });
       const lead = featured ?? items[0] ?? null;
       const rest = featured ? items : items.slice(1);
       return {
@@ -64,7 +69,10 @@ export function createNewsService({ repository, clock }: Deps) {
       return articles ? { category, articles } : null;
     },
 
-    async getTagPage(slug: string, page: number): Promise<{ tag: TagRef; articles: Page<ArticleSummary> } | null> {
+    async getTagPage(
+      slug: string,
+      page: number,
+    ): Promise<{ tag: TagRef; articles: Page<ArticleSummary> } | null> {
       if (!isValidSlug(slug)) return null;
       const tag = await repository.findTag(slug);
       if (!tag) return null;

@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { type ReactNode, useSyncExternalStore } from "react";
-import { isTheme, THEME_KEY, type Theme } from "@/lib/theme";
+import { type ReactNode, useSyncExternalStore } from 'react';
+import { isTheme, THEME_KEY, type Theme } from '@/lib/theme';
 
 const OPTIONS = [
-  { value: null, label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
+  { value: null, label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
 ] as const satisfies readonly { value: Theme | null; label: string }[];
 
-const CHANGED = "themechange";
+const CHANGED = 'themechange';
 
 function subscribe(notify: () => void) {
   window.addEventListener(CHANGED, notify);
@@ -33,25 +33,25 @@ function pick(theme: Theme | null) {
   window.dispatchEvent(new Event(CHANGED));
 }
 
-const DARK = "(prefers-color-scheme: dark)";
+const DARK = '(prefers-color-scheme: dark)';
 
 function subscribeShown(notify: () => void) {
   const system = window.matchMedia(DARK);
   const unsubscribe = subscribe(notify);
-  system.addEventListener("change", notify);
+  system.addEventListener('change', notify);
   return () => {
     unsubscribe();
-    system.removeEventListener("change", notify);
+    system.removeEventListener('change', notify);
   };
 }
 
 /** The theme on screen, picked by the reader or by the system. */
-const shown = (): Theme => current() ?? (window.matchMedia(DARK).matches ? "dark" : "light");
+const shown = (): Theme => current() ?? (window.matchMedia(DARK).matches ? 'dark' : 'light');
 
 const ICONS: { value: Theme; label: string; icon: ReactNode }[] = [
   {
-    value: "light",
-    label: "Light theme",
+    value: 'light',
+    label: 'Light theme',
     icon: (
       <>
         <circle cx="12" cy="12" r="4" />
@@ -59,7 +59,11 @@ const ICONS: { value: Theme; label: string; icon: ReactNode }[] = [
       </>
     ),
   },
-  { value: "dark", label: "Dark theme", icon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /> },
+  {
+    value: 'dark',
+    label: 'Dark theme',
+    icon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />,
+  },
 ];
 
 /** Light or dark, one tap, in the header. Going back to the system is in the footer. */
@@ -77,7 +81,13 @@ export function ThemeSwitch() {
           onClick={() => pick(value)}
           className="flex h-9 w-11 cursor-pointer items-center justify-center rounded-full text-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-page"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-5 fill-none stroke-current stroke-2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             {icon}
           </svg>
         </button>
@@ -92,7 +102,13 @@ export function ThemePicker() {
   return (
     <div role="group" aria-label="Theme" className="flex flex-wrap gap-2">
       {OPTIONS.map(({ value, label }) => (
-        <button key={label} type="button" aria-pressed={value === theme} onClick={() => pick(value)} className="chip">
+        <button
+          key={label}
+          type="button"
+          aria-pressed={value === theme}
+          onClick={() => pick(value)}
+          className="chip"
+        >
           {label}
         </button>
       ))}

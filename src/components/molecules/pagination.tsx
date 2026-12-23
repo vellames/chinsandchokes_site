@@ -1,10 +1,10 @@
-import Link from "next/link";
+import Link from 'next/link';
 
 export function Pagination({
   page,
   pageCount,
   href,
-  labels: [previous, next] = ["Newer", "Older"],
+  labels: [previous, next] = ['Newer', 'Older'],
 }: {
   page: number;
   pageCount: number;
@@ -12,7 +12,7 @@ export function Pagination({
   labels?: readonly [previous: string, next: string];
 }) {
   if (pageCount <= 1) return null;
-  const linkClass = "chip";
+  const linkClass = 'chip';
   return (
     <nav aria-label="Pagination" className="mt-10 flex items-center justify-between gap-4 ">
       {page > 1 ? (

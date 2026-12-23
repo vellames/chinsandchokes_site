@@ -1,7 +1,7 @@
-import Link from "next/link";
-import type { EventSummary } from "@/modules/fights";
-import { formatDay } from "@/lib/dates";
-import { paths } from "@/lib/site";
+import Link from 'next/link';
+import type { EventSummary } from '@/modules/fights';
+import { formatDay } from '@/lib/dates';
+import { paths } from '@/lib/site';
 
 /** Events as rows, in two columns on wide screens. */
 export function EventList({ events }: { events: readonly EventSummary[] }) {
@@ -9,7 +9,10 @@ export function EventList({ events }: { events: readonly EventSummary[] }) {
     <ul className="card grid md:grid-cols-2">
       {events.map((event) => (
         <li key={event.slug} className="-mb-px border-b border-line">
-          <Link href={paths.fightEvent(event.slug)} className="flex min-h-12 items-center justify-between gap-4 px-4 py-2.5 -outline-offset-2 hover:bg-fill">
+          <Link
+            href={paths.fightEvent(event.slug)}
+            className="flex min-h-12 items-center justify-between gap-4 px-4 py-2.5 -outline-offset-2 hover:bg-fill"
+          >
             <b className="font-semibold">{event.name}</b>
             <span className="shrink-0 text-muted">{formatDay(event.date)}</span>
           </Link>
@@ -27,7 +30,7 @@ export function YearLinks({ years, current }: { years: readonly string[]; curren
         <li key={year}>
           <Link
             href={paths.fightYear(year)}
-            aria-current={year === current ? "page" : undefined}
+            aria-current={year === current ? 'page' : undefined}
             className="chip"
           >
             {year}

@@ -1,4 +1,4 @@
-import { type AnalysedFight, career } from "@/modules/fights";
+import { type AnalysedFight, career } from '@/modules/fights';
 
 const percent = (share: number) => `${Math.round(100 * share)}%`;
 
@@ -6,19 +6,41 @@ const percent = (share: number) => `${Math.round(100 * share)}%`;
 export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] }) {
   const average = career.averages(fights);
   const { decisions, sameWinner } = career.agreementOf(fights);
-  const wins = career.waysTo("win", fights);
-  const losses = career.waysTo("loss", fights);
+  const wins = career.waysTo('win', fights);
+  const losses = career.waysTo('loss', fights);
   const ways = [
-    ["KO/TKO", wins.ko_tko, losses.ko_tko],
-    ["Submission", wins.submission, losses.submission],
-    ["Decision", wins.decision, losses.decision],
-    ...(wins.dq + losses.dq > 0 ? [["Disqualification", wins.dq, losses.dq] as const] : []),
+    ['KO/TKO', wins.ko_tko, losses.ko_tko],
+    ['Submission', wins.submission, losses.submission],
+    ['Decision', wins.decision, losses.decision],
+    ...(wins.dq + losses.dq > 0 ? [['Disqualification', wins.dq, losses.dq] as const] : []),
   ] as const;
   const stats = average && [
-    { value: average.landed.toFixed(1), label: "significant strikes landed per minute", note: average.accuracy !== null && `${percent(average.accuracy)} of the ones thrown` },
-    { value: average.absorbed.toFixed(1), label: "significant strikes taken per minute", note: null },
-    { value: average.takedowns.toFixed(1), label: "takedowns per 15 minutes", note: average.takedownAccuracy !== null && `${percent(average.takedownAccuracy)} of the ones tried` },
-    ...(average.control !== null ? [{ value: percent(average.control), label: "of the time in control of the opponent", note: null }] : []),
+    {
+      value: average.landed.toFixed(1),
+      label: 'significant strikes landed per minute',
+      note: average.accuracy !== null && `${percent(average.accuracy)} of the ones thrown`,
+    },
+    {
+      value: average.absorbed.toFixed(1),
+      label: 'significant strikes taken per minute',
+      note: null,
+    },
+    {
+      value: average.takedowns.toFixed(1),
+      label: 'takedowns per 15 minutes',
+      note:
+        average.takedownAccuracy !== null &&
+        `${percent(average.takedownAccuracy)} of the ones tried`,
+    },
+    ...(average.control !== null
+      ? [
+          {
+            value: percent(average.control),
+            label: 'of the time in control of the opponent',
+            note: null,
+          },
+        ]
+      : []),
   ];
   return (
     <section id="numbers" className="scroll-mt-28">
@@ -38,49 +60,49 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
               ))}
             </dl>
             <p className="mt-4 max-w-xl text-sm text-muted">
-              From {Math.round(average.minutes)} minutes of fights on this site. A significant strike is any strike from a distance, plus the
-              hard ones up close and on the ground.
+              From {Math.round(average.minutes)} minutes of fights on this site. A significant
+              strike is any strike from a distance, plus the hard ones up close and on the ground.
             </p>
           </div>
         )}
         <div>
           <h2 className="title">How the fights ended</h2>
           <div className="card mt-5 px-4 py-1 sm:px-5">
-          <table className="w-full">
-            <thead>
-              <tr>
-                <th>
-                  <span className="sr-only">Method</span>
-                </th>
-                <th scope="col" className="py-2 text-right">
-                  Won
-                </th>
-                <th scope="col" className="py-2 text-right">
-                  Lost
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {ways.map(([label, won, lost]) => (
-                <tr key={label} className="border-t border-line">
-                  <th scope="row" className="py-2.5 text-left font-normal text-muted">
-                    {label}
+            <table className="w-full">
+              <thead>
+                <tr>
+                  <th>
+                    <span className="sr-only">Method</span>
                   </th>
-                  <td className="py-2.5 text-right font-semibold">{won}</td>
-                  <td className="py-2.5 text-right font-semibold">{lost}</td>
+                  <th scope="col" className="py-2 text-right">
+                    Won
+                  </th>
+                  <th scope="col" className="py-2 text-right">
+                    Lost
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {ways.map(([label, won, lost]) => (
+                  <tr key={label} className="border-t border-line">
+                    <th scope="row" className="py-2.5 text-left font-normal text-muted">
+                      {label}
+                    </th>
+                    <td className="py-2.5 text-right font-semibold">{won}</td>
+                    <td className="py-2.5 text-right font-semibold">{lost}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
           <p className="mt-3 text-sm text-muted">Only the fights on this site.</p>
           {decisions > 0 && (
             <p className="mt-4">
-              Our AI judge picked the same winner as the official judges in{" "}
+              Our AI judge picked the same winner as the official judges in{' '}
               <b>
                 {sameWinner} of {decisions}
-              </b>{" "}
-              {decisions === 1 ? "decision" : "decisions"}.
+              </b>{' '}
+              {decisions === 1 ? 'decision' : 'decisions'}.
             </p>
           )}
         </div>

@@ -1,10 +1,16 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import Link from 'next/link';
+import { type ReactNode, useState } from 'react';
 
 /** One division at a time. The lists are rendered on the server and only shown or hidden here. */
-export function DivisionPicker({ divisions, initial }: { divisions: readonly { slug: string; name: string; href: string; list: ReactNode }[]; initial: string }) {
+export function DivisionPicker({
+  divisions,
+  initial,
+}: {
+  divisions: readonly { slug: string; name: string; href: string; list: ReactNode }[];
+  initial: string;
+}) {
   const [open, setOpen] = useState(initial);
   const picked = divisions.find((d) => d.slug === open) ?? divisions[0];
   return (

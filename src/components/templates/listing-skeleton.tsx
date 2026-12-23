@@ -1,6 +1,10 @@
 export function ListingSkeleton() {
   return (
-    <div className="mx-auto max-w-6xl animate-pulse px-4 pt-12 sm:px-6 sm:pt-16" aria-busy="true" aria-label="Loading">
+    <div
+      className="mx-auto max-w-6xl animate-pulse px-4 pt-12 sm:px-6 sm:pt-16"
+      aria-busy="true"
+      aria-label="Loading"
+    >
       <div className="mb-12 border-b border-line pb-10">
         <div className="h-3 w-24 bg-fill" />
         <div className="mt-4 h-16 w-2/3 bg-fill" />

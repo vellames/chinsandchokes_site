@@ -1,17 +1,23 @@
-import Link from "next/link";
-import type { ArticleSummary } from "@/modules/news";
-import { paths } from "@/lib/site";
-import { CoverImage, CoverPlaceholder, VideoBadge } from "../atoms/cover-image";
-import { Kicker } from "../atoms/kicker";
-import { ArticleMeta } from "./article-meta";
+import Link from 'next/link';
+import type { ArticleSummary } from '@/modules/news';
+import { paths } from '@/lib/site';
+import { CoverImage, CoverPlaceholder, VideoBadge } from '../atoms/cover-image';
+import { Kicker } from '../atoms/kicker';
+import { ArticleMeta } from './article-meta';
 
-type Variant = "grid" | "compact";
+type Variant = 'grid' | 'compact';
 
 /** A story in a list. "grid" = photo on top; "compact" = small photo beside the headline. */
-export function ArticleCard({ article, variant = "grid" }: { article: ArticleSummary; variant?: Variant }) {
+export function ArticleCard({
+  article,
+  variant = 'grid',
+}: {
+  article: ArticleSummary;
+  variant?: Variant;
+}) {
   const href = paths.article(article.slug);
 
-  if (variant === "compact") {
+  if (variant === 'compact') {
     return (
       <article className="group relative flex gap-4">
         <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-fill sm:w-28">
@@ -28,7 +34,11 @@ export function ArticleCard({ article, variant = "grid" }: { article: ArticleSum
               {article.title}
             </Link>
           </h3>
-          <ArticleMeta publishedAt={article.publishedAt} readingMinutes={article.readingMinutes} className="mt-2" />
+          <ArticleMeta
+            publishedAt={article.publishedAt}
+            readingMinutes={article.readingMinutes}
+            className="mt-2"
+          />
         </div>
       </article>
     );
@@ -48,7 +58,10 @@ export function ArticleCard({ article, variant = "grid" }: { article: ArticleSum
           <CoverPlaceholder />
         )}
         {article.video && <VideoBadge />}
-        <span aria-hidden className="absolute bottom-0 left-0 h-1 w-0 bg-lime transition-all duration-300 group-hover:w-full" />
+        <span
+          aria-hidden
+          className="absolute bottom-0 left-0 h-1 w-0 bg-lime transition-all duration-300 group-hover:w-full"
+        />
       </div>
       <div className="mt-4">
         <Kicker>{article.category.name}</Kicker>

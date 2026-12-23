@@ -1,4 +1,4 @@
-import { CAP_HEIGHT, layoutName } from "@/lib/name-card";
+import { CAP_HEIGHT, layoutName } from '@/lib/name-card';
 
 const EDGE = 6;
 const LEADING = 0.86;
