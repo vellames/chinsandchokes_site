@@ -93,7 +93,10 @@ describe('FighterNumbers', () => {
       expect(way('KO/TKO')).toEqual(['1', '1']);
       expect(way('Submission')).toEqual(['0', '1']);
       expect(way('Decision')).toEqual(['1', '0']);
-      expect(screen.getByText('Only the fights on this site.')).toBeInTheDocument();
+      expect(
+        screen.getByText('Lime: won. Outline: lost. Only the fights on this site.'),
+      ).toBeInTheDocument();
+      expect(screen.getAllByTestId('ways-bar')).toHaveLength(3);
     });
 
     it('lists disqualifications only when there was one', () => {

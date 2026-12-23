@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { AnalysedFight, EventRef, FighterRating } from '@/modules/fights';
@@ -73,7 +73,10 @@ describe('FighterCareer', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'At the highest point of the career' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Our Elo right after each fight.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Our Elo right after each fight. Pick a point to see the night.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Round by round' })).toBeInTheDocument();
   });
 
   it('says how far below the peak an active fighter is today', () => {
@@ -148,7 +151,7 @@ describe('FighterCareer', () => {
     expect(
       screen.getByText('The strongest fighters Bia Braga beat, by the Elo they had that night.'),
     ).toBeInTheDocument();
-    const links = screen.getAllByRole('link');
+    const links = within(screen.getByRole('list')).getAllByRole('link');
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', '/fights/ufc-2/alves-vs-braga');
     expect(links[0]).toHaveTextContent('Ana Alves');
@@ -162,6 +165,6 @@ describe('FighterCareer', () => {
     render(<FighterCareer fighter={braga([later, LOSS])} />);
 
     expect(screen.queryByText('Best wins')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 });

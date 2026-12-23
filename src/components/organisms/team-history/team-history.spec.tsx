@@ -54,4 +54,29 @@ describe('TeamHistory', () => {
 
     expect(screen.queryByText(/Also listed/)).not.toBeInTheDocument();
   });
+
+  it('draws the stays on one line of years, and nothing for a single gym', () => {
+    const { rerender } = render(<TeamHistory stays={[NOVA, ATT]} />);
+
+    const bars = [...screen.getByTestId('team-timeline').querySelectorAll('[title]')];
+    expect(
+      bars.map((bar) => [
+        bar.getAttribute('title'),
+        Math.round(parseFloat((bar as HTMLElement).style.width)),
+      ]),
+    ).toEqual([
+      ['American Top Team, Since 2020', 11],
+      ['Nova União, 2012 to 2019', 89],
+    ]);
+
+    rerender(<TeamHistory stays={[NOVA]} />);
+    expect(screen.queryByTestId('team-timeline')).not.toBeInTheDocument();
+  });
+
+  it('draws a stay with no last year up to the year of the latest fight', () => {
+    render(<TeamHistory stays={[NOVA, ATT]} through={2027} />);
+
+    const [att] = [...screen.getByTestId('team-timeline').querySelectorAll('[title]')];
+    expect((att as HTMLElement).style.width).toBe('50%');
+  });
 });

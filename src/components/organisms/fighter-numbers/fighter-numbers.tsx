@@ -14,6 +14,7 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
     ['Decision', wins.decision, losses.decision],
     ...(wins.dq + losses.dq > 0 ? [['Disqualification', wins.dq, losses.dq] as const] : []),
   ] as const;
+  const most = Math.max(1, ...ways.map(([, won, lost]) => won + lost));
   const stats = average && [
     {
       value: average.landed.toFixed(1),
@@ -74,10 +75,11 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
                   <th>
                     <span className="sr-only">Method</span>
                   </th>
-                  <th scope="col" className="py-2 text-right">
+                  <td aria-hidden="true" className="w-full" />
+                  <th scope="col" className="py-2 pl-3 text-right">
                     Won
                   </th>
-                  <th scope="col" className="py-2 text-right">
+                  <th scope="col" className="py-2 pl-3 text-right">
                     Lost
                   </th>
                 </tr>
@@ -88,14 +90,32 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
                     <th scope="row" className="py-2.5 text-left font-normal text-muted">
                       {label}
                     </th>
-                    <td className="py-2.5 text-right font-semibold">{won}</td>
-                    <td className="py-2.5 text-right font-semibold">{lost}</td>
+                    <td aria-hidden="true" className="w-full py-2.5 pl-4">
+                      <span data-testid="ways-bar" className="flex h-5 gap-0.5">
+                        {won > 0 && (
+                          <span
+                            className="rounded-sm bg-lime"
+                            style={{ width: `${(100 * won) / most}%` }}
+                          />
+                        )}
+                        {lost > 0 && (
+                          <span
+                            className="rounded-sm border border-edge bg-fill"
+                            style={{ width: `${(100 * lost) / most}%` }}
+                          />
+                        )}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pl-3 text-right font-semibold">{won}</td>
+                    <td className="py-2.5 pl-3 text-right font-semibold">{lost}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-sm text-muted">Only the fights on this site.</p>
+          <p className="mt-3 text-sm text-muted">
+            Lime: won. Outline: lost. Only the fights on this site.
+          </p>
           {decisions > 0 && (
             <p className="mt-4">
               Our AI judge picked the same winner as the official judges in{' '}

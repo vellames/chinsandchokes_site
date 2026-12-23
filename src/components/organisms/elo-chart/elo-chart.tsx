@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { type KeyboardEvent, type PointerEvent, useState } from 'react';
 import { ticks } from '@/lib/chart';
 
@@ -11,6 +12,10 @@ export interface EloChartPoint {
   readonly result: string;
   readonly won: boolean;
   readonly opponent: string;
+  /** "Submission in round 2". */
+  readonly how?: string;
+  /** The page of the fight. */
+  readonly href?: string;
 }
 
 /** Drawn twice, once per screen size, so the text stays readable on a phone. */
@@ -40,10 +45,14 @@ const NARROW = {
 };
 type Frame = typeof WIDE;
 
-/** Elo after every fight. The same numbers are in the fight list below the chart. */
+/**
+ * Elo after every fight, with the picked fight in a panel next to it: the latest one until the reader
+ * picks another. The same numbers are in the fight list below the chart.
+ */
 export function EloChart({ name, points }: { name: string; points: readonly EloChartPoint[] }) {
   const [active, setActive] = useState<number | null>(null);
   const picked = active === null ? undefined : points[active];
+  const shown = picked ?? points.at(-1);
 
   function step(event: KeyboardEvent) {
     const move = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
@@ -55,17 +64,16 @@ export function EloChart({ name, points }: { name: string; points: readonly EloC
   }
 
   return (
-    <figure>
+    <figure className="grid gap-x-6 gap-y-4 lg:grid-cols-[1fr_15rem]">
       {/* The chart is read point by point with the arrow keys, and no native element does that. */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- see above */}
       <div
-        className="relative"
+        className="min-w-0"
         role="group"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- see above
         tabIndex={0}
         aria-label={`Elo of ${name} after each fight. Use the left and right arrow keys to read it fight by fight.`}
         onKeyDown={step}
-        onBlur={() => setActive(null)}
       >
         <Plot frame={WIDE} points={points} active={active} onPick={setActive} />
         <Plot frame={NARROW} points={points} active={active} onPick={setActive} />
@@ -74,7 +82,25 @@ export function EloChart({ name, points }: { name: string; points: readonly EloC
             `${picked.day}: ${picked.result} against ${picked.opponent}, Elo ${picked.elo}, ${picked.change}`}
         </p>
       </div>
-      <figcaption className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
+      {shown && (
+        <div className="rounded-lg bg-fill p-4 lg:row-span-2">
+          <p className="kicker text-muted">{shown.day}</p>
+          <p className="subtitle mt-1">
+            {shown.result} vs. {shown.opponent}
+          </p>
+          {shown.how && <p className="text-sm text-muted">{shown.how}</p>}
+          <p className="mt-3 flex items-baseline gap-2.5">
+            <span className="figure">{shown.change}</span>
+            <span className="text-muted">Elo {shown.elo}</span>
+          </p>
+          {shown.href && (
+            <Link href={shown.href} className="link mt-2 inline-flex min-h-11 items-center">
+              Round by round
+            </Link>
+          )}
+        </div>
+      )}
+      <figcaption className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted lg:col-start-1">
         <span className="flex items-center gap-2">
           <span className="size-2.5 rounded-full bg-ink" aria-hidden="true" /> Won
         </span>
@@ -96,7 +122,7 @@ function Plot({
   frame: Frame;
   points: readonly EloChartPoint[];
   active: number | null;
-  onPick: (index: number | null) => void;
+  onPick: (index: number) => void;
 }) {
   const { width, height, top, right, bottom, left, font, dot } = frame;
   const times = points.map((p) => Date.parse(p.date));
@@ -138,7 +164,6 @@ function Plot({
         className="block h-auto w-full touch-pan-y"
         onPointerMove={nearest}
         onPointerDown={nearest}
-        onPointerLeave={(event) => event.pointerType === 'mouse' && onPick(null)}
       >
         {grid.map((value) => (
           <g key={value}>
@@ -211,19 +236,6 @@ function Plot({
           </text>
         )}
       </svg>
-      {picked && (
-        <div
-          className="pointer-events-none absolute bottom-full z-10 w-56 -translate-x-1/2 rounded-lg border border-edge bg-card px-3 py-2 text-sm"
-          style={{ left: `clamp(7rem, ${(100 * picked.cx) / width}%, calc(100% - 7rem))` }}
-        >
-          <b className="text-lg">{picked.elo}</b>{' '}
-          <span className="font-semibold">({picked.change})</span>
-          <span className="block text-muted">
-            {picked.result} vs. {picked.opponent}
-          </span>
-          <span className="block text-muted">{picked.day}</span>
-        </div>
-      )}
     </div>
   );
 }

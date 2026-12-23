@@ -82,11 +82,29 @@ describe('EloChart', () => {
     expect(lost).not.toHaveClass('fill-ink');
   });
 
-  it('shows no fight until one is picked', () => {
+  it('opens on the latest fight, without reading it aloud', () => {
     const { container } = render(<EloChart name="Bia Braga" points={POINTS} />);
 
     expect(spoken(container)).toBeEmptyDOMElement();
-    expect(screen.queryByText('Win vs. Ana Alves')).not.toBeInTheDocument();
+    expect(screen.getByText('Win vs. Dani Dias')).toBeInTheDocument();
+    expect(screen.getByText('May 9, 2026')).toBeInTheDocument();
+    expect(screen.getByText('Elo 1560')).toBeInTheDocument();
+  });
+
+  it('says how the picked fight ended and links to it, when it knows', () => {
+    const [first, second, last] = POINTS as [EloChartPoint, EloChartPoint, EloChartPoint];
+    render(
+      <EloChart
+        name="Bia Braga"
+        points={[first, second, { ...last, how: 'Submission in round 2', href: '/fights/ufc-1/x' }]}
+      />,
+    );
+
+    expect(screen.getByText('Submission in round 2')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Round by round' })).toHaveAttribute(
+      'href',
+      '/fights/ufc-1/x',
+    );
   });
 
   it('reads the fights one by one with the right arrow, from the first, and stops at the last', async () => {
@@ -133,21 +151,22 @@ describe('EloChart', () => {
     expect(spoken(container)).toBeEmptyDOMElement();
   });
 
-  it('shows the picked fight in a card over both drawings, with a bigger dot', async () => {
+  it('shows the picked fight in the panel, with a bigger dot', async () => {
     const user = userEvent.setup();
     const { container } = render(<EloChart name="Bia Braga" points={POINTS} />);
     await user.tab();
 
     await user.keyboard('{ArrowRight}{ArrowRight}');
 
-    expect(screen.getAllByText('Loss vs. Caio Costa')).toHaveLength(2);
-    expect(screen.getAllByText('(−30)')).toHaveLength(2);
-    expect(screen.getAllByText('Jun 1, 2024')).toHaveLength(2);
+    expect(screen.getByText('Loss vs. Caio Costa')).toBeInTheDocument();
+    expect(screen.getByText('−30')).toBeInTheDocument();
+    expect(screen.getByText('Jun 1, 2024')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
     const [first, picked] = wide(container).querySelectorAll('circle');
     expect(Number(picked?.getAttribute('r'))).toBeGreaterThan(Number(first?.getAttribute('r')));
   });
 
-  it('forgets the picked fight when the chart loses focus', async () => {
+  it('keeps the picked fight when the chart loses focus', async () => {
     const user = userEvent.setup();
     const { container } = render(<EloChart name="Bia Braga" points={POINTS} />);
     await user.tab();
@@ -155,8 +174,8 @@ describe('EloChart', () => {
 
     await user.tab();
 
-    expect(spoken(container)).toBeEmptyDOMElement();
-    expect(screen.queryByText('Win vs. Ana Alves')).not.toBeInTheDocument();
+    expect(spoken(container)).toHaveTextContent('Mar 5, 2022');
+    expect(screen.getByText('Win vs. Ana Alves')).toBeInTheDocument();
   });
 
   it('picks the fight nearest to the pointer', () => {
@@ -173,7 +192,7 @@ describe('EloChart', () => {
     expect(spoken(container)).toHaveTextContent('Jun 1, 2024: Loss against Caio Costa');
   });
 
-  it('lets go of the fight when the mouse leaves, but keeps it after a touch', () => {
+  it('keeps the fight after the pointer leaves, so the panel can be reached', () => {
     const { container } = render(<EloChart name="Bia Braga" points={POINTS} />);
     const svg = wide(container);
     fireEvent.pointerDown(svg, { clientX: 60 });
@@ -182,7 +201,7 @@ describe('EloChart', () => {
     expect(spoken(container)).toHaveTextContent('Mar 5, 2022');
 
     fireEvent.pointerLeave(svg, { pointerType: 'mouse' });
-    expect(spoken(container)).toBeEmptyDOMElement();
+    expect(spoken(container)).toHaveTextContent('Mar 5, 2022');
   });
 
   it('draws a single fight without years', () => {

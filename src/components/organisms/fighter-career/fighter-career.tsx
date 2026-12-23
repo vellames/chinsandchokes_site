@@ -1,5 +1,12 @@
 import Link from 'next/link';
-import { career, type FighterProfile, headlines, rating as elo, story } from '@/modules/fights';
+import {
+  type AnalysedFight,
+  career,
+  type FighterProfile,
+  headlines,
+  rating as elo,
+  story,
+} from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
 import { EloChange } from '@/components/atoms/elo-change/elo-change';
@@ -8,9 +15,18 @@ import { EloChart } from '@/components/organisms/elo-chart/elo-chart';
 
 const RESULT = { win: 'Win', loss: 'Loss', draw: 'Draw', no_contest: 'No contest' } as const;
 
+/** What the panel of the chart says about a night, and where its rounds are. */
+const fightOf = (entry: AnalysedFight | undefined) =>
+  entry && {
+    how: story.howItEnded(entry.fight),
+    href: paths.fight(entry.fight.event.slug, entry.fight.slug),
+  };
+
 /** The Elo of a whole career in one chart. Nothing to draw before the second rated night. */
 export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
   const points = career.eloPoints(fighter.fights);
+  // The same fights as the points, in the same order: oldest first.
+  const rated = fighter.fights.filter((entry) => entry.elo).reverse();
   const summary = fighter.rating && career.eloSummary(fighter.rating, points);
   if (!summary || points.length < 2) return null;
   const best = points.reduce((x, y) => (y.change > x.change ? y : x));
@@ -22,11 +38,13 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
         <h2 className="title">
           {headlines.careerHeadline(summary, fighter.rating?.active ?? false, formatDay)}
         </h2>
-        <p className="mt-1 mb-5 text-muted">Our Elo right after each fight.</p>
+        <p className="mt-1 mb-5 text-muted">
+          Our Elo right after each fight. Pick a point to see the night.
+        </p>
         <div className="card overflow-visible p-4 sm:p-6">
           <EloChart
             name={fighter.name}
-            points={points.map((p) => ({
+            points={points.map((p, i) => ({
               date: p.date,
               day: formatDay(p.date),
               elo: p.elo,
@@ -34,6 +52,7 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
               result: RESULT[p.result],
               won: p.result === 'win',
               opponent: p.opponent,
+              ...fightOf(rated[i]),
             }))}
           />
         </div>

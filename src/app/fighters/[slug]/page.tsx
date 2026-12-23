@@ -155,7 +155,7 @@ async function FighterView({ params }: Pick<Props, 'params'>) {
           )}
         </section>
       )}
-      <TeamHistory stays={stays} />
+      <TeamHistory stays={stays} through={entries[0] && Number(entries[0].date.slice(0, 4))} />
       {fighter.fights.length > 0 && <FighterNumbers fights={fighter.fights} />}
       <ExploreLinks title="Keep exploring" links={links} />
       {articles.length > 0 && (
