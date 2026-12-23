@@ -135,7 +135,7 @@ function Judge({ disagreement: { feature, more } }: { disagreement: NonNullable<
   return (
     <section className={`${WRAP} pt-14`}>
       <h2 className="title">Where our AI judge disagreed</h2>
-      <p className="mt-1 mb-5 max-w-[66ch] text-muted">Our AI judge scores each round from its stats. Sometimes it picks a different winner.</p>
+      <p className="mt-1 mb-5 max-w-[66ch] text-muted">Recent decisions where it had a different winner from the official judges.</p>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6">
         <h3 className="subtitle">{headlines.disagreementHeadline(feature) ?? story.headline(feature)}</h3>
         <p className="text-sm text-muted">
@@ -165,10 +165,6 @@ function Judge({ disagreement: { feature, more } }: { disagreement: NonNullable<
           </ul>
         </>
       )}
-      <p className="mt-5 max-w-[80ch] text-sm text-muted">
-        It doesn&apos;t watch the fight. In a test on UFC decisions from July to December 2026, it agreed with each official judge on 83.1% of
-        round winners.
-      </p>
       <More href={paths.fights()}>Every fight, round by round</More>
     </section>
   );

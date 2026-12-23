@@ -25,7 +25,7 @@
   --font-display: var(--font-barlow), "Arial Narrow", sans-serif;
 }
 
-/* The system picks the theme until the reader picks one in the footer (data-theme on <html>).
+/* The system picks the theme until the reader picks one in the header or the footer (data-theme on <html>).
    data-theme="dark" on any other element keeps that part dark in both themes: the header and the footer. */
 :root {
   color-scheme: light;

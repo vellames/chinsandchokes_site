@@ -158,29 +158,20 @@ async function FightView({ params }: Pick<Props, "params">) {
       )}
 
       <footer className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-        <div className="grid gap-x-12 gap-y-3 border-t border-line pt-6 md:grid-cols-[200px_1fr]">
-          <h2 className="font-semibold">How our AI judge works</h2>
-          <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-muted">
-            <p>
-              It scores each round from its stats: strikes, knockdowns, takedowns, submission attempts and control time. It doesn&apos;t
-              watch the fight, so it can&apos;t see damage. When the referee takes a point away, we take it off its score too. It learned from
-              UFC rounds through June 2026. In a test on UFC decisions from July to December 2026, it agreed with each official judge on
-              83.1% of round winners. This is not an official scorecard. It skips fights before
-              November 2000, the UFC&apos;s first event under the Unified Rules, the ones judges still follow.
-            </p>
-            <p>
-              Trained on{" "}
-              <a href="https://github.com/nlbair/ufc-data" className="underline underline-offset-2 hover:underline">
-                nlbair/ufc-data
-              </a>{" "}
-              by N. Bair (
-              <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2 hover:underline">
-                CC BY 4.0
-              </a>
-              ). Fight data: UFCalendar.
-            </p>
-            <PhotoCredits fighters={fighters} />
-          </div>
+        <div className="space-y-3 border-t border-line pt-6 text-sm leading-relaxed text-muted">
+          {/* The license of the data the judge was trained on asks for this credit. */}
+          <p>
+            Fight data: UFCalendar and{" "}
+            <a href="https://github.com/nlbair/ufc-data" className="underline underline-offset-2">
+              nlbair/ufc-data
+            </a>{" "}
+            by N. Bair (
+            <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2">
+              CC BY 4.0
+            </a>
+            ).
+          </p>
+          <PhotoCredits fighters={fighters} />
         </div>
       </footer>
     </article>

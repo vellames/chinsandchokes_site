@@ -85,10 +85,7 @@ async function FighterView({ params }: Pick<Props, "params">) {
       )}
       <footer className="mx-auto max-w-6xl px-4 pt-14 text-sm leading-relaxed text-muted sm:px-6">
         <div className="space-y-3 border-t border-line pt-6">
-          <p className="max-w-3xl">
-            Our AI judge scores rounds from their stats and doesn&apos;t watch the fight. Its card is not an official scorecard. Fight data:
-            UFCalendar.
-          </p>
+          <p>Fight data: UFCalendar.</p>
           <PhotoCredits fighters={[fighter]} />
         </div>
       </footer>

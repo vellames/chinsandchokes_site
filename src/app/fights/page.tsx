@@ -154,8 +154,7 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
           <div>
             <h1 className="headline text-4xl sm:text-6xl">Every UFC fight since {firstYear(hub.events)}, round by round</h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-              See the official scorecards next to our AI judge, and find the round that decided the fight. Our AI judge starts in November
-              2000, when the UFC first used the Unified Rules, the ones judges still follow.
+              See the official scorecards next to our AI judge, and find the round that decided the fight.
             </p>
           </div>
           {hub.agreement.decisions > 0 && (
@@ -165,8 +164,7 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
               </p>
               <p className="mt-2.5">decisions where our AI judge picked the same winner as the official judges.</p>
               <p className="mt-1.5 text-sm text-muted">
-                UFC events through {formatDay(hub.latest.event.date)}. It learned from official scorecards from 2013 to June 2026, so it had
-                already seen most of these fights.
+                UFC events through {formatDay(hub.latest.event.date)}. It had already seen most of these scorecards when we built it.
               </p>
             </div>
           )}

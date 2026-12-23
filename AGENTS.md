@@ -47,7 +47,7 @@ Rules:
 
 Clarity comes before a strong identity. The roles and utilities are in `src/app/globals.css`.
 
-- Light and dark themes: the system picks, the reader can change it in the footer. Color with the roles (`page`, `card`, `fill`,
+- Light and dark themes: the system picks, the reader can change it in the header (and go back to the system in the footer). Color with the roles (`page`, `card`, `fill`,
   `line`, `ink`, `muted`...), never with a fixed color. The header and the footer stay dark in both.
 - `headline` (Barlow, capitals) only in the `<h1>` and the name card. Sections use `title`, blocks use `subtitle`, names are Inter.
 - Lime is a fill: a win, the main button, one key thing per block. Never the color of a text on `page` or `card`.
