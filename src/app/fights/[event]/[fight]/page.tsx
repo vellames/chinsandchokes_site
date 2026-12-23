@@ -172,23 +172,9 @@ async function FightView({ params }: Pick<Props, "params">) {
         </section>
       )}
 
-      <footer className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-        <div className="space-y-3 border-t border-line pt-6 text-sm leading-relaxed text-muted">
-          {/* The license of the data the judge was trained on asks for this credit. */}
-          <p>
-            Fight data: UFCalendar and{" "}
-            <a href="https://github.com/nlbair/ufc-data" className="underline underline-offset-2">
-              nlbair/ufc-data
-            </a>{" "}
-            by N. Bair (
-            <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2">
-              CC BY 4.0
-            </a>
-            ).
-          </p>
-          <PhotoCredits fighters={fighters} />
-        </div>
-      </footer>
+      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+        <PhotoCredits fighters={fighters} />
+      </div>
     </article>
   );
 }

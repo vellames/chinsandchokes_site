@@ -98,12 +98,9 @@ async function FighterView({ params }: Pick<Props, "params">) {
           <ArticleGrid articles={articles} />
         </section>
       )}
-      <footer className="mx-auto max-w-6xl px-4 pt-14 text-sm leading-relaxed text-muted sm:px-6">
-        <div className="space-y-3 border-t border-line pt-6">
-          <p>Fight data: UFCalendar.</p>
-          <PhotoCredits fighters={[fighter]} />
-        </div>
-      </footer>
+      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+        <PhotoCredits fighters={[fighter]} />
+      </div>
     </article>
   );
 }

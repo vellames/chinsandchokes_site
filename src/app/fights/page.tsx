@@ -214,6 +214,19 @@ export default async function FightsPage({ searchParams }: PageProps<"/fights">)
           )}
         </section>
       )}
+
+      {/* The license of the data the judge was trained on asks for this credit. It's here once, not on every fight. */}
+      <p className="mx-auto max-w-6xl px-4 pt-14 text-sm text-muted sm:px-6">
+        AI judge training data:{" "}
+        <a href="https://github.com/nlbair/ufc-data" className="underline underline-offset-2">
+          nlbair/ufc-data
+        </a>{" "}
+        by N. Bair,{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2">
+          CC BY 4.0
+        </a>
+        .
+      </p>
     </>
   );
 }
