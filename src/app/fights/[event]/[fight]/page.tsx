@@ -248,6 +248,15 @@ async function exploreLinks(fight: Fight): Promise<ExploreLink[]> {
           },
         ]
       : []),
+    ...(fight.aiDisagrees
+      ? [
+          {
+            href: `${paths.fights()}?${new URLSearchParams({ show: 'disagreed' })}#browse`,
+            title: 'More decisions like this one',
+            note: 'Every fight where our AI judge had a different winner.',
+          },
+        ]
+      : []),
     ...(upset > 0
       ? [
           {

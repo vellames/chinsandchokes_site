@@ -1,5 +1,7 @@
 import type { Corner, Fight, FightSummary } from './fight';
 import type { EloSummary } from './career';
+import type { FighterRef } from './fight';
+import type { EloPeak } from './rating';
 import { leader, other, roundVotes, total } from './scoring';
 import { list, names, roundText } from './story';
 
@@ -34,6 +36,64 @@ export function eventHeadline(fights: readonly FightSummary[]): string | null {
   return passed(fight)
     ? `${name} just passed ${fight.fighters[other(winner)].name}`
     : `${name} gained ${points} ${points === 1 ? 'point' : 'points'}`;
+}
+
+/** Someone whose Elo moved on a card. */
+export interface Mover {
+  readonly fighter: FighterRef;
+  readonly fight: FightSummary;
+  readonly change: number;
+  readonly after: number;
+}
+
+/** Who gained and who lost the most points on a card, biggest move first, at most `count` each. */
+export function movers(
+  fights: readonly FightSummary[],
+  count: number,
+): { climbs: Mover[]; drops: Mover[] } {
+  const all = fights.flatMap((fight) =>
+    (['a', 'b'] as const).flatMap((corner): Mover[] => {
+      const side = fight.elo?.sides[corner];
+      return side
+        ? [
+            {
+              fighter: fight.fighters[corner],
+              fight,
+              change: gain(fight, corner),
+              after: side.after,
+            },
+          ]
+        : [];
+    }),
+  );
+  return {
+    climbs: all
+      .filter((m) => m.change > 0)
+      .sort((x, y) => y.change - x.change)
+      .slice(0, count),
+    drops: all
+      .filter((m) => m.change < 0)
+      .sort((x, y) => x.change - y.change)
+      .slice(0, count),
+  };
+}
+
+/** Next to today's number of a leader. `peak` is the best number right after a fight. */
+export function formLine(elo: number, peak: number): string {
+  const below = peak - elo;
+  return below <= 0
+    ? 'At the career best'
+    : `${below} ${below === 1 ? 'point' : 'points'} below the career best`;
+}
+
+/** Of a list of peaks, best first: the two in a row that are hardest to tell apart. */
+export function closestPeaks(peaks: readonly EloPeak[]): [EloPeak, EloPeak] | null {
+  let best: [EloPeak, EloPeak] | null = null;
+  peaks.forEach((peak, i) => {
+    const next = peaks[i + 1];
+    if (next && (!best || peak.elo - next.elo < best[0].elo - best[1].elo)) best = [peak, next];
+  });
+  return best;
 }
 
 /** "All three judges had Yan. Our AI judge had Dvalishvili." Only for fights where it saw a different winner. */

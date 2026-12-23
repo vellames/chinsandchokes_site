@@ -102,6 +102,9 @@ export class InMemoryFightRepository implements FightRepository {
       .filter((s, i) => best.findIndex((t) => t.fighter.slug === s.fighter.slug) === i)
       .slice(0, limit);
   }
+  async listPeaksOf(slugs: readonly string[]): Promise<EloPeak[]> {
+    return (await this.listPeaks(Infinity)).filter((p) => slugs.includes(p.fighter.slug));
+  }
   private sides(): EloPeak[] {
     return this.fights.flatMap(({ elo, fighters, event }) =>
       (['a', 'b'] as const).flatMap((corner) => {

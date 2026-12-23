@@ -177,6 +177,9 @@ Clarity comes before a strong identity. The roles and utilities are in `src/app/
   `../referee_model/src/site_ranking/chance_scale.py`). Never use the 400 of chess: it promises 85% and delivers 69%. Say who our Elo
   favors, never who will win, and never as betting advice.
 - `/compare/<a>-vs-<b>` (`domain/matchup.ts`) has one address per pair, in alphabetical order. `/records` lists peaks and upsets.
+- `/eras/<division>` (`domain/era.ts`) says who was our No. 1 of a division at the end of each year: the highest Elo among those who
+  fought in the 18 months before, in the weight class of their last fight. Three years in a row make an era. The belt next to it is
+  "won the most recent title fight": the data has no vacated or stripped belts, so never call that name "the champion" there.
 - `/countries` and `/teams` (`domain/group.ts`) are worked out from `Fighter.country` and `Fighter.team` on each import; there are no
   tables for them. Today's table gives points to our top 15 of each division, so men and women count alike. The all-time one counts the
   best 100 men and 25 women by highest Elo, only for countries: the team history has too many gaps for a fair one.

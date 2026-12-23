@@ -23,6 +23,8 @@ export interface FightRepository {
   listRanked(): Promise<{ asOf: string; fighters: RankedFighter[] } | null>;
   /** The highest Elos ever reached, one per fighter, best first. */
   listPeaks(limit: number): Promise<EloPeak[]>;
+  /** The highest Elo each of these fighters ever reached, in any order; no entry for one who was never rated. */
+  listPeaksOf(slugs: readonly string[]): Promise<EloPeak[]>;
   /** Each year's highest Elo right after a fighter's last fight of that year, newest year first. */
   listYearLeaders(): Promise<EloPeak[]>;
   /**

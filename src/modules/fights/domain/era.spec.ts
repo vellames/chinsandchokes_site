@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aFighter } from '../testing/in-memory-fight-repository';
-import { reignText, toEras, type TitleWin, type YearLeader } from './era';
+import { longestReign, reignText, toEras, type TitleWin, type YearLeader } from './era';
 
 const ANA = aFighter('Ana Alves');
 const BIA = aFighter('Bia Braga');
@@ -115,5 +115,26 @@ describe('reignText', () => {
       '3 years in a row, 2018 to 2020',
     );
     expect(reignText({ fighter: ANA, from: 2021, to: 2021, years: 1 })).toBe('1 year, 2021');
+  });
+});
+
+describe('longestReign', () => {
+  it('finds the longest reign across the divisions', () => {
+    const eras = toEras(
+      [
+        ...year(2019, [ANA, 2300]),
+        ...year(2020, [ANA, 2300]),
+        ...year(2019, [BIA, 2300], undefined, 'Heavyweight'),
+        ...year(2020, [BIA, 2300], undefined, 'Heavyweight'),
+        ...year(2021, [BIA, 2300], undefined, 'Heavyweight'),
+      ],
+      [],
+    );
+
+    expect(longestReign(eras)).toMatchObject({
+      division: { slug: 'heavyweight', name: 'Heavyweight' },
+      reign: { fighter: BIA, years: 3 },
+    });
+    expect(longestReign([])).toBeNull();
   });
 });

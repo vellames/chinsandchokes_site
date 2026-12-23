@@ -31,4 +31,6 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
 - **Fights data**: read from Postgres only, licensed (the repository is public: never commit the export or expose it as
   an API or feed), written for several promotions (`event.promotion`, never assume UFC). Elo is computed in
   `../referee_model` and only shown here; a chance of winning always comes from `rating.winChance`.
+  Eras (`/eras`, `domain/era.ts`) are worked out on read from the rating history (year-end No. 1, three years make an era);
+  no table for them.
 - **Content**: every change to articles goes through the publishing API (`/api/v1`), not SQL.

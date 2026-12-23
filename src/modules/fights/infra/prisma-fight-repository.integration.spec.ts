@@ -250,6 +250,15 @@ describe('PrismaFightRepository (integration)', () => {
       ]);
     });
 
+    it('finds the highest Elo of the fighters asked for', async () => {
+      const peaks = await sut.listPeaksOf(['jiri-prochazka', 'bia-braga', 'nobody']);
+
+      expect(peaks.map((p) => [p.fighter.slug, p.elo]).sort()).toEqual([
+        ['bia-braga', 1400],
+        ['jiri-prochazka', 1750],
+      ]);
+    });
+
     it("picks each year's leader from the last fight of the year, not the best night", async () => {
       const years = await sut.listYearLeaders();
 

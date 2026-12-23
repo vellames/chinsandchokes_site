@@ -314,6 +314,15 @@ export class PrismaFightRepository implements FightRepository {
       .map(toPeak);
   }
 
+  async listPeaksOf(slugs: readonly string[]) {
+    const rows = await this.prisma.ratingChange.findMany({
+      where: { fighter: { slug: { in: [...slugs] } } },
+      orderBy: [{ after: 'desc' }, { number: 'asc' }],
+      distinct: ['fighterId'],
+      select: peakSelect,
+    });
+    return rows.map(toPeak);
+  }
   async listYearLeaders() {
     const best = await this.prisma.$queryRaw<{ fighterId: string; fightId: string }[]>`
       SELECT DISTINCT ON (y."year") y."fighterId", y."fightId" FROM (

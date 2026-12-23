@@ -35,6 +35,9 @@ describe('GetFightsHomeUseCase', () => {
       peaks: [],
       moves: null,
       disagreement: null,
+      era: null,
+      question: null,
+      upset: null,
     });
   });
 
@@ -44,7 +47,11 @@ describe('GetFightsHomeUseCase', () => {
 
     const { moves } = await sut.execute();
 
-    expect([moves?.event.slug, moves?.top.map((f) => f.id)]).toEqual(['old', [old.id]]);
+    expect(moves?.event.slug).toBe('old');
+    expect(moves?.climbs.map((m) => [m.fighter.name, m.change, m.fight.id])).toEqual([
+      ['Bia Braga', 100, old.id],
+    ]);
+    expect(moves?.drops.map((m) => [m.fighter.name, m.change])).toEqual([['Ana Alves', -50]]);
   });
 
   it("prefers a title fight for the scorecard and doesn't repeat it", async () => {
@@ -70,9 +77,38 @@ describe('GetFightsHomeUseCase', () => {
 
     expect(home.leaders?.fighters.map((f) => f.fighter.slug)).toEqual(['bia-braga']);
     expect(home.leaders?.listed).toBe(1);
+    expect(home.leaders?.best).toEqual({ 'bia-braga': 1700 });
+    expect(home.question?.map((p) => p.fighter.name)).toEqual(['Bia Braga', 'Ana Alves']);
     expect(home.peaks.map((p) => [p.fighter.name, p.elo])).toEqual([
       ['Bia Braga', 1700],
       ['Ana Alves', 1450],
     ]);
+  });
+
+  it('finds the longest reign and the win our Elo expected least', async () => {
+    const upset = rated('2026-02-01', 'one', { elo: anElo([1900, 1800], [1500, 1650]) });
+    const ana = upset.fighters.a;
+    const sut = new GetFightsHomeUseCase(
+      new InMemoryFightRepository(
+        [rated('2026-03-01', 'two'), upset],
+        [],
+        [],
+        [2024, 2025, 2026].map((year) => ({
+          year,
+          division: 'Lightweight',
+          place: 1 as const,
+          fighter: ana,
+          elo: 1900,
+        })),
+      ),
+    );
+
+    const home = await sut.execute();
+
+    expect(home.upset?.id).toBe(upset.id);
+    expect(home.era).toMatchObject({
+      division: { slug: 'lightweight', name: 'Lightweight' },
+      reign: { fighter: ana, from: 2024, to: 2026, years: 3 },
+    });
   });
 });

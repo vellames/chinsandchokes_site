@@ -121,7 +121,16 @@ describe('fights module', () => {
     });
 
     it('getFightsHome answers what the home page shows about fights', async () => {
-      const home = { leaders: null, rankings: null, peaks: [], moves: null, disagreement: null };
+      const home = {
+        leaders: null,
+        rankings: null,
+        peaks: [],
+        moves: null,
+        disagreement: null,
+        era: null,
+        question: null,
+        upset: null,
+      };
       const execute = answers(GetFightsHomeUseCase, home);
 
       await expect(getFightsHome()).resolves.toBe(home);

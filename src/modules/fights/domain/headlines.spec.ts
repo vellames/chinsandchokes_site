@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { aCard, aFight, aFighter, anElo, aRound } from '../testing/in-memory-fight-repository';
-import { careerHeadline, disagreementHeadline, disagreementText, eventHeadline } from './headlines';
+import {
+  careerHeadline,
+  closestPeaks,
+  disagreementHeadline,
+  disagreementText,
+  eventHeadline,
+  formLine,
+  movers,
+} from './headlines';
 
 describe('home headlines', () => {
   it('prefers whoever passed the loser, highest on the card, over a bigger climb', () => {
@@ -64,5 +72,61 @@ describe('home headlines', () => {
     expect(
       careerHeadline({ ...summary, elo: 1800, peak: 1800, peakDate: null }, true, (d) => d),
     ).toBe('At the highest point of the career');
+  });
+});
+
+describe('formLine', () => {
+  it('says how far a fighter is from the best number of the career', () => {
+    expect(formLine(2500, 2500)).toBe('At the career best');
+    expect(formLine(2499, 2500)).toBe('1 point below the career best');
+    expect(formLine(2400, 2500)).toBe('100 points below the career best');
+    // Today's number also moves between fights, so it can sit over the best one after a fight.
+    expect(formLine(2510, 2500)).toBe('At the career best');
+  });
+});
+
+describe('movers', () => {
+  it('lists who gained and who lost the most on a card, biggest first', () => {
+    const big = aFight({
+      fighters: { a: aFighter('Cia Costa'), b: aFighter('Dora Dias') },
+      elo: anElo([1500, 1700], [1600, 1480]),
+    });
+    const small = aFight({ elo: anElo([1500, 1470], [1500, 1540]) });
+    const flat = aFight({
+      fighters: { a: aFighter('Eva Esteves'), b: aFighter('Fia Faria') },
+      elo: anElo([1500, 1500], [1500, 1500]),
+    });
+
+    const { climbs, drops } = movers([small, aFight(), flat, big], 2);
+
+    expect(climbs.map((m) => [m.fighter.name, m.change, m.after, m.fight.id])).toEqual([
+      ['Cia Costa', 200, 1700, big.id],
+      ['Bia Braga', 40, 1540, small.id],
+    ]);
+    expect(drops.map((m) => [m.fighter.name, m.change])).toEqual([
+      ['Dora Dias', -120],
+      ['Ana Alves', -30],
+    ]);
+  });
+});
+
+describe('closestPeaks', () => {
+  const peak = (name: string, elo: number) => ({
+    fighter: aFighter(name),
+    elo,
+    date: '2026-01-01',
+    eventName: 'UFC 1',
+  });
+
+  it('picks the two neighbors on the list with the fewest points between them, the higher first', () => {
+    const pair = closestPeaks([
+      peak('Ana Alves', 2800),
+      peak('Bia Braga', 2700),
+      peak('Cia Costa', 2690),
+      peak('Dora Dias', 2600),
+    ]);
+
+    expect(pair?.map((p) => p.fighter.name)).toEqual(['Bia Braga', 'Cia Costa']);
+    expect(closestPeaks([peak('Ana Alves', 2800)])).toBeNull();
   });
 });

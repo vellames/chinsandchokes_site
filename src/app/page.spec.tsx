@@ -2,6 +2,7 @@ import { within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as fightsModule from '@/modules/fights';
 import { type FightsHome, getFightsHome } from '@/modules/fights';
+import { movers } from '@/modules/fights/domain/headlines';
 import { toRankings } from '@/modules/fights/domain/rating';
 import {
   aCard,
@@ -28,6 +29,9 @@ const NO_FIGHTS: FightsHome = {
   peaks: [],
   moves: null,
   disagreement: null,
+  era: null,
+  question: null,
+  upset: null,
 };
 
 const EVENT = { ...aFight().event, slug: 'ufc-325', name: 'UFC 325', fightCount: 12 };
@@ -67,7 +71,11 @@ describe('/', () => {
     });
     vi.mocked(getFightsHome).mockResolvedValue({
       ...NO_FIGHTS,
-      leaders: { fighters: [champion, contender], listed: 50 },
+      leaders: {
+        fighters: [champion, contender],
+        listed: 50,
+        best: { 'ilia-topuria': 2301, 'arman-tsarukyan': 2290 },
+      },
       rankings: toRankings([champion, contender], '2026-12-12'),
     });
 
@@ -82,8 +90,10 @@ describe('/', () => {
     );
     const [first, second] = leaders.getAllByRole('link');
     expect(first).toHaveAttribute('href', '/fighters/ilia-topuria');
-    expect(first).toHaveTextContent(/Ilia TopuriaLightweight champion2301$/);
-    expect(second).toHaveTextContent(/Arman TsarukyanLightweight2250$/);
+    expect(first).toHaveTextContent(/Ilia TopuriaLightweight champion · At the career best2301$/);
+    expect(second).toHaveTextContent(
+      /Arman TsarukyanLightweight · 40 points below the career best2250$/,
+    );
     expect(second).not.toHaveTextContent('champion');
     expect(page.getByRole('link', { name: 'See the top 50, pound for pound' })).toHaveAttribute(
       'href',
@@ -103,7 +113,7 @@ describe('/', () => {
     const ranked = [aRanked('Ilia Topuria'), aRanked('Arman Tsarukyan', { divisionRank: 2 })];
     vi.mocked(getFightsHome).mockResolvedValue({
       ...NO_FIGHTS,
-      leaders: { fighters: ranked, listed: 2 },
+      leaders: { fighters: ranked, listed: 2, best: {} },
       rankings: toRankings(ranked, '2026-12-12'),
     });
 
@@ -128,22 +138,21 @@ describe('/', () => {
     });
     vi.mocked(getFightsHome).mockResolvedValue({
       ...NO_FIGHTS,
-      leaders: { fighters: [aRanked('Ilia Topuria')], listed: 1 },
-      moves: { event: EVENT, card: [fight], top: [fight] },
+      leaders: { fighters: [aRanked('Ilia Topuria')], listed: 1, best: {} },
+      moves: { event: EVENT, card: [fight], ...movers([fight], 4) },
     });
 
     const page = within(await renderServer(<HomePage />));
 
-    expect(page.getByRole('heading', { name: 'What changed at UFC 325' })).toBeInTheDocument();
+    expect(page.getByRole('heading', { name: 'Who moved at UFC 325' })).toBeInTheDocument();
     expect(
-      page.getByText(
-        /Ana Alves just passed Bia Braga\. Points each fighter won or lost on May 9, 2026/,
-      ),
+      page.getByText(/Ana Alves just passed Bia Braga\. Points won or lost on May 9, 2026/),
     ).toBeInTheDocument();
-    expect(page.getByRole('link', { name: /Ana Alves.*Bia Braga/ })).toHaveAttribute(
-      'href',
-      `/fights/ufc-325/${fight.slug}#elo`,
-    );
+    const climb = within(page.getByRole('list', { name: 'Biggest climbs' })).getByRole('link');
+    expect(climb).toHaveAttribute('href', `/fights/ufc-325/${fight.slug}#elo`);
+    expect(climb).toHaveTextContent(/Ana AlvesBeat Bia Braga\+501950$/);
+    const drop = within(page.getByRole('list', { name: 'Biggest drops' })).getByRole('link');
+    expect(drop).toHaveTextContent(/Bia BragaLost to Ana Alves−501900$/);
     expect(page.getByRole('link', { name: 'See all 12 fights' })).toHaveAttribute(
       'href',
       '/fights/ufc-325',
@@ -154,13 +163,14 @@ describe('/', () => {
     const draw = aFight({ method: 'draw', winner: null, elo: anElo([1900, 1900], [1950, 1950]) });
     vi.mocked(getFightsHome).mockResolvedValue({
       ...NO_FIGHTS,
-      leaders: { fighters: [aRanked('Ilia Topuria')], listed: 1 },
-      moves: { event: EVENT, card: [draw], top: [draw] },
+      leaders: { fighters: [aRanked('Ilia Topuria')], listed: 1, best: {} },
+      moves: { event: EVENT, card: [draw], climbs: [], drops: [] },
     });
 
     const page = within(await renderServer(<HomePage />));
 
-    expect(page.getByText(/^Points each fighter won or lost on May 9, 2026/)).toBeInTheDocument();
+    expect(page.getByText(/^Points won or lost on May 9, 2026/)).toBeInTheDocument();
+    expect(page.queryByRole('list', { name: 'Biggest climbs' })).not.toBeInTheDocument();
   });
 
   it('features a fight our AI judge saw differently, the round that did it and two more', async () => {
@@ -232,7 +242,7 @@ describe('/', () => {
     ];
     vi.mocked(getFightsHome).mockResolvedValue({
       ...NO_FIGHTS,
-      leaders: { fighters: ranked.slice(0, 1), listed: 7 },
+      leaders: { fighters: ranked.slice(0, 1), listed: 7, best: {} },
       rankings: toRankings(ranked, '2026-12-12'),
       peaks: [
         { fighter: aFighter('Jon Jones'), elo: 2400, date: '2020-02-08', eventName: 'UFC 247' },
@@ -270,7 +280,7 @@ describe('/', () => {
     const ranked = [aRanked('Ilia Topuria')];
     vi.mocked(getFightsHome).mockResolvedValue({
       ...NO_FIGHTS,
-      leaders: { fighters: ranked, listed: 1 },
+      leaders: { fighters: ranked, listed: 1, best: {} },
       rankings: toRankings(ranked, '2026-12-12'),
     });
 
@@ -287,7 +297,7 @@ describe('/', () => {
     vi.mocked(getHome).mockResolvedValue(stories(story(0), [1, 2, 3, 4]));
     vi.mocked(getFightsHome).mockResolvedValue({
       ...NO_FIGHTS,
-      leaders: { fighters: [aRanked('Ilia Topuria')], listed: 1 },
+      leaders: { fighters: [aRanked('Ilia Topuria')], listed: 1, best: {} },
     });
 
     const page = within(await renderServer(<HomePage />));
@@ -311,6 +321,43 @@ describe('/', () => {
     expect(page.getAllByRole('link', { name: /Story number 0/ })).toHaveLength(1);
     expect(page.getByRole('link', { name: /Story number 4/ })).toBeInTheDocument();
     expect(page.queryByRole('link', { name: /Story number 5/ })).not.toBeInTheDocument();
+  });
+
+  it('teases the eras, asks which of two peaks was higher and shows the biggest upset', async () => {
+    const peak = (name: string, elo: number) => ({
+      fighter: aFighter(name),
+      elo,
+      date: '2026-01-01',
+      eventName: 'UFC 1',
+    });
+    const upset = aFight({ slug: 'alves-vs-braga', elo: anElo([1700, 1640], [1500, 1560]) });
+    vi.mocked(getFightsHome).mockResolvedValue({
+      ...NO_FIGHTS,
+      leaders: { fighters: [aRanked('Ilia Topuria')], listed: 1, best: {} },
+      era: {
+        division: { slug: 'light-heavyweight', name: 'Light Heavyweight' },
+        reign: { fighter: aFighter('Jon Jones'), from: 2011, to: 2020, years: 10 },
+      },
+      question: [peak('Ana Alves', 2726), peak('Bia Braga', 2669)],
+      upset,
+    });
+
+    const page = within(await renderServer(<HomePage />));
+
+    const era = page.getByRole('link', { name: /Who ruled each division/ });
+    expect(era).toHaveAttribute('href', '/eras/light-heavyweight');
+    expect(era).toHaveTextContent(
+      'Jon Jones was our No. 1 at light heavyweight for 10 years in a row, 2011 to 2020.',
+    );
+    const question = page.getByRole('link', { name: /Who reached the higher Elo/ });
+    expect(question).toHaveAttribute('href', '/compare/ana-alves-vs-bia-braga');
+    expect(question).toHaveTextContent('Ana Alves or Bia Braga?');
+    expect(question).not.toHaveTextContent('2726');
+    const record = page.getByRole('link', { name: /The biggest upset on record/ });
+    expect(record).toHaveAttribute('href', '/records');
+    expect(record).toHaveTextContent(
+      'Bia Braga beat Ana Alves. Our Elo gave the winner a 37% chance.',
+    );
   });
 
   it('points the canonical address at the front page', () => {

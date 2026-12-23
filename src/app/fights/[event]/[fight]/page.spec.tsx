@@ -121,8 +121,18 @@ describe('/fights/[event]/[fight]', () => {
       '/compare/ana-alves-vs-bia-braga',
       '/fighters/ana-alves',
       '/fighters/bia-braga',
+      '/fights?show=disagreed#browse',
     ]);
     expect(links[0]).toHaveTextContent('If they fought today');
+    expect(links[3]).toHaveTextContent('More decisions like this one');
+  });
+
+  it('does not point at other disagreements from a fight our AI judge agreed with', async () => {
+    vi.mocked(getFight).mockResolvedValue(shown({ ...DECISION, aiDisagrees: false }));
+
+    const page = await render();
+
+    expect(page.queryByRole('link', { name: /More decisions like this one/ })).toBeNull();
   });
 
   it('looks for stories by the full names and hides the section when there is none', async () => {
