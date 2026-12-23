@@ -24,7 +24,7 @@ export interface FightRepository {
   listYearLeaders(): Promise<EloPeak[]>;
   /** Wins by the fighter with the lower Elo, widest gap first, when both had at least `nights` rated nights behind them. */
   listUpsets(limit: number, nights: number): Promise<FightSummary[]>;
-  listFighterIndex(): Promise<{ slug: string; name: string; shortName: string; updatedAt: Date }[]>;
+  listFighterIndex(): Promise<{ slug: string; name: string; shortName: string; country: string | null; updatedAt: Date }[]>;
   /** Address and last update of every fight, for the sitemap. */
   listFightIndex(): Promise<{ eventSlug: string; slug: string; updatedAt: Date }[]>;
 }

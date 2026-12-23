@@ -9,7 +9,7 @@ const on = (date: string, over: Parameters<typeof aFight>[0] = {}, corner: "a" |
 };
 const bout = (date: string, over: Partial<CareerBout> = {}): CareerBout => ({
   date,
-  opponent: { name: "Cia Costa", shortName: "Costa", slug: null },
+  opponent: { name: "Cia Costa", shortName: "Costa", slug: null, country: null },
   eventName: "Local Show 1",
   result: "win",
   method: "ko_tko",

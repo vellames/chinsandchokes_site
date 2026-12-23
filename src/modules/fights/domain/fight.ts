@@ -27,6 +27,7 @@ export interface FighterRef {
   /** For running text: "Strickland", "Song", "Della Maddalena". */
   readonly shortName: string;
   readonly slug: string;
+  readonly country: string | null;
   readonly photo: FighterPhoto | null;
 }
 

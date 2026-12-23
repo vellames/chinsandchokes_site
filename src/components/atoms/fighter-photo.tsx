@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { FighterRef } from "@/modules/fights";
+import { CARD_FLAG, Flag } from "./flag";
 import { NameCard } from "./name-card";
 
 /**
@@ -20,6 +21,7 @@ export function FighterPhoto({ fighter, sizes }: { fighter: FighterRef; sizes: s
       ) : (
         <NameCard name={fighter.shortName} />
       )}
+      <Flag country={fighter.country} className={CARD_FLAG} />
     </div>
   );
 }

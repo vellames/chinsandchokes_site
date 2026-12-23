@@ -15,7 +15,7 @@ export type BoutMethod = "decision" | "ko_tko" | "submission" | "dq";
 export interface CareerBout {
   /** Calendar day, "2026-05-09". */
   readonly date: string;
-  readonly opponent: { readonly name: string; readonly shortName: string; readonly slug: string | null };
+  readonly opponent: { readonly name: string; readonly shortName: string; readonly slug: string | null; readonly country: string | null };
   readonly eventName: string | null;
   readonly result: BoutResult;
   readonly method: BoutMethod | null;
@@ -34,7 +34,6 @@ export interface AnalysedFight {
 
 export interface FighterSummary extends FighterRef {
   readonly nickname: string | null;
-  readonly country: string | null;
   /** Professional record in every promotion, as published on `date`. */
   readonly record: (FightRecord & { readonly date: string }) | null;
 }

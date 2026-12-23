@@ -7,6 +7,7 @@ export interface NamedFighter {
   readonly slug: string;
   readonly name: string;
   readonly shortName: string;
+  readonly country: string | null;
   readonly ranked: RankedFighter | null;
 }
 
@@ -17,10 +18,10 @@ export function NamedFighters({ fighters }: { fighters: readonly NamedFighter[] 
     <aside className="mt-12">
       <h2 className="subtitle">{fighters.length === 1 ? "The fighter in this story" : "Fighters in this story"}</h2>
       <ul className="mt-3">
-        {fighters.map(({ slug, name, shortName, ranked }) => (
+        {fighters.map(({ slug, name, shortName, country, ranked }) => (
           <li key={slug} className="-mb-px border-b border-line">
             <Link href={paths.fighter(slug)} className="group flex min-h-14 items-center gap-3.5 px-4 py-2.5 -outline-offset-2 hover:bg-fill">
-              <FighterThumb fighter={{ name, shortName }} />
+              <FighterThumb fighter={{ name, shortName, country }} />
               <span className="min-w-0 grow">
                 <span className="block font-semibold group-hover:underline">
                   {name}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { career, type FighterProfile, matchups, rating } from "@/modules/fights";
 import { formatDay } from "@/lib/dates";
 import { paths } from "@/lib/site";
-import { NameCard } from "../atoms/name-card";
+import { FighterPhoto } from "../atoms/fighter-photo";
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const percent = (share: number | null) => (share === null ? null : `${Math.round(100 * share)}%`);
@@ -100,8 +100,8 @@ export function SideBySide({ a, b, comparable }: { a: FighterProfile; b: Fighter
 function Name({ fighter, right = false }: { fighter: FighterProfile; right?: boolean }) {
   return (
     <th scope="col" className={`pb-5 align-top ${right ? "text-right" : "text-left"}`}>
-      <span className={`mb-4 block aspect-[4/5] w-24 overflow-hidden rounded-xl sm:w-36 ${right ? "ml-auto" : ""}`}>
-        <NameCard name={fighter.shortName} />
+      <span className={`mb-4 block w-24 overflow-hidden rounded-xl sm:w-36 ${right ? "ml-auto" : ""}`}>
+        <FighterPhoto fighter={fighter} sizes="144px" />
       </span>
       <Link href={paths.fighter(fighter.slug)} className="subtitle hover:underline sm:text-2xl">
         {fighter.name}

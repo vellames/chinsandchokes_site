@@ -19,6 +19,7 @@ const fighterSelect = {
   name: true,
   shortName: true,
   slug: true,
+  country: true,
   photoUrl: true,
   photoAuthor: true,
   photoLicense: true,
@@ -63,7 +64,6 @@ const fightSelect = {
 const fighterSummarySelect = {
   ...fighterSelect,
   nickname: true,
-  country: true,
   recordWins: true,
   recordLosses: true,
   recordDraws: true,
@@ -96,7 +96,7 @@ const profileSelect = {
   officialRanks: { select: officialSelect },
   fightsAsA: { select: analysedSelect },
   fightsAsB: { select: analysedSelect },
-  careerBouts: { orderBy: { date: "desc" }, include: { opponent: { select: { slug: true, shortName: true } } } },
+  careerBouts: { orderBy: { date: "desc" }, include: { opponent: { select: { slug: true, shortName: true, country: true } } } },
 } satisfies Prisma.FighterSelect;
 
 type FighterSummaryRow = Prisma.FighterGetPayload<{ select: typeof fighterSummarySelect }>;
@@ -262,7 +262,7 @@ export class PrismaFightRepository implements FightRepository {
   }
 
   async listFighterIndex() {
-    return this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { slug: true, name: true, shortName: true, updatedAt: true } });
+    return this.prisma.fighter.findMany({ orderBy: { slug: "asc" }, select: { slug: true, name: true, shortName: true, country: true, updatedAt: true } });
   }
 
   async listFightIndex() {
@@ -315,7 +315,7 @@ function toEvent(row: EventRow): EventRef {
 function toFighter(row: FighterRow): FighterRef {
   const { photoUrl: url, photoAuthor: author, photoLicense: license, photoLicenseUrl: licenseUrl, photoSourceUrl: sourceUrl } = row;
   const photo = url && author && license && sourceUrl ? { url, author, license, licenseUrl, sourceUrl } : null;
-  return { name: row.name, shortName: row.shortName, slug: row.slug, photo };
+  return { name: row.name, shortName: row.shortName, slug: row.slug, country: row.country, photo };
 }
 
 function toFighterSummary(row: FighterSummaryRow): FighterSummary {
@@ -324,7 +324,6 @@ function toFighterSummary(row: FighterSummaryRow): FighterSummary {
   return {
     ...toFighter(row),
     nickname: row.nickname,
-    country: row.country,
     record: known ? { wins, losses, draws, noContests, date: toDay(date) } : null,
   };
 }
@@ -354,7 +353,7 @@ function toProfile(row: ProfileRow): FighterProfile {
     ),
     bouts: row.careerBouts.map((bout) => ({
       date: toDay(bout.date),
-      opponent: { name: bout.opponentName, shortName: bout.opponent?.shortName ?? lastName(bout.opponentName), slug: bout.opponent?.slug ?? null },
+      opponent: { name: bout.opponentName, shortName: bout.opponent?.shortName ?? lastName(bout.opponentName), slug: bout.opponent?.slug ?? null, country: bout.opponent?.country ?? null },
       eventName: bout.eventName,
       result: bout.result,
       method: bout.method,
