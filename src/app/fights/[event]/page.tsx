@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { FightList } from "@/components/organisms/fight-list";
-import { ListingSkeleton } from "@/components/templates/listing-skeleton";
-import { getFightEvent, getFightEvents, story } from "@/modules/fights";
-import { formatDay } from "@/lib/dates";
-import { paths } from "@/lib/site";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { FightList } from '@/components/organisms/fight-list/fight-list';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { getFightEvent, getFightEvents, story } from '@/modules/fights';
+import { formatDay } from '@/lib/dates';
+import { paths } from '@/lib/site';
 
-type Props = PageProps<"/fights/[event]">;
+type Props = PageProps<'/fights/[event]'>;
 
 const PRERENDERED = 20;
 
@@ -16,7 +16,9 @@ export async function generateStaticParams() {
   const events = await getFightEvents();
   // The newest cards are ready at deploy; the others render on their first visit and are then cached.
   // Cache Components needs at least one entry; an unknown slug simply renders the 404.
-  return events.length > 0 ? events.slice(0, PRERENDERED).map(({ slug }) => ({ event: slug })) : [{ event: "none" }];
+  return events.length > 0
+    ? events.slice(0, PRERENDERED).map(({ slug }) => ({ event: slug }))
+    : [{ event: 'none' }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -31,12 +33,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function EventView({ params }: Pick<Props, "params">) {
+async function EventView({ params }: Pick<Props, 'params'>) {
   const { event: slug } = await params;
   const result = await getFightEvent(slug);
   if (!result) notFound();
   const { event, fights } = result;
-  const place = [event.venue, event.city].filter(Boolean).join(", ");
+  const place = [event.venue, event.city].filter(Boolean).join(', ');
   const disagreed = fights.filter((f) => f.aiDisagrees);
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
@@ -44,7 +46,7 @@ async function EventView({ params }: Pick<Props, "params">) {
         <p className="text-sm text-muted">
           <Link href={paths.fights()} className="link">
             All fights
-          </Link>{" "}
+          </Link>{' '}
           · {formatDay(event.date)}
           {place && ` · ${place}`}
         </p>

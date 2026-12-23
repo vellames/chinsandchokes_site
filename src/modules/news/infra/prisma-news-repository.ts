@@ -1,8 +1,8 @@
-import type { Prisma, PrismaClient } from "@/generated/prisma/client";
-import type { Article, ArticleSummary } from "../domain/article";
-import { readingMinutes } from "../domain/reading-time";
-import type { ListQuery, NewsRepository } from "../application/news-repository";
-import { parseSources } from "./sources";
+import type { Prisma, PrismaClient } from '@/generated/prisma/client';
+import type { Article, ArticleSummary } from '../domain/article';
+import { readingMinutes } from '../domain/reading-time';
+import type { ListQuery, NewsRepository } from '../application/ports/news.repository';
+import { parseSources } from '../domain/sources';
 
 const summarySelect = {
   id: true,
@@ -27,16 +27,22 @@ const articleSelect = {
   seoTitle: true,
   seoDescription: true,
   author: { select: { slug: true, name: true, bio: true, avatarUrl: true } },
-  tags: { select: { tag: { select: { slug: true, name: true } } }, orderBy: { tag: { name: "asc" } } },
+  tags: {
+    select: { tag: { select: { slug: true, name: true } } },
+    orderBy: { tag: { name: 'asc' } },
+  },
 } satisfies Prisma.ArticleSelect;
 
 type SummaryRow = Prisma.ArticleGetPayload<{ select: typeof summarySelect }>;
 type ArticleRow = Prisma.ArticleGetPayload<{ select: typeof articleSelect }>;
 
-const newestFirst = [{ publishedAt: "desc" }, { id: "asc" }] satisfies Prisma.ArticleOrderByWithRelationInput[];
+const newestFirst = [
+  { publishedAt: 'desc' },
+  { id: 'asc' },
+] satisfies Prisma.ArticleOrderByWithRelationInput[];
 
 function visibleAt(now: Date): Prisma.ArticleWhereInput {
-  return { status: "published", publishedAt: { lte: now } };
+  return { status: 'published', publishedAt: { lte: now } };
 }
 
 /** Adapter: NewsRepository on Postgres through Prisma. */
@@ -65,11 +71,14 @@ export class PrismaNewsRepository implements NewsRepository {
   }
 
   async findArticle(slug: string, now: Date) {
-    const row = await this.prisma.article.findFirst({ where: { ...visibleAt(now), slug }, select: articleSelect });
+    const row = await this.prisma.article.findFirst({
+      where: { ...visibleAt(now), slug },
+      select: articleSelect,
+    });
     return row ? toArticle(row) : null;
   }
 
-  async listRelated(article: Pick<Article, "id" | "category">, now: Date, limit: number) {
+  async listRelated(article: Pick<Article, 'id' | 'category'>, now: Date, limit: number) {
     const base = { ...visibleAt(now), id: { not: article.id } };
     const same = await this.prisma.article.findMany({
       where: { ...base, category: { slug: article.category.slug } },
@@ -93,8 +102,8 @@ export class PrismaNewsRepository implements NewsRepository {
   async listMentioning(words: readonly string[], now: Date, limit: number) {
     const has = (word: string): Prisma.ArticleWhereInput => ({
       OR: [
-        { title: { contains: word, mode: "insensitive" } },
-        { body: { contains: word, mode: "insensitive" } },
+        { title: { contains: word, mode: 'insensitive' } },
+        { body: { contains: word, mode: 'insensitive' } },
       ],
     });
     const rows = await this.prisma.article.findMany({
@@ -109,13 +118,16 @@ export class PrismaNewsRepository implements NewsRepository {
   listNavigationCategories() {
     return this.prisma.category.findMany({
       where: { position: { not: null } },
-      orderBy: [{ position: "asc" }, { name: "asc" }],
+      orderBy: [{ position: 'asc' }, { name: 'asc' }],
       select: { slug: true, name: true },
     });
   }
 
   findCategory(slug: string) {
-    return this.prisma.category.findUnique({ where: { slug }, select: { slug: true, name: true, description: true } });
+    return this.prisma.category.findUnique({
+      where: { slug },
+      select: { slug: true, name: true, description: true },
+    });
   }
 
   findTag(slug: string) {
@@ -130,14 +142,23 @@ export class PrismaNewsRepository implements NewsRepository {
     });
   }
 
-  private async list(filter: Prisma.ArticleWhereInput, { now, limit, offset, excludeIds = [] }: ListQuery) {
+  private async list(
+    filter: Prisma.ArticleWhereInput,
+    { now, limit, offset, excludeIds = [] }: ListQuery,
+  ) {
     const where: Prisma.ArticleWhereInput = {
       ...visibleAt(now),
       ...filter,
       ...(excludeIds.length > 0 ? { id: { notIn: [...excludeIds] } } : {}),
     };
     const [rows, total] = await this.prisma.$transaction([
-      this.prisma.article.findMany({ where, orderBy: newestFirst, skip: offset, take: limit, select: summarySelect }),
+      this.prisma.article.findMany({
+        where,
+        orderBy: newestFirst,
+        skip: offset,
+        take: limit,
+        select: summarySelect,
+      }),
       this.prisma.article.count({ where }),
     ]);
     return { items: rows.map(toSummary), total };
@@ -152,9 +173,11 @@ function toSummary(row: SummaryRow): ArticleSummary {
     title: row.title,
     dek: row.dek,
     cover: row.coverImageUrl
-      ? { url: row.coverImageUrl, alt: row.coverImageAlt ?? "", credit: row.coverImageCredit }
+      ? { url: row.coverImageUrl, alt: row.coverImageAlt ?? '', credit: row.coverImageCredit }
       : null,
-    video: row.youtubeVideoId ? { youtubeId: row.youtubeVideoId, orientation: row.videoOrientation } : null,
+    video: row.youtubeVideoId
+      ? { youtubeId: row.youtubeVideoId, orientation: row.videoOrientation }
+      : null,
     category: row.category,
     authorName: row.author?.name ?? null,
     publishedAt: row.publishedAt,

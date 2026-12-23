@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { ListingPage } from "@/components/templates/listing-page";
-import { ListingSkeleton } from "@/components/templates/listing-skeleton";
-import { getTagPage, parsePageNumber } from "@/modules/news";
-import { paths } from "@/lib/site";
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { ListingPage } from '@/components/templates/listing-page/listing-page';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { parsePageNumber } from '@/application/pagination';
+import { getTagPage } from '@/modules/news';
+import { paths } from '@/lib/site';
 
-type Props = PageProps<"/tag/[slug]">;
+type Props = PageProps<'/tag/[slug]'>;
 
 export function generateStaticParams() {
   // Tags are rendered on first visit; Cache Components needs at least one entry.
-  return [{ slug: "ufc" }];
+  return [{ slug: 'ufc' }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -26,7 +27,12 @@ async function Tag({ params, searchParams }: Props) {
   const result = page === null ? null : await getTagPage(slug, page);
   if (!result) notFound();
   return (
-    <ListingPage kicker="Topic" title={result.tag.name} articles={result.articles} pageHref={(p) => paths.tag(slug, p)} />
+    <ListingPage
+      kicker="Topic"
+      title={result.tag.name}
+      articles={result.articles}
+      pageHref={(p) => paths.tag(slug, p)}
+    />
   );
 }
 

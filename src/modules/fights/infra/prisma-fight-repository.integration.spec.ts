@@ -1,0 +1,275 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { PrismaClient } from '@/generated/prisma/client';
+import { createTestPrisma, resetDatabase } from '@/testing/integration-database';
+import { seedFights } from '../testing/seed-fights';
+import { PrismaFightRepository } from './prisma-fight-repository';
+
+/** See testing/seed-fights.ts for the two cards these specs read. */
+describe('PrismaFightRepository (integration)', () => {
+  let prisma: PrismaClient;
+  let sut: PrismaFightRepository;
+
+  beforeAll(async () => {
+    prisma = createTestPrisma();
+    await resetDatabase(prisma);
+    await seedFights(prisma);
+    sut = new PrismaFightRepository(prisma);
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  describe('events', () => {
+    it('lists the events newest first with how many fights each has', async () => {
+      const events = await sut.listEvents();
+
+      expect(events.map((e) => [e.slug, e.date, e.fightCount])).toEqual([
+        ['ufc-2', '2026-06-13', 1],
+        ['ufc-1', '2026-05-09', 2],
+      ]);
+      expect(events[1]).toMatchObject({
+        name: 'UFC 1',
+        venue: 'T-Mobile Arena',
+        city: 'Las Vegas',
+        promotion: { slug: 'ufc', shortName: 'UFC' },
+      });
+    });
+
+    it('finds one event, and null for an unknown one', async () => {
+      await expect(sut.findEvent('ufc-1')).resolves.toMatchObject({ slug: 'ufc-1', fightCount: 2 });
+      await expect(sut.findEvent('ufc-99')).resolves.toBeNull();
+    });
+
+    it('lists the card of an event, main event first', async () => {
+      const card = await sut.listEventFights('ufc-1');
+
+      expect(card.map((f) => f.slug)).toEqual(['alves-vs-braga', 'prochazka-vs-costa']);
+      await expect(sut.listEventFights('ufc-99')).resolves.toEqual([]);
+    });
+  });
+
+  describe('fights', () => {
+    const search = async (
+      name: string | null,
+      filter: Parameters<typeof sut.search>[0]['filter'],
+    ) => (await sut.search({ name, filter, limit: 10, offset: 0 })).items.map((f) => f.slug);
+
+    it('searches by filter, newest first', async () => {
+      await expect(search(null, 'all')).resolves.toEqual([
+        'alves-vs-prochazka',
+        'alves-vs-braga',
+        'prochazka-vs-costa',
+      ]);
+      await expect(search(null, 'finishes')).resolves.toEqual(['alves-vs-braga']);
+      await expect(search(null, 'decisions')).resolves.toEqual([
+        'alves-vs-prochazka',
+        'prochazka-vs-costa',
+      ]);
+      await expect(search(null, 'disagreed')).resolves.toEqual(['prochazka-vs-costa']);
+    });
+
+    it('finds a name typed without its accents, on either corner', async () => {
+      await expect(search('prochazka', 'all')).resolves.toEqual([
+        'alves-vs-prochazka',
+        'prochazka-vs-costa',
+      ]);
+      await expect(search('Procházka', 'finishes')).resolves.toEqual([]);
+    });
+
+    it('counts the total apart from the window', async () => {
+      const page = await sut.search({ name: null, filter: 'all', limit: 1, offset: 1 });
+
+      expect(page.total).toBe(3);
+      expect(page.items.map((f) => f.slug)).toEqual(['alves-vs-braga']);
+    });
+
+    it('reads a fight with its rounds, the cards of each judge and the Elo of the night', async () => {
+      const fight = await sut.findFight('ufc-1', 'prochazka-vs-costa');
+
+      expect(fight).toMatchObject({
+        weightClass: 'Light Heavyweight',
+        method: 'decision_split',
+        winner: 'b',
+        ai: { a: 29, b: 28 },
+        aiDisagrees: true,
+        fighters: { a: { name: 'Jiří Procházka' }, b: { name: 'Cia Costa' } },
+      });
+      expect(fight?.rounds.map((r) => [r.number, r.ai?.winner, r.ai?.score])).toEqual([
+        [1, 'a', { a: 10, b: 9 }],
+        [2, 'b', { a: 9, b: 10 }],
+        [3, 'a', { a: 10, b: 9 }],
+      ]);
+      expect(fight?.scorecards.map((c) => c.judge)).toEqual(['Judge 1', 'Judge 2', 'Judge 3']);
+      expect(fight?.scorecards[2]?.rounds).toEqual([
+        { a: 10, b: 9 },
+        { a: 9, b: 10 },
+        { a: 10, b: 9 },
+      ]);
+      expect(fight?.elo).toEqual({
+        sides: {
+          a: { before: 1800, after: 1750, number: 1 },
+          b: { before: 1500, after: 1550, number: 1 },
+        },
+        why: { weight: 50, winnerAhead: null, passed: false },
+      });
+    });
+
+    it('returns null for a fight that is not on that card', async () => {
+      await expect(sut.findFight('ufc-2', 'prochazka-vs-costa')).resolves.toBeNull();
+    });
+
+    it('counts how often our AI judge had the same winner on a decision', async () => {
+      await expect(sut.agreement()).resolves.toEqual({ decisions: 2, sameWinner: 1 });
+    });
+
+    it('lists every fight of the fighters asked for', async () => {
+      const fights = await sut.listFightsOf(['bia-braga', 'cia-costa']);
+
+      expect(fights.map((f) => f.slug)).toEqual(['alves-vs-braga', 'prochazka-vs-costa']);
+    });
+
+    it('lists the address of every fight for the sitemap', async () => {
+      const index = await sut.listFightIndex();
+
+      expect(index.map((f) => `${f.eventSlug}/${f.slug}`)).toEqual([
+        'ufc-2/alves-vs-prochazka',
+        'ufc-1/alves-vs-braga',
+        'ufc-1/prochazka-vs-costa',
+      ]);
+      expect(index[0]?.updatedAt).toBeInstanceOf(Date);
+    });
+  });
+
+  describe('fighters', () => {
+    it('reads a profile with the record, the bouts, the fights and the rating', async () => {
+      const ana = await sut.findFighter('ana-alves');
+
+      expect(ana).toMatchObject({
+        name: 'Ana Alves',
+        country: 'Brazil',
+        birthDate: '1990-02-28',
+        team: 'Nova União',
+        record: { wins: 10, losses: 2, draws: 0, noContests: 0, date: '2026-12-22' },
+        rating: { elo: 1700, asOf: '2026-06-14', division: 'Lightweight', divisionRank: 1 },
+        official: [{ division: 'Lightweight', rank: 0, asOf: '2026-06-10' }],
+      });
+      expect(ana?.gyms.map((g) => g.name)).toEqual(['Nova União']);
+      expect(ana?.bouts).toHaveLength(1);
+      expect(ana?.bouts[0]).toMatchObject({
+        date: '2020-01-01',
+        result: 'win',
+        opponent: { slug: 'cia-costa', name: 'Cia Costa' },
+      });
+      expect(ana?.fights.map((f) => [f.fight.slug, f.corner, f.elo?.after])).toEqual([
+        ['alves-vs-prochazka', 'a', 1700],
+        ['alves-vs-braga', 'a', 1600],
+      ]);
+    });
+
+    it('reads a fighter with no profile yet, and null for an unknown one', async () => {
+      await expect(sut.findFighter('bia-braga')).resolves.toMatchObject({
+        record: null,
+        team: null,
+        bouts: [],
+      });
+      await expect(sut.findFighter('nobody')).resolves.toBeNull();
+    });
+
+    it('lists fighters in alphabetical order, by first letter or by name', async () => {
+      const slugs = async (name: string | null, letter: string | null) =>
+        (await sut.searchFighters({ name, letter, limit: 10, offset: 0 })).items.map((f) => f.slug);
+
+      await expect(slugs(null, null)).resolves.toEqual([
+        'ana-alves',
+        'bia-braga',
+        'cia-costa',
+        'jiri-prochazka',
+      ]);
+      await expect(slugs(null, 'c')).resolves.toEqual(['cia-costa']);
+      await expect(slugs('prochazka', null)).resolves.toEqual(['jiri-prochazka']);
+      await expect(slugs('ALVES', 'c')).resolves.toEqual(['ana-alves']);
+    });
+
+    it('lists everyone in short with the best number ever', async () => {
+      const roster = await sut.listRoster();
+
+      expect(roster.map((f) => [f.slug, f.team, f.women, f.peak?.elo ?? null])).toEqual([
+        ['ana-alves', 'Nova União', false, 1700],
+        ['bia-braga', null, false, 1400],
+        ['cia-costa', null, false, 1550],
+        ['jiri-prochazka', null, false, 1750],
+      ]);
+      expect(roster[3]?.peak).toEqual({ elo: 1750, date: '2026-05-09', eventName: 'UFC 1' });
+    });
+
+    it('lists who has a gym in the history', async () => {
+      const gyms = await sut.listGyms();
+
+      expect(gyms.map((g) => g.slug)).toEqual(['ana-alves']);
+      expect(gyms[0]?.gyms[0]).toMatchObject({ name: 'Nova União', from: 2005, current: true });
+    });
+
+    it('lists every fighter for the sitemap', async () => {
+      const index = await sut.listFighterIndex();
+
+      expect(index.map((f) => f.slug)).toEqual([
+        'ana-alves',
+        'bia-braga',
+        'cia-costa',
+        'jiri-prochazka',
+      ]);
+    });
+  });
+
+  describe('ratings', () => {
+    it('lists the ranked fighters with the last fight and the official rank', async () => {
+      const ranked = await sut.listRanked();
+      const bySlug = new Map(ranked?.fighters.map((f) => [f.fighter.slug, f]));
+
+      expect(ranked?.asOf).toBe('2026-06-14');
+      // Cia Costa is retired and has no rank.
+      expect([...bySlug.keys()].sort()).toEqual(['ana-alves', 'bia-braga', 'jiri-prochazka']);
+      expect(bySlug.get('ana-alves')).toMatchObject({
+        elo: 1700,
+        division: 'Lightweight',
+        divisionRank: 1,
+        poundForPoundRank: 1,
+        lastFight: { date: '2026-06-13', change: { before: 1600, after: 1700 } },
+        official: [{ division: 'Lightweight', rank: 0 }],
+      });
+    });
+
+    it('lists the highest Elo each fighter ever reached, best first', async () => {
+      const peaks = await sut.listPeaks(3);
+
+      expect(peaks.map((p) => [p.fighter.slug, p.elo, p.date, p.eventName])).toEqual([
+        ['jiri-prochazka', 1750, '2026-05-09', 'UFC 1'],
+        ['ana-alves', 1700, '2026-06-13', 'UFC 2'],
+        ['cia-costa', 1550, '2026-05-09', 'UFC 1'],
+      ]);
+    });
+
+    it("picks each year's leader from the last fight of the year, not the best night", async () => {
+      const years = await sut.listYearLeaders();
+
+      // Procházka reached 1750 in May but ended the year on 1650, behind Ana Alves.
+      expect(years.map((p) => [p.fighter.slug, p.elo, p.date])).toEqual([
+        ['ana-alves', 1700, '2026-06-13'],
+      ]);
+    });
+
+    it('lists the wins of the lower Elo, widest gap first', async () => {
+      const upsets = await sut.listUpsets(10, 0);
+
+      // Costa (1500) over Procházka (1800), then Alves (1600) over Procházka (1750).
+      expect(upsets.map((f) => f.slug)).toEqual(['prochazka-vs-costa', 'alves-vs-prochazka']);
+    });
+
+    it('leaves out the upsets over fighters with too few rated nights', async () => {
+      const upsets = await sut.listUpsets(10, 1);
+
+      expect(upsets.map((f) => f.slug)).toEqual(['alves-vs-prochazka']);
+    });
+  });
+});

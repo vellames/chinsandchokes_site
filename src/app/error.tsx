@@ -1,6 +1,11 @@
-"use client";
+'use client';
 
-export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
       <p className="kicker text-muted">Something went wrong</p>

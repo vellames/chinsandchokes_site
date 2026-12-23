@@ -1,14 +1,19 @@
-import type { PrismaClient } from "@/generated/prisma/client";
-import type { RatingsImport } from "../domain/rating-import";
+import type { PrismaClient } from '@/generated/prisma/client';
+import type { RatingsImport } from '../domain/rating-import';
 
 /**
  * Replaces every rating at once: a new fight moves the whole table, so a partial update would mix two calculations.
  * Fighters or fights that aren't on the site are skipped and reported.
  */
-export async function importRatings(prisma: PrismaClient, { asOf, fighters, official }: RatingsImport): Promise<{ fighters: number; changes: number; unknown: number[] }> {
+export async function importRatings(
+  prisma: PrismaClient,
+  { asOf, fighters, official }: RatingsImport,
+): Promise<{ fighters: number; changes: number; unknown: number[] }> {
   const [fighterRows, fightRows] = await Promise.all([
     prisma.fighter.findMany({ select: { id: true, sourceId: true } }),
-    prisma.fight.findMany({ select: { id: true, sourceId: true, fighterAId: true, fighterBId: true } }),
+    prisma.fight.findMany({
+      select: { id: true, sourceId: true, fighterAId: true, fighterBId: true },
+    }),
   ]);
   const ids = new Map(fighterRows.map((r) => [r.sourceId, r.id]));
   const fights = new Map(fightRows.map((r) => [r.sourceId, r]));
@@ -18,21 +23,34 @@ export async function importRatings(prisma: PrismaClient, { asOf, fighters, offi
     if (!fighterId) unknown.push(sourceId);
     return fighterId ? [{ ...f, fighterId }] : [];
   });
-  const ratings = known.map(({ fighterId, rating, active, retired, division, divisionRank, poundForPoundRank }) => ({
-    fighterId,
-    elo: rating,
-    asOf,
-    active,
-    retired,
-    division,
-    divisionRank,
-    poundForPoundRank,
-  }));
+  const ratings = known.map(
+    ({ fighterId, rating, active, retired, division, divisionRank, poundForPoundRank }) => ({
+      fighterId,
+      elo: rating,
+      asOf,
+      active,
+      retired,
+      division,
+      divisionRank,
+      poundForPoundRank,
+    }),
+  );
   const changes = known.flatMap(({ fighterId, history }) =>
     history.flatMap(({ fight, before, after, why }, i) => {
       const row = fights.get(fight);
       return row && (row.fighterAId === fighterId || row.fighterBId === fighterId)
-        ? [{ fighterId, fightId: row.id, before, after, number: i + 1, weight: why?.weight ?? null, winnerAhead: why?.ahead ?? null, passed: why?.passed ?? false }]
+        ? [
+            {
+              fighterId,
+              fightId: row.id,
+              before,
+              after,
+              number: i + 1,
+              weight: why?.weight ?? null,
+              winnerAhead: why?.ahead ?? null,
+              passed: why?.passed ?? false,
+            },
+          ]
         : [];
     }),
   );

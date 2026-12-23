@@ -1,17 +1,18 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { ListingPage } from "@/components/templates/listing-page";
-import { ListingSkeleton } from "@/components/templates/listing-skeleton";
-import { getCategoryPage, getNavigation, parsePageNumber } from "@/modules/news";
-import { newsSections, paths } from "@/lib/site";
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { ListingPage } from '@/components/templates/listing-page/listing-page';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { parsePageNumber } from '@/application/pagination';
+import { getCategoryPage, getNavigation } from '@/modules/news';
+import { newsSections, paths } from '@/lib/site';
 
-type Props = PageProps<"/category/[slug]">;
+type Props = PageProps<'/category/[slug]'>;
 
 export async function generateStaticParams() {
   const categories = await getNavigation();
   // Cache Components needs at least one entry; an unknown slug simply renders the 404.
-  return categories.length > 0 ? categories.map(({ slug }) => ({ slug })) : [{ slug: "news" }];
+  return categories.length > 0 ? categories.map(({ slug }) => ({ slug })) : [{ slug: 'news' }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -28,7 +29,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function Category({ params, searchParams }: Props) {
   const { slug } = await params;
   const page = parsePageNumber((await searchParams).page);
-  const [result, categories] = await Promise.all([page === null ? null : getCategoryPage(slug, page), getNavigation()]);
+  const [result, categories] = await Promise.all([
+    page === null ? null : getCategoryPage(slug, page),
+    getNavigation(),
+  ]);
   if (!result) notFound();
   return (
     <ListingPage

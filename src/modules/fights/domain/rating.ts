@@ -1,4 +1,4 @@
-import type { Corner, FighterRef } from "./fight";
+import type { Corner, FighterRef } from './fight';
 
 /** Our Elo right before and right after a fight night, knowing only what had happened by then. */
 export interface RatingChange {
@@ -81,14 +81,14 @@ export interface Rankings {
 
 /** Lightest to heaviest, men first. */
 const DIVISIONS = [
-  "Flyweight",
-  "Bantamweight",
-  "Featherweight",
-  "Lightweight",
-  "Welterweight",
-  "Middleweight",
-  "Light Heavyweight",
-  "Heavyweight",
+  'Flyweight',
+  'Bantamweight',
+  'Featherweight',
+  'Lightweight',
+  'Welterweight',
+  'Middleweight',
+  'Light Heavyweight',
+  'Heavyweight',
   "Women's Strawweight",
   "Women's Flyweight",
   "Women's Bantamweight",
@@ -96,7 +96,8 @@ const DIVISIONS = [
 ];
 
 export const isWomens = (division: string) => division.startsWith("Women's ");
-export const divisionSlug = (division: string) => division.toLowerCase().replace(/'/g, "").replace(/ /g, "-");
+export const divisionSlug = (division: string) =>
+  division.toLowerCase().replace(/'/g, '').replace(/ /g, '-');
 
 /** The pound for pound lists stop here: comparing number 200 with number 201 across divisions says nothing. */
 export const POUND_FOR_POUND_SIZE = 50;
@@ -107,19 +108,23 @@ export function toRankings(fighters: readonly RankedFighter[], asOf: string): Ra
     fighters
       .filter((f) => isWomens(f.division) === women && f.poundForPoundRank <= POUND_FOR_POUND_SIZE)
       .sort((x, y) => x.poundForPoundRank - y.poundForPoundRank);
-  const order = (division: string) => (DIVISIONS.indexOf(division) + 1 || DIVISIONS.length + 1);
-  const names = [...new Set(fighters.map((f) => f.division))].sort((x, y) => order(x) - order(y) || x.localeCompare(y));
+  const order = (division: string) => DIVISIONS.indexOf(division) + 1 || DIVISIONS.length + 1;
+  const names = [...new Set(fighters.map((f) => f.division))].sort(
+    (x, y) => order(x) - order(y) || x.localeCompare(y),
+  );
   return {
     asOf,
     officialAsOf: fighters.find((f) => f.official.length > 0)?.official[0]?.asOf ?? null,
     poundForPound: [
-      { slug: "pound-for-pound", name: "Men's pound for pound", fighters: pound(false) },
-      { slug: "womens-pound-for-pound", name: "Women's pound for pound", fighters: pound(true) },
+      { slug: 'pound-for-pound', name: "Men's pound for pound", fighters: pound(false) },
+      { slug: 'womens-pound-for-pound', name: "Women's pound for pound", fighters: pound(true) },
     ].filter((table) => table.fighters.length > 0),
     divisions: names.map((name) => ({
       slug: divisionSlug(name),
       name,
-      fighters: fighters.filter((f) => f.division === name).sort((x, y) => x.divisionRank - y.divisionRank),
+      fighters: fighters
+        .filter((f) => f.division === name)
+        .sort((x, y) => x.divisionRank - y.divisionRank),
     })),
   };
 }
@@ -131,7 +136,11 @@ export function toRankings(fighters: readonly RankedFighter[], asOf: string): Ra
 export const winChance = (mine: number, theirs: number) => 1 / (1 + 10 ** ((theirs - mine) / 900));
 
 /** The fighters ranked closest to this one in the division, the one above first. Null when the fighter isn't ranked. */
-export function rivals(rankings: Pick<Rankings, "divisions"> | null, slug: string, count: number): { table: RankingTable; around: RankedFighter[] } | null {
+export function rivals(
+  rankings: Pick<Rankings, 'divisions'> | null,
+  slug: string,
+  count: number,
+): { table: RankingTable; around: RankedFighter[] } | null {
   for (const table of rankings?.divisions ?? []) {
     const place = table.fighters.findIndex((f) => f.fighter.slug === slug);
     if (place < 0) continue;
@@ -146,12 +155,14 @@ export function rivals(rankings: Pick<Rankings, "divisions"> | null, slug: strin
 }
 
 /** Every ranked fighter once, for the suggestions of the search boxes. */
-export const rankedNames = (rankings: Pick<Rankings, "divisions"> | null): string[] =>
-  [...new Set(rankings?.divisions.flatMap((table) => table.fighters.map((f) => f.fighter.name)))].sort((x, y) => x.localeCompare(y));
+export const rankedNames = (rankings: Pick<Rankings, 'divisions'> | null): string[] =>
+  [
+    ...new Set(rankings?.divisions.flatMap((table) => table.fighters.map((f) => f.fighter.name))),
+  ].sort((x, y) => x.localeCompare(y));
 
 /** "+45", "−112", "0". */
 export function signed(change: number): string {
-  return change > 0 ? `+${change}` : change < 0 ? `−${-change}` : "0";
+  return change > 0 ? `+${change}` : change < 0 ? `−${-change}` : '0';
 }
 
 export const difference = ({ before, after }: RatingChange) => after - before;
@@ -159,13 +170,22 @@ export const difference = ({ before, after }: RatingChange) => after - before;
 export const isChampion = (official: readonly OfficialRank[]) => official.some((o) => o.rank === 0);
 
 /** The UFC's ranking as a fact about a fighter: "Champion" or "No. 2", and where. Also names any other division the UFC ranks them in. */
-export function officialFact(official: readonly OfficialRank[], division: string | null): { value: string; label: string } {
+export function officialFact(
+  official: readonly OfficialRank[],
+  division: string | null,
+): { value: string; label: string } {
   const main = mainPlace(official, division);
-  if (!main) return { value: "Not ranked", label: "in the UFC's own top 15" };
-  const place = ({ rank }: OfficialRank) => (rank === 0 ? "champion" : `No. ${rank}`);
+  if (!main) return { value: 'Not ranked', label: "in the UFC's own top 15" };
+  const place = ({ rank }: OfficialRank) => (rank === 0 ? 'champion' : `No. ${rank}`);
   const others = official.filter((o) => o !== main).map((o) => `${place(o)} at ${o.division}`);
-  const value = main.rank === 0 ? "Champion" : place(main);
-  return { value, label: [`${main.division === division ? "" : `at ${main.division}, `}in the UFC's own ranking`, ...others].join(", ") };
+  const value = main.rank === 0 ? 'Champion' : place(main);
+  return {
+    value,
+    label: [
+      `${main.division === division ? '' : `at ${main.division}, `}in the UFC's own ranking`,
+      ...others,
+    ].join(', '),
+  };
 }
 
 /** The place in our division for the fighter, or the best one elsewhere. */
@@ -173,8 +193,11 @@ const mainPlace = (official: readonly OfficialRank[], division: string | null) =
   official.find((o) => o.division === division) ?? [...official].sort((x, y) => x.rank - y.rank)[0];
 
 /** "UFC champion", "UFC No. 2", "UFC No. 1 at Light Heavyweight", or null outside the UFC's top 15. `division` is ours. */
-export function officialLine(official: readonly OfficialRank[], division: string | null): string | null {
+export function officialLine(
+  official: readonly OfficialRank[],
+  division: string | null,
+): string | null {
   const place = mainPlace(official, division);
   if (!place) return null;
-  return `UFC ${place.rank === 0 ? "champion" : `No. ${place.rank}`}${place.division === division ? "" : ` at ${place.division}`}`;
+  return `UFC ${place.rank === 0 ? 'champion' : `No. ${place.rank}`}${place.division === division ? '' : ` at ${place.division}`}`;
 }

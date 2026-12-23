@@ -1,8 +1,9 @@
-import { Prisma, type PrismaClient } from "@/generated/prisma/client";
-import { parseSources } from "@/modules/news/infra/sources";
-import type { PublishingRepository } from "../application/publishing-repository";
-import { type ListArticlesQuery, nameFromSlug } from "../domain/article-input";
-import { type ArticleData, type ManagedArticle, PublishingError } from "../domain/managed-article";
+import { Prisma, type PrismaClient } from '@/generated/prisma/client';
+import { parseSources } from '@/modules/news/domain/sources';
+import type { PublishingRepository } from '../application/ports/publishing.repository';
+import type { Article } from '../domain/article';
+import { type ListArticlesQuery, nameFromSlug } from '../domain/article-input';
+import { type ArticleData, type ManagedArticle, PublishingError } from '../domain/managed-article';
 
 const select = {
   id: true,
@@ -25,7 +26,10 @@ const select = {
   updatedAt: true,
   category: { select: { slug: true } },
   author: { select: { slug: true } },
-  tags: { select: { tag: { select: { slug: true, name: true } } }, orderBy: { tag: { slug: "asc" } } },
+  tags: {
+    select: { tag: { select: { slug: true, name: true } } },
+    orderBy: { tag: { slug: 'asc' } },
+  },
 } satisfies Prisma.ArticleSelect;
 
 type Row = Prisma.ArticleGetPayload<{ select: typeof select }>;
@@ -41,14 +45,17 @@ export class PrismaPublishingRepository implements PublishingRepository {
       category: query.category ? { slug: query.category } : undefined,
       tags: query.tag ? { some: { tag: { slug: query.tag } } } : undefined,
       OR: query.q
-        ? [{ slug: { contains: query.q, mode: "insensitive" } }, { title: { contains: query.q, mode: "insensitive" } }]
+        ? [
+            { slug: { contains: query.q, mode: 'insensitive' } },
+            { title: { contains: query.q, mode: 'insensitive' } },
+          ]
         : undefined,
     };
     const [rows, total] = await Promise.all([
       this.prisma.article.findMany({
         where,
         select,
-        orderBy: [{ publishedAt: { sort: "desc", nulls: "first" } }, { createdAt: "desc" }],
+        orderBy: [{ publishedAt: { sort: 'desc', nulls: 'first' } }, { createdAt: 'desc' }],
         take: query.limit,
         skip: query.offset,
       }),
@@ -62,21 +69,28 @@ export class PrismaPublishingRepository implements PublishingRepository {
     return row ? toManaged(row) : null;
   }
 
-  create(data: ArticleData) {
+  create(article: Article) {
+    const data = article.toData();
     return this.write(async (tx) => {
       const refs = await resolveRefs(tx, data);
-      const row = await tx.article.create({ data: { ...columns(data), ...refs.connect }, select: { id: true } });
-      await linkTags(tx, row.id, refs.tagIds);
-      return row.id;
+      await tx.article.create({ data: { id: article.id, ...columns(data), ...refs.connect } });
+      await linkTags(tx, article.id, refs.tagIds);
+      return article.id;
     });
   }
 
-  update(id: string, data: ArticleData) {
+  update(article: Article) {
+    const { id } = article;
+    const data = article.toData();
     return this.write(async (tx) => {
       const refs = await resolveRefs(tx, data);
       await tx.article.update({
         where: { id },
-        data: { ...columns(data), ...refs.connect, author: refs.connect.author ?? { disconnect: true } },
+        data: {
+          ...columns(data),
+          ...refs.connect,
+          author: refs.connect.author ?? { disconnect: true },
+        },
       });
       await tx.articleTag.deleteMany({ where: { articleId: id } });
       await linkTags(tx, id, refs.tagIds);
@@ -92,7 +106,7 @@ export class PrismaPublishingRepository implements PublishingRepository {
   listCategories() {
     return this.prisma.category.findMany({
       select: { slug: true, name: true, position: true },
-      orderBy: [{ position: { sort: "asc", nulls: "last" } }, { slug: "asc" }],
+      orderBy: [{ position: { sort: 'asc', nulls: 'last' } }, { slug: 'asc' }],
     });
   }
 
@@ -102,8 +116,8 @@ export class PrismaPublishingRepository implements PublishingRepository {
       const id = await this.prisma.$transaction(run);
       return toManaged(await this.prisma.article.findUniqueOrThrow({ where: { id }, select }));
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new PublishingError("SLUG_TAKEN", "Another article already uses this slug.");
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new PublishingError('SLUG_TAKEN', 'Another article already uses this slug.');
       }
       throw error;
     }
@@ -131,13 +145,17 @@ function columns(data: ArticleData) {
 }
 
 async function resolveRefs(tx: Tx, data: ArticleData) {
-  const category = await tx.category.findUnique({ where: { slug: data.category }, select: { id: true } });
-  if (!category) throw new PublishingError("UNKNOWN_CATEGORY", `No category with slug "${data.category}".`);
+  const category = await tx.category.findUnique({
+    where: { slug: data.category },
+    select: { id: true },
+  });
+  if (!category)
+    throw new PublishingError('UNKNOWN_CATEGORY', `No category with slug "${data.category}".`);
 
   let author: { connect: { id: string } } | undefined;
   if (data.author) {
     const row = await tx.author.findUnique({ where: { slug: data.author }, select: { id: true } });
-    if (!row) throw new PublishingError("UNKNOWN_AUTHOR", `No author with slug "${data.author}".`);
+    if (!row) throw new PublishingError('UNKNOWN_AUTHOR', `No author with slug "${data.author}".`);
     author = { connect: { id: row.id } };
   }
 
@@ -160,7 +178,8 @@ async function resolveRefs(tx: Tx, data: ArticleData) {
 }
 
 async function linkTags(tx: Tx, articleId: string, tagIds: string[]) {
-  if (tagIds.length) await tx.articleTag.createMany({ data: tagIds.map((tagId) => ({ articleId, tagId })) });
+  if (tagIds.length)
+    await tx.articleTag.createMany({ data: tagIds.map((tagId) => ({ articleId, tagId })) });
 }
 
 function toManaged(row: Row): ManagedArticle {
@@ -177,7 +196,7 @@ function toManaged(row: Row): ManagedArticle {
     author: row.author?.slug ?? null,
     tags: row.tags.map(({ tag }) => tag),
     cover: row.coverImageUrl
-      ? { url: row.coverImageUrl, alt: row.coverImageAlt ?? "", credit: row.coverImageCredit }
+      ? { url: row.coverImageUrl, alt: row.coverImageAlt ?? '', credit: row.coverImageCredit }
       : null,
     youtubeVideoId: row.youtubeVideoId,
     videoOrientation: row.videoOrientation,

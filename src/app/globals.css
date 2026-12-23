@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Chins & Chokes visual identity (workspace/brand/visual.md + theme.json), tuned for reading.
    Lime, charcoal, graphite and bone are brand colors and never change. The others are roles, and
@@ -21,8 +21,8 @@
   --color-link: #171917;
   --color-mark: #b9cf00;
 
-  --font-sans: var(--font-inter), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-display: var(--font-barlow), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-inter), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: var(--font-barlow), 'Arial Narrow', sans-serif;
 }
 
 /* The system picks the theme until the reader picks one in the header or the footer (data-theme on <html>).
@@ -32,12 +32,12 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme='light']) {
     @apply theme-dark;
   }
 }
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   @apply theme-dark;
 }
 
@@ -166,7 +166,12 @@ body {
   &:hover {
     border-color: var(--color-edge);
   }
-  &:is([aria-current="page"], [aria-current="true"], [aria-pressed="true"], [aria-selected="true"]) {
+  &:is(
+    [aria-current='page'],
+    [aria-current='true'],
+    [aria-pressed='true'],
+    [aria-selected='true']
+  ) {
     border-color: var(--color-ink);
     background: var(--color-ink);
     color: var(--color-page);
@@ -226,7 +231,7 @@ body {
     padding-left: 1.25em;
   }
   & ul > li::before {
-    content: "";
+    content: '';
     position: absolute;
     left: 0;
     top: 0.8em;

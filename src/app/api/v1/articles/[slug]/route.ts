@@ -1,6 +1,6 @@
-import { apiHandler, deleteArticle, getArticle, updateArticle } from "@/modules/publishing";
+import { apiHandler, deleteArticle, getArticle, updateArticle } from '@/modules/publishing';
 
-type Context = RouteContext<"/api/v1/articles/[slug]">;
+type Context = RouteContext<'/api/v1/articles/[slug]'>;
 
 /** GET /api/v1/articles/:slug — one article, any status. */
 export const GET = apiHandler(async (_request, context: Context) => {

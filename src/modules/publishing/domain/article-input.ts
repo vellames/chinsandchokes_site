@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 /**
  * What the publishing API accepts. Mirrors the database CHECK constraints so a bad request gets a
@@ -8,27 +8,38 @@ const slug = z
   .string()
   .trim()
   .max(200)
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase letters, digits and single hyphens");
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'lowercase letters, digits and single hyphens');
 const text = (max: number) => z.string().trim().min(1).max(max);
-const optionalText = (max: number) => z.string().trim().max(max).nullable().transform((v) => (v ? v : null));
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullable()
+    .transform((v) => (v ? v : null));
 
-export const articleStatus = z.enum(["draft", "published", "archived"]);
+export const articleStatus = z.enum(['draft', 'published', 'archived']);
 export type ArticleStatus = z.infer<typeof articleStatus>;
 
 const sourceSchema = z.object({
   label: text(300),
-  url: z.url({ protocol: /^https?$/ }).nullish().transform((v) => v ?? null),
+  url: z
+    .url({ protocol: /^https?$/ })
+    .nullish()
+    .transform((v) => v ?? null),
 });
 
 /** A tag by slug (the name is derived from it when the tag does not exist yet) or slug + name. */
-const tagSchema = z.union([slug, z.object({ slug, name: text(100) })]).transform((tag) =>
-  typeof tag === "string" ? { slug: tag, name: null } : tag,
-);
+const tagSchema = z
+  .union([slug, z.object({ slug, name: text(100) })])
+  .transform((tag) => (typeof tag === 'string' ? { slug: tag, name: null } : tag));
 
 const coverSchema = z.object({
   url: z.url({ protocol: /^https$/ }),
   alt: text(300),
-  credit: optionalText(300).optional().transform((v) => v ?? null),
+  credit: optionalText(300)
+    .optional()
+    .transform((v) => v ?? null),
 });
 
 const fields = {
@@ -38,7 +49,10 @@ const fields = {
   body: text(200_000),
   status: articleStatus,
   /** ISO 8601 instant with an offset, e.g. 2026-12-08T23:00:00Z. A future value schedules the article. */
-  publishedAt: z.iso.datetime({ offset: true }).transform((v) => new Date(v)).nullable(),
+  publishedAt: z.iso
+    .datetime({ offset: true })
+    .transform((v) => new Date(v))
+    .nullable(),
   featured: z.boolean(),
   /** Category slug (must exist; see GET /api/v1/categories). */
   category: slug,
@@ -46,8 +60,11 @@ const fields = {
   author: slug.nullable(),
   tags: z.array(tagSchema).max(30),
   cover: coverSchema.nullable(),
-  youtubeVideoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/, "an 11-character YouTube id").nullable(),
-  videoOrientation: z.enum(["landscape", "portrait"]),
+  youtubeVideoId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{11}$/, 'an 11-character YouTube id')
+    .nullable(),
+  videoOrientation: z.enum(['landscape', 'portrait']),
   sources: z.array(sourceSchema).max(50),
   seoTitle: optionalText(300),
   seoDescription: optionalText(500),
@@ -56,14 +73,14 @@ const fields = {
 export const createArticleSchema = z
   .object({
     ...fields,
-    status: fields.status.default("draft"),
+    status: fields.status.default('draft'),
     publishedAt: fields.publishedAt.optional(),
     featured: fields.featured.default(false),
     author: fields.author.optional(),
     tags: fields.tags.default([]),
     cover: fields.cover.optional(),
     youtubeVideoId: fields.youtubeVideoId.optional(),
-    videoOrientation: fields.videoOrientation.default("landscape"),
+    videoOrientation: fields.videoOrientation.default('landscape'),
     sources: fields.sources.default([]),
     seoTitle: fields.seoTitle.optional(),
     seoDescription: fields.seoDescription.optional(),
@@ -75,7 +92,7 @@ export const updateArticleSchema = z
   .object(fields)
   .partial()
   .strict()
-  .refine((patch) => Object.keys(patch).length > 0, "nothing to update");
+  .refine((patch) => Object.keys(patch).length > 0, 'nothing to update');
 
 export type CreateArticleInput = z.output<typeof createArticleSchema>;
 export type UpdateArticleInput = z.output<typeof updateArticleSchema>;
@@ -94,7 +111,7 @@ export type ListArticlesQuery = z.output<typeof listQuerySchema>;
 /** "ufc-334" -> "Ufc 334": a readable default name for a tag created from its slug. */
 export function nameFromSlug(value: string): string {
   return value
-    .split("-")
+    .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+    .join(' ');
 }

@@ -1,8 +1,8 @@
-import { timingSafeEqual } from "node:crypto";
-import { revalidateTag } from "next/cache";
-import { serverEnv } from "@/core/env";
-import { FIGHTS_CACHE_TAG } from "@/modules/fights";
-import { NEWS_CACHE_TAG } from "@/modules/news";
+import { timingSafeEqual } from 'node:crypto';
+import { revalidateTag } from 'next/cache';
+import { serverEnv } from '@/infra/config/env';
+import { FIGHTS_CACHE_TAG } from '@/modules/fights';
+import { NEWS_CACHE_TAG } from '@/modules/news';
 
 /**
  * POST /api/revalidate with `Authorization: Bearer <REVALIDATE_SECRET>`: shows database edits
@@ -10,13 +10,13 @@ import { NEWS_CACHE_TAG } from "@/modules/news";
  */
 export async function POST(request: Request) {
   const secret = serverEnv().REVALIDATE_SECRET;
-  if (!secret) return new Response("Not found", { status: 404 });
+  if (!secret) return new Response('Not found', { status: 404 });
 
-  const given = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
-  if (!safeEqual(given, secret)) return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  const given = request.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
+  if (!safeEqual(given, secret)) return Response.json({ error: 'UNAUTHORIZED' }, { status: 401 });
 
-  revalidateTag(NEWS_CACHE_TAG, "max");
-  revalidateTag(FIGHTS_CACHE_TAG, "max");
+  revalidateTag(NEWS_CACHE_TAG, 'max');
+  revalidateTag(FIGHTS_CACHE_TAG, 'max');
   return Response.json({ revalidated: true });
 }
 

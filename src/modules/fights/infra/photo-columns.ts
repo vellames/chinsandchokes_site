@@ -1,4 +1,4 @@
-import type { PhotoImport } from "../domain/photo";
+import type { PhotoImport } from '../domain/photo';
 
 /** The photo as columns: nothing to write when it wasn't sent, so the one already stored stays; null removes it. */
 export function photoColumns(photo: PhotoImport | null | undefined) {

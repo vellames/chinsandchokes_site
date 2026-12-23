@@ -8,7 +8,7 @@ export interface Source {
 export interface Video {
   readonly youtubeId: string;
   /** portrait = a YouTube Short (9:16). */
-  readonly orientation: "landscape" | "portrait";
+  readonly orientation: 'landscape' | 'portrait';
 }
 
 export interface CategoryRef {

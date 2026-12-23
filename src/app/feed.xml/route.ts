@@ -1,5 +1,5 @@
-import { getFeed } from "@/modules/news";
-import { paths, site, siteUrl } from "@/lib/site";
+import { getFeed } from '@/modules/news';
+import { paths, site, siteUrl } from '@/lib/site';
 
 /** RSS 2.0 feed of the newest stories. */
 export async function GET() {
@@ -18,7 +18,7 @@ export async function GET() {
       <pubDate>${a.publishedAt.toUTCString()}</pubDate>
     </item>`,
     )
-    .join("\n");
+    .join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
@@ -32,9 +32,12 @@ ${items}
   </channel>
 </rss>
 `;
-  return new Response(xml, { headers: { "Content-Type": "application/rss+xml; charset=utf-8" } });
+  return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
 }
 
 function escapeXml(value: string): string {
-  return value.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c] ?? c);
+  return value.replace(
+    /[<>&'"]/g,
+    (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c] ?? c,
+  );
 }

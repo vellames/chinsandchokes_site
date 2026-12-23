@@ -1,0 +1,34 @@
+@AGENTS.md
+
+# Key architecture decisions (summary)
+
+Short summary of the decisions recorded in full in AGENTS.md. **Rule: any important decision that changes the
+architecture must update both AGENTS.md (detail) and this summary in the same change.**
+
+- **Shape**: one Next.js 16 app (App Router, Cache Components), React 19, strict TypeScript, npm, Node 24. Vercel +
+  Supabase Postgres. Not a monorepo, no tenants, no login: the only protected surface is the publishing API (API keys).
+- **Workflow**: TDD always (domain, use cases, adapters, components, routes). Definition of done: tests first, a refactor
+  review of the touched code (only when it really helps; report the outcome), `npm run check` green, the touched pages
+  and endpoints verified in the running app, docs reviewed (AGENTS.md, CLAUDE.md, README, `.env.example`).
+- **Language**: everything in English. Conventional Commits (commitlint + husky/lint-staged). Prettier formats all.
+- **Types**: no `any`; a justified, line-scoped `eslint-disable ... -- <reason>` is the only exception.
+- **Architecture**: Clean Architecture by feature module (`domain` → `application` → `infra` → `index.ts`), manual
+  dependency injection in the module's `index.ts`, which is also the cache boundary. Layer boundaries are enforced by
+  ESLint. The domain is pure and synchronous; **ports belong to the application layer** (`application/ports`). Modules
+  may use each other's domain and application contracts, never each other's infra. Routes and components reach a module
+  only through its `index.ts`.
+- **Use cases**: one class per file (`*.use-case.ts`), one public method `execute(input)`, spec next to it. Time comes
+  from the `Clock` port. Written entities have `create()`/`restore()`; read-only data is a plain type.
+- **Shared code**: `src/core` (pure kernel), `src/application` (UseCase, pagination, Clock), `src/infra` (env config,
+  Prisma client, API-key auth). `process.env` is read only in `src/infra/config`, validated with Zod.
+- **Persistence**: Postgres + Prisma 7. Tables PascalCase, columns camelCase (no `@map`); every table has
+  `createdAt`/`updatedAt`; every id of ours is a UUID (an article's comes from the domain, imported rows' from the
+  database); instants are `timestamptz`, calendar days are `date`. RLS on with no policies. Convention tests check it.
+- **Tests**: Vitest. Unit specs next to the code (Node); components and pages in jsdom with Testing Library
+  (`renderServer` for server components); Prisma adapters against a real Postgres (Testcontainers) in
+  `*.integration.spec.ts`. 90% coverage gate. Tests run in UTC.
+- **Components**: atomic design, each component in its own folder with its spec. Look rules in AGENTS.md ("Look").
+- **Fights data**: read from Postgres only, licensed (the repository is public: never commit the export or expose it as
+  an API or feed), written for several promotions (`event.promotion`, never assume UFC). Elo is computed in
+  `../referee_model` and only shown here; a chance of winning always comes from `rating.winChance`.
+- **Content**: every change to articles goes through the publishing API (`/api/v1`), not SQL.

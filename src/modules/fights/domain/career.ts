@@ -1,47 +1,59 @@
-import type { FighterRef, FightMethod, FightSummary, PromotionRef } from "./fight";
-import type { AnalysedFight, BoutMethod, BoutResult, CareerBout, FighterProfile, FighterSummary, FightRecord } from "./fighter";
-import type { FighterRating, RatingChange } from "./rating";
-import { isDecision, leader, other } from "./scoring";
+import type { FighterRef, FightMethod, FightSummary, PromotionRef } from './fight';
+import type {
+  AnalysedFight,
+  BoutMethod,
+  BoutResult,
+  CareerBout,
+  FighterProfile,
+  FighterSummary,
+  FightRecord,
+} from './fighter';
+import type { FighterRating, RatingChange } from './rating';
+import { isDecision, leader, other } from './scoring';
 
 /** What a fighter's page says about the career, worked out from the fights. */
 
 const NO_FIGHTS: FightRecord = { wins: 0, losses: 0, draws: 0, noContests: 0 };
 const DAY = 86_400_000;
 
-export function resultOf({ fight, corner }: Pick<AnalysedFight, "fight" | "corner">): BoutResult {
-  if (fight.winner) return fight.winner === corner ? "win" : "loss";
-  return fight.method === "draw" ? "draw" : "no_contest";
+export function resultOf({ fight, corner }: Pick<AnalysedFight, 'fight' | 'corner'>): BoutResult {
+  if (fight.winner) return fight.winner === corner ? 'win' : 'loss';
+  return fight.method === 'draw' ? 'draw' : 'no_contest';
 }
 
 export function methodOf(method: FightMethod): BoutMethod | null {
-  if (isDecision(method)) return "decision";
-  return method === "draw" || method === "no_contest" ? null : (method as BoutMethod);
+  if (isDecision(method)) return 'decision';
+  return method === 'draw' || method === 'no_contest' ? null : (method as BoutMethod);
 }
 
 export function tally(results: readonly BoutResult[], from: FightRecord = NO_FIGHTS): FightRecord {
   const count = (result: BoutResult) => results.filter((r) => r === result).length;
   return {
-    wins: from.wins + count("win"),
-    losses: from.losses + count("loss"),
-    draws: from.draws + count("draw"),
-    noContests: from.noContests + count("no_contest"),
+    wins: from.wins + count('win'),
+    losses: from.losses + count('loss'),
+    draws: from.draws + count('draw'),
+    noContests: from.noContests + count('no_contest'),
   };
 }
 
 /** "16–1", "36–19–1", "12–3 (1 no contest)". */
 export function recordLine({ wins, losses, draws, noContests }: FightRecord): string {
-  const main = [wins, losses, ...(draws > 0 ? [draws] : [])].join("–");
-  return noContests > 0 ? `${main} (${noContests} no contest${noContests === 1 ? "" : "s"})` : main;
+  const main = [wins, losses, ...(draws > 0 ? [draws] : [])].join('–');
+  return noContests > 0 ? `${main} (${noContests} no contest${noContests === 1 ? '' : 's'})` : main;
 }
 
 /** The published professional record plus the fights added to the site after that day. */
-export function proRecord(fighter: Pick<FighterProfile, "record" | "fights">): FightRecord | null {
+export function proRecord(fighter: Pick<FighterProfile, 'record' | 'fights'>): FightRecord | null {
   const { record, fights } = fighter;
-  return record && tally(fights.filter((f) => f.fight.event.date > record.date).map(resultOf), record);
+  return (
+    record && tally(fights.filter((f) => f.fight.event.date > record.date).map(resultOf), record)
+  );
 }
 
 /** The record inside each promotion we cover, most fights first. */
-export function recordsByPromotion(fights: readonly AnalysedFight[]): { promotion: PromotionRef; record: FightRecord }[] {
+export function recordsByPromotion(
+  fights: readonly AnalysedFight[],
+): { promotion: PromotionRef; record: FightRecord }[] {
   const groups = new Map<string, { promotion: PromotionRef; results: BoutResult[] }>();
   for (const fight of fights) {
     const { promotion } = fight.fight.event;
@@ -56,12 +68,15 @@ export function recordsByPromotion(fights: readonly AnalysedFight[]): { promotio
 
 /** The division of the latest fight at a fixed weight, or of the latest fight when there is none. */
 export function divisionOf(fights: readonly AnalysedFight[]): string | null {
-  const latest = fights.find((f) => f.fight.weightClass !== "Catchweight") ?? fights[0];
+  const latest = fights.find((f) => f.fight.weightClass !== 'Catchweight') ?? fights[0];
   return latest?.fight.weightClass ?? null;
 }
 
 /** How the wins (or losses) we cover came about. */
-export function waysTo(result: "win" | "loss", fights: readonly Pick<AnalysedFight, "fight" | "corner">[]): Record<BoutMethod, number> {
+export function waysTo(
+  result: 'win' | 'loss',
+  fights: readonly Pick<AnalysedFight, 'fight' | 'corner'>[],
+): Record<BoutMethod, number> {
   const ways: Record<BoutMethod, number> = { ko_tko: 0, submission: 0, decision: 0, dq: 0 };
   for (const f of fights) {
     const method = methodOf(f.fight.method);
@@ -88,7 +103,16 @@ const ENOUGH_MINUTES = 5;
 
 /** Averages over every round we have stats for. Null under five minutes: too little to mean anything. */
 export function averages(fights: readonly AnalysedFight[]): Averages | null {
-  const sum = { seconds: 0, landed: 0, attempted: 0, absorbed: 0, takedowns: 0, takedownAttempts: 0, control: 0, controlSeconds: 0 };
+  const sum = {
+    seconds: 0,
+    landed: 0,
+    attempted: 0,
+    absorbed: 0,
+    takedowns: 0,
+    takedownAttempts: 0,
+    control: 0,
+    controlSeconds: 0,
+  };
   for (const { corner, rounds } of fights) {
     for (const { seconds, stats } of rounds) {
       if (seconds === null) continue;
@@ -96,7 +120,7 @@ export function averages(fights: readonly AnalysedFight[]): Averages | null {
       sum.seconds += seconds;
       sum.landed += mine.significantLanded;
       sum.attempted += mine.significantAttempted;
-      sum.absorbed += stats[corner === "a" ? "b" : "a"].significantLanded;
+      sum.absorbed += stats[corner === 'a' ? 'b' : 'a'].significantLanded;
       sum.takedowns += mine.takedownsLanded;
       sum.takedownAttempts += mine.takedownsAttempted;
       if (mine.controlSeconds !== null) {
@@ -120,25 +144,37 @@ export function averages(fights: readonly AnalysedFight[]): Averages | null {
 }
 
 /** Decisions of this fighter our AI judge scored, and how many it gave to the official winner. */
-export function agreementOf(fights: readonly AnalysedFight[]): { decisions: number; sameWinner: number } {
+export function agreementOf(fights: readonly AnalysedFight[]): {
+  decisions: number;
+  sameWinner: number;
+} {
   const decisions = fights.filter(({ fight }) => isDecision(fight.method) && fight.ai);
-  return { decisions: decisions.length, sameWinner: decisions.filter(({ fight }) => fight.ai && leader(fight.ai) === fight.winner).length };
+  return {
+    decisions: decisions.length,
+    sameWinner: decisions.filter(({ fight }) => fight.ai && leader(fight.ai) === fight.winner)
+      .length,
+  };
 }
 
 export type CareerEntry =
-  | { readonly kind: "fight"; readonly date: string; readonly entry: AnalysedFight }
-  | { readonly kind: "bout"; readonly date: string; readonly entry: CareerBout };
+  | { readonly kind: 'fight'; readonly date: string; readonly entry: AnalysedFight }
+  | { readonly kind: 'bout'; readonly date: string; readonly entry: CareerBout };
 
 /**
  * Every professional fight, newest first. A bout on the day of a fight we cover (or the day next to it,
  * because sources disagree on time zones) is that same fight, so only our version is listed.
  */
-export function timeline({ fights, bouts }: Pick<FighterProfile, "fights" | "bouts">): CareerEntry[] {
+export function timeline({
+  fights,
+  bouts,
+}: Pick<FighterProfile, 'fights' | 'bouts'>): CareerEntry[] {
   const days = fights.map((f) => Date.parse(f.fight.event.date));
   const covered = (date: string) => days.some((day) => Math.abs(day - Date.parse(date)) <= DAY);
   return [
-    ...fights.map((entry) => ({ kind: "fight" as const, date: entry.fight.event.date, entry })),
-    ...bouts.filter((b) => !covered(b.date)).map((entry) => ({ kind: "bout" as const, date: entry.date, entry })),
+    ...fights.map((entry) => ({ kind: 'fight' as const, date: entry.fight.event.date, entry })),
+    ...bouts
+      .filter((b) => !covered(b.date))
+      .map((entry) => ({ kind: 'bout' as const, date: entry.date, entry })),
   ].sort((x, y) => y.date.localeCompare(x.date));
 }
 
@@ -148,7 +184,7 @@ export function feet(inches: number): string {
   return `${Math.floor(whole / 12)}′${whole % 12}″`;
 }
 
-export function summaryRecord(fighter: Pick<FighterSummary, "record">): string | null {
+export function summaryRecord(fighter: Pick<FighterSummary, 'record'>): string | null {
   return fighter.record && recordLine(fighter.record);
 }
 
@@ -166,8 +202,16 @@ export function eloPoints(fights: readonly AnalysedFight[]): EloPoint[] {
     .flatMap((entry) => {
       const { fight, corner, elo } = entry;
       if (!elo) return [];
-      const opponent = fight.fighters[corner === "a" ? "b" : "a"].name;
-      return [{ date: fight.event.date, elo: elo.after, change: elo.after - elo.before, result: resultOf(entry), opponent }];
+      const opponent = fight.fighters[corner === 'a' ? 'b' : 'a'].name;
+      return [
+        {
+          date: fight.event.date,
+          elo: elo.after,
+          change: elo.after - elo.before,
+          result: resultOf(entry),
+          opponent,
+        },
+      ];
     })
     .reverse();
 }
@@ -181,7 +225,9 @@ export function movesBetween(fights: readonly AnalysedFight[]): ReadonlyMap<stri
   return new Map(
     rated.flatMap(({ id, elo }, i) => {
       const last = rated[i + 1]?.elo;
-      return last && last.after !== elo.before ? [[id, { before: last.after, after: elo.before }] as const] : [];
+      return last && last.after !== elo.before
+        ? [[id, { before: last.after, after: elo.before }] as const]
+        : [];
     }),
   );
 }
@@ -199,10 +245,14 @@ export function bestWins(fights: readonly AnalysedFight[], limit = 3): BigWin[] 
     .flatMap((entry) => {
       const corner = other(entry.corner);
       const side = entry.fight.elo?.sides[corner];
-      return side && resultOf(entry) === "win" ? [{ fight: entry.fight, opponent: entry.fight.fighters[corner], opponentElo: side.before }] : [];
+      return side && resultOf(entry) === 'win'
+        ? [{ fight: entry.fight, opponent: entry.fight.fighters[corner], opponentElo: side.before }]
+        : [];
     })
     .sort((x, y) => y.opponentElo - x.opponentElo);
-  return wins.filter((win, i) => wins.findIndex((w) => w.opponent.slug === win.opponent.slug) === i).slice(0, limit);
+  return wins
+    .filter((win, i) => wins.findIndex((w) => w.opponent.slug === win.opponent.slug) === i)
+    .slice(0, limit);
 }
 
 export interface EloSummary {
@@ -223,17 +273,26 @@ export function eloSummary(rating: FighterRating, points: readonly EloPoint[]): 
   const elo = rating.active ? rating.elo : last.elo;
   const best = points.reduce((x, y) => (y.elo > x.elo ? y : x));
   const now = { elo, afterLast: last.elo, lastDate: last.date };
-  return elo > best.elo ? { ...now, peak: elo, peakDate: null } : { ...now, peak: best.elo, peakDate: best.date };
+  return elo > best.elo
+    ? { ...now, peak: elo, peakDate: null }
+    : { ...now, peak: best.elo, peakDate: best.date };
 }
 
 /** What the big number on a fighter's page means. `formatDay` turns a day into words. */
-export function eloNote(rating: FighterRating, { elo, lastDate, afterLast }: EloSummary, formatDay: (day: string) => string): string {
-  if (!rating.active) return rating.retired ? `Final Elo before retiring, after the fight on ${formatDay(lastDate)}` : `Our Elo after the last fight that counted, on ${formatDay(lastDate)}`;
+export function eloNote(
+  rating: FighterRating,
+  { elo, lastDate, afterLast }: EloSummary,
+  formatDay: (day: string) => string,
+): string {
+  if (!rating.active)
+    return rating.retired
+      ? `Final Elo before retiring, after the fight on ${formatDay(lastDate)}`
+      : `Our Elo after the last fight that counted, on ${formatDay(lastDate)}`;
   return [
     `Our Elo, fights through ${formatDay(rating.asOf)}.`,
     afterLast !== elo && `It was ${afterLast} right after the last fight.`,
-    rating.divisionRank === null && "Not ranked yet: that takes three UFC fights.",
+    rating.divisionRank === null && 'Not ranked yet: that takes three UFC fights.',
   ]
     .filter(Boolean)
-    .join(" ");
+    .join(' ');
 }

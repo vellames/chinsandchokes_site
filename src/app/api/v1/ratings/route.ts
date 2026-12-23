@@ -1,5 +1,5 @@
-import { importFighterRatings } from "@/modules/fights";
-import { apiHandler, jsonBody } from "@/modules/publishing";
+import { importFighterRatings } from '@/modules/fights';
+import { apiHandler, jsonBody } from '@/modules/publishing';
 
 export const maxDuration = 60;
 

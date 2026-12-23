@@ -8,27 +8,29 @@
  * (this repository is public). Import the fights first: a profile without a fight here is skipped.
  * Key: CC_API_KEY from the environment or .env.local. Base URL: CC_API_URL (default production).
  */
-import { readFileSync } from "node:fs";
-import { config } from "dotenv";
+import { readFileSync } from 'node:fs';
+import { config } from 'dotenv';
 
-config({ path: [".env.local", ".env"], quiet: true });
+config({ path: ['.env.local', '.env'], quiet: true });
 const [file, ...flags] = process.argv.slice(2);
 const key = process.env.CC_API_KEY;
-if (!file || file.startsWith("--") || !key) {
-  console.error("Usage: node scripts/import-fighters.mjs <fighters.json> [--dry-run]  (needs CC_API_KEY)");
+if (!file || file.startsWith('--') || !key) {
+  console.error(
+    'Usage: node scripts/import-fighters.mjs <fighters.json> [--dry-run]  (needs CC_API_KEY)',
+  );
   process.exit(1);
 }
-const base = (process.env.CC_API_URL ?? "https://www.chinsandchokes.com/api/v1").replace(/\/$/, "");
+const base = (process.env.CC_API_URL ?? 'https://www.chinsandchokes.com/api/v1').replace(/\/$/, '');
 const BATCH = 50;
 
-const { fighters } = JSON.parse(readFileSync(file, "utf8"));
+const { fighters } = JSON.parse(readFileSync(file, 'utf8'));
 let sent = 0;
 let failed = 0;
 const unknown = [];
-for (let i = 0; i < fighters.length && !flags.includes("--dry-run"); i += BATCH) {
+for (let i = 0; i < fighters.length && !flags.includes('--dry-run'); i += BATCH) {
   const response = await fetch(`${base}/fighters`, {
-    method: "PUT",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ fighters: fighters.slice(i, i + BATCH) }),
   });
   if (response.ok) {
@@ -41,5 +43,7 @@ for (let i = 0; i < fighters.length && !flags.includes("--dry-run"); i += BATCH)
     if (response.status === 401 || response.status === 404) break;
   }
 }
-console.log(`${new URL(base).host}: ${fighters.length} profiles, ${sent} sent, ${unknown.length} without a fight here, ${failed} requests failed`);
+console.log(
+  `${new URL(base).host}: ${fighters.length} profiles, ${sent} sent, ${unknown.length} without a fight here, ${failed} requests failed`,
+);
 if (failed > 0) process.exitCode = 1;

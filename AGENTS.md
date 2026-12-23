@@ -13,35 +13,133 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Public news portal. Audience-facing copy is English and written for Alex (`../persona/guideline.md`);
 the look follows `../workspace/brand/visual.md` and `../visual-identity/brand-board-en.jpg`.
 
+## Ground rules
+
+- **Everything in English**: code, comments, commit messages, docs, error messages, identifiers.
+- **`npm run check` must pass before every commit.** Never lower a coverage threshold or disable a lint rule to make
+  it pass: fix the code or the tests.
+- **Commits follow [Conventional Commits](https://www.conventionalcommits.org)** (`feat: ...`, `fix(fights): ...`).
+  A `commit-msg` hook (commitlint) checks it; `pre-commit` formats and lints the staged files (lint-staged).
+- **No `any`.** Prefer `unknown` + narrowing, generics or proper types. When it cannot be avoided, disable the rule for
+  that line only, with the reason: `// eslint-disable-next-line @typescript-eslint/no-explicit-any -- <reason>`.
+  Every `eslint-disable` carries a `-- reason`, blanket disables are forbidden and unused ones fail the lint.
+- Small, focused changes. No new dependency without a clear reason.
+- Never commit secrets. `.env*` files are git-ignored; keep `.env.example` up to date instead.
+- **An architecture decision updates both AGENTS.md and CLAUDE.md** in the same change: the detail here, one line in
+  the "Key architecture decisions" summary there. A decision missing from either file is not done.
+
+## Development workflow: TDD (mandatory)
+
+Tests first, always: domain, use cases, adapters, components and routes. No production code without a failing test
+that asks for it.
+
+1. **Red**: write the smallest test for the next behavior. Run it and watch it fail for the expected reason (not a
+   typo or an import error).
+2. **Green**: write the least production code that makes it pass.
+3. **Refactor**: clean up code and tests while everything stays green.
+4. Repeat in small steps. Commit on green.
+
+- Bug fix: first a test that reproduces the bug and fails, then the fix.
+- A refactor that changes no behavior needs no new test, but keeps the suite green.
+- Tests describe behavior through public APIs (use cases, routes, components), not internals.
+- Coverage is a by-product: don't write tests after the fact to reach the number.
+
+## Definition of done (every request)
+
+Check each item at the end of every request, before reporting back:
+
+1. Tests were written first and cover the new or changed behavior.
+2. **Refactor review.** Once green, look at the code the change touched and what it calls or repeats: duplicated logic,
+   a responsibility in the wrong layer, a name that no longer says what the code does, a function that grew too big.
+   Refactor only when it clearly improves the code, with behavior unchanged and the suite green. Report the outcome:
+   what was refactored and why, or that nothing needed it.
+3. `npm run check` passes: format, lint, typecheck, unit tests with the coverage gate, integration tests (**Docker must
+   be running**) and the production build.
+4. **Verified in the running app.** `npm run check` builds for production; it does not exercise the dev server. Start
+   the app, open every page the change touches and look at the dev server logs, the browser console and the Next
+   overlay (reload first: a console keeps old messages). For an API change, call the endpoint. If this cannot be done,
+   say so and don't report the task as done.
+5. **Docs are up to date**: this file and CLAUDE.md (decisions, conventions), README.md (setup, scripts, API fields),
+   `.env.example` (every new or changed variable).
+6. Report which docs changed (or why none did), the refactor review result and how the change was verified.
+
 ## Architecture
 
-A single Next.js app (monolith), organized like the finance project's API but without tenants:
+A single Next.js app (monolith) in Clean Architecture, one folder per feature:
 
 ```
 src/
-  app/                  routes only: read params, call a module, render components
-  modules/<feature>/    one folder per feature (today: news, publishing, fights)
-    domain/             pure types and rules (no I/O, no framework)
-    application/        use cases + ports (interfaces they depend on)
-    infra/              adapters for the ports (Prisma)
-    testing/            in-memory doubles for the ports
-    index.ts            composition root + cache boundary ('use cache', cacheTag 'news')
-  core/                 env validation (Zod), Prisma client, database settings
-  components/           atoms → molecules → organisms → templates
-  lib/                  small framework-free helpers (site config, dates, image hosts)
-  generated/prisma/     generated client (git-ignored, `postinstall` regenerates it)
+  app/                    routes only: read params, call a module, render components
+  modules/<feature>/      today: news, publishing, fights
+    domain/               entities, value objects, pure rules and errors (synchronous, no I/O, no framework)
+    application/          one use case per file (*.use-case.ts) + the DTOs they return
+      ports/              what the use cases need from outside (*.repository.ts, *.importer.ts)
+    infra/                adapters for the ports (Prisma)
+    testing/              in-memory doubles for the ports, fixtures and seeds
+    index.ts              composition root + cache boundary ('use cache', cacheTag)
+  core/                   shared kernel: pure rules more than one module uses (slug)
+  application/            shared by every module's use cases: UseCase, pagination, ports/ (Clock)
+  infra/                  shared adapters: config/ (env, Zod), database/ (Prisma client), auth/ (API keys), SystemClock
+  components/             atoms → molecules → organisms → templates, each in its own folder
+  conventions/            tests that keep the rules below true (schema naming, ids, timestamps, layers, UTC)
+  testing/                helpers for specs (FixedClock, renderServer, the integration database)
+  lib/                    small helpers for routes and components (site config, dates, image hosts)
+  generated/prisma/       generated client (git-ignored, `postinstall` regenerates it)
+test/                     Vitest setup files (jsdom, the Testcontainers database)
 ```
 
-Rules:
+Layers (dependencies point inward; ESLint `no-restricted-imports` in `eslint.config.mjs` enforces it):
 
-- Dependencies point inward: `app` → `modules/*/index.ts` → `application` → `domain`. Routes and
-  components never import Prisma or `infra/` directly.
-- Strict TypeScript, no `any`. Validate anything typed by hand (env, JSON columns) with Zod.
-- Tests next to the code (`*.spec.ts`, Vitest). New use cases get tests against the in-memory repository.
-- Cache Components is on. Data reads go through the cached functions in `modules/news/index.ts`;
-  pages that read `params`/`searchParams` do it inside `<Suspense>`; dynamic routes need
-  `generateStaticParams` with at least one entry.
-- `npm run check` must pass before a change is done; then look at the touched pages in the browser.
+```
+app / components → modules/<feature>/index.ts → infra → application (use cases + ports) → domain → core
+```
+
+- **Domain and `core`** import nothing from outside: no Prisma, no Next, no React, no `application/`, no `infra/`.
+  They are synchronous: anything with a `Promise` talks to the outside world, so it is a port. Zod is allowed, to
+  describe data typed by hand (import files, JSON columns, API bodies).
+- **Application** owns the ports and depends only on them and on the domain. It never imports an adapter or a framework.
+- **A use case is one class with one public method**, `execute(input)`, in `<verb>-<noun>.use-case.ts` with its spec
+  next to it. It gets its ports through the constructor. Time comes from the `Clock` port, never `new Date()`.
+  Helpers shared by use cases are plain functions in `application/` (`load-rankings.ts`, `search-input.ts`).
+- **Entities** that are written have a private constructor, `create()` (new: makes the id, applies the rules) and
+  `restore()` (read back: trusted, nothing checked). Today: `publishing/domain/article.ts`. Data that is only read and
+  shown stays a plain readonly type.
+- **Modules** may use each other's `domain` and `application` contracts, never each other's `infra`.
+- **`index.ts` is the only composition root**: `wire()` builds the adapters and the use cases, lazily, and the exported
+  functions add the cache. Routes and components import a module only through it, and never import Prisma.
+- **The environment** is read only in `src/infra/config` (`env()` for the server, `publicEnv()` for values the build
+  and the browser may see), validated with Zod. `process.env` anywhere else in `src/` fails the lint.
+
+Other rules:
+
+- Strict TypeScript. Validate anything typed by hand (env, JSON columns, request bodies) with Zod.
+- Cache Components is on. Data reads go through the cached functions of a module's `index.ts`; pages that read
+  `params`/`searchParams` do it inside `<Suspense>`; dynamic routes need `generateStaticParams` with at least one entry.
+- Prettier formats everything (`npm run format`): single quotes, semicolons, 100 columns.
+
+## Testing
+
+| What                          | Where                                | How                                                                                                      |
+| ----------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Domain, use cases, helpers    | `*.spec.ts` next to the file         | Vitest in Node. Use cases run against the in-memory double of `testing/`.                                |
+| Components                    | `<name>/<name>.spec.tsx`             | Testing Library in jsdom. Client components are driven with `userEvent`.                                 |
+| Pages and server components   | `page.spec.tsx` next to the route    | `renderServer` (`src/testing/render-server.tsx`) with the module mocked. `notFound()` rejects.           |
+| Route handlers                | `route.spec.ts` next to the route    | Call `GET`/`POST`... with a `Request`, the module mocked.                                                |
+| Prisma repositories/importers | `*.integration.spec.ts` next to them | A real Postgres from Testcontainers with the real migrations (`npm run test:integration`, needs Docker). |
+| The rules of this file        | `src/conventions/*.spec.ts`          | Read the schema and the source tree.                                                                     |
+
+- Arrange / Act / Assert. The thing under test is `sut`. Names say the behavior.
+- Assert what a reader or a caller can see: text, roles, links, status codes, what was asked of the module. No snapshots.
+- Fixtures live in `modules/<feature>/testing/`. Specs and `testing/` may import any layer of a module.
+- Tests run in UTC whatever the machine says (`vitest.config.mts`).
+- `npm test` fails under 90% coverage of statements, branches, functions and lines. Prisma adapters are left out of
+  that number: the integration tests cover them.
+
+## Dates
+
+- Every instant is `timestamptz` (`@db.Timestamptz(3)`), stored in UTC. A calendar day with no time (the day of an
+  event, a birthday) is `@db.Date` and travels as `YYYY-MM-DD`. A naive `timestamp` is never used.
+- A time zone is applied on purpose, with an IANA name and `Intl` (`src/lib/dates.ts`), never by the machine's clock.
 
 ## Look
 
@@ -55,8 +153,11 @@ Clarity comes before a strong identity. The roles and utilities are in `src/app/
 
 ## Database
 
-- Tables PascalCase, columns camelCase, ids UUID (`gen_random_uuid()`), every instant `timestamptz`,
-  every table has `createdAt`/`updatedAt` (a trigger keeps `updatedAt` current on manual edits).
+- Tables PascalCase, columns camelCase, never renamed with `@map`. Every table has `createdAt`/`updatedAt` (a trigger
+  keeps `updatedAt` current on manual edits). `src/conventions` checks all of it.
+- **Every id of ours is a UUID.** An article gets its id in the domain (`Article.create`); rows that come in through an
+  import or by hand get theirs from the database (`gen_random_uuid()`). Ids that belong to someone else keep their shape:
+  `sourceId` (the data provider's number) and `youtubeVideoId`.
 - Schema changes: edit `prisma/schema.prisma`, run `npm run db:migration -- --name <name>`, review
   the SQL, commit it. Never edit an applied migration.
 - RLS is enabled with no policies so Supabase's REST API (anon key) cannot read or write the

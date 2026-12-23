@@ -1,6 +1,6 @@
-import { z } from "zod";
-import { photoSchema } from "./photo";
-import { deductionsSchema, statsSchema, takedownsSchema } from "./round-json";
+import { z } from 'zod';
+import { photoSchema } from './photo';
+import { deductionsSchema, statsSchema, takedownsSchema } from './round-json';
 
 /**
  * One finished event, as referee_model/src/export_site.py writes it. Fighters and judges are referred
@@ -8,8 +8,11 @@ import { deductionsSchema, statsSchema, takedownsSchema } from "./round-json";
  */
 const id = z.number().int().positive();
 const text = z.string().trim().min(1).max(200);
-const slug = z.string().max(200).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase letters, digits and single hyphens");
-const corner = z.enum(["a", "b"]);
+const slug = z
+  .string()
+  .max(200)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'lowercase letters, digits and single hyphens');
+const corner = z.enum(['a', 'b']);
 const score = z.number().int().min(0).max(10);
 const roundNumber = z.number().int().min(1).max(5);
 /** Rounds last 5 minutes today; before 2001 some lasted up to 30. */
@@ -22,7 +25,13 @@ const round = z.object({
   stats: statsSchema,
   takedowns: takedownsSchema.nullable(),
   ai: z
-    .object({ winner: corner.nullable(), a: score, b: score, confidence: z.number().min(0).max(1), factors: z.array(text).max(5) })
+    .object({
+      winner: corner.nullable(),
+      a: score,
+      b: score,
+      confidence: z.number().min(0).max(1),
+      factors: z.array(text).max(5),
+    })
     .nullable(),
 });
 
@@ -36,14 +45,14 @@ const fight = z.object({
   a: id,
   b: id,
   method: z.enum([
-    "decision_unanimous",
-    "decision_split",
-    "decision_majority",
-    "draw",
-    "ko_tko",
-    "submission",
-    "dq",
-    "no_contest",
+    'decision_unanimous',
+    'decision_split',
+    'decision_majority',
+    'draw',
+    'ko_tko',
+    'submission',
+    'dq',
+    'no_contest',
   ]),
   methodDetail: text.nullable(),
   winner: corner.nullable(),
@@ -73,16 +82,27 @@ export const eventImportSchema = z
       fights: z.array(fight).min(1).max(30),
     }),
     /** A fighter sent without `photo` keeps the one already stored; null removes it. */
-    fighters: z.array(z.object({ sourceId: id, slug, name: text, shortName: text, photo: photoSchema.nullish() })).max(60),
+    fighters: z
+      .array(
+        z.object({ sourceId: id, slug, name: text, shortName: text, photo: photoSchema.nullish() }),
+      )
+      .max(60),
     judges: z.array(z.object({ sourceId: id, slug, name: text })).max(60),
   })
   .superRefine(({ event, fighters, judges }, ctx) => {
-    const known = { fighter: new Set(fighters.map((f) => f.sourceId)), judge: new Set(judges.map((j) => j.sourceId)) };
+    const known = {
+      fighter: new Set(fighters.map((f) => f.sourceId)),
+      judge: new Set(judges.map((j) => j.sourceId)),
+    };
     const unknown = event.fights.flatMap((f) => [
       ...[f.a, f.b].filter((x) => !known.fighter.has(x)).map((x) => `fighter ${x}`),
       ...f.scores.filter((s) => !known.judge.has(s.judge)).map((s) => `judge ${s.judge}`),
     ]);
-    if (unknown.length > 0) ctx.addIssue({ code: "custom", message: `Not in the lists: ${[...new Set(unknown)].join(", ")}` });
+    if (unknown.length > 0)
+      ctx.addIssue({
+        code: 'custom',
+        message: `Not in the lists: ${[...new Set(unknown)].join(', ')}`,
+      });
   });
 
 export type EventImport = z.infer<typeof eventImportSchema>;
