@@ -36,11 +36,9 @@ export function FighterHeader({ fighter }: { fighter: FighterProfile }) {
     <header className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12">
       <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-7">
         <div className="flex min-w-0 flex-[1_1_20rem] items-end gap-7">
-          {fighter.photo && (
-            <div className="hidden w-44 shrink-0 sm:block">
-              <FighterPhoto fighter={fighter} sizes="176px" />
-            </div>
-          )}
+          <div className="hidden w-44 shrink-0 sm:block">
+            <FighterPhoto fighter={fighter} sizes="176px" />
+          </div>
           <div className="min-w-0">
             <p className="text-[0.95rem] text-muted">{[division, fighter.country, fighter.nickname && `“${fighter.nickname}”`].filter(Boolean).join(", ")}</p>
             <h1 className="headline mt-2 text-6xl leading-[0.88] sm:text-8xl xl:text-9xl">
