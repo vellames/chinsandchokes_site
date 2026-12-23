@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { SectionHeading } from '@/components/molecules/section-heading';
-import { EventList, YearLinks } from '@/components/organisms/event-list';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton';
+import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
+import { EventList, YearLinks } from '@/components/organisms/event-list/event-list';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
 import { getFightEvents, yearsOf } from '@/modules/fights';
 import { paths } from '@/lib/site';
 

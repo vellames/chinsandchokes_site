@@ -51,7 +51,7 @@ export async function shareImage({ kicker, title, number, rows, split }: ShareCa
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontSize: 38, color: COLORS.muted }}>{kicker}</span>
-        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn into a PNG by next/og: no optimizer and nobody reads an alt there */}
         <img src={`data:image/png;base64,${wordmark.toString('base64')}`} width={270} height={64} />
       </div>
       <div

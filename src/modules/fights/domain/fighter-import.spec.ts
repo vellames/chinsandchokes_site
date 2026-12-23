@@ -1,29 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { aBoutImport as bout, aFighterImport as fighter } from '../testing/import-fixtures';
 import { fightersImportSchema } from './fighter-import';
-
-const bout = {
-  date: '2020-01-01',
-  opponentName: 'Cia Costa',
-  opponent: null,
-  eventName: null,
-  result: 'win',
-  method: null,
-  endRound: null,
-  endSecond: null,
-};
-const fighter = {
-  sourceId: 1,
-  nickname: null,
-  country: 'Brazil',
-  birthDate: '1990-02-28',
-  heightInches: 71,
-  reachInches: 74.5,
-  stance: 'Orthodox',
-  team: null,
-  gyms: [{ name: 'Nova União', from: 2005, to: null, current: true, main: true, seen: null }],
-  record: { wins: 10, losses: 2, draws: 0, noContests: 0, date: '2026-12-22' },
-  bouts: [bout],
-};
 
 describe('fightersImportSchema', () => {
   it('accepts a profile with fights in other promotions', () => {

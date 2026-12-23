@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { FighterThumb } from '@/components/atoms/fighter-thumb';
-import { PhotoSource } from '@/components/molecules/photo-credits';
+import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
+import { PhotoSource } from '@/components/molecules/photo-credits/photo-credits';
 import { getPicturedFighters } from '@/modules/fights';
 import { paths } from '@/lib/site';
 

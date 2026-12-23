@@ -22,15 +22,23 @@ PGlite runs one backend for every connection, so set `DATABASE_POOL_MAX=1` and e
 
 ## Scripts
 
-| Script                                  | What it does                                            |
-| --------------------------------------- | ------------------------------------------------------- |
-| `npm run dev`                           | Dev server                                              |
-| `npm run check`                         | Lint, typecheck, unit tests and production build        |
-| `npm test`                              | Unit tests (Vitest)                                     |
-| `npm run db:migrate`                    | Apply pending migrations                                |
-| `npm run db:migration -- --name <name>` | Create a migration from schema changes (review the SQL) |
-| `npm run db:seed-dev`                   | Load `prisma/seed-dev.sql` (never in production)        |
-| `npm run db:studio`                     | Prisma Studio, a quick table editor                     |
+| Script                                  | What it does                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------- |
+| `npm run dev`                           | Dev server                                                                            |
+| `npm run check`                         | Format, lint, typecheck, unit tests + coverage, integration tests, production build   |
+| `npm run format`                        | Format every file with Prettier (`format:check` only checks)                          |
+| `npm run lint`                          | ESLint, layer boundaries included                                                     |
+| `npm test`                              | Unit, component and route tests (Vitest) with the 90% coverage gate                   |
+| `npm run test:watch`                    | The same tests, re-run on save, no coverage                                           |
+| `npm run test:integration`              | Prisma adapters against a throwaway Postgres (Testcontainers; Docker must be running) |
+| `npm run db:migrate`                    | Apply pending migrations                                                              |
+| `npm run db:migration -- --name <name>` | Create a migration from schema changes (review the SQL)                               |
+| `npm run db:seed-dev`                   | Load `prisma/seed-dev.sql` (never in production)                                      |
+| `npm run db:studio`                     | Prisma Studio, a quick table editor                                                   |
+| `npm run api-key:new`                   | Make a key for the publishing API (only its hash goes in `API_KEY_HASHES`)            |
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org); a hook checks the message and formats the
+staged files. How the code is organized and tested is in [AGENTS.md](AGENTS.md).
 
 ## Deploy (Vercel + Supabase)
 

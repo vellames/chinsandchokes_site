@@ -1,17 +1,30 @@
 import 'server-only';
 import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
-import { db } from '@/core/db';
-import type { FightFilter } from './application/fight-repository';
-import { createFightService, type FightService } from './application/fight-service';
-import { eventImportSchema } from './domain/event-import';
-import { fightersImportSchema } from './domain/fighter-import';
-import { type GroupKind, groupSlug, rankedIn, rated } from './domain/group';
-import { mentioned } from './domain/mentions';
-import { ratingsImportSchema } from './domain/rating-import';
+import { db } from '@/infra/database/db';
+import type { FightFilter } from './domain/fight-filter';
+import { type GroupKind, linkTeams as linked } from './domain/group';
+import { namedFighters } from './domain/mentions';
 import { teamsOf } from './domain/team';
-import { importEvent } from './infra/prisma-event-importer';
-import { importFighters } from './infra/prisma-fighter-importer';
-import { importRatings } from './infra/prisma-rating-importer';
+import { FindFighterByNameUseCase } from './application/find-fighter-by-name.use-case';
+import { GetFightEventUseCase } from './application/get-fight-event.use-case';
+import { GetFightIndexUseCase } from './application/get-fight-index.use-case';
+import { GetFightUseCase } from './application/get-fight.use-case';
+import { GetFighterIndexUseCase } from './application/get-fighter-index.use-case';
+import { GetFighterUseCase } from './application/get-fighter.use-case';
+import { GetFightsHomeUseCase } from './application/get-fights-home.use-case';
+import { GetFightsHubUseCase } from './application/get-fights-hub.use-case';
+import { GetGroupTablesUseCase } from './application/get-group-tables.use-case';
+import { GetGroupUseCase } from './application/get-group.use-case';
+import { GetRankingsUseCase } from './application/get-rankings.use-case';
+import { GetRecordsUseCase } from './application/get-records.use-case';
+import { GetTeamRecordUseCase } from './application/get-team-record.use-case';
+import { ImportFightEventUseCase } from './application/import-fight-event.use-case';
+import { ImportFighterProfilesUseCase } from './application/import-fighter-profiles.use-case';
+import { ImportFighterRatingsUseCase } from './application/import-fighter-ratings.use-case';
+import { ListFightEventsUseCase } from './application/list-fight-events.use-case';
+import { SearchFightersUseCase } from './application/search-fighters.use-case';
+import { SearchFightsUseCase } from './application/search-fights.use-case';
+import { PrismaFightImporter } from './infra/prisma-fight-importer';
 import { PrismaFightRepository } from './infra/prisma-fight-repository';
 
 /**
@@ -23,10 +36,37 @@ import { PrismaFightRepository } from './infra/prisma-fight-repository';
  */
 export const FIGHTS_CACHE_TAG = 'fights';
 
-let instance: FightService | undefined;
-function fights(): FightService {
-  instance ??= createFightService({ repository: new PrismaFightRepository(db()) });
-  return instance;
+function wire() {
+  const repository = new PrismaFightRepository(db());
+  const importer = new PrismaFightImporter(db());
+  return {
+    getHub: new GetFightsHubUseCase(repository),
+    getHome: new GetFightsHomeUseCase(repository),
+    listEvents: new ListFightEventsUseCase(repository),
+    getEvent: new GetFightEventUseCase(repository),
+    getFight: new GetFightUseCase(repository),
+    searchFights: new SearchFightsUseCase(repository),
+    getFighter: new GetFighterUseCase(repository),
+    searchFighters: new SearchFightersUseCase(repository),
+    findFighterByName: new FindFighterByNameUseCase(repository),
+    getRankings: new GetRankingsUseCase(repository),
+    getRecords: new GetRecordsUseCase(repository),
+    getGroupTables: new GetGroupTablesUseCase(repository),
+    getGroup: new GetGroupUseCase(repository),
+    getTeamRecord: new GetTeamRecordUseCase(repository),
+    getFighterIndex: new GetFighterIndexUseCase(repository),
+    getFightIndex: new GetFightIndexUseCase(repository),
+    importEvent: new ImportFightEventUseCase(importer),
+    importProfiles: new ImportFighterProfilesUseCase(importer),
+    importRatings: new ImportFighterRatingsUseCase(importer),
+  };
+}
+
+let container: ReturnType<typeof wire> | undefined;
+/** The only place that builds concrete classes; nothing connects until a use case runs. */
+function fights() {
+  container ??= wire();
+  return container;
 }
 
 function cached() {
@@ -37,105 +77,76 @@ function cached() {
 export async function getFightsHub() {
   'use cache';
   cached();
-  return fights().getHub();
+  return fights().getHub.execute();
 }
 
 export async function getFightEvents() {
   'use cache';
   cached();
-  return fights().getEvents();
+  return fights().listEvents.execute();
 }
 
 export async function getFightEvent(slug: string) {
   'use cache';
   cached();
-  return fights().getEvent(slug);
+  return fights().getEvent.execute({ slug });
 }
 
 export async function getFight(eventSlug: string, fightSlug: string) {
   'use cache';
   cached();
-  return fights().getFight(eventSlug, fightSlug);
+  return fights().getFight.execute({ eventSlug, fightSlug });
 }
 
 export async function getFightsHome() {
   'use cache';
   cached();
-  return fights().getHome();
+  return fights().getHome.execute();
 }
 
 export async function getFightIndex() {
   'use cache';
   cached();
-  return fights().getFightIndex();
+  return fights().getFightIndex.execute();
 }
 
 export async function getFighter(slug: string) {
   'use cache';
   cached();
-  return fights().getFighter(slug);
+  return fights().getFighter.execute({ slug });
 }
 
 export async function getRankings() {
   'use cache';
   cached();
-  return fights().getRankings();
+  return fights().getRankings.execute();
 }
 
 export async function getRecords() {
   'use cache';
   cached();
-  return fights().getRecords();
+  return fights().getRecords.execute();
 }
 
 /** The tables of the countries or the teams, and the address and size of each one, in alphabetical order. */
 export async function getGroupTables(kind: GroupKind) {
   'use cache';
   cached();
-  const { groups, rankings, today, ever } = await fights().getGroups(kind);
-  return {
-    asOf: rankings?.asOf ?? null,
-    today,
-    ever,
-    all: groups.map(({ slug, name, fighters }) => ({ slug, name, size: fighters.length })),
-  };
+  return fights().getGroupTables.execute({ kind });
 }
 
 /** One country or team: who is ranked today and its best ever, at most `limit` men and women. */
 export async function getGroup(kind: GroupKind, slug: string, limit: number) {
   'use cache';
   cached();
-  const { groups, rankings, today, ever } = await fights().getGroups(kind);
-  const group = groups.find((g) => g.slug === slug);
-  if (!group) return null;
-  const list = (women: boolean) => {
-    const best = rated(group.fighters, women);
-    return {
-      ranked: rankedIn(group, rankings, women),
-      best: best.slice(0, limit),
-      total: best.length,
-    };
-  };
-  return {
-    slug,
-    name: group.name,
-    size: group.fighters.length,
-    asOf: rankings?.asOf ?? null,
-    today: today.find((s) => s.slug === slug) ?? null,
-    ever: ever.find((s) => s.slug === slug) ?? null,
-    men: list(false),
-    women: list(true),
-  };
+  return fights().getGroup.execute({ kind, slug, limit });
 }
 
 /** The team's record, with the latest `limit` fights and how many there are in all. */
 export async function getTeamRecord(name: string, limit: number) {
   'use cache';
   cached();
-  const team = await fights().getTeamRecord(name);
-  return (
-    team && { team: { ...team, fights: team.fights.slice(0, limit) }, total: team.fights.length }
-  );
+  return fights().getTeamRecord.execute({ name, limit });
 }
 
 /** Adds the address of each team that has a page. */
@@ -144,11 +155,7 @@ export async function linkTeams<T extends { readonly name: string }>(
 ): Promise<(T & { slug: string | null })[]> {
   if (teams.length === 0) return [];
   const { all } = await getGroupTables('team');
-  const pages = new Set(all.map((t) => t.slug));
-  return teams.map((team) => ({
-    ...team,
-    slug: pages.has(groupSlug(team.name)) ? groupSlug(team.name) : null,
-  }));
+  return linked(teams, new Set(all.map((t) => t.slug)));
 }
 
 /** The fighter's teams today. */
@@ -157,7 +164,7 @@ export const getTeamLinks = (field: string | null) => linkTeams(teamsOf(field));
 export async function getFighterIndex() {
   'use cache';
   cached();
-  return fights().getFighterIndex();
+  return fights().getFighterIndex.execute();
 }
 
 /** Fighters with a picture, in alphabetical order, for the credits. */
@@ -168,65 +175,49 @@ export async function getPicturedFighters() {
 /** Fighters named in a story, at most `limit`, with their place in our ranking when they have one. */
 export async function getFightersNamed(text: string, limit: number) {
   const [index, rankings] = await Promise.all([getFighterIndex(), getRankings()]);
-  const ranked = new Map(
-    rankings?.divisions.flatMap((table) => table.fighters.map((f) => [f.fighter.slug, f] as const)),
-  );
-  return mentioned(text, index)
-    .slice(0, limit)
-    .map(({ slug, name, shortName, country, photo }) => ({
-      slug,
-      name,
-      shortName,
-      country,
-      photo,
-      ranked: ranked.get(slug) ?? null,
-    }));
+  return namedFighters(text, index, rankings, limit);
 }
 
 /** Free-text searches are not cached: the possible values are endless and the query is cheap. */
 export function searchFights(name: string | null, filter: FightFilter, page: number) {
-  return fights().search(name, filter, page);
+  return fights().searchFights.execute({ name, filter, page });
 }
 
 export function searchFighters(name: string | null, letter: string | null, page: number) {
-  return fights().searchFighters(name, letter, page);
+  return fights().searchFighters.execute({ name, letter, page });
 }
 
 export function findFighterByName(name: string) {
-  return fights().findByName(name);
+  return fights().findFighterByName.execute({ name });
 }
 
 /** Stores one finished event and refreshes the public pages. Throws a ZodError on bad input. */
 export async function importFightEvent(input: unknown) {
-  const result = await importEvent(db(), eventImportSchema.parse(input));
+  const result = await fights().importEvent.execute(input);
   revalidateTag(FIGHTS_CACHE_TAG, { expire: 0 });
   return result;
 }
 
 /** Stores fighter profiles and refreshes the public pages. Throws a ZodError on bad input. */
 export async function importFighterProfiles(input: unknown) {
-  const result = await importFighters(db(), fightersImportSchema.parse(input));
+  const result = await fights().importProfiles.execute(input);
   revalidateTag(FIGHTS_CACHE_TAG, { expire: 0 });
   return result;
 }
 
 /** Replaces every rating and refreshes the public pages. Throws a ZodError on bad input. */
 export async function importFighterRatings(input: unknown) {
-  const result = await importRatings(db(), ratingsImportSchema.parse(input));
+  const result = await fights().importRatings.execute(input);
   revalidateTag(FIGHTS_CACHE_TAG, { expire: 0 });
   return result;
 }
 
-export type { FightFilter } from './application/fight-repository';
-export { FIGHT_FILTERS } from './application/fight-repository';
-export {
-  MAX_NAME_LENGTH,
-  parseFilter,
-  parseLetter,
-  parseName,
-  yearsOf,
-} from './application/fight-service';
-export type { FightsHome, FightsHub } from './application/fight-service';
+export type { FightFilter } from './domain/fight-filter';
+export { FIGHT_FILTERS } from './domain/fight-filter';
+export { yearsOf } from './domain/fight';
+export { MAX_NAME_LENGTH, parseFilter, parseLetter, parseName } from './application/search-input';
+export type { FightsHomeOutput as FightsHome } from './application/get-fights-home.use-case';
+export type { FightsHubOutput as FightsHub } from './application/get-fights-hub.use-case';
 export type * from './domain/fight';
 export type * from './domain/fighter';
 export type {

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { ListingPage } from '@/components/templates/listing-page';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton';
-import { getTagPage, parsePageNumber } from '@/modules/news';
+import { ListingPage } from '@/components/templates/listing-page/listing-page';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { parsePageNumber } from '@/application/pagination';
+import { getTagPage } from '@/modules/news';
 import { paths } from '@/lib/site';
 
 type Props = PageProps<'/tag/[slug]'>;

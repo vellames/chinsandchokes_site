@@ -3,12 +3,12 @@ import Form from 'next/form';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { FightThumbs } from '@/components/atoms/fighter-thumb';
-import { Pagination } from '@/components/molecules/pagination';
-import { SectionHeading } from '@/components/molecules/section-heading';
-import { EmptyState } from '@/components/organisms/empty-state';
-import { EventList, YearLinks } from '@/components/organisms/event-list';
-import { FightList } from '@/components/organisms/fight-list';
+import { FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
+import { Pagination } from '@/components/molecules/pagination/pagination';
+import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
+import { EmptyState } from '@/components/organisms/empty-state/empty-state';
+import { EventList, YearLinks } from '@/components/organisms/event-list/event-list';
+import { FightList } from '@/components/organisms/fight-list/fight-list';
 import {
   type EventSummary,
   type FightFilter,
@@ -21,7 +21,7 @@ import {
   story,
   yearsOf,
 } from '@/modules/fights';
-import { parsePageNumber } from '@/modules/news';
+import { parsePageNumber } from '@/application/pagination';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
 

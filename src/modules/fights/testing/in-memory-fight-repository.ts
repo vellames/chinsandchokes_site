@@ -1,4 +1,8 @@
-import type { FighterQuery, FightQuery, FightRepository } from '../application/fight-repository';
+import type {
+  FighterQuery,
+  FightQuery,
+  FightRepository,
+} from '../application/ports/fight.repository';
 import type { FighterProfile } from '../domain/fighter';
 import { type EloPeak, type FightElo, isWomens, type RankedFighter } from '../domain/rating';
 import type {

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb';
+import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { getRecords, rating, scoring, story } from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';

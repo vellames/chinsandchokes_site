@@ -1,22 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { anOfficialImport as official, aRatingImport as fighter } from '../testing/import-fixtures';
 import { ratingsImportSchema } from './rating-import';
 
-const fighter = {
-  sourceId: 1,
-  rating: 2566,
-  active: true,
-  retired: false,
-  division: 'Bantamweight',
-  divisionRank: 1,
-  poundForPoundRank: 5,
-  history: [
-    { fight: 10, before: 1500, after: 1656, why: { weight: 79, ahead: null, passed: true } },
-  ],
-};
-const official = {
-  asOf: '2026-12-12',
-  ranks: [{ sourceId: 1, division: 'Bantamweight', rank: 0 }],
-};
 const accepts = (over: object) =>
   ratingsImportSchema.safeParse({
     asOf: '2026-12-12',

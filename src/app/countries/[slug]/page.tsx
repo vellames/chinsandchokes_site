@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { GroupView } from '@/components/organisms/group-view';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton';
+import { GroupView } from '@/components/organisms/group-view/group-view';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
 import { getGroup, getGroupTables } from '@/modules/fights';
 import { paths } from '@/lib/site';
 

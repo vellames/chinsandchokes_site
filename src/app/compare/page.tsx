@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb';
-import { CompareForm } from '@/components/organisms/compare-form';
+import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
+import { CompareForm } from '@/components/organisms/compare-form/compare-form';
 import {
   career,
   findFighterByName,

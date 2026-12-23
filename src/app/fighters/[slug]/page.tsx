@@ -1,18 +1,18 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { JsonLd } from '@/components/atoms/json-ld';
-import { PageActions } from '@/components/molecules/page-actions';
-import { PhotoCredits } from '@/components/molecules/photo-credits';
-import { SectionHeading } from '@/components/molecules/section-heading';
-import { ArticleGrid } from '@/components/organisms/article-grid';
-import { CareerList } from '@/components/organisms/career-list';
-import { type ExploreLink, ExploreLinks } from '@/components/organisms/explore-links';
-import { FighterCareer } from '@/components/organisms/fighter-career';
-import { FighterHeader } from '@/components/organisms/fighter-header';
-import { FighterNumbers } from '@/components/organisms/fighter-numbers';
-import { TeamHistory } from '@/components/organisms/team-history';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton';
+import { JsonLd } from '@/components/atoms/json-ld/json-ld';
+import { PageActions } from '@/components/molecules/page-actions/page-actions';
+import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
+import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
+import { ArticleGrid } from '@/components/organisms/article-grid/article-grid';
+import { CareerList } from '@/components/organisms/career-list/career-list';
+import { type ExploreLink, ExploreLinks } from '@/components/organisms/explore-links/explore-links';
+import { FighterCareer } from '@/components/organisms/fighter-career/fighter-career';
+import { FighterHeader } from '@/components/organisms/fighter-header/fighter-header';
+import { FighterNumbers } from '@/components/organisms/fighter-numbers/fighter-numbers';
+import { TeamHistory } from '@/components/organisms/team-history/team-history';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
 import {
   career,
   type FighterProfile,

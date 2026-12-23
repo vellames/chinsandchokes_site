@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { FighterThumb } from '@/components/atoms/fighter-thumb';
-import { ResultBadge } from '@/components/atoms/result-badge';
-import { EloLines } from '@/components/molecules/elo-lines';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton';
-import { ShareBar } from '@/components/organisms/share-bar';
-import { SideBySide } from '@/components/organisms/side-by-side';
+import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
+import { ResultBadge } from '@/components/atoms/result-badge/result-badge';
+import { EloLines } from '@/components/molecules/elo-lines/elo-lines';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { ShareBar } from '@/components/organisms/share-bar/share-bar';
+import { SideBySide } from '@/components/organisms/side-by-side/side-by-side';
 import {
   career,
   type FighterProfile,

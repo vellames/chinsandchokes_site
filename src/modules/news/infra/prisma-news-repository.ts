@@ -1,8 +1,8 @@
 import type { Prisma, PrismaClient } from '@/generated/prisma/client';
 import type { Article, ArticleSummary } from '../domain/article';
 import { readingMinutes } from '../domain/reading-time';
-import type { ListQuery, NewsRepository } from '../application/news-repository';
-import { parseSources } from './sources';
+import type { ListQuery, NewsRepository } from '../application/ports/news.repository';
+import { parseSources } from '../domain/sources';
 
 const summarySelect = {
   id: true,

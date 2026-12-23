@@ -1,7 +1,16 @@
 import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
-import { db } from '@/core/db';
-import { createNewsService, type NewsService } from './application/news-service';
+import { db } from '@/infra/database/db';
+import { SystemClock } from '@/infra/system-clock';
+import { GetArticleIndexUseCase } from './application/get-article-index.use-case';
+import { GetArticleUseCase } from './application/get-article.use-case';
+import { GetArticlesMentioningUseCase } from './application/get-articles-mentioning.use-case';
+import { GetCategoryPageUseCase } from './application/get-category-page.use-case';
+import { GetFeedUseCase } from './application/get-feed.use-case';
+import { GetHomeUseCase } from './application/get-home.use-case';
+import { GetLatestPageUseCase } from './application/get-latest-page.use-case';
+import { GetNavigationUseCase } from './application/get-navigation.use-case';
+import { GetTagPageUseCase } from './application/get-tag-page.use-case';
 import { PrismaNewsRepository } from './infra/prisma-news-repository';
 
 /**
@@ -13,13 +22,27 @@ import { PrismaNewsRepository } from './infra/prisma-news-repository';
  */
 export const NEWS_CACHE_TAG = 'news';
 
-let instance: NewsService | undefined;
-function news(): NewsService {
-  instance ??= createNewsService({
-    repository: new PrismaNewsRepository(db()),
-    clock: () => new Date(),
-  });
-  return instance;
+function wire() {
+  const repository = new PrismaNewsRepository(db());
+  const clock = new SystemClock();
+  return {
+    getHome: new GetHomeUseCase(repository, clock),
+    getLatestPage: new GetLatestPageUseCase(repository, clock),
+    getCategoryPage: new GetCategoryPageUseCase(repository, clock),
+    getTagPage: new GetTagPageUseCase(repository, clock),
+    getArticle: new GetArticleUseCase(repository, clock),
+    getArticlesMentioning: new GetArticlesMentioningUseCase(repository, clock),
+    getNavigation: new GetNavigationUseCase(repository),
+    getFeed: new GetFeedUseCase(repository, clock),
+    getArticleIndex: new GetArticleIndexUseCase(repository, clock),
+  };
+}
+
+let container: ReturnType<typeof wire> | undefined;
+/** The only place that builds concrete classes; nothing connects until a use case runs. */
+function news() {
+  container ??= wire();
+  return container;
 }
 
 function cached() {
@@ -30,55 +53,55 @@ function cached() {
 export async function getHome() {
   'use cache';
   cached();
-  return news().getHome();
+  return news().getHome.execute();
 }
 
 export async function getLatestPage(page: number) {
   'use cache';
   cached();
-  return news().getLatestPage(page);
+  return news().getLatestPage.execute({ page });
 }
 
 export async function getCategoryPage(slug: string, page: number) {
   'use cache';
   cached();
-  return news().getCategoryPage(slug, page);
+  return news().getCategoryPage.execute({ slug, page });
 }
 
 export async function getTagPage(slug: string, page: number) {
   'use cache';
   cached();
-  return news().getTagPage(slug, page);
+  return news().getTagPage.execute({ slug, page });
 }
 
 export async function getArticle(slug: string) {
   'use cache';
   cached();
-  return news().getArticle(slug);
+  return news().getArticle.execute({ slug });
 }
 
 export async function getArticlesMentioning(words: readonly string[]) {
   'use cache';
   cached();
-  return news().getArticlesMentioning(words);
+  return news().getArticlesMentioning.execute({ words });
 }
 
 export async function getNavigation() {
   'use cache';
   cached();
-  return news().getNavigation();
+  return news().getNavigation.execute();
 }
 
 export async function getFeed() {
   'use cache';
   cached();
-  return news().getFeed();
+  return news().getFeed.execute();
 }
 
 export async function getArticleIndex() {
   'use cache';
   cached();
-  return news().getArticleIndex();
+  return news().getArticleIndex.execute();
 }
 
 export type {
@@ -90,5 +113,3 @@ export type {
   TagRef,
   Video,
 } from './domain/article';
-export type { Page } from './domain/pagination';
-export { parsePageNumber } from './domain/pagination';

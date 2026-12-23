@@ -1,5 +1,5 @@
 import type { Article, Category } from '../domain/article';
-import type { ListQuery, NewsRepository } from '../application/news-repository';
+import type { ListQuery, NewsRepository } from '../application/ports/news.repository';
 
 export interface StoredArticle extends Article {
   readonly status: 'draft' | 'published' | 'archived';

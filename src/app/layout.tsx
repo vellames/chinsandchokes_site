@@ -1,8 +1,8 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 import { Barlow_Condensed, Inter } from 'next/font/google';
-import { SiteFooter } from '@/components/organisms/site-footer';
-import { SiteHeader } from '@/components/organisms/site-header';
+import { SiteFooter } from '@/components/organisms/site-footer/site-footer';
+import { SiteHeader } from '@/components/organisms/site-header/site-header';
 import { paths, site, siteUrl } from '@/lib/site';
 import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';

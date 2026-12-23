@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@/generated/prisma/client';
-import { parseSources } from '@/modules/news/infra/sources';
-import type { PublishingRepository } from '../application/publishing-repository';
+import { parseSources } from '@/modules/news/domain/sources';
+import type { PublishingRepository } from '../application/ports/publishing.repository';
+import type { Article } from '../domain/article';
 import { type ListArticlesQuery, nameFromSlug } from '../domain/article-input';
 import { type ArticleData, type ManagedArticle, PublishingError } from '../domain/managed-article';
 
@@ -68,19 +69,19 @@ export class PrismaPublishingRepository implements PublishingRepository {
     return row ? toManaged(row) : null;
   }
 
-  create(data: ArticleData) {
+  create(article: Article) {
+    const data = article.toData();
     return this.write(async (tx) => {
       const refs = await resolveRefs(tx, data);
-      const row = await tx.article.create({
-        data: { ...columns(data), ...refs.connect },
-        select: { id: true },
-      });
-      await linkTags(tx, row.id, refs.tagIds);
-      return row.id;
+      await tx.article.create({ data: { id: article.id, ...columns(data), ...refs.connect } });
+      await linkTags(tx, article.id, refs.tagIds);
+      return article.id;
     });
   }
 
-  update(id: string, data: ArticleData) {
+  update(article: Article) {
+    const { id } = article;
+    const data = article.toData();
     return this.write(async (tx) => {
       const refs = await resolveRefs(tx, data);
       await tx.article.update({

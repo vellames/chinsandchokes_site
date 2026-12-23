@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { ListingPage } from '@/components/templates/listing-page';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton';
-import { getLatestPage, getNavigation, parsePageNumber } from '@/modules/news';
+import { ListingPage } from '@/components/templates/listing-page/listing-page';
+import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { parsePageNumber } from '@/application/pagination';
+import { getLatestPage, getNavigation } from '@/modules/news';
 import { newsSections, paths } from '@/lib/site';
 
 export const metadata: Metadata = {

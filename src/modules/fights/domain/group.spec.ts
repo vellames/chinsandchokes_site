@@ -4,6 +4,7 @@ import {
   countriesOf,
   groupSlug,
   groupsOf,
+  linkTeams,
   type RosterFighter,
   rankedIn,
   standings,
@@ -156,5 +157,16 @@ describe('groups', () => {
       'b',
     ]);
     expect(brazil && rankedIn(brazil, rankings, true).map((f) => f.fighter.slug)).toEqual(['w']);
+  });
+});
+
+describe('linkTeams', () => {
+  it('gives the address only to the teams that have a page', () => {
+    const pages = new Set(['nova-uniao']);
+
+    expect(linkTeams([{ name: 'Nova União' }, { name: 'Small Gym' }], pages)).toEqual([
+      { name: 'Nova União', slug: 'nova-uniao' },
+      { name: 'Small Gym', slug: null },
+    ]);
   });
 });

@@ -151,3 +151,8 @@ export interface Agreement {
   readonly decisions: number;
   readonly sameWinner: number;
 }
+
+/** Years with at least one event, in the order of the list (newest first). */
+export function yearsOf(events: readonly Pick<EventRef, 'date'>[]): string[] {
+  return [...new Set(events.map((event) => event.date.slice(0, 4)))];
+}

@@ -1,5 +1,9 @@
 import type { Prisma, PrismaClient } from '@/generated/prisma/client';
-import type { FighterQuery, FightQuery, FightRepository } from '../application/fight-repository';
+import type {
+  FighterQuery,
+  FightQuery,
+  FightRepository,
+} from '../application/ports/fight.repository';
 import { lastName } from '../domain/last-name';
 import type { FighterProfile, FighterSummary } from '../domain/fighter';
 import type { EventRef, Fight, FighterRef, FightSummary, Round, Scorecard } from '../domain/fight';

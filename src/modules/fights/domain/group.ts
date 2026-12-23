@@ -179,3 +179,14 @@ export const rankedIn = (
     )
     .sort((x, y) => y.elo - x.elo);
 };
+
+/** Adds the address of each team that has a page; `pages` are the addresses that exist. */
+export function linkTeams<T extends { readonly name: string }>(
+  teams: readonly T[],
+  pages: ReadonlySet<string>,
+): (T & { slug: string | null })[] {
+  return teams.map((team) => {
+    const slug = groupSlug(team.name);
+    return { ...team, slug: pages.has(slug) ? slug : null };
+  });
+}

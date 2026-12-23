@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
-import { serverEnv } from '@/core/env';
+import { serverEnv } from '@/infra/config/env';
 import { FIGHTS_CACHE_TAG } from '@/modules/fights';
 import { NEWS_CACHE_TAG } from '@/modules/news';
 

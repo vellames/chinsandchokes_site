@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { EmptyState } from '@/components/organisms/empty-state';
-import { GroupIndex } from '@/components/organisms/group-index';
-import { FoldedTable } from '@/components/organisms/standings-table';
+import { EmptyState } from '@/components/organisms/empty-state/empty-state';
+import { GroupIndex } from '@/components/organisms/group-index/group-index';
+import { FoldedTable } from '@/components/organisms/standings-table/standings-table';
 import { getGroupTables, group } from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';

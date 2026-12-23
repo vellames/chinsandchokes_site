@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { JsonLd } from '@/components/atoms/json-ld';
-import { ShareBar } from '@/components/organisms/share-bar';
+import { JsonLd } from '@/components/atoms/json-ld/json-ld';
+import { ShareBar } from '@/components/organisms/share-bar/share-bar';
 import { formatDay } from '@/lib/dates';
 import { paths, site, siteUrl } from '@/lib/site';
 

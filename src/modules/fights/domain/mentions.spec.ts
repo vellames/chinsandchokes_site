@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { mentioned } from './mentions';
+import { aFighter, aRanked } from '../testing/in-memory-fight-repository';
+import { mentioned, namedFighters } from './mentions';
+import { toRankings } from './rating';
 
 const fighter = (name: string, slug = name.toLowerCase().replace(/ /g, '-')) => ({ name, slug });
 const names = (text: string, ...fighters: ReturnType<typeof fighter>[]) =>
@@ -32,5 +34,26 @@ describe('mentioned', () => {
         fighter('Bruno Silva', 'bruno-silva-2'),
       ),
     ).toEqual([]);
+  });
+});
+
+describe('namedFighters', () => {
+  const index = [aFighter('Ana Alves'), aFighter('Bia Braga'), aFighter('Cia Costa')];
+  const rankings = toRankings([aRanked('Bia Braga')], '2026-12-12');
+
+  it('lists who the story names, with the place in our ranking when there is one', () => {
+    const named = namedFighters('Bia Braga beat Ana Alves.', index, rankings, 5);
+
+    expect(named.map((f) => [f.slug, f.ranked?.divisionRank ?? null])).toEqual([
+      ['bia-braga', 1],
+      ['ana-alves', null],
+    ]);
+  });
+
+  it('stops at the limit and works before the first ratings import', () => {
+    const named = namedFighters('Bia Braga beat Ana Alves and Cia Costa.', index, null, 2);
+
+    expect(named.map((f) => f.slug)).toEqual(['bia-braga', 'ana-alves']);
+    expect(named.every((f) => f.ranked === null)).toBe(true);
   });
 });

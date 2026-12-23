@@ -1,3 +1,5 @@
+import { publicEnv } from '@/infra/config/public-env';
+
 /** Public site settings. Audience-facing copy stays in English (AGENTS.md). */
 export const site = {
   name: 'Chins & Chokes',
@@ -15,9 +17,8 @@ export const site = {
 
 /** Absolute origin of the site, for canonical URLs, the sitemap, the feed and Open Graph. */
 export function siteUrl(): URL {
-  const explicit = process.env['NEXT_PUBLIC_SITE_URL'];
+  const { NEXT_PUBLIC_SITE_URL: explicit, VERCEL_PROJECT_PRODUCTION_URL: vercel } = publicEnv();
   if (explicit) return new URL(explicit);
-  const vercel = process.env['VERCEL_PROJECT_PRODUCTION_URL'];
   if (vercel) return new URL(`https://${vercel}`);
   return new URL('http://localhost:3000');
 }

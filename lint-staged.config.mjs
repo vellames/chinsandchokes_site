@@ -1,0 +1,7 @@
+/** Runs on `git commit` (via husky) against staged files only. */
+const config = {
+  '*.{ts,tsx}': ['eslint --fix --max-warnings=0', 'prettier --write'],
+  '*.{js,mjs,cjs,json,md,yml,yaml,css}': 'prettier --write',
+};
+
+export default config;

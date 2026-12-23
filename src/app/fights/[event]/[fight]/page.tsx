@@ -2,21 +2,21 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { FighterPhoto } from '@/components/atoms/fighter-photo';
-import { PageActions } from '@/components/molecules/page-actions';
-import { PhotoCredits } from '@/components/molecules/photo-credits';
-import { SectionHeading } from '@/components/molecules/section-heading';
-import { ArticleGrid } from '@/components/organisms/article-grid';
-import { type ExploreLink, ExploreLinks } from '@/components/organisms/explore-links';
-import { FightElo } from '@/components/organisms/fight-elo';
-import { FightList } from '@/components/organisms/fight-list';
-import { FightTeams } from '@/components/molecules/fight-teams';
-import { FightResults } from '@/components/organisms/fight-results';
-import { FightTotals, GroundTime } from '@/components/organisms/fight-totals';
-import { RoundExplorer } from '@/components/organisms/round-explorer';
-import { RoundPanel } from '@/components/organisms/round-panel';
-import { Scorecards } from '@/components/organisms/scorecards';
-import { ShareBar } from '@/components/organisms/share-bar';
+import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
+import { PageActions } from '@/components/molecules/page-actions/page-actions';
+import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
+import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
+import { ArticleGrid } from '@/components/organisms/article-grid/article-grid';
+import { type ExploreLink, ExploreLinks } from '@/components/organisms/explore-links/explore-links';
+import { FightElo } from '@/components/organisms/fight-elo/fight-elo';
+import { FightList } from '@/components/organisms/fight-list/fight-list';
+import { FightTeams } from '@/components/molecules/fight-teams/fight-teams';
+import { FightResults } from '@/components/organisms/fight-results/fight-results';
+import { FightTotals, GroundTime } from '@/components/organisms/fight-totals/fight-totals';
+import { RoundExplorer } from '@/components/organisms/round-explorer/round-explorer';
+import { RoundPanel } from '@/components/organisms/round-panel/round-panel';
+import { Scorecards } from '@/components/organisms/scorecards/scorecards';
+import { ShareBar } from '@/components/organisms/share-bar/share-bar';
 import {
   type Fight,
   getFight,

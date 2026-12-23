@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb';
-import { ArticleCard } from '@/components/molecules/article-card';
-import { FighterSearch } from '@/components/molecules/fighter-search';
-import { DivisionPicker } from '@/components/organisms/division-picker';
-import { EmptyState } from '@/components/organisms/empty-state';
-import { FightList } from '@/components/organisms/fight-list';
-import { LeadStory } from '@/components/organisms/lead-story';
-import { RankingList } from '@/components/organisms/ranking-list';
-import { Scorecards } from '@/components/organisms/scorecards';
+import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
+import { ArticleCard } from '@/components/molecules/article-card/article-card';
+import { FighterSearch } from '@/components/molecules/fighter-search/fighter-search';
+import { DivisionPicker } from '@/components/organisms/division-picker/division-picker';
+import { EmptyState } from '@/components/organisms/empty-state/empty-state';
+import { FightList } from '@/components/organisms/fight-list/fight-list';
+import { LeadStory } from '@/components/organisms/lead-story/lead-story';
+import { RankingList } from '@/components/organisms/ranking-list/ranking-list';
+import { Scorecards } from '@/components/organisms/scorecards/scorecards';
 import {
   type FightsHome,
   getFightsHome,

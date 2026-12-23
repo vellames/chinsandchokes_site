@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { EloExplainer } from '@/components/molecules/elo-explainer';
-import { ChipLinks } from '@/components/molecules/chip-links';
-import { SectionHeading } from '@/components/molecules/section-heading';
-import { EmptyState } from '@/components/organisms/empty-state';
-import { RankingList } from '@/components/organisms/ranking-list';
+import { EloExplainer } from '@/components/molecules/elo-explainer/elo-explainer';
+import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
+import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
+import { EmptyState } from '@/components/organisms/empty-state/empty-state';
+import { RankingList } from '@/components/organisms/ranking-list/ranking-list';
 import { getRankings, type RankingTable } from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';

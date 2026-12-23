@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { Kicker } from '@/components/atoms/kicker';
-import { FighterSearch } from '@/components/molecules/fighter-search';
+import { Kicker } from '@/components/atoms/kicker/kicker';
+import { FighterSearch } from '@/components/molecules/fighter-search/fighter-search';
 
 export default function NotFound() {
   return (

@@ -3,8 +3,8 @@ import Form from 'next/form';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { FighterThumb } from '@/components/atoms/fighter-thumb';
-import { Pagination } from '@/components/molecules/pagination';
+import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
+import { Pagination } from '@/components/molecules/pagination/pagination';
 import {
   career,
   findFighterByName,
@@ -13,7 +13,7 @@ import {
   parseName,
   searchFighters,
 } from '@/modules/fights';
-import { parsePageNumber } from '@/modules/news';
+import { parsePageNumber } from '@/application/pagination';
 import { paths } from '@/lib/site';
 
 export const metadata: Metadata = {

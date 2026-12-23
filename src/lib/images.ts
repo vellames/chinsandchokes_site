@@ -1,3 +1,6 @@
+// Relative: next.config.ts loads this file before the `@/` alias exists.
+import { publicEnv } from '../infra/config/public-env';
+
 /**
  * Hosts whose images go through Next's image optimizer (configured in next.config.ts).
  * Others are shown as plain <img> so a cover typed by hand from any site never breaks a page.
@@ -11,7 +14,7 @@ export const DEFAULT_IMAGE_HOSTS = [
 ];
 
 export function imageHosts(): string[] {
-  const extra = (process.env['IMAGE_HOSTS'] ?? '')
+  const extra = (publicEnv().IMAGE_HOSTS ?? '')
     .split(',')
     .map((h) => h.trim().toLowerCase())
     .filter(Boolean);
