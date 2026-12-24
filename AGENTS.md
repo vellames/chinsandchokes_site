@@ -143,13 +143,16 @@ Other rules:
 
 ## Look
 
-Clarity comes before a strong identity. The roles and utilities are in `src/app/globals.css`.
+A fight poster on top, a record book under it. The roles and utilities are in `src/app/globals.css`.
 
 - Light and dark themes: the system picks, the reader can change it in the header (and go back to the system in the footer). Color with the roles (`page`, `card`, `fill`,
-  `line`, `ink`, `muted`...), never with a fixed color. The header and the footer stay dark in both.
-- `headline` (Barlow, capitals) only in the `<h1>` and the name card. Sections use `title`, blocks use `subtitle`, names are Inter.
-- Lime is a fill: a win, the main button, one key thing per block. Never the color of a text on `page` or `card`.
-- Group a list in a `card`. The winner is bold and the loser is muted. No text under 14px, except in the scorecard on phones and chart axes.
+  `line`, `ink`, `muted`...), never with a fixed color. The header, the footer and a `band` (the top of the home page and of a fighter's page, with `data-theme="dark"`) stay dark in both.
+- The brand's letter (Barlow Condensed, italic capitals) is for what a reader scans: `headline` in the `<h1>` and the name card, `title` in a section, `figure` and `num` in the
+  numbers. `kicker`, `chip` and `btn` are the same family upright, in spaced capitals. Names, sentences and anything longer than a line are Inter.
+- Lime is a fill: a win, points won, the main button, the open chip, one key thing per block. As a text it only goes on charcoal (a `band`, the header), never on `page` or `card`.
+- No boxes and no round corners. A list is a ruled table: `card` draws a thick rule on top and a thin one under, rows split with `border-line`. The winner is bold and the loser
+  is muted. No text under 14px, except in the scorecard on phones and chart axes.
+- A fighter's drawing is shown large where the page is about the fighter (`FighterPhoto`), with `PhotoCredits` on the same page. In a row it is the small `FighterThumb`.
 
 ## Database
 

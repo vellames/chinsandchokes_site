@@ -15,7 +15,7 @@ export default async function ErasPage() {
   const eras = await getEras();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-4xl sm:text-6xl">Who ruled each division?</h1>
+      <h1 className="headline text-5xl sm:text-7xl">Who ruled each division?</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         A title fight says who won one night. Our Elo says who had the best results. Most years the
         same name is on both. Pick a division to see the years it wasn&apos;t.

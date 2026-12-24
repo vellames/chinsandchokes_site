@@ -77,7 +77,7 @@ async function Results({ searchParams }: { searchParams: PageProps<'/fighters'>[
               href={listHref(null, value)}
               scroll={false}
               aria-current={value === letter ? 'true' : undefined}
-              className="chip !size-11 !rounded-lg !px-0 uppercase"
+              className="chip !size-11 ! !px-0 uppercase"
             >
               {value}
             </Link>
@@ -135,7 +135,7 @@ function ResultsSkeleton() {
 export default function FightersPage({ searchParams }: PageProps<'/fighters'>) {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-4xl sm:text-6xl">Fighters</h1>
+      <h1 className="headline text-5xl sm:text-7xl">Fighters</h1>
       <p className="mt-5 mb-9 max-w-2xl text-lg leading-relaxed text-muted">
         Everyone who has fought in the UFC, on the Contender Series or on Road to UFC. Open a name
         for the record, the numbers and each fight.

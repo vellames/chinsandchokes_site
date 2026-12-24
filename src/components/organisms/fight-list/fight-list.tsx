@@ -50,7 +50,7 @@ export function FightList({
                     <>
                       Our AI judge: <b className="font-semibold text-ink">{ai}</b>
                       {fight.aiDisagrees && (
-                        <span className="ml-2 rounded-md bg-lime px-2 py-0.5 font-semibold text-charcoal">
+                        <span className="ml-2 bg-lime px-2 py-0.5 font-semibold text-charcoal">
                           Different winner
                         </span>
                       )}

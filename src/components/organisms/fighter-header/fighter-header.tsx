@@ -96,72 +96,89 @@ export function FighterHeader({
     },
   ];
   return (
-    <header className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
-      <div className="flex items-center gap-5 sm:items-end sm:gap-7">
-        <div className="w-24 shrink-0 overflow-hidden rounded-xl sm:w-40">
-          <FighterPhoto fighter={fighter} sizes="160px" />
-        </div>
-        <div className="min-w-0">
-          <h1 className="headline text-4xl sm:text-6xl">{fighter.name}</h1>
-          <p className="mt-2 text-muted">
-            {[
-              division,
-              // "England" stays as the fighter's country and opens the page of the United Kingdom.
-              ...(fighter.country?.split(' / ') ?? []).map((name) => (
-                <Link
-                  key={name}
-                  href={paths.country(group.groupSlug(group.countriesOf(name)[0] ?? name))}
-                  className={INLINE_LINK}
-                >
-                  {name}
-                </Link>
-              )),
-              fighter.nickname && `“${fighter.nickname}”`,
-            ]
-              .filter(Boolean)
-              .map((part, i) => (
-                <Fragment key={i}>
-                  {i > 0 && ', '}
-                  {part}
-                </Fragment>
-              ))}
-          </p>
-          <div className="mt-3">
-            <RecentForm entries={career.timeline(fighter)} />
+    <header data-theme="dark" className="band">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="flex items-center gap-5 sm:items-end sm:gap-9">
+          <div className="w-28 shrink-0 sm:w-52 lg:w-64">
+            <FighterPhoto
+              fighter={fighter}
+              sizes="(min-width: 1024px) 256px, (min-width: 640px) 208px, 112px"
+            />
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <h1 className="headline order-2 text-5xl sm:text-7xl lg:text-8xl">{fighter.name}</h1>
+            <p className="kicker order-1 mb-3 text-muted">
+              {[
+                division,
+                // "England" stays as the fighter's country and opens the page of the United Kingdom.
+                ...(fighter.country?.split(' / ') ?? []).map((name) => (
+                  <Link
+                    key={name}
+                    href={paths.country(group.groupSlug(group.countriesOf(name)[0] ?? name))}
+                    className={INLINE_LINK}
+                  >
+                    {name}
+                  </Link>
+                )),
+                fighter.nickname && `“${fighter.nickname}”`,
+              ]
+                .filter(Boolean)
+                .map((part, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && ', '}
+                    {part}
+                  </Fragment>
+                ))}
+            </p>
+            <div className="order-3 mt-4">
+              <RecentForm entries={career.timeline(fighter)} />
+            </div>
           </div>
         </div>
-      </div>
-      {facts.length > 0 && (
-        <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-[0.625rem] border border-line bg-line sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
-          {facts.map((fact) => (
-            <Fact key={fact.label} {...fact} />
-          ))}
-        </dl>
-      )}
-      <dl className="mt-5 flex flex-wrap gap-x-7 gap-y-1.5">
-        {details.map(
-          ({ label, value }) =>
-            value && (
-              <div key={label} className="flex gap-2">
-                <dt className="text-muted">{label}</dt>
-                <dd className="font-medium">{value}</dd>
-              </div>
-            ),
+        {facts.length > 0 && (
+          <dl className="mt-8 grid grid-cols-2 gap-0.5 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
+            {facts.map((fact, i) => (
+              <Fact key={fact.label} {...fact} first={i === 0} />
+            ))}
+          </dl>
         )}
-      </dl>
-      {summary && (
-        <p className="mt-3 text-sm text-muted">{career.eloNote(rating, summary, formatDay)}</p>
-      )}
+        <dl className="mt-5 flex flex-wrap gap-x-7 gap-y-1.5">
+          {details.map(
+            ({ label, value }) =>
+              value && (
+                <div key={label} className="flex gap-2">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="font-medium">{value}</dd>
+                </div>
+              ),
+          )}
+        </dl>
+        {summary && (
+          <p className="mt-3 text-sm text-muted">{career.eloNote(rating, summary, formatDay)}</p>
+        )}
+      </div>
     </header>
   );
 }
 
-/** The gray of the grid shows through the 1px gaps and draws the lines between the facts. */
-function Fact({ value, label, href }: { value: ReactNode; label: string; href?: string }) {
+/** One slab per fact. The first one, our Elo, is the lime one. */
+function Fact({
+  value,
+  label,
+  href,
+  first,
+}: {
+  value: ReactNode;
+  label: string;
+  href?: string;
+  first: boolean;
+}) {
   return (
-    <div className="flex grow flex-col-reverse justify-end bg-card p-4 sm:p-5">
-      <dt className="mt-1 text-sm text-muted">{label}</dt>
-      <dd className="text-2xl font-bold tabular-nums sm:text-[2rem] sm:leading-tight">
+    <div
+      className={`flex grow flex-col-reverse justify-end p-4 sm:p-5 ${first ? 'bg-lime text-charcoal' : 'bg-graphite'}`}
+    >
+      <dt className={`kicker mt-2 text-sm ${first ? '' : 'text-muted'}`}>{label}</dt>
+      <dd className="figure text-4xl sm:text-5xl">
         {href ? (
           <Link
             href={href}

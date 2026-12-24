@@ -111,7 +111,7 @@ async function FightView({ params }: Pick<Props, 'params'>) {
             <div className="grid max-w-sm grid-cols-2 gap-3 self-start">
               {fighters.map(({ fighter, teams }) => (
                 <figure key={fighter.slug}>
-                  <div className="overflow-hidden rounded-xl">
+                  <div className="overflow-hidden">
                     <FighterPhoto fighter={fighter} sizes="(min-width: 1024px) 180px, 50vw" />
                   </div>
                   <figcaption className="mt-1 font-semibold">

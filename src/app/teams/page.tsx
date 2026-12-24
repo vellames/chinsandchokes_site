@@ -23,7 +23,7 @@ export default async function TeamsPage() {
       <Link href={paths.rankings()} className="link">
         All rankings
       </Link>
-      <h1 className="headline mt-4 text-4xl sm:text-6xl">Rankings by team</h1>
+      <h1 className="headline mt-4 text-5xl sm:text-7xl">Rankings by team</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         Which gym has the best UFC fighters right now. Open one to see who trains there.
         {asOf && ` Fights through ${formatDay(asOf)}.`}

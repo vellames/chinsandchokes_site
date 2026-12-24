@@ -16,7 +16,7 @@ export default async function ImageCreditsPage() {
   const fighters = await getPicturedFighters();
   return (
     <div className="mx-auto max-w-3xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-4xl sm:text-6xl">Image credits</h1>
+      <h1 className="headline text-5xl sm:text-7xl">Image credits</h1>
       <p className="mt-5 text-lg leading-relaxed text-muted">
         The fighter portraits on this site are drawings, not photos. We make them with AI from
         openly licensed photos, change the clothes and the background, and leave out hats and

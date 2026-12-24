@@ -70,7 +70,7 @@ const ICONS: { value: Theme; label: string; icon: ReactNode }[] = [
 export function ThemeSwitch() {
   const theme = useSyncExternalStore(subscribeShown, shown, () => null);
   return (
-    <div role="group" aria-label="Theme" className="flex rounded-full border border-edge">
+    <div role="group" aria-label="Theme" className="flex border border-edge">
       {ICONS.map(({ value, label, icon }) => (
         <button
           key={value}
@@ -79,7 +79,7 @@ export function ThemeSwitch() {
           title={label}
           aria-pressed={value === theme}
           onClick={() => pick(value)}
-          className="flex h-9 w-11 cursor-pointer items-center justify-center rounded-full text-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-page"
+          className="flex h-9 w-11 cursor-pointer items-center justify-center text-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-page"
         >
           <svg
             viewBox="0 0 24 24"

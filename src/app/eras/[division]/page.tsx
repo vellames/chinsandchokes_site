@@ -49,7 +49,7 @@ async function EraView({ params }: Pick<Props, 'params'>) {
           All divisions
         </Link>
       </p>
-      <h1 className="headline mt-4 text-4xl sm:text-6xl">{name} eras</h1>
+      <h1 className="headline mt-4 text-5xl sm:text-7xl">{name} eras</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         A title fight says who won one night. Our Elo says who had the best results. Most years the
         same name is on both. The years it isn&apos;t are the stories.
@@ -61,7 +61,7 @@ async function EraView({ params }: Pick<Props, 'params'>) {
           current={paths.era(slug)}
         />
       </div>
-      <dl className="mt-8 grid gap-px overflow-hidden rounded-[0.625rem] border border-line bg-line sm:grid-cols-3">
+      <dl className="mt-8 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-3">
         {longest && (
           <div className="flex items-center gap-3.5 bg-card p-4 sm:p-5">
             <FighterThumb fighter={longest.fighter} className="size-14" />
@@ -124,7 +124,7 @@ async function EraView({ params }: Pick<Props, 'params'>) {
                         {widestLead !== null && ` Widest lead ${points(widestLead)}.`}
                       </span>
                     </span>
-                    <span className="text-lg font-bold whitespace-nowrap tabular-nums">
+                    <span className="num whitespace-nowrap">
                       {from}–{to}
                     </span>
                   </Link>

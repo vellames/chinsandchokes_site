@@ -152,9 +152,7 @@ export function SideBySide({
 function Name({ fighter, right = false }: { fighter: FighterProfile; right?: boolean }) {
   return (
     <th scope="col" className={`pb-5 align-top ${right ? 'text-right' : 'text-left'}`}>
-      <span
-        className={`mb-4 block w-24 overflow-hidden rounded-xl sm:w-36 ${right ? 'ml-auto' : ''}`}
-      >
+      <span className={`mb-4 block w-24 overflow-hidden sm:w-36 ${right ? 'ml-auto' : ''}`}>
         <FighterPhoto fighter={fighter} sizes="144px" />
       </span>
       <Link href={paths.fighter(fighter.slug)} className="subtitle hover:underline sm:text-2xl">
@@ -166,9 +164,5 @@ function Name({ fighter, right = false }: { fighter: FighterProfile; right?: boo
 
 function Value({ better, children }: { better: boolean; children: string | number | null }) {
   if (children === null) return <span className="font-normal text-muted">Unknown</span>;
-  return better ? (
-    <span className="rounded-md bg-lime px-2 py-0.5 text-charcoal">{children}</span>
-  ) : (
-    children
-  );
+  return better ? <span className=" bg-lime px-2 py-0.5 text-charcoal">{children}</span> : children;
 }

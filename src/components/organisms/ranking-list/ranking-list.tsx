@@ -21,10 +21,10 @@ export function RankingList({
   wide?: boolean;
   trails?: EloTrails;
 }) {
-  const columns = `grid grid-cols-[1.5rem_auto_1fr_auto] gap-x-3 px-4 ${wide ? 'md:grid-cols-[1.5rem_2.5rem_1fr_11rem_6rem_4rem]' : ''} ${trails ? 'sm:grid-cols-[1.5rem_2.5rem_1fr_3rem_6rem_4rem]' : ''}`;
+  const columns = `grid grid-cols-[2rem_auto_1fr_auto] gap-x-3 px-1 sm:px-2 ${wide ? 'md:grid-cols-[2rem_2.5rem_1fr_11rem_6rem_4.5rem]' : ''} ${trails ? 'sm:grid-cols-[2rem_2.5rem_1fr_4rem_6rem_4.5rem]' : ''}`;
   return (
     <div className="card">
-      <div aria-hidden="true" className={`py-3 text-sm text-muted ${columns}`}>
+      <div aria-hidden="true" className={`kicker py-2.5 text-sm text-muted ${columns}`}>
         <span className="col-span-3">Our ranking</span>
         {wide && <span className="hidden md:block">UFC ranking</span>}
         {wide && <span className="hidden text-right md:block">Last fight</span>}
@@ -44,12 +44,12 @@ export function RankingList({
                   href={paths.fighter(fighter.slug)}
                   className={`group min-h-16 items-center py-2.5 -outline-offset-2 hover:bg-fill ${columns}`}
                 >
-                  <span className="text-right text-muted tabular-nums">
+                  <span className="num text-center">
                     {showDivision ? poundForPoundRank : divisionRank}
                   </span>
                   <FighterThumb fighter={fighter} />
                   <span className="min-w-0">
-                    <span className="block font-semibold group-hover:underline">
+                    <span className="block text-[1.0625rem] font-bold group-hover:underline">
                       {fighter.name}
                     </span>
                     {showDivision && (
@@ -75,7 +75,7 @@ export function RankingList({
                       <Sparkline values={trails[fighter.slug] ?? []} />
                     </span>
                   )}
-                  <span className="text-right text-lg font-bold tabular-nums">{elo}</span>
+                  <span className="num text-right">{elo}</span>
                 </Link>
               </li>
             );

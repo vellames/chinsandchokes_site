@@ -129,7 +129,7 @@ async function ArticleView({ params }: Pick<Props, 'params'>) {
             </ul>
           )}
 
-          <div className="mt-12 flex flex-col gap-4 rounded-xl bg-lime px-6 py-6 text-charcoal sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-12 flex flex-col gap-4 bg-lime px-6 py-6 text-charcoal sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xl font-bold">Know someone who argued about this?</p>
             <ShareBarOnLime url={url} title={article.title} />
           </div>
@@ -160,7 +160,7 @@ function ShareBarOnLime({ url, title }: { url: string; title: string }) {
       href={`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="shrink-0 rounded-lg bg-charcoal px-5 py-3 font-semibold text-bone hover:underline"
+      className="shrink-0 bg-charcoal px-5 py-3 font-semibold text-bone hover:underline"
     >
       Send it to them →
     </a>

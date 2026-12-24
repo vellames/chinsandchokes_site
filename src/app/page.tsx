@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
+import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
 import { EloChange } from '@/components/atoms/elo-change/elo-change';
 import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ArticleCard } from '@/components/molecules/article-card/article-card';
@@ -95,62 +97,111 @@ function Hero({
   leaders: NonNullable<FightsHome['leaders']>;
   names: readonly string[];
 }) {
+  const [first, ...rest] = fighters.map((ranked) => {
+    const { fighter, division, elo, official } = ranked;
+    const peak = best[fighter.slug];
+    const champion = official.some((o) => o.rank === 0 && o.division === division);
+    const form = peak !== undefined ? ` · ${headlines.formLine(elo, peak)}` : '';
+    return { ...ranked, line: `${division}${champion ? ' champion' : ''}${form}` };
+  });
   return (
-    <section
-      className={`${WRAP} grid items-center gap-x-12 gap-y-9 pt-8 sm:pt-12 lg:grid-cols-[1fr_1.05fr]`}
-    >
-      <div>
-        <h1 className="headline text-4xl text-balance sm:text-6xl xl:text-7xl">
-          Who&apos;s the best fighter in the UFC?
-        </h1>
-        <p className="mt-4 max-w-[46ch] text-lg text-muted">
-          Every fighter gets one number, our Elo. Win and it goes up. Beat someone strong and it
-          goes up more. No votes, only results.
-        </p>
-        <FighterSearch id="home-search" className="mt-6 max-w-md" suggestions={names} />
-        <div className="mt-1 flex flex-wrap gap-x-6">
-          <More href={`${paths.rankings()}#how`}>How the number works</More>
-          <More href={paths.compare()}>Compare two fighters</More>
-        </div>
-      </div>
-      <div className="min-w-0">
-        <div className="card">
-          <div className="flex items-baseline justify-between gap-4 px-4 py-3">
-            <h2 className="subtitle">Best right now, at any weight</h2>
-            <span className="shrink-0 text-sm text-muted">Our Elo</span>
+    <div data-theme="dark" className="band">
+      <div
+        className={`${WRAP} grid items-center gap-x-14 gap-y-10 pt-10 pb-12 sm:pt-16 sm:pb-16 lg:grid-cols-[1.35fr_1fr]`}
+      >
+        <div>
+          <p className="kicker flex items-center gap-3 text-lime">
+            <span aria-hidden="true" className="h-[3px] w-10 bg-lime" />
+            Our Elo · no votes, only results
+          </p>
+          <h1 className="headline mt-5 text-6xl text-balance sm:text-7xl xl:text-8xl">
+            Who&apos;s the <span className="text-lime">best</span> fighter in the UFC?
+          </h1>
+          <p className="mt-6 max-w-[42ch] text-lg text-muted sm:text-xl">
+            Every fighter gets one number, our Elo. Win and it goes up. Beat someone strong and it
+            goes up more.
+          </p>
+          <FighterSearch id="home-search" className="mt-7 max-w-md" suggestions={names} />
+          <div className="mt-2 flex flex-wrap gap-x-6">
+            <More href={`${paths.rankings()}#how`}>How the number works</More>
+            <More href={paths.compare()}>Compare two fighters</More>
           </div>
-          <ol>
-            {fighters.map(({ fighter, division, elo, official }, i) => {
-              const peak = best[fighter.slug];
-              return (
-                <li key={fighter.slug} className="border-t border-line">
+        </div>
+        {/* One region for the leaders: its three blocks sit straight on the grid of the band. */}
+        <section aria-labelledby="leaders" className="contents">
+          <div className="min-w-0">
+            <h2 id="leaders" className="kicker mb-3 text-muted">
+              Best right now, at any weight
+            </h2>
+            {first && (
+              <Link
+                href={paths.fighter(first.fighter.slug)}
+                className="group relative mr-3 mb-3 block"
+              >
+                <span aria-hidden="true" className="absolute inset-0 translate-3 bg-lime" />
+                <div className="relative bg-graphite">
+                  <FighterPhoto fighter={first.fighter} sizes="(min-width: 1024px) 440px, 92vw" />
+                  <span aria-hidden="true" className="headline absolute top-3 left-5 text-8xl">
+                    1
+                  </span>
+                  <div className="flex items-end justify-between gap-4 p-4 sm:p-5">
+                    <div className="flex min-w-0 flex-col-reverse gap-1.5">
+                      <span className="headline text-3xl group-hover:underline sm:text-4xl">
+                        {first.fighter.name}
+                      </span>
+                      <span className="kicker text-lime">{first.line}</span>
+                    </div>
+                    <span className="headline shrink-0 bg-lime px-2.5 pt-1.5 pb-0.5 text-5xl text-charcoal">
+                      {first.elo}
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            )}
+          </div>
+          {rest.length > 0 && (
+            <ol start={2} className="grid grid-cols-2 gap-4 lg:col-span-2 lg:grid-cols-4">
+              {rest.map(({ fighter, elo, line }, i) => (
+                <li key={fighter.slug}>
                   <Link
                     href={paths.fighter(fighter.slug)}
-                    className="group flex min-h-16 items-center gap-3 px-4 py-2.5 -outline-offset-2 hover:bg-fill"
+                    className="group flex h-full flex-col bg-graphite"
                   >
-                    <span className="w-5 text-right text-muted tabular-nums">{i + 1}</span>
-                    <FighterThumb fighter={fighter} />
-                    <span className="min-w-0 grow">
-                      <span className="block font-semibold group-hover:underline">
-                        {fighter.name}
+                    <div className="relative">
+                      <FighterPhoto fighter={fighter} sizes="(min-width: 1024px) 270px, 46vw" />
+                      <span
+                        aria-hidden="true"
+                        className="headline absolute top-2 left-3 text-5xl sm:text-6xl"
+                      >
+                        {i + 2}
                       </span>
-                      <span className="block text-sm text-muted">
-                        {division}
-                        {official.some((o) => o.rank === 0 && o.division === division) &&
-                          ' champion'}
-                        {peak !== undefined && ` · ${headlines.formLine(elo, peak)}`}
+                    </div>
+                    <div className="flex grow flex-wrap items-end justify-between gap-x-3 gap-y-1 p-3 sm:p-4">
+                      <span className="min-w-0">
+                        <span className="headline block text-2xl group-hover:underline">
+                          {fighter.name}
+                        </span>
+                        <span className="mt-1 block text-sm text-muted">{line}</span>
                       </span>
-                    </span>
-                    <span className="text-lg font-bold tabular-nums">{elo}</span>
+                      <span className="num">{elo}</span>
+                    </div>
                   </Link>
                 </li>
-              );
-            })}
-          </ol>
-        </div>
-        <More href={paths.ranking('pound-for-pound')}>See the top {listed}, pound for pound</More>
+              ))}
+            </ol>
+          )}
+          <div className="-mt-6 flex flex-wrap items-baseline justify-between gap-x-8 lg:col-span-2">
+            <More href={paths.ranking('pound-for-pound')}>
+              See the top {listed}, pound for pound
+            </More>
+            <PhotoCredits
+              fighters={fighters.map(({ fighter }) => fighter)}
+              className="max-w-[80ch]"
+            />
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -184,7 +235,7 @@ function Moves({
       <div className="grid gap-4 md:grid-cols-2">
         {lists.map(({ label, movers, bar }) => (
           <div key={label} className="card">
-            <h3 className="px-4 py-3 font-semibold">{label}</h3>
+            <h3 className="kicker px-1 py-2.5 text-muted sm:px-2">{label}</h3>
             <ol aria-label={label}>
               {movers.map(({ fighter, fight, change, after }) => {
                 const corner = fight.fighters.a.slug === fighter.slug ? 'a' : 'b';
@@ -211,11 +262,11 @@ function Moves({
                       </span>
                       <span aria-hidden="true" className="hidden w-28 justify-end sm:flex">
                         <span
-                          className={`h-2 rounded-full ${bar}`}
+                          className={`h-2 ${bar}`}
                           style={{ width: `${Math.round((100 * Math.abs(change)) / widest)}%` }}
                         />
                       </span>
-                      <EloChange change={change} className="w-12 text-right" />
+                      <EloChange change={change} className="min-w-14 text-[0.9375rem]" />
                     </Link>
                   </li>
                 );
@@ -242,9 +293,7 @@ function Teasers({ era, question }: Pick<FightsHome, 'era' | 'question'>) {
           className="card group flex flex-col gap-3 p-5 hover:border-edge sm:p-6"
         >
           <span className="kicker text-muted">Eras</span>
-          <span className="text-3xl leading-tight font-bold tracking-tight group-hover:underline">
-            Who ruled each division?
-          </span>
+          <span className="title group-hover:underline">Who ruled each division?</span>
           <span className="text-muted">
             The No. 1 in our Elo at the end of each year, next to who won the last title fight.{' '}
             {era.reign.fighter.name} was our No. 1 at {era.division.name.toLowerCase()} for{' '}
@@ -256,7 +305,7 @@ function Teasers({ era, question }: Pick<FightsHome, 'era' | 'question'>) {
                 key={reign.from}
                 title={`${reign.fighter.name}, ${eras.reignText(reign)}`}
                 style={{ flexGrow: reign.years }}
-                className={`basis-0 rounded-sm ${reign === era.reign ? 'bg-lime' : reign.years >= eras.ERA_YEARS ? 'bg-edge' : 'bg-fill'}`}
+                className={`basis-0 ${reign === era.reign ? 'bg-lime' : reign.years >= eras.ERA_YEARS ? 'bg-edge' : 'bg-fill'}`}
               />
             ))}
           </span>
@@ -307,7 +356,7 @@ function Upset({ fight }: { fight: NonNullable<FightsHome['upset']> }) {
             {story.howItEnded(fight)}. {fight.event.name}, {formatDay(fight.event.date)}
           </span>
         </span>
-        <span aria-hidden="true" className="text-5xl font-bold tracking-tight tabular-nums">
+        <span aria-hidden="true" className="figure text-6xl">
           {chance}%
         </span>
       </Link>
@@ -409,7 +458,7 @@ function Divisions({ rankings, peaks }: { rankings: Rankings; peaks: FightsHome[
                       After {eventName}, {formatDay(date)}
                     </span>
                   </span>
-                  <span className="text-lg font-bold tabular-nums">{elo}</span>
+                  <span className="num">{elo}</span>
                 </Link>
               </li>
             ))}

@@ -44,7 +44,7 @@ export default function JudgePage() {
         }}
       />
       <header>
-        <h1 className="headline text-4xl sm:text-6xl">{TITLE}</h1>
+        <h1 className="headline text-5xl sm:text-7xl">{TITLE}</h1>
         <p className="mt-5 text-xl leading-relaxed text-muted">{DEK}</p>
         <p className="mt-4 text-sm text-muted">Updated {formatDay(UPDATED)}</p>
       </header>
@@ -108,9 +108,9 @@ export default function JudgePage() {
               <dt className={who === 'Our AI judge' ? 'font-semibold' : ''}>{who}</dt>
               <dd className="font-bold tabular-nums">{share}%</dd>
             </div>
-            <div className="mt-2 h-2 rounded-full bg-fill" aria-hidden="true">
+            <div className="mt-2 h-2 bg-fill" aria-hidden="true">
               <div
-                className={`h-full rounded-full ${who === 'Our AI judge' ? 'bg-ink' : 'bg-edge'}`}
+                className={`h-full ${who === 'Our AI judge' ? 'bg-ink' : 'bg-edge'}`}
                 style={{ width: `${share}%` }}
               />
             </div>

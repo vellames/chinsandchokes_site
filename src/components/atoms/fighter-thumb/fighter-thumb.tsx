@@ -10,7 +10,7 @@ export function FighterThumb({ fighter, className = '' }: { fighter: Named; clas
   return (
     <span
       aria-hidden="true"
-      className={`relative grid size-10 shrink-0 place-items-center rounded-lg bg-tile text-sm font-semibold text-bone ${className}`}
+      className={`relative grid h-12 w-10 shrink-0 place-items-center bg-tile text-sm font-semibold text-bone ${className}`}
     >
       {fighter.photo ? (
         <Image
@@ -18,7 +18,7 @@ export function FighterThumb({ fighter, className = '' }: { fighter: Named; clas
           alt=""
           fill
           sizes="48px"
-          className="rounded-lg object-cover object-[50%_35%]"
+          className=" object-cover object-[50%_35%]"
         />
       ) : (
         initials(fighter)

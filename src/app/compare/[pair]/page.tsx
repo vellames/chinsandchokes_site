@@ -141,22 +141,12 @@ function Chance({
     <div className="mt-9">
       <h2 className="title">{headline}</h2>
       <div className="mt-4 flex items-end justify-between gap-6">
-        <p className={`text-5xl font-bold tabular-nums ${first ? '' : 'text-muted'}`}>
-          {chance.a}%
-        </p>
-        <p className={`text-right text-5xl font-bold tabular-nums ${first ? 'text-muted' : ''}`}>
-          {chance.b}%
-        </p>
+        <p className={`figure text-6xl ${first ? '' : 'text-muted'}`}>{chance.a}%</p>
+        <p className={`text-right figure text-6xl ${first ? 'text-muted' : ''}`}>{chance.b}%</p>
       </div>
       <div className="mt-4 flex h-4 gap-1" aria-hidden="true">
-        <span
-          className={`rounded-l-md ${first ? 'bg-ink' : 'bg-edge'}`}
-          style={{ width: `${chance.a}%` }}
-        />
-        <span
-          className={`rounded-r-md ${first ? 'bg-edge' : 'bg-ink'}`}
-          style={{ width: `${chance.b}%` }}
-        />
+        <span className={` ${first ? 'bg-ink' : 'bg-edge'}`} style={{ width: `${chance.a}%` }} />
+        <span className={` ${first ? 'bg-edge' : 'bg-ink'}`} style={{ width: `${chance.b}%` }} />
       </div>
       <div className="mt-2 flex justify-between gap-6 text-sm text-muted">
         <span>chance for {a.name}</span>

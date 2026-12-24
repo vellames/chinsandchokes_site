@@ -47,7 +47,7 @@ export function TeamHistory({
                 marginLeft: `${(100 * (start - first)) / years}%`,
                 width: `${(100 * (end - start + 1)) / years}%`,
               }}
-              className={`flex h-9 items-center overflow-hidden rounded-md px-3 text-sm font-semibold whitespace-nowrap ${stay.current ? 'bg-lime text-charcoal' : 'bg-fill'}`}
+              className={`flex h-9 items-center overflow-hidden px-3 text-sm font-semibold whitespace-nowrap ${stay.current ? 'bg-lime text-charcoal' : 'bg-fill'}`}
             >
               {stay.name}
             </span>

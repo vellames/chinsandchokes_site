@@ -113,7 +113,7 @@ export function CareerList({
                         Why {rating.signed(change)}
                         <span className="sr-only"> against {row.opponent.name}</span>
                       </summary>
-                      <div className="mb-3 rounded-lg bg-fill p-4 sm:p-5">
+                      <div className="mb-3 bg-fill p-4 sm:p-5">
                         <EloReasonText reason={row.reason} name={row.me} />
                       </div>
                     </details>
@@ -132,7 +132,7 @@ export function CareerList({
                       <span>
                         Our AI judge: <b className="font-semibold text-ink">{row.ai}</b>
                         {row.disagrees && (
-                          <span className="ml-2 rounded-md bg-lime px-2 py-0.5 font-semibold text-charcoal">
+                          <span className="ml-2 bg-lime px-2 py-0.5 font-semibold text-charcoal">
                             Different winner
                           </span>
                         )}

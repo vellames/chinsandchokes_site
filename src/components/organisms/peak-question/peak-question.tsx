@@ -31,7 +31,7 @@ export function PeakQuestion({
             aria-pressed={picked === name}
             aria-label={picked ? undefined : name}
             onClick={() => setPicked(name)}
-            className="flex min-h-24 cursor-pointer items-center gap-4 rounded-lg border border-line bg-fill p-4 text-left hover:border-edge aria-pressed:border-ink"
+            className="flex min-h-24 cursor-pointer items-center gap-4 border border-line bg-fill p-4 text-left hover:border-edge aria-pressed:border-ink"
           >
             {thumb}
             <span className="min-w-0">

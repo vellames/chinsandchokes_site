@@ -73,7 +73,7 @@ export function GroundTime({ fight }: { fight: Fight }) {
         {rounds.map((r) => (
           <li key={r.number} className="grid min-h-9 grid-cols-[2rem_1fr_7rem] items-center gap-3">
             <b>R{r.number}</b>
-            <span aria-hidden className="flex h-2.5 overflow-hidden rounded bg-fill">
+            <span aria-hidden className="flex h-2.5 overflow-hidden bg-fill">
               <span
                 className="bg-ink"
                 style={{ width: `${(100 * r.ground) / Math.max(r.seconds, 1)}%` }}

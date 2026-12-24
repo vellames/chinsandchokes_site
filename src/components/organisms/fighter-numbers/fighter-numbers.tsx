@@ -49,7 +49,7 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
         {stats && (
           <div>
             <h2 className="title">In an average fight</h2>
-            <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[0.625rem] border border-line bg-line [&>:last-child:nth-child(odd)]:col-span-2">
+            <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden border border-line bg-line [&>:last-child:nth-child(odd)]:col-span-2">
               {stats.map(({ value, label, note }) => (
                 <div key={label} className="flex flex-col-reverse justify-end bg-card p-4 sm:p-5">
                   <dt className="mt-1">
@@ -93,14 +93,11 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
                     <td aria-hidden="true" className="w-full py-2.5 pl-4">
                       <span data-testid="ways-bar" className="flex h-5 gap-0.5">
                         {won > 0 && (
-                          <span
-                            className="rounded-sm bg-lime"
-                            style={{ width: `${(100 * won) / most}%` }}
-                          />
+                          <span className="bg-lime" style={{ width: `${(100 * won) / most}%` }} />
                         )}
                         {lost > 0 && (
                           <span
-                            className="rounded-sm border border-edge bg-fill"
+                            className="border border-edge bg-fill"
                             style={{ width: `${(100 * lost) / most}%` }}
                           />
                         )}

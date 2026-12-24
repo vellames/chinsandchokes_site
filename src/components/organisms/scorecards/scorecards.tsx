@@ -50,7 +50,7 @@ export function Scorecards({ fight }: { fight: Fight }) {
     return (
       <td key={round} className="px-0.5 py-1.5 sm:px-1 sm:py-2">
         <div
-          className={`rounded-md border px-0.5 py-1.5 text-center text-xs sm:text-sm ${TINT[winner ?? 'even']}`}
+          className={` border px-0.5 py-1.5 text-center text-xs sm:text-sm ${TINT[winner ?? 'even']}`}
         >
           <span className="block truncate">{label(winner)}</span>
           <span className={text === USUAL ? 'sr-only' : 'block font-normal'}>{text}</span>

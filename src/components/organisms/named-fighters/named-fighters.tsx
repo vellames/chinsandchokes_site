@@ -38,7 +38,7 @@ export function NamedFighters({ fighters }: { fighters: readonly NamedFighter[] 
               </span>
               {ranked && (
                 <span className="shrink-0 text-right">
-                  <span className="block text-lg font-bold tabular-nums">{ranked.elo}</span>
+                  <span className="block num">{ranked.elo}</span>
                   <span className="text-sm text-muted">our Elo</span>
                 </span>
               )}

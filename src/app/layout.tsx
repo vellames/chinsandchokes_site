@@ -11,8 +11,8 @@ const inter = Inter({ variable: '--font-inter', subsets: ['latin'], display: 'sw
 const barlow = Barlow_Condensed({
   variable: '--font-barlow',
   subsets: ['latin'],
-  weight: ['800'],
-  style: ['italic'],
+  weight: ['600', '800'],
+  style: ['normal', 'italic'],
   display: 'swap',
 });
 

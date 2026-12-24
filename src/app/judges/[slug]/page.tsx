@@ -56,7 +56,7 @@ async function View({ params }: Pick<Props, 'params'>) {
       <Link href={paths.judges()} className="link">
         All judges
       </Link>
-      <h1 className="headline mt-4 text-4xl sm:text-6xl">{judge.name}</h1>
+      <h1 className="headline mt-4 text-5xl sm:text-7xl">{judge.name}</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         Official judge on {fights.toLocaleString('en-US')} UFC {fights === 1 ? 'fight' : 'fights'}{' '}
         that went to the cards, {rounds.toLocaleString('en-US')} rounds in all,{' '}

@@ -13,6 +13,7 @@ import {
   aRound,
 } from '@/modules/fights/testing/in-memory-fight-repository';
 import { getHome } from '@/modules/news';
+import { aPhoto } from '@/modules/fights/testing/fighter-fixtures';
 import { aSummary } from '@/modules/news/testing/article-fixtures';
 import { renderServer } from '@/testing/render-server';
 import HomePage, { metadata } from './page';
@@ -84,10 +85,7 @@ describe('/', () => {
     expect(page.getByRole('heading', { level: 1 })).toHaveTextContent(
       "Who's the best fighter in the UFC?",
     );
-    const leaders = within(
-      page.getByRole('heading', { name: 'Best right now, at any weight' }).closest('.card') ??
-        document.body,
-    );
+    const leaders = within(page.getByRole('region', { name: 'Best right now, at any weight' }));
     const [first, second] = leaders.getAllByRole('link');
     expect(first).toHaveAttribute('href', '/fighters/ilia-topuria');
     expect(first).toHaveTextContent(/Ilia TopuriaLightweight champion · At the career best2301$/);
@@ -106,6 +104,25 @@ describe('/', () => {
     expect(page.getByRole('link', { name: 'Compare two fighters' })).toHaveAttribute(
       'href',
       '/compare',
+    );
+  });
+
+  it('shows the drawing of each leader, with the credit of the photo behind it', async () => {
+    const drawn = aRanked('Petr Yan', { fighter: { ...aFighter('Petr Yan'), photo: aPhoto() } });
+    const plain = aRanked('Arman Tsarukyan', { divisionRank: 2, poundForPoundRank: 2 });
+    vi.mocked(getFightsHome).mockResolvedValue({
+      ...NO_FIGHTS,
+      leaders: { fighters: [drawn, plain], listed: 2, best: {} },
+      rankings: toRankings([drawn, plain], '2026-12-12'),
+    });
+
+    const page = within(await renderServer(<HomePage />));
+
+    const leaders = within(page.getByRole('region', { name: 'Best right now, at any weight' }));
+    expect(leaders.getByRole('img', { name: 'Drawing of Petr Yan' })).toBeInTheDocument();
+    expect(leaders.queryByRole('img', { name: /Arman Tsarukyan/ })).not.toBeInTheDocument();
+    expect(page.getByText(/Drawing made with AI from a photo/)).toHaveTextContent(
+      'Petr Yan: Jane Doe, CC BY 2.0',
     );
   });
 

@@ -21,10 +21,7 @@ export function EndingBars({ name, rows }: { name: string; rows: readonly Ending
             </th>
             {PARTS.map(({ key, label, tint }) => (
               <th key={key} scope="col" className="px-2 py-3 text-right font-semibold last:pr-4">
-                <span
-                  aria-hidden="true"
-                  className={`mr-1.5 inline-block size-2.5 rounded-xs ${tint}`}
-                />
+                <span aria-hidden="true" className={`mr-1.5 inline-block size-2.5 ${tint}`} />
                 {label}
               </th>
             ))}

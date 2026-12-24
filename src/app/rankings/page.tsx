@@ -65,9 +65,9 @@ function Leads({ leads }: { leads: readonly rating.DivisionLead[] }) {
                 <span className="group-hover:underline">{table.name}</span>
                 <span className="font-semibold tabular-nums">{lead}</span>
               </span>
-              <span aria-hidden="true" className="my-1 block h-2 rounded-full bg-fill">
+              <span aria-hidden="true" className="my-1 block h-2 bg-fill">
                 <span
-                  className="block h-2 rounded-full bg-lime"
+                  className="block h-2 bg-lime"
                   style={{ width: `${Math.max(2, Math.round((100 * lead) / widest))}%` }}
                 />
               </span>
@@ -93,7 +93,7 @@ export default async function RankingsPage() {
   }
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-4xl sm:text-6xl">Rankings</h1>
+      <h1 className="headline text-5xl sm:text-7xl">Rankings</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         Nobody votes here. Our numbers come only from results: who beat whom, and how. Fights
         through {formatDay(rankings.asOf)}.{' '}

@@ -39,7 +39,7 @@ export function StandingsTable({
               <span className="block text-sm text-muted">{note}</span>
             </span>
             <span className="text-right">
-              <span className="block text-lg font-bold tabular-nums">{value}</span>
+              <span className="block num">{value}</span>
               <span className="block text-sm text-muted">{unit}</span>
             </span>
           </Link>

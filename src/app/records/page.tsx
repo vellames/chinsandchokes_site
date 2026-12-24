@@ -15,7 +15,7 @@ export default async function RecordsPage() {
   const { peaks, upsets, years } = await getRecords();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-4xl sm:text-6xl">Records by Elo</h1>
+      <h1 className="headline text-5xl sm:text-7xl">Records by Elo</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         The best numbers any UFC fighter ever reached, and the wins our Elo expected least.{' '}
         <Link href={`${paths.rankings()}#how`} className="link">
@@ -61,7 +61,7 @@ export default async function RecordsPage() {
                         </span>
                       </span>
                       <span className="text-right">
-                        <span className="block text-lg font-bold tabular-nums">
+                        <span className="block num">
                           {Math.round(100 * rating.winChance(mine.before, theirs.before))}%
                         </span>
                         <span className="text-sm text-muted">chance</span>
@@ -95,7 +95,7 @@ export default async function RecordsPage() {
                         After {eventName}, {formatDay(date)}
                       </span>
                     </span>
-                    <span className="text-lg font-bold tabular-nums">{elo}</span>
+                    <span className="num">{elo}</span>
                   </Link>
                 </li>
               ))}
@@ -119,7 +119,7 @@ export default async function RecordsPage() {
                     <span className="min-w-0 flex-1 font-semibold group-hover:underline">
                       {fighter.name}
                     </span>
-                    <span className="text-lg font-bold tabular-nums">{elo}</span>
+                    <span className="num">{elo}</span>
                   </Link>
                 </li>
               ))}

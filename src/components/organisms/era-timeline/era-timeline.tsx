@@ -24,7 +24,7 @@ export function EraTimeline({ division }: { division: DivisionEras }) {
           title={`${reign.fighter.name}, ${span(reign)}`}
           data-era={marked}
           style={{ gridColumn: `${reign.from - first + 1} / span ${reign.years}` }}
-          className={`flex h-11 items-center overflow-hidden rounded-md px-2 text-sm font-semibold whitespace-nowrap ${
+          className={`flex h-11 items-center overflow-hidden px-2 text-sm font-semibold whitespace-nowrap ${
             marked
               ? 'bg-lime text-charcoal'
               : i % 2 === 0
@@ -63,7 +63,7 @@ export function EraTimeline({ division }: { division: DivisionEras }) {
           <span className="text-sm text-muted">They differ</span>
           <div className="grid gap-1" style={columns}>
             {years.map(({ year, differs }) => (
-              <span key={year} className={`h-1.5 rounded-full ${differs ? 'bg-ink' : ''}`} />
+              <span key={year} className={`h-1.5 ${differs ? 'bg-ink' : ''}`} />
             ))}
           </div>
           <span className="self-end text-sm text-muted">Lead over our No. 2</span>
@@ -71,14 +71,14 @@ export function EraTimeline({ division }: { division: DivisionEras }) {
             {years.map(({ year, lead }) => (
               <span
                 key={year}
-                className="rounded-t-sm bg-edge"
+                className=" bg-edge"
                 style={{ height: `${lead ? Math.max(4, Math.round((100 * lead) / widest)) : 0}%` }}
               />
             ))}
           </div>
         </div>
         <p className="mt-4 flex items-center gap-2 text-sm text-muted">
-          <span aria-hidden="true" className="size-3 rounded-sm bg-lime" />
+          <span aria-hidden="true" className="size-3 bg-lime" />
           An era: our No. 1 for {era.ERA_YEARS} years or more in a row
         </p>
       </div>
@@ -123,7 +123,7 @@ export function EraTimeline({ division }: { division: DivisionEras }) {
                     </Link>
                   </span>
                 </td>
-                <td className="px-4 py-2.5 text-right text-lg font-bold tabular-nums">{top.elo}</td>
+                <td className="px-4 py-2.5 text-right num">{top.elo}</td>
                 <td className="px-4 py-2.5 text-right text-muted tabular-nums">
                   {lead !== null && `${lead} ${lead === 1 ? 'point' : 'points'}`}
                 </td>

@@ -12,7 +12,7 @@ export interface NavLink {
 }
 
 const LINK =
-  'flex min-h-12 items-center border-b-2 font-medium -outline-offset-2 hover:border-edge';
+  'kicker flex min-h-14 items-center border-b-[3px] text-base -outline-offset-2 hover:text-lime';
 
 /** The sections, with the open one marked. */
 export function MainNav({ links }: { links: readonly NavLink[] }) {
@@ -56,7 +56,7 @@ export function NavList({
             <Link
               href={link.href}
               aria-current={on ? 'page' : undefined}
-              className={`${LINK} ${on ? 'border-lime' : 'border-transparent'}`}
+              className={`${LINK} ${on ? 'border-lime text-lime' : 'border-transparent'}`}
             >
               {link.label}
             </Link>

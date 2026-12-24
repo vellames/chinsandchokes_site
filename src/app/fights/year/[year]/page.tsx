@@ -51,7 +51,7 @@ async function YearView({ params }: Pick<Props, 'params'>) {
           All fights
         </Link>
       </p>
-      <h1 className="headline mt-4 text-4xl sm:text-6xl">Events in {year}</h1>
+      <h1 className="headline mt-4 text-5xl sm:text-7xl">Events in {year}</h1>
       {groups.map((promotion) => (
         <section key={promotion.slug} className="mt-12">
           <SectionHeading>{promotion.shortName}</SectionHeading>

@@ -27,7 +27,9 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
 - **Tests**: Vitest. Unit specs next to the code (Node); components and pages in jsdom with Testing Library
   (`renderServer` for server components); Prisma adapters against a real Postgres (Testcontainers) in
   `*.integration.spec.ts`. 90% coverage gate. Tests run in UTC.
-- **Components**: atomic design, each component in its own folder with its spec. Look rules in AGENTS.md ("Look").
+- **Components**: atomic design, each component in its own folder with its spec. Look rules in AGENTS.md ("Look"): a
+  dark poster band on top (home, fighter), ruled tables with no boxes or round corners under it, the brand's letter in
+  titles and numbers, lime only as a fill (as text only on charcoal).
 - **Fights data**: read from Postgres only, licensed (the repository is public: never commit the export or expose it as
   an API or feed), written for several promotions (`event.promotion`, never assume UFC). Elo is computed in
   `../referee_model` and only shown here; a chance of winning always comes from `rating.winChance`.

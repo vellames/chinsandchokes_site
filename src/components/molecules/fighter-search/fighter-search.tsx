@@ -26,9 +26,9 @@ export function FighterSearch({
         list={suggestions.length > 0 ? `${id}-names` : undefined}
         autoComplete="off"
         maxLength={MAX_NAME_LENGTH}
-        className="h-12 min-w-0 grow field rounded-r-none border-r-0 px-4 placeholder:text-muted"
+        className="h-12 min-w-0 grow field border-r-0 px-4 placeholder:text-muted"
       />
-      <button type="submit" className="h-12 shrink-0 cursor-pointer btn rounded-l-none px-5">
+      <button type="submit" className="h-12 shrink-0 cursor-pointer btn px-5">
         Search
       </button>
       {suggestions.length > 0 && (

@@ -77,7 +77,7 @@ export function FighterCareer({ fighter }: { fighter: FighterProfile }) {
                     <span className="min-w-0 grow">
                       <span className="flex items-baseline justify-between gap-3">
                         <span className="font-semibold group-hover:underline">{opponent.name}</span>
-                        <span className="text-lg font-bold tabular-nums">{opponentElo}</span>
+                        <span className="num">{opponentElo}</span>
                       </span>
                       <span className="text-sm text-muted">
                         {story.howItEnded(fight)}, {formatDay(fight.event.date)}

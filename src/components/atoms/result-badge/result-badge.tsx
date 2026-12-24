@@ -19,7 +19,7 @@ export function ResultBadge({
   return (
     <span
       title={label}
-      className={`grid h-7 min-w-7 shrink-0 place-items-center rounded-md px-1 text-sm font-bold ${tint} ${className}`}
+      className={`grid h-7 min-w-7 shrink-0 place-items-center px-1 text-sm font-bold ${tint} ${className}`}
     >
       <span aria-hidden="true">{letter}</span>
       <span className="sr-only">{label}</span>

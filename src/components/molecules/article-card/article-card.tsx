@@ -24,7 +24,7 @@ export function ArticleCard({
   if (variant === 'compact') {
     return (
       <article className="group relative flex gap-4">
-        <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-fill sm:w-28">
+        <div className="relative aspect-square w-24 shrink-0 overflow-hidden bg-fill sm:w-28">
           {article.cover ? (
             <CoverImage src={article.cover.url} alt={article.cover.alt} sizes="112px" />
           ) : (
@@ -50,7 +50,7 @@ export function ArticleCard({
 
   return (
     <article className="group relative flex flex-col">
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-fill">
+      <div className="relative aspect-video overflow-hidden bg-fill">
         {article.cover ? (
           <CoverImage
             src={article.cover.url}

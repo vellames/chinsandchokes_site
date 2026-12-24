@@ -19,7 +19,7 @@ export default async function NumbersPage() {
   const { fights, since, years, divisions, elo } = await getNumbers();
   return (
     <div className="mx-auto max-w-4xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-4xl sm:text-6xl">The UFC in numbers</h1>
+      <h1 className="headline text-5xl sm:text-7xl">The UFC in numbers</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         How fights end, and how often the fighter our Elo favored really won.
         {since && ` From ${count(fights)} fights since ${since}.`}
@@ -69,9 +69,7 @@ export default async function NumbersPage() {
                           {count(tested)}
                         </td>
                         <td className="px-2 py-3 text-right tabular-nums">{percent(said)}</td>
-                        <td className="py-3 pr-4 pl-2 text-right text-lg font-bold tabular-nums">
-                          {percent(won / tested)}
-                        </td>
+                        <td className="py-3 pr-4 pl-2 text-right num">{percent(won / tested)}</td>
                       </tr>
                     ))}
                   </tbody>

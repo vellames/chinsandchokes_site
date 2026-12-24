@@ -86,21 +86,19 @@ export function GroupView({
       <Link href={home.href} className="link">
         {home.label}
       </Link>
-      <h1 className="headline mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-4xl sm:text-6xl">
+      <h1 className="headline mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-5xl sm:text-7xl">
         {country && (
           <span aria-hidden="true" className="contents">
-            <Flag country={name} className="w-14 rounded-md sm:w-20" />
+            <Flag country={name} className="w-14 sm:w-20" />
           </span>
         )}
         {name}
       </h1>
-      <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-[0.625rem] border border-line bg-line sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
+      <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden border border-line bg-line sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         {facts.map(({ value, label }) => (
           <div key={label} className="flex flex-col-reverse justify-end bg-card p-4 sm:p-5">
             <dt className="mt-1 text-sm text-muted">{label}</dt>
-            <dd className="text-2xl font-bold tabular-nums sm:text-[2rem] sm:leading-tight">
-              {value}
-            </dd>
+            <dd className="figure text-4xl sm:text-5xl">{value}</dd>
           </div>
         ))}
       </dl>
@@ -213,7 +211,7 @@ function Fighters({ rows, from }: { rows: readonly Row[]; from: number }) {
               <span className="block font-semibold group-hover:underline">{fighter.name}</span>
               <span className="block text-sm text-muted">{note}</span>
             </span>
-            <span className="text-lg font-bold tabular-nums">{elo}</span>
+            <span className="num">{elo}</span>
           </Link>
         </li>
       ))}

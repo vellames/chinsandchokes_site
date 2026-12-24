@@ -17,7 +17,7 @@ export default async function JudgesPage() {
   const { judges, field, total, fights, rounds, enough } = await getJudges();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-4xl sm:text-6xl">UFC judges by the numbers</h1>
+      <h1 className="headline text-5xl sm:text-7xl">UFC judges by the numbers</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         How often each official judge gives a round to the same fighter as the judges sitting next
         to them, and as our AI judge.{' '}
@@ -95,9 +95,7 @@ export default async function JudgesPage() {
                           {count(scored)} fights, {years(first, last)}
                         </span>
                       </th>
-                      <td className="px-2 py-3 text-right text-lg font-bold tabular-nums">
-                        {shareText(peers)}
-                      </td>
+                      <td className="px-2 py-3 text-right num">{shareText(peers)}</td>
                       <td className="px-2 py-3 text-right text-lg tabular-nums">{shareText(ai)}</td>
                       <td className="py-3 pr-4 pl-2 text-right text-lg tabular-nums">
                         {shareText(alone)}

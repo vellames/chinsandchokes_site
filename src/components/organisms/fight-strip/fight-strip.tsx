@@ -30,7 +30,7 @@ export function FightStrip({ fight }: { fight: Fight }) {
               </span>
               <span
                 aria-hidden="true"
-                className="flex h-6 min-w-40 grow basis-40 overflow-hidden rounded-sm bg-fill"
+                className="flex h-6 min-w-40 grow basis-40 overflow-hidden bg-fill"
               >
                 <span className="flex grow basis-0 justify-end">
                   {winner === 'a' && (

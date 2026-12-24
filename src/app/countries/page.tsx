@@ -23,7 +23,7 @@ export default async function CountriesPage() {
       <Link href={paths.rankings()} className="link">
         All rankings
       </Link>
-      <h1 className="headline mt-4 text-4xl sm:text-6xl">Rankings by country</h1>
+      <h1 className="headline mt-4 text-5xl sm:text-7xl">Rankings by country</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         Which country has the best UFC fighters, today and in history. Open one to see its fighters.
         {asOf && ` Fights through ${formatDay(asOf)}.`}

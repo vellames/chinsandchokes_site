@@ -82,11 +82,11 @@ function StatBar({
         <span className="sr-only">{names.a}: </span>
         {format(a)}
       </dd>
-      <dd aria-hidden className="order-2 flex h-2.5 justify-end overflow-hidden rounded bg-fill">
+      <dd aria-hidden className="order-2 flex h-2.5 justify-end overflow-hidden bg-fill">
         <span className="bg-ink" style={{ width: `${(100 * a) / max}%` }} />
       </dd>
-      <dd aria-hidden className="order-4 flex h-2.5 overflow-hidden rounded bg-fill">
-        <span className="rounded-r bg-edge" style={{ width: `${(100 * b) / max}%` }} />
+      <dd aria-hidden className="order-4 flex h-2.5 overflow-hidden bg-fill">
+        <span className=" bg-edge" style={{ width: `${(100 * b) / max}%` }} />
       </dd>
       <dd className="order-5 font-bold">
         <span className="sr-only">{names.b}: </span>
@@ -117,7 +117,7 @@ function TakedownTimeline({
   return (
     <figure className="lg:col-span-2">
       <figcaption className="mb-2.5 text-base font-bold">Takedowns, minute by minute</figcaption>
-      <ol className="relative h-30 rounded-lg bg-page" aria-label="Takedown attempts">
+      <ol className="relative h-30 bg-page" aria-label="Takedown attempts">
         <li aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-line" />
         <li aria-hidden className="absolute left-2.5 top-1 text-sm text-muted">
           {names.a}

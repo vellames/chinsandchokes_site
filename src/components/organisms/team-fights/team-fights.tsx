@@ -159,7 +159,7 @@ function FightRow({ fight, corner, result, value }: TeamFight & { value?: string
             {fight.isTitle && ' (title fight)'}, {formatDay(fight.event.date)}
           </span>
         </span>
-        {value && <span className="text-lg font-bold tabular-nums">{value}</span>}
+        {value && <span className="num">{value}</span>}
       </Link>
     </li>
   );

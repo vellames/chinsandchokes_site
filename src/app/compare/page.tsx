@@ -132,7 +132,7 @@ async function Picker({ searchParams }: Pick<PageProps<'/compare'>, 'searchParam
 export default function ComparePage({ searchParams }: PageProps<'/compare'>) {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <h1 className="headline text-4xl sm:text-6xl">Compare two fighters</h1>
+      <h1 className="headline text-5xl sm:text-7xl">Compare two fighters</h1>
       <p className="mt-5 mb-9 max-w-2xl text-lg leading-relaxed text-muted">
         See who our Elo favors, the numbers side by side, and what happened against the opponents
         they share.

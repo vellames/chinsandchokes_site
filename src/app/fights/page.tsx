@@ -185,7 +185,7 @@ export default async function FightsPage({ searchParams }: PageProps<'/fights'>)
       <header>
         <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-9 px-4 pt-10 sm:px-6 sm:pt-12 lg:grid-cols-[1.6fr_1fr] lg:items-end">
           <div>
-            <h1 className="headline text-4xl sm:text-6xl">
+            <h1 className="headline text-5xl sm:text-7xl">
               Every UFC fight since {firstYear(hub.events)}, round by round
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">

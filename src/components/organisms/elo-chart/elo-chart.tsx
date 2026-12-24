@@ -83,7 +83,7 @@ export function EloChart({ name, points }: { name: string; points: readonly EloC
         </p>
       </div>
       {shown && (
-        <div className="rounded-lg bg-fill p-4 lg:row-span-2">
+        <div className=" bg-fill p-4 lg:row-span-2">
           <p className="kicker text-muted">{shown.day}</p>
           <p className="subtitle mt-1">
             {shown.result} vs. {shown.opponent}
