@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { MESSAGES } from '@/i18n/messages';
+import { testLocale } from '@/testing/locale';
 import { Pagination } from './pagination';
 
 const href = (page: number) => `/news?page=${page}`;
@@ -32,5 +34,15 @@ describe('Pagination', () => {
 
     expect(screen.getByRole('link', { name: '← Back' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'More →' })).toBeInTheDocument();
+  });
+
+  it('takes its words from the table of the language of the page', () => {
+    testLocale.set('pt');
+    const t = MESSAGES.pt.parts.pagination;
+
+    render(<Pagination page={2} pageCount={3} href={href} />);
+
+    expect(screen.getByRole('navigation', { name: t.label })).toHaveTextContent(t.pageOf(2, 3));
+    expect(screen.getByRole('link', { name: `← ${t.newer}` })).toBeInTheDocument();
   });
 });

@@ -1,3 +1,4 @@
+import type { Locale } from '@/core/locale';
 import type { FighterRef, FightMethod, FightSummary, PromotionRef } from './fight';
 import type {
   AnalysedFight,
@@ -10,6 +11,7 @@ import type {
 } from './fighter';
 import type { FighterRating, RatingChange } from './rating';
 import { isDecision, leader, other } from './scoring';
+import { wordsFor } from './words';
 
 /** What a fighter's page says about the career, worked out from the fights. */
 
@@ -37,9 +39,12 @@ export function tally(results: readonly BoutResult[], from: FightRecord = NO_FIG
 }
 
 /** "16–1", "36–19–1", "12–3 (1 no contest)". */
-export function recordLine({ wins, losses, draws, noContests }: FightRecord): string {
+export function recordLine(
+  { wins, losses, draws, noContests }: FightRecord,
+  locale: Locale,
+): string {
   const main = [wins, losses, ...(draws > 0 ? [draws] : [])].join('–');
-  return noContests > 0 ? `${main} (${noContests} no contest${noContests === 1 ? '' : 's'})` : main;
+  return noContests > 0 ? wordsFor(locale).career.recordWithNoContests(main, noContests) : main;
 }
 
 /** The published professional record plus the fights added to the site after that day. */
@@ -195,24 +200,21 @@ export type CareerView = 'all' | 'title' | 'finishes' | 'losses';
 /** The whole career first, then each cut of it that has fights and isn't the whole career again. */
 export function views(
   entries: readonly CareerEntry[],
+  locale: Locale,
 ): { key: CareerView; label: string; entries: readonly CareerEntry[] }[] {
-  const cuts = [
+  const labels = wordsFor(locale).career.views;
+  const cuts: { key: CareerView; entries: readonly CareerEntry[] }[] = [
     {
-      key: 'title' as const,
-      label: 'Title fights',
+      key: 'title',
       entries: entries.filter((item) => item.kind === 'fight' && item.entry.fight.isTitle),
     },
-    { key: 'finishes' as const, label: 'Finishes', entries: entries.filter(isFinish) },
-    {
-      key: 'losses' as const,
-      label: 'Losses',
-      entries: entries.filter((item) => entryResult(item) === 'loss'),
-    },
+    { key: 'finishes', entries: entries.filter(isFinish) },
+    { key: 'losses', entries: entries.filter((item) => entryResult(item) === 'loss') },
   ];
   return [
-    { key: 'all', label: 'All', entries },
+    { key: 'all' as const, entries },
     ...cuts.filter((cut) => cut.entries.length > 0 && cut.entries.length < entries.length),
-  ];
+  ].map((view) => ({ key: view.key, label: labels[view.key], entries: view.entries }));
 }
 
 export function feet(inches: number): string {
@@ -220,8 +222,11 @@ export function feet(inches: number): string {
   return `${Math.floor(whole / 12)}′${whole % 12}″`;
 }
 
-export function summaryRecord(fighter: Pick<FighterSummary, 'record'>): string | null {
-  return fighter.record && recordLine(fighter.record);
+export function summaryRecord(
+  fighter: Pick<FighterSummary, 'record'>,
+  locale: Locale,
+): string | null {
+  return fighter.record && recordLine(fighter.record, locale);
 }
 
 export interface EloPoint {
@@ -319,16 +324,14 @@ export function eloNote(
   rating: FighterRating,
   { elo, lastDate, afterLast }: EloSummary,
   formatDay: (day: string) => string,
+  locale: Locale,
 ): string {
+  const w = wordsFor(locale).career.eloNote;
   if (!rating.active)
-    return rating.retired
-      ? `Final Elo before retiring, after the fight on ${formatDay(lastDate)}`
-      : `Our Elo after the last fight that counted, on ${formatDay(lastDate)}`;
-  return [
-    `Our Elo, fights through ${formatDay(rating.asOf)}.`,
-    afterLast !== elo && `It was ${afterLast} right after the last fight.`,
-    rating.divisionRank === null && 'Not ranked yet: that takes three UFC fights.',
-  ]
-    .filter(Boolean)
-    .join(' ');
+    return rating.retired ? w.retired(formatDay(lastDate)) : w.inactive(formatDay(lastDate));
+  return w.active({
+    through: formatDay(rating.asOf),
+    afterLast: afterLast === elo ? null : afterLast,
+    unranked: rating.divisionRank === null,
+  });
 }

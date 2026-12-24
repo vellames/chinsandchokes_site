@@ -6,6 +6,7 @@ const reason = {
   chance: 0.618,
   weight: 80,
   sentences: ['Yan was the underdog.', 'He won by knockout.'],
+  text: 'Yan was the underdog. He won by knockout.',
 };
 
 describe('EloReasonText', () => {

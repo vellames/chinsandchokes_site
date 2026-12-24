@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import type { Locale } from '@/core/locale';
 import { teamsOf } from './team';
+import { wordsFor } from './words';
 
 const year = z.number().int().min(1950).max(2100);
 
@@ -105,12 +107,14 @@ export function teamsOn(stays: readonly Stint[], date: string): TeamThen[] {
 }
 
 /** "American Top Team, Kill Cliff FC (joined that year)" */
-export const teamText = ({ name, move }: TeamThen) => (move ? `${name} (${move} that year)` : name);
+export const teamText = ({ name, move }: TeamThen, locale: Locale) =>
+  move ? wordsFor(locale).gym.moved(name, move) : name;
 
 /** "2012 to 2020", "Since 2020", "Until 2012". Null when no year is known. */
-export function yearsText({ from, to, current, seen }: Gym): string | null {
-  if (from !== null && to !== null) return from === to ? `${from}` : `${from} to ${to}`;
-  if (from !== null) return current ? `Since ${from}` : `Joined in ${from}`;
-  if (to !== null) return `Until ${to}`;
-  return seen !== null ? `There in ${seen}` : null;
+export function yearsText({ from, to, current, seen }: Gym, locale: Locale): string | null {
+  const w = wordsFor(locale).gym.years;
+  if (from !== null && to !== null) return from === to ? `${from}` : w.span(from, to);
+  if (from !== null) return current ? w.since(from) : w.joined(from);
+  if (to !== null) return w.until(to);
+  return seen !== null ? w.seen(seen) : null;
 }

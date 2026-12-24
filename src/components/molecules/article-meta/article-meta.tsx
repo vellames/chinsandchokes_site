@@ -1,3 +1,4 @@
+import { useLocale, useT } from '@/i18n/server';
 import { formatDate } from '@/lib/dates';
 
 export function ArticleMeta({
@@ -11,6 +12,8 @@ export function ArticleMeta({
   authorName?: string | null;
   className?: string;
 }) {
+  const t = useT().parts.articleMeta;
+  const locale = useLocale();
   return (
     <p className={`flex flex-wrap items-center gap-x-2 text-sm text-muted ${className}`}>
       {authorName && (
@@ -19,9 +22,9 @@ export function ArticleMeta({
           <span aria-hidden>·</span>
         </>
       )}
-      <time dateTime={publishedAt.toISOString()}>{formatDate(publishedAt)}</time>
+      <time dateTime={publishedAt.toISOString()}>{formatDate(publishedAt, locale)}</time>
       <span aria-hidden>·</span>
-      <span>{readingMinutes} min read</span>
+      <span>{t.minRead(readingMinutes)}</span>
     </p>
   );
 }

@@ -1,5 +1,6 @@
 import Form from 'next/form';
 import { MAX_NAME_LENGTH } from '@/modules/fights';
+import { useT } from '@/i18n/server';
 import { paths } from '@/lib/site';
 
 /** Two names in, one comparison out. The ranked fighters are offered while typing; anyone else can be typed too. */
@@ -12,6 +13,7 @@ export function CompareForm({
   b?: string;
   suggestions: readonly string[];
 }) {
+  const t = useT().profileParts.compareForm;
   return (
     <Form
       action={paths.compare()}
@@ -19,8 +21,8 @@ export function CompareForm({
     >
       {(
         [
-          ['a', 'First fighter', a],
-          ['b', 'Second fighter', b],
+          ['a', t.first, a],
+          ['b', t.second, b],
         ] as const
       ).map(([name, label, value]) => (
         <div key={name}>
@@ -42,7 +44,7 @@ export function CompareForm({
         </div>
       ))}
       <button type="submit" className="h-12 cursor-pointer btn px-7">
-        Compare
+        {t.submit}
       </button>
       <datalist id="compare-names">
         {suggestions.map((name) => (

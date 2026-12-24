@@ -34,7 +34,14 @@ const layers = [
     ignores: NOT_SPECS,
     rules: noImports(
       {
-        group: ['**/application/**', '**/infra/**', '@/app/**', '@/components/**', '@/lib/**'],
+        group: [
+          '**/application/**',
+          '**/infra/**',
+          '@/app/**',
+          '@/components/**',
+          '@/lib/**',
+          '@/i18n/**',
+        ],
         message: 'Domain/core must not depend on outer layers (ports live in application).',
       },
       { group: FRAMEWORKS, message: 'Domain/core must stay framework-free.' },
@@ -45,7 +52,7 @@ const layers = [
     ignores: NOT_SPECS,
     rules: noImports(
       {
-        group: ['**/infra/**', '@/app/**', '@/components/**', '@/lib/**'],
+        group: ['**/infra/**', '@/app/**', '@/components/**', '@/lib/**', '@/i18n/**'],
         message: 'Application must depend on its ports, not on adapters.',
       },
       { group: FRAMEWORKS, message: 'Application must stay framework-free.' },

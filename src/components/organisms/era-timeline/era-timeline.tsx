@@ -1,4 +1,5 @@
 import type { DivisionEras } from '@/modules/fights';
+import { useT } from '@/i18n/server';
 import { EraStrip, EraStripLegend } from '@/components/molecules/era-strip/era-strip';
 
 /** A year gets its number under the strip every five years, and at both ends when there is room. */
@@ -9,6 +10,7 @@ const TICK = 5;
  * it whether that fighter had also won the last title fight. Never "the champion": the data has no vacated belts.
  */
 export function EraTimeline({ division }: { division: DivisionEras }) {
+  const { eraTimeline: t, shared } = useT().profileParts;
   const { years, eras } = division;
   const from = years[0]?.year;
   const to = years.at(-1)?.year;
@@ -33,8 +35,8 @@ export function EraTimeline({ division }: { division: DivisionEras }) {
           ))}
         </div>
         <div className="flex flex-col gap-1.5 text-sm font-semibold max-sm:hidden">
-          <span className="flex h-7 items-center">Our No. 1</span>
-          <span className="flex h-4 items-center">Last title fight</span>
+          <span className="flex h-7 items-center">{shared.ourNo1}</span>
+          <span className="flex h-4 items-center">{shared.lastTitleFight}</span>
         </div>
         <EraStrip division={division} from={from} to={to} titles className="max-sm:col-span-2" />
         <span className="max-sm:hidden" />
@@ -53,9 +55,7 @@ export function EraTimeline({ division }: { division: DivisionEras }) {
           ))}
         </div>
       </div>
-      <p className="mt-3 text-sm text-muted sm:hidden">
-        Top row: our No. 1. Bottom row: the last title fight.
-      </p>
+      <p className="mt-3 text-sm text-muted sm:hidden">{t.rows}</p>
       <div className="mt-4">
         <EraStripLegend titles />
       </div>

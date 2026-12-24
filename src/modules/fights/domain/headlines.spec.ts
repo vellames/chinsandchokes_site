@@ -20,21 +20,25 @@ describe('home headlines', () => {
     });
     const pass = aFight({ winner: 'b', elo: anElo([1600, 1500], [1500, 1550]) });
     const lower = aFight({ ...pass, position: 7, fighters: climb.fighters });
-    expect(eventHeadline([lower, climb, pass])).toBe('Bia Braga just passed Ana Alves');
-    expect(eventHeadline([climb])).toBe('Cia Costa gained 200 points');
-    expect(eventHeadline([aFight()])).toBeNull();
+    expect(eventHeadline([lower, climb, pass], 'en')).toBe('Bia Braga just passed Ana Alves');
+    expect(eventHeadline([climb], 'en')).toBe('Cia Costa gained 200 points');
+    expect(eventHeadline([aFight()], 'en')).toBeNull();
   });
 
   it('counts the judges who had the winner', () => {
     const three = aFight({
       scorecards: [aCard('One', 'abb'), aCard('Two', 'abb'), aCard('Three', 'abb')],
     });
-    expect(disagreementHeadline(three)).toBe('All three judges had Braga. Our AI judge had Alves.');
-    expect(disagreementHeadline(aFight())).toBe('Two judges had Braga. Our AI judge had Alves.');
-    expect(disagreementHeadline(aFight({ scorecards: [] }))).toBe(
+    expect(disagreementHeadline(three, 'en')).toBe(
+      'All three judges had Braga. Our AI judge had Alves.',
+    );
+    expect(disagreementHeadline(aFight(), 'en')).toBe(
+      'Two judges had Braga. Our AI judge had Alves.',
+    );
+    expect(disagreementHeadline(aFight({ scorecards: [] }), 'en')).toBe(
       'The judges had Braga. Our AI judge had Alves.',
     );
-    expect(disagreementHeadline(aFight({ ai: { a: 28, b: 29 } }))).toBeNull();
+    expect(disagreementHeadline(aFight({ ai: { a: 28, b: 29 } }), 'en')).toBeNull();
   });
 
   it('points at the round that made the difference', () => {
@@ -49,14 +53,15 @@ describe('home headlines', () => {
           },
         ],
       }),
+      'en',
     );
     expect(text).toMatch(
       /^Round 3 made the difference\..*Our AI judge gave it to Alves and was only 57% sure\.$/,
     );
     expect(
-      disagreementText(aFight({ rounds: [aRound(1, 'b'), aRound(2, 'b'), aRound(3, 'a')] })),
+      disagreementText(aFight({ rounds: [aRound(1, 'b'), aRound(2, 'b'), aRound(3, 'a')] }), 'en'),
     ).toBe('It saw rounds 1 and 3 differently from most of the judges.');
-    expect(disagreementText(aFight({ rounds: [aRound(1, 'a')] }))).toBeNull();
+    expect(disagreementText(aFight({ rounds: [aRound(1, 'a')] }), 'en')).toBeNull();
   });
 
   it("places today's number against the peak", () => {
@@ -67,24 +72,26 @@ describe('home headlines', () => {
       afterLast: 1700,
       lastDate: '2026-05-09',
     };
-    expect(careerHeadline(summary, true, (d) => d)).toBe('50 points below the peak of 2024-05-09');
-    expect(careerHeadline({ ...summary, elo: summary.peak - 1 }, true, (d) => d)).toBe(
+    expect(careerHeadline(summary, true, (d) => d, 'en')).toBe(
+      '50 points below the peak of 2024-05-09',
+    );
+    expect(careerHeadline({ ...summary, elo: summary.peak - 1 }, true, (d) => d, 'en')).toBe(
       '1 point below the peak of 2024-05-09',
     );
-    expect(careerHeadline(summary, false, (d) => d)).toBe('The peak: 1750, on 2024-05-09');
+    expect(careerHeadline(summary, false, (d) => d, 'en')).toBe('The peak: 1750, on 2024-05-09');
     expect(
-      careerHeadline({ ...summary, elo: 1800, peak: 1800, peakDate: null }, true, (d) => d),
+      careerHeadline({ ...summary, elo: 1800, peak: 1800, peakDate: null }, true, (d) => d, 'en'),
     ).toBe('At the highest point of the career');
   });
 });
 
 describe('formLine', () => {
   it('says how far a fighter is from the best number of the career', () => {
-    expect(formLine(2500, 2500)).toBe('At the career best');
-    expect(formLine(2499, 2500)).toBe('1 point below the career best');
-    expect(formLine(2400, 2500)).toBe('100 points below the career best');
+    expect(formLine(2500, 2500, 'en')).toBe('At the career best');
+    expect(formLine(2499, 2500, 'en')).toBe('1 point below the career best');
+    expect(formLine(2400, 2500, 'en')).toBe('100 points below the career best');
     // Today's number also moves between fights, so it can sit over the best one after a fight.
-    expect(formLine(2510, 2500)).toBe('At the career best');
+    expect(formLine(2510, 2500, 'en')).toBe('At the career best');
   });
 });
 

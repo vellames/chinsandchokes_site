@@ -1,4 +1,7 @@
+import type { Locale } from '@/core/locale';
+import { formatNumber } from '@/core/format';
 import { judges, type Share } from '@/modules/fights';
+import { useLocale } from '@/i18n/server';
 
 export interface ShareFact {
   readonly share: Share;
@@ -8,14 +11,20 @@ export interface ShareFact {
   readonly note?: string;
 }
 
-/** "86.8%", always with one decimal place, or a dash when there was nothing to compare. */
-export function shareText(share: Share): string {
+/** "86.8%" ("86,8 %" in French), always with one decimal place, or a dash when there was nothing to compare. */
+export function shareText(share: Share, locale: Locale): string {
   const value = judges.percent(share);
-  return value === null ? '–' : `${value.toFixed(1)}%`;
+  if (value === null) return '–';
+  return formatNumber(value / 100, locale, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
 }
 
 /** Up to three percentages side by side, each with what it means. */
 export function ShareFacts({ label, facts }: { label: string; facts: readonly ShareFact[] }) {
+  const locale = useLocale();
   return (
     <ul
       aria-label={label}
@@ -23,7 +32,7 @@ export function ShareFacts({ label, facts }: { label: string; facts: readonly Sh
     >
       {facts.map(({ share, text, note }) => (
         <li key={text} className="p-5">
-          <span className="figure block">{shareText(share)}</span>
+          <span className="figure block">{shareText(share, locale)}</span>
           <span className="mt-1.5 block leading-snug">{text}</span>
           {note && <span className="mt-1.5 block text-sm text-muted">{note}</span>}
         </li>

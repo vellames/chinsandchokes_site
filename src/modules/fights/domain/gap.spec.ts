@@ -45,7 +45,7 @@ const bia = (over: Partial<FighterProfile> = {}) =>
 
 describe('widestGaps', () => {
   it('names the widest gaps first, each with the two numbers and who has which', () => {
-    expect(widestGaps(ana(), bia(), NAMES)).toEqual([
+    expect(widestGaps(ana(), bia(), NAMES, 'en')).toEqual([
       { topic: 'Age', figure: '11 years', text: 'Alves was born in 2001, Braga in 1990.' },
       {
         topic: 'Defense',
@@ -66,16 +66,14 @@ describe('widestGaps', () => {
   });
 
   it('leaves out what is close, equal or unknown', () => {
-    const topics = widestGaps(ana(), bia(), NAMES, 10).map((gap) => gap.topic);
+    const topics = widestGaps(ana(), bia(), NAMES, 'en', 10).map((gap) => gap.topic);
 
     // 80% against 75% of the strikes, the same takedowns and an inch of reach are no gap.
     expect(topics).toEqual(['Age', 'Defense', 'Control', 'Volume']);
-    expect(widestGaps(ana({ birthDate: null }), bia(), NAMES, 10).map((g) => g.topic)).toEqual([
-      'Defense',
-      'Control',
-      'Volume',
-    ]);
-    expect(widestGaps(ana({ fights: [] }), bia(), NAMES)).toEqual([
+    expect(
+      widestGaps(ana({ birthDate: null }), bia(), NAMES, 'en', 10).map((g) => g.topic),
+    ).toEqual(['Defense', 'Control', 'Volume']);
+    expect(widestGaps(ana({ fights: [] }), bia(), NAMES, 'en')).toEqual([
       { topic: 'Age', figure: '11 years', text: 'Alves was born in 2001, Braga in 1990.' },
     ]);
   });
@@ -108,7 +106,7 @@ describe('widestGaps', () => {
       ),
     });
 
-    expect(widestGaps(a, b, NAMES, 10)).toEqual([
+    expect(widestGaps(a, b, NAMES, 'en', 10)).toEqual([
       {
         topic: 'Takedowns',
         figure: '6.0 vs. 1.5',

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Page } from '@/application/pagination';
 import type { ArticleSummary } from '@/modules/news';
+import { useT } from '@/i18n/server';
 import { Kicker } from '@/components/atoms/kicker/kicker';
 import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
 import { Pagination } from '@/components/molecules/pagination/pagination';
@@ -24,6 +25,7 @@ export function ListingPage({
   /** Links to every news section, on the pages that are one of them. */
   sections?: readonly { href: string; label: string }[];
 }) {
+  const t = useT().parts.listingPage;
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
       <header className="mb-10">
@@ -34,19 +36,17 @@ export function ListingPage({
         )}
         {sections && (
           <div className="mt-7">
-            <ChipLinks label="News sections" links={sections} current={pageHref(1)} />
+            <ChipLinks label={t.sections} links={sections} current={pageHref(1)} />
           </div>
         )}
       </header>
       {articles.items.length > 0 ? (
         <section>
-          <h2 className="sr-only">Stories</h2>
+          <h2 className="sr-only">{t.stories}</h2>
           <ArticleGrid articles={articles.items} />
         </section>
       ) : (
-        <EmptyState title="Nothing here yet">
-          New stories land here as soon as they are published.
-        </EmptyState>
+        <EmptyState title={t.empty.title}>{t.empty.text}</EmptyState>
       )}
       <Pagination page={articles.page} pageCount={articles.pageCount} href={pageHref} />
     </div>

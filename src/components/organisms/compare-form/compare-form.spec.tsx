@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { MESSAGES } from '@/i18n/messages';
 import { MAX_NAME_LENGTH } from '@/modules/fights/application/search-input';
+import { testLocale } from '@/testing/locale';
 import { CompareForm } from './compare-form';
 
 describe('CompareForm', () => {
@@ -45,5 +47,16 @@ describe('CompareForm', () => {
       'maxlength',
       String(MAX_NAME_LENGTH),
     );
+  });
+
+  it("names the boxes and the button in the reader's language", () => {
+    const t = MESSAGES.pt.profileParts.compareForm;
+    testLocale.set('pt');
+
+    render(<CompareForm suggestions={[]} />);
+
+    expect(screen.getByRole('combobox', { name: t.first })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: t.second })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t.submit })).toBeInTheDocument();
   });
 });

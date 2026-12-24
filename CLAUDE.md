@@ -10,7 +10,7 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
 - **Workflow**: TDD always (domain, use cases, adapters, components, routes). Definition of done: tests first, a refactor
   review of the touched code (only when it really helps; report the outcome), `npm run check` green, the touched pages
   and endpoints verified in the running app, docs reviewed (AGENTS.md, CLAUDE.md, README, `.env.example`).
-- **Language**: everything in English. Conventional Commits (commitlint + husky/lint-staged). Prettier formats all.
+- **Language**: code, comments and docs in English. Conventional Commits (commitlint + husky/lint-staged). Prettier formats all.
 - **Types**: no `any`; a justified, line-scoped `eslint-disable ... -- <reason>` is the only exception.
 - **Architecture**: Clean Architecture by feature module (`domain` → `application` → `infra` → `index.ts`), manual
   dependency injection in the module's `index.ts`, which is also the cache boundary. Layer boundaries are enforced by
@@ -42,4 +42,11 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
   title fight there, never "champion from X to Y". `/compare` says where two fighters differ most (`domain/gap.ts`) with the two
   numbers only, never what it means for a fight. `/judges` (`domain/judge.ts`) and `/numbers` (`domain/numbers.ts`) are also worked out on read, from lean
   rows (`listJudgedRounds`, `listOutcomes`) that the pure domain adds up.
+- **i18n**: 8 languages (en, pt, es, it, ru, fr, ja, zh), English is the source. The address never changes: the reader
+  picks in the header, the pick is a cookie, `src/proxy.ts` rewrites to `app/[locale]/...` (every page lives there, still
+  static; crawlers get English). Words come from `src/i18n/messages/<locale>/<namespace>.ts` (`useT()` / `await getT()` on
+  the server via `next/root-params`, `@/i18n/client` and its `client` namespace in the browser) and, for the sentences the
+  domain writes, from `modules/fights/domain/words/<locale>.ts` (those functions take `locale` last). Whole sentences per
+  entry, plurals and numbers inside it, `rich()` for marks. Data (names, articles) is not translated; share pictures, the
+  feed and the API stay in English. Detail in AGENTS.md ("Languages").
 - **Content**: every change to articles goes through the publishing API (`/api/v1`), not SQL.

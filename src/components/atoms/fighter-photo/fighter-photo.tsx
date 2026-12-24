@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import type { FighterRef } from '@/modules/fights';
+import { useT } from '@/i18n/server';
 import { CARD_FLAG, Flag } from '@/components/atoms/flag/flag';
 import { NameCard } from '@/components/atoms/name-card/name-card';
 
@@ -17,12 +18,13 @@ export function FighterPhoto({
   /** At the top of a page: don't wait for it to come near the screen. */
   eager?: boolean;
 }) {
+  const t = useT().parts.fighterPhoto;
   return (
     <div className="relative aspect-[4/5] overflow-hidden bg-graphite">
       {fighter.photo ? (
         <Image
           src={fighter.photo.url}
-          alt={`Drawing of ${fighter.name}`}
+          alt={t.alt(fighter.name)}
           fill
           sizes={sizes}
           loading={eager ? 'eager' : 'lazy'}

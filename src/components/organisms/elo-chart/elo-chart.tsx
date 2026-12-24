@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useState } from 'react';
+import { useT } from '@/i18n/client';
 import type { FighterRef } from '@/modules/fights';
 import { ticks } from '@/lib/chart';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
@@ -85,6 +86,7 @@ export function EloChart({
   /** Goes under the panel of the picked fight. */
   children?: ReactNode;
 }) {
+  const t = useT().eloChart;
   const [active, setActive] = useState<number | null>(null);
   const picked = active === null ? undefined : points[active];
   const shown = picked ?? points.at(-1);
@@ -107,7 +109,7 @@ export function EloChart({
         role="group"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- see above
         tabIndex={0}
-        aria-label={`Elo of ${name} after each fight. Use the left and right arrow keys to read it fight by fight.`}
+        aria-label={t.label(name)}
         onKeyDown={step}
       >
         <Plot
@@ -125,8 +127,7 @@ export function EloChart({
           onPick={setActive}
         />
         <p className="sr-only" aria-live="polite">
-          {picked &&
-            `${picked.day}: ${picked.result} against ${picked.opponent}, Elo ${picked.elo}, ${picked.change}`}
+          {picked && t.announce(picked)}
         </p>
       </div>
       <div className="min-w-0 lg:row-span-2">
@@ -138,12 +139,10 @@ export function EloChart({
                 <FighterThumb fighter={shown.face} className="h-[5.5rem] w-[4.5rem]" />
               )}
               <div className="min-w-0">
-                <p className="subtitle">
-                  {shown.result} vs. {shown.opponent}
-                </p>
+                <p className="subtitle">{t.versus(shown.result, shown.opponent)}</p>
                 {shown.how && <p className="text-sm text-muted">{shown.how}</p>}
                 {shown.opponentElo !== undefined && (
-                  <p className="text-sm text-muted">Elo {shown.opponentElo} that night</p>
+                  <p className="text-sm text-muted">{t.opponentElo(shown.opponentElo)}</p>
                 )}
               </div>
             </div>
@@ -153,11 +152,11 @@ export function EloChart({
               >
                 {shown.change}
               </span>
-              <span className="text-muted">to Elo {shown.elo}</span>
+              <span className="text-muted">{t.toElo(shown.elo)}</span>
             </p>
             {shown.href && (
               <Link href={shown.href} className="link mt-2 inline-flex min-h-11 items-center">
-                Round by round
+                {t.roundByRound}
               </Link>
             )}
           </div>
@@ -166,11 +165,11 @@ export function EloChart({
       </div>
       <figcaption className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted lg:col-start-1">
         <span className="flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-ink" aria-hidden="true" /> Won
+          <span className="size-2.5 rounded-full bg-ink" aria-hidden="true" /> {t.won}
         </span>
         <span className="flex items-center gap-2">
-          <span className="size-2.5 rounded-full border-2 border-ink" aria-hidden="true" /> Lost or
-          drew
+          <span className="size-2.5 rounded-full border-2 border-ink" aria-hidden="true" />{' '}
+          {t.lostOrDrew}
         </span>
         {points.some((p) => p.title) && (
           <span className="flex items-center gap-2">
@@ -178,7 +177,7 @@ export function EloChart({
               className="size-2.5 rounded-full border-2 border-ink bg-lime"
               aria-hidden="true"
             />{' '}
-            Title fight won
+            {t.titleWon}
           </span>
         )}
         {stretches.map((stretch) => (

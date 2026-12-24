@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { MESSAGES } from '@/i18n/messages';
+import { testLocale } from '@/testing/locale';
 import { SourcesBox } from './sources-box';
 
 describe('SourcesBox', () => {
@@ -32,5 +34,13 @@ describe('SourcesBox', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getByText('ESPN broadcast')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'ESPN broadcast' })).not.toBeInTheDocument();
+  });
+
+  it("takes its title from the words of the reader's language", () => {
+    testLocale.set('pt');
+
+    render(<SourcesBox sources={[{ label: 'UFC Stats', url: 'https://ufcstats.com' }]} />);
+
+    expect(screen.getByText(MESSAGES.pt.profileParts.sourcesBox.title)).toBeInTheDocument();
   });
 });

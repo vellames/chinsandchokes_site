@@ -1,5 +1,7 @@
+import type { Locale } from '@/core/locale';
 import type { FighterRef } from './fight';
 import { DIVISIONS, divisionSlug } from './rating';
+import { wordsFor } from './words';
 
 /** One of the two best Elos of a division at the end of a year, among the fighters still active in it. */
 export interface YearLeader {
@@ -96,8 +98,8 @@ export function titleStretches(titleWins: readonly TitleWin[], slug: string): Ti
 export const ERA_YEARS = 3;
 
 /** "3 years in a row, 2018 to 2020", or "1 year, 2021". */
-export const reignText = ({ years, from, to }: Reign) =>
-  years === 1 ? `1 year, ${from}` : `${years} years in a row, ${from} to ${to}`;
+export const reignText = ({ years, from, to }: Reign, locale: Locale) =>
+  wordsFor(locale).era.reign({ years, from, to });
 
 function runs(years: readonly EraYear[], who: (year: EraYear) => FighterRef | null): Reign[] {
   const out: Reign[] = [];
@@ -227,35 +229,27 @@ export function reignStories({ years, reigns }: DivisionEras): ReignStory[] {
 }
 
 /** Whether our No. 1 had also won the division's last title fight during the reign. Never "the champion". */
-export function titleNote({ years, from, others, untitled }: ReignStory): string {
-  if (untitled === years) return 'No title fight in the division yet.';
+export function titleNote({ years, from, others, untitled }: ReignStory, locale: Locale): string {
+  const w = wordsFor(locale).era.title;
+  if (untitled === years) return w.none;
   const differed = others.reduce((sum, o) => sum + o.years.length, 0);
-  if (differed > 0) {
-    if (years === 1) return `${others[0]?.fighter.name} had won it.`;
-    const who = others.map((o) => `${o.fighter.name} (${o.years.join(', ')})`).join(', ');
-    const when = differed === years ? 'every year' : `in ${differed} of ${years} years`;
-    return `Someone else had won it ${when}: ${who}.`;
+  const [other] = others;
+  if (differed > 0 && other) {
+    if (years === 1) return w.otherOnce(other.fighter.name);
+    return w.others({
+      differed,
+      years,
+      who: others.map((o) => ({ name: o.fighter.name, years: o.years })),
+    });
   }
-  if (untitled > 0) {
-    return `The same fighter had won it from ${from + untitled}. No title fight before that.`;
-  }
-  return years === 1 ? 'The same fighter had won it.' : 'The same fighter had won it, every year.';
+  return untitled > 0 ? w.sameFrom(from + untitled) : w.same(years);
 }
 
-const COUNT: Record<number, string> = { 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six' };
-
 /** The page's opening line: how many eras, and who is on top in the latest year we have. */
-export function eraSummary({ eras, years }: DivisionEras): string {
-  const count = eras.length;
-  const held =
-    count === 0
-      ? 'Nobody has been our No. 1 for three years in a row yet.'
-      : `${count === 1 ? 'One fighter was' : `${COUNT[count] ?? count} fighters were`} our No. 1 for three years in a row or more.`;
+export function eraSummary({ eras, years }: DivisionEras, locale: Locale): string {
   const latest = years.at(-1);
-  if (!latest) return held;
-  const ahead =
-    latest.lead === null
-      ? ''
-      : `, ${latest.lead} ${latest.lead === 1 ? 'point' : 'points'} ahead of our No. 2`;
-  return `${held} The latest No. 1 is ${latest.first.fighter.name}${ahead}.`;
+  return wordsFor(locale).era.summary({
+    eras: eras.length,
+    latest: latest ? { name: latest.first.fighter.name, lead: latest.lead } : null,
+  });
 }

@@ -7,6 +7,8 @@ import {
   aFighter,
   aRound,
 } from '@/modules/fights/testing/in-memory-fight-repository';
+import { MESSAGES } from '@/i18n/messages';
+import { testLocale } from '@/testing/locale';
 import { Scorecards } from './scorecards';
 
 /** The cells of one judge, as text: the rounds and then the total. */
@@ -258,5 +260,16 @@ describe('Scorecards', () => {
     expect(a).toHaveClass('bg-ink');
     expect(b).not.toHaveClass('bg-ink');
     expect(even).toHaveClass('text-muted');
+  });
+
+  it("takes its words from the table of the page's language", () => {
+    testLocale.set('pt');
+    const { common, scorecards } = MESSAGES.pt.fightParts;
+
+    render(<Scorecards fight={aFight()} />);
+
+    expect(screen.getByRole('columnheader', { name: scorecards.judge })).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: scorecards.total })).toBeVisible();
+    expect(screen.getByRole('rowheader', { name: common.ourAiJudge })).toBeVisible();
   });
 });

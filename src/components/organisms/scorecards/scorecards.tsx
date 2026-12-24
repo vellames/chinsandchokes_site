@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { paths } from '@/lib/site';
 import { type Corner, type Fight, type ScorePair, scoring, story } from '@/modules/fights';
+import { useT } from '@/i18n/server';
 
 /** The round or fight winner's points first: "10–9", and "8–9" when deductions cost them the lead. */
 function points(score: ScorePair, winner: Corner | null): string {
@@ -26,6 +27,7 @@ function abbreviations(names: Readonly<Record<Corner, string>>): Record<Corner, 
 
 /** Who won each round for every official judge and for ours. The points only show when a round wasn't the usual 10–9. */
 export function Scorecards({ fight }: { fight: Fight }) {
+  const { common, scorecards: t } = useT().fightParts;
   const names = story.names(fight.fighters);
   const short = abbreviations(names);
   const judged = Math.max(0, ...fight.scorecards.map((card) => card.rounds.length));
@@ -42,7 +44,7 @@ export function Scorecards({ fight }: { fight: Fight }) {
         </abbr>
       </>
     ) : (
-      'Even'
+      t.even
     );
 
   const roundCell = (score: ScorePair, round: number, winner: Corner | null) => {
@@ -75,16 +77,16 @@ export function Scorecards({ fight }: { fight: Fight }) {
         <thead>
           <tr className="text-sm text-muted">
             <th scope="col" className="w-[25%] py-3 pl-3 text-left font-medium sm:w-[20%] sm:pl-4">
-              Judge
+              {t.judge}
             </th>
             {scored.map((r) => (
               <th key={r.number} scope="col" className="py-3 font-medium">
-                <span className="hidden sm:inline">Round {r.number}</span>
-                <span className="sm:hidden">R{r.number}</span>
+                <span className="hidden sm:inline">{common.round(r.number)}</span>
+                <span className="sm:hidden">{common.roundShort(r.number)}</span>
               </th>
             ))}
             <th scope="col" className="w-[21%] py-3 pr-3 text-right font-medium sm:pr-4">
-              Total
+              {t.total}
             </th>
           </tr>
         </thead>
@@ -120,7 +122,7 @@ export function Scorecards({ fight }: { fight: Fight }) {
                 scope="row"
                 className="py-2 pr-1 pl-3 text-left text-sm font-bold sm:pl-4 sm:text-base"
               >
-                Our AI judge
+                {common.ourAiJudge}
               </th>
               {scored.map((r) =>
                 r.ai ? roundCell(r.ai.score, r.number, r.ai.winner) : <td key={r.number} />,
@@ -131,14 +133,14 @@ export function Scorecards({ fight }: { fight: Fight }) {
           {ours && (
             <tr className="bg-fill text-sm text-muted">
               <th scope="row" className="pr-1 pb-3 pl-3 text-left font-normal sm:pl-4">
-                How sure it is
+                {t.howSure}
               </th>
               {scored.map((r) => (
                 <td
                   key={r.number}
                   className={`pb-3 text-center tabular-nums ${r.ai && r.ai.confidence < 0.6 ? 'font-bold text-ink' : ''}`}
                 >
-                  {r.ai && `${Math.round(r.ai.confidence * 100)}%`}
+                  {r.ai && common.percent(Math.round(r.ai.confidence * 100))}
                 </td>
               ))}
               <td />

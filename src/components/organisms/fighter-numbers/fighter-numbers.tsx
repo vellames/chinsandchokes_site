@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
 import { type AnalysedFight, career } from '@/modules/fights';
+import { formatNumber } from '@/core/format';
+import { rich } from '@/i18n/rich';
+import { useLocale, useT } from '@/i18n/server';
 
-const percent = (share: number) => `${Math.round(100 * share)}%`;
+const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 } as const;
+const percent = (share: number) => Math.round(100 * share);
 
 /** Averages, how the fights ended and how often our AI judge agreed. `aside` goes next to the endings. */
 export function FighterNumbers({
@@ -11,40 +15,43 @@ export function FighterNumbers({
   fights: readonly AnalysedFight[];
   aside?: ReactNode;
 }) {
+  const { fighterNumbers: t, shared } = useT().profileParts;
+  const locale = useLocale();
+  const perMinute = (value: number) => formatNumber(value, locale, ONE_DECIMAL);
   const average = career.averages(fights);
   const { decisions, sameWinner } = career.agreementOf(fights);
   const wins = career.waysTo('win', fights);
   const losses = career.waysTo('loss', fights);
   const ways = [
-    ['KO/TKO', wins.ko_tko, losses.ko_tko],
-    ['Submission', wins.submission, losses.submission],
-    ['Decision', wins.decision, losses.decision],
-    ...(wins.dq + losses.dq > 0 ? [['Disqualification', wins.dq, losses.dq] as const] : []),
+    [shared.methods.koTko, wins.ko_tko, losses.ko_tko],
+    [shared.methods.submission, wins.submission, losses.submission],
+    [shared.methods.decision, wins.decision, losses.decision],
+    ...(wins.dq + losses.dq > 0
+      ? [[shared.methods.disqualification, wins.dq, losses.dq] as const]
+      : []),
   ] as const;
   const most = Math.max(1, ...ways.map(([, won, lost]) => won + lost));
   const stats = average && [
     {
-      value: average.landed.toFixed(1),
-      label: 'significant strikes landed per minute',
-      note: average.accuracy !== null && `${percent(average.accuracy)} of the ones thrown`,
+      value: perMinute(average.landed),
+      label: t.landed,
+      note: average.accuracy !== null && t.ofThrown(percent(average.accuracy)),
     },
     {
-      value: average.absorbed.toFixed(1),
-      label: 'significant strikes taken per minute',
+      value: perMinute(average.absorbed),
+      label: t.absorbed,
       note: null,
     },
     {
-      value: average.takedowns.toFixed(1),
-      label: 'takedowns per 15 minutes',
-      note:
-        average.takedownAccuracy !== null &&
-        `${percent(average.takedownAccuracy)} of the ones tried`,
+      value: perMinute(average.takedowns),
+      label: t.takedowns,
+      note: average.takedownAccuracy !== null && t.ofTried(percent(average.takedownAccuracy)),
     },
     ...(average.control !== null
       ? [
           {
-            value: percent(average.control),
-            label: 'of the time in control of the opponent',
+            value: shared.percent(percent(average.control)),
+            label: t.control,
             note: null,
           },
         ]
@@ -54,11 +61,8 @@ export function FighterNumbers({
     <section id="numbers" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-16 sm:px-6">
       {stats && (
         <>
-          <h2 className="title">In an average fight</h2>
-          <p className="mt-2 mb-6 max-w-2xl text-muted">
-            From {Math.round(average.minutes)} minutes of fights on this site. A significant strike
-            is any strike from a distance, plus the hard ones up close and on the ground.
-          </p>
+          <h2 className="title">{shared.averageFight}</h2>
+          <p className="mt-2 mb-6 max-w-2xl text-muted">{t.intro(Math.round(average.minutes))}</p>
           <dl className="mb-14 grid grid-cols-2 gap-8 lg:grid-cols-4">
             {stats.map(({ value, label, note }) => (
               <div
@@ -79,20 +83,20 @@ export function FighterNumbers({
       )}
       <div className="flex flex-wrap gap-x-14 gap-y-12">
         <div className="min-w-0 flex-[999_1_30rem]">
-          <h2 className="title text-3xl">How the fights ended</h2>
+          <h2 className="title text-3xl">{t.endings}</h2>
           <div className="card mt-3">
             <table className="w-full">
               <thead>
                 <tr className="text-sm text-muted">
                   <th>
-                    <span className="sr-only">Method</span>
+                    <span className="sr-only">{t.method}</span>
                   </th>
                   <td aria-hidden="true" className="w-full" />
                   <th scope="col" className="py-2 pl-4 text-right font-semibold">
-                    Won
+                    {t.won}
                   </th>
                   <th scope="col" className="py-2 pl-4 text-right font-semibold">
-                    Lost
+                    {t.lost}
                   </th>
                 </tr>
               </thead>
@@ -122,16 +126,10 @@ export function FighterNumbers({
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-sm text-muted">
-            Lime: won. Outline: lost. Only the fights on this site.
-          </p>
+          <p className="mt-3 text-sm text-muted">{t.legend}</p>
           {decisions > 0 && (
             <p className="mt-4">
-              Our AI judge picked the same winner as the official judges in{' '}
-              <b>
-                {sameWinner} of {decisions}
-              </b>{' '}
-              {decisions === 1 ? 'decision' : 'decisions'}.
+              {rich(t.agreement(sameWinner, decisions), { b: (words) => <b>{words}</b> })}
             </p>
           )}
         </div>

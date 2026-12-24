@@ -1,11 +1,14 @@
 import Image from 'next/image';
 import type { FighterRef } from '@/modules/fights';
 import { initials } from '@/lib/initials';
-import { Flag } from '@/components/atoms/flag/flag';
+import { FlagImage } from '@/components/atoms/flag-image/flag-image';
 
 type Named = Omit<FighterRef, 'slug'>;
 
-/** The fighter's face, or the initials while there is no picture, in a small square with the flag, to put right before the name in a list. */
+/**
+ * The fighter's face, or the initials while there is no picture, in a small square with the flag, to put right before the
+ * name in a list. It is decoration (hidden from a screen reader) and has no words, so a client component can use it.
+ */
 export function FighterThumb({ fighter, className = '' }: { fighter: Named; className?: string }) {
   return (
     <span
@@ -23,7 +26,11 @@ export function FighterThumb({ fighter, className = '' }: { fighter: Named; clas
       ) : (
         initials(fighter)
       )}
-      <Flag country={fighter.country} className="absolute -right-1 -bottom-1 w-4 rounded-[2px]" />
+      <FlagImage
+        country={fighter.country}
+        alt=""
+        className="absolute -right-1 -bottom-1 w-4 rounded-[2px]"
+      />
     </span>
   );
 }

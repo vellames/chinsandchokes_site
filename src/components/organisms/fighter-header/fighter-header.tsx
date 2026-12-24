@@ -1,7 +1,17 @@
 import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
-import { career, type FighterProfile, group, rating as elo } from '@/modules/fights';
+import {
+  career,
+  divisionName,
+  type FighterProfile,
+  group,
+  rating as elo,
+  stanceName,
+} from '@/modules/fights';
+import { rich } from '@/i18n/rich';
+import { useLocale, useT } from '@/i18n/server';
 import { formatDay } from '@/lib/dates';
+import { countryName } from '@/lib/flags';
 import { paths } from '@/lib/site';
 import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
 import { RECENT_FORM_SIZE, RecentForm } from '@/components/molecules/recent-form/recent-form';
@@ -26,6 +36,9 @@ export function FighterHeader({
   teams: readonly { name: string; slug: string | null }[];
   children?: ReactNode;
 }) {
+  const { fighterHeader: t, shared } = useT().profileParts;
+  const locale = useLocale();
+  const day = (date: string) => formatDay(date, locale);
   const { rating, official } = fighter;
   const division = rating?.division ?? career.divisionOf(fighter.fights);
   const summary = rating && career.eloSummary(rating, career.eloPoints(fighter.fights));
@@ -34,45 +47,41 @@ export function FighterHeader({
   const pound = rating?.poundForPoundRank ?? null;
   const entries = career.timeline(fighter);
   const recent = Math.min(entries.length, RECENT_FORM_SIZE);
-  const ufc = rating?.active && rating.divisionRank ? elo.officialFact(official, division) : null;
+  const ufc =
+    rating?.active && rating.divisionRank ? elo.officialFact(official, division, locale) : null;
 
   const results: Fact[] = [
     ...(record
       ? [
           {
-            label: (
-              <>
-                Record
-                <span className="sr-only">
-                  , wins first{record.draws > 0 ? ' and draws last' : ''}
-                </span>
-              </>
-            ),
-            value: career.recordLine(record),
+            label: rich(t.record(record.draws > 0), {
+              sr: (text) => <span className="sr-only">{text}</span>,
+            }),
+            value: career.recordLine(record, locale),
           },
         ]
       : []),
     ...career.recordsByPromotion(fighter.fights).map(({ promotion, record: here }) => ({
-      label: `In the ${promotion.shortName}`,
-      value: career.recordLine(here),
+      label: shared.inPromotion(promotion.shortName),
+      value: career.recordLine(here, locale),
     })),
     ...(recent > 1
-      ? [{ label: `Last ${recent}`, value: <RecentForm entries={entries} bare /> }]
+      ? [{ label: t.lastFights(recent), value: <RecentForm entries={entries} bare /> }]
       : []),
   ];
   const body: Fact[] = [
-    { label: 'Height', value: fighter.heightInches && career.feet(fighter.heightInches) },
-    { label: 'Reach', value: fighter.reachInches && `${fighter.reachInches}″` },
-    { label: 'Stance', value: fighter.stance },
+    { label: shared.height, value: fighter.heightInches && career.feet(fighter.heightInches) },
+    { label: shared.reach, value: fighter.reachInches && shared.inches(fighter.reachInches) },
+    { label: shared.stance, value: fighter.stance && stanceName(fighter.stance, locale) },
   ].filter((fact) => fact.value);
   const details: Fact[] = [
     ...(rating?.divisionRank && division
       ? [
           {
-            label: 'Our ranking',
+            label: shared.ourRanking,
             value: (
               <Link href={paths.ranking(elo.divisionSlug(division))} className={INLINE_LINK}>
-                No. {rating.divisionRank} at {division}
+                {shared.rankAt(rating.divisionRank, divisionName(division, locale))}
               </Link>
             ),
           },
@@ -82,13 +91,16 @@ export function FighterHeader({
     ...(pound !== null && pound <= elo.POUND_FOR_POUND_SIZE
       ? [
           {
-            label: `${women ? "Women's" : "Men's"} pound for pound`,
+            label: divisionName(
+              women ? "Women's pound for pound" : "Men's pound for pound",
+              locale,
+            ),
             value: (
               <Link
                 href={paths.ranking(women ? 'womens-pound-for-pound' : 'pound-for-pound')}
                 className={INLINE_LINK}
               >
-                No. {pound}
+                {shared.rank(pound)}
               </Link>
             ),
           },
@@ -97,14 +109,14 @@ export function FighterHeader({
     ...(summary
       ? [
           {
-            label: 'Highest Elo',
-            value: `${summary.peak}${summary.peakDate ? `, ${formatDay(summary.peakDate)}` : ''}`,
+            label: shared.highestElo,
+            value: t.peak(summary.peak, summary.peakDate && day(summary.peakDate)),
           },
         ]
       : []),
-    { label: 'Born', value: fighter.birthDate && formatDay(fighter.birthDate) },
+    { label: shared.born, value: fighter.birthDate && day(fighter.birthDate) },
     {
-      label: teams.length > 1 ? 'Teams' : 'Team',
+      label: t.teams(teams.length),
       value:
         teams.length > 0 &&
         teams.map(({ name, slug }, i) => (
@@ -122,7 +134,7 @@ export function FighterHeader({
     },
   ].filter((fact) => fact.value);
   const kicker = [
-    division,
+    division && divisionName(division, locale),
     // "England" stays as the fighter's country and opens the page of the United Kingdom.
     ...(fighter.country?.split(' / ') ?? []).map((name) => (
       <Link
@@ -130,7 +142,7 @@ export function FighterHeader({
         href={paths.country(group.groupSlug(group.countriesOf(name)[0] ?? name))}
         className={INLINE_LINK}
       >
-        {name}
+        {countryName(name, locale)}
       </Link>
     )),
     fighter.nickname && `“${fighter.nickname}”`,
@@ -166,7 +178,7 @@ export function FighterHeader({
               <dl className="slab absolute inset-x-[6%] top-full -mt-4 bg-lime py-1 text-center text-charcoal">
                 <div className="slab-in">
                   <dd className="headline inline text-6xl">{summary.elo}</dd>
-                  <dt className="kicker ml-2.5 inline">our Elo</dt>
+                  <dt className="kicker ml-2.5 inline">{shared.ourElo}</dt>
                 </div>
               </dl>
             )}
@@ -193,7 +205,7 @@ export function FighterHeader({
         )}
         {summary && (
           <p className="mt-4 text-center text-sm text-muted">
-            {career.eloNote(rating, summary, formatDay)}
+            {career.eloNote(rating, summary, day, locale)}
           </p>
         )}
         {children && <div className="mt-7">{children}</div>}

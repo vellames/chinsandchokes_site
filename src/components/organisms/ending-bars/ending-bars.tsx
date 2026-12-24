@@ -1,13 +1,25 @@
-import type { Endings } from '@/modules/fights';
+import { formatNumber } from '@/core/format';
+import { divisionName, type Endings } from '@/modules/fights';
+import { useLocale, useT } from '@/i18n/server';
 
 const PARTS = [
-  { key: 'knockouts', label: 'KO/TKO', tint: 'bg-ink' },
-  { key: 'submissions', label: 'Submission', tint: 'bg-edge' },
-  { key: 'decisions', label: 'Judges', tint: 'bg-line' },
+  { key: 'knockouts', tint: 'bg-ink' },
+  { key: 'submissions', tint: 'bg-edge' },
+  { key: 'decisions', tint: 'bg-line' },
 ] as const;
 
-/** How the fights of each group ended: the share of each ending as a number and as one bar. */
+/**
+ * How the fights of each group ended: the share of each ending as a number and as one bar. A group is a year or
+ * a division.
+ */
 export function EndingBars({ name, rows }: { name: string; rows: readonly Endings[] }) {
+  const { common, endingBars: t } = useT().fightParts;
+  const locale = useLocale();
+  const labels = {
+    knockouts: common.methods.ko_tko,
+    submissions: common.methods.submission,
+    decisions: t.decisions,
+  };
   return (
     <div className="card">
       <table className="w-full text-left">
@@ -17,12 +29,12 @@ export function EndingBars({ name, rows }: { name: string; rows: readonly Ending
               {name}
             </th>
             <th scope="col" className="px-2 py-3 text-right font-semibold max-sm:hidden">
-              Fights
+              {t.fights}
             </th>
-            {PARTS.map(({ key, label, tint }) => (
+            {PARTS.map(({ key, tint }) => (
               <th key={key} scope="col" className="px-2 py-3 text-right font-semibold last:pr-4">
                 <span aria-hidden="true" className={`mr-1.5 inline-block size-2.5 ${tint}`} />
-                {label}
+                {labels[key]}
               </th>
             ))}
           </tr>
@@ -31,7 +43,7 @@ export function EndingBars({ name, rows }: { name: string; rows: readonly Ending
           {rows.map((row) => (
             <tr key={row.label} className="border-b border-line last:border-b-0">
               <th scope="row" className="px-4 pt-3 pb-3.5 font-semibold">
-                {row.label}
+                {divisionName(row.label, locale)}
                 <span
                   aria-hidden="true"
                   className="mt-2 flex h-2 overflow-hidden rounded-full bg-fill"
@@ -46,11 +58,11 @@ export function EndingBars({ name, rows }: { name: string; rows: readonly Ending
                 </span>
               </th>
               <td className="px-2 py-3 text-right text-muted tabular-nums max-sm:hidden">
-                {row.fights.toLocaleString('en-US')}
+                {formatNumber(row.fights, locale)}
               </td>
               {PARTS.map(({ key }) => (
                 <td key={key} className="px-2 py-3 text-right tabular-nums last:pr-4">
-                  {Math.round((100 * row[key]) / row.fights)}%
+                  {common.percent(Math.round((100 * row[key]) / row.fights))}
                 </td>
               ))}
             </tr>

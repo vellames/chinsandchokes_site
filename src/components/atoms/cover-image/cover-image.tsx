@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { useT } from '@/i18n/server';
 import { isOptimizable } from '@/lib/images';
 
 interface Props {
@@ -70,12 +71,13 @@ export function CoverPlaceholder() {
 
 /** Small lime badge on cards whose story has a video. */
 export function VideoBadge() {
+  const t = useT().parts.coverImage;
   return (
     <span className="kicker absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 bg-lime px-2 py-1 text-xs text-charcoal">
       <svg aria-hidden viewBox="0 0 10 10" className="h-2.5 w-2.5 fill-current">
         <path d="M2 1l7 4-7 4z" />
       </svg>
-      Video
+      {t.video}
     </span>
   );
 }

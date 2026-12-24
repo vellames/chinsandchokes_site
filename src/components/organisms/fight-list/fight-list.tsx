@@ -1,7 +1,16 @@
 import Link from 'next/link';
-import { type Corner, type FightSummary, rating, scoring, story } from '@/modules/fights';
+import {
+  type Corner,
+  divisionName,
+  type FightSummary,
+  rating,
+  scoring,
+  story,
+} from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
+import { rich } from '@/i18n/rich';
+import { useLocale, useT } from '@/i18n/server';
 import { EloChange } from '@/components/atoms/elo-change/elo-change';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ResultBadge } from '@/components/atoms/result-badge/result-badge';
@@ -19,13 +28,13 @@ export function FightList({
   showEvent?: boolean;
   showJudge?: boolean;
 }) {
+  const { common, fightList: t } = useT().fightParts;
+  const locale = useLocale();
   return (
     <ul className="grid gap-4 lg:grid-cols-2">
       {fights.map((fight) => {
-        const ai = story.aiLine(fight);
+        const ai = story.aiLine(fight, locale);
         const first = fight.winner ?? 'a';
-        const how =
-          story.resultLine(fight).split(', ').slice(1).join(', ') || story.resultLine(fight);
         return (
           <li key={fight.id}>
             <Link
@@ -35,12 +44,15 @@ export function FightList({
               <span className="px-4 py-3 text-sm text-muted">
                 <span className="flex justify-between gap-4">
                   <span>
-                    {fight.weightClass}
-                    {fight.isTitle && ' title'}. {capitalize(how)}
+                    {t.heading(
+                      divisionName(fight.weightClass, locale),
+                      fight.isTitle,
+                      story.howItEnded(fight, locale),
+                    )}
                   </span>
-                  {fight.elo && <span className="shrink-0">Our Elo</span>}
+                  {fight.elo && <span className="shrink-0">{common.ourElo}</span>}
                 </span>
-                {showEvent && `${fight.event.name}, ${formatDay(fight.event.date)}`}
+                {showEvent && t.eventOn(fight.event.name, formatDay(fight.event.date, locale))}
               </span>
               <Side fight={fight} corner={first} />
               <Side fight={fight} corner={scoring.other(first)} />
@@ -48,15 +60,17 @@ export function FightList({
                 <span className="mt-auto border-t border-line px-4 py-3 text-sm text-muted">
                   {ai ? (
                     <>
-                      Our AI judge: <b className="font-semibold text-ink">{ai}</b>
+                      {rich(t.aiCard(ai), {
+                        b: (card) => <b className="font-semibold text-ink">{card}</b>,
+                      })}
                       {fight.aiDisagrees && (
                         <span className="ml-2 bg-lime px-2 py-0.5 font-semibold text-charcoal">
-                          Different winner
+                          {t.differentWinner}
                         </span>
                       )}
                     </>
                   ) : (
-                    story.noAiReason(fight)
+                    story.noAiReason(fight, locale)
                   )}
                 </span>
               )}
@@ -93,5 +107,3 @@ function Side({ fight, corner }: { fight: FightSummary; corner: Corner }) {
     </span>
   );
 }
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

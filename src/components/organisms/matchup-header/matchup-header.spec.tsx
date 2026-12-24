@@ -25,7 +25,7 @@ const bia = (over: Partial<FighterProfile> = {}) =>
   });
 
 const show = (a = ana(), b = bia()) =>
-  render(<MatchupHeader a={a} b={b} matchup={matchups.matchup(a, b)} />);
+  render(<MatchupHeader a={a} b={b} matchup={matchups.matchup(a, b, 'en')} />);
 
 describe('MatchupHeader', () => {
   it('puts the two face to face, each name on the way to the fighter', () => {
@@ -120,7 +120,7 @@ describe('MatchupHeader', () => {
   it('closes with what the page hands it', () => {
     const [a, b] = [ana(), bia()];
     render(
-      <MatchupHeader a={a} b={b} matchup={matchups.matchup(a, b)}>
+      <MatchupHeader a={a} b={b} matchup={matchups.matchup(a, b, 'en')}>
         <a href="#tape">Tale of the tape</a>
       </MatchupHeader>,
     );

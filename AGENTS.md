@@ -10,12 +10,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Chins & Chokes site
 
-Public news portal. Audience-facing copy is English and written for Alex (`../persona/guideline.md`);
+Public news portal. Audience-facing copy is written in English for Alex (`../persona/guideline.md`) and
+translated into seven more languages (see "Languages");
 the look follows `../workspace/brand/visual.md` and `../visual-identity/brand-board-en.jpg`.
 
 ## Ground rules
 
-- **Everything in English**: code, comments, commit messages, docs, error messages, identifiers.
+- **Everything in English**: code, comments, commit messages, docs, error messages, identifiers. What a reader
+  sees is never typed in a component: it comes from the message tables (see "Languages").
 - **`npm run check` must pass before every commit.** Never lower a coverage threshold or disable a lint rule to make
   it pass: fix the code or the tests.
 - **Commits follow [Conventional Commits](https://www.conventionalcommits.org)** (`feat: ...`, `fix(fights): ...`).
@@ -69,15 +71,19 @@ A single Next.js app (monolith) in Clean Architecture, one folder per feature:
 
 ```
 src/
+  proxy.ts                picks the reader's language and serves app/[locale]/... at the same address
   app/                    routes only: read params, call a module, render components
+    [locale]/             every page and the root layout; api/, the feed, the sitemap and robots stay outside
   modules/<feature>/      today: news, publishing, fights
     domain/               entities, value objects, pure rules and errors (synchronous, no I/O, no framework)
+      words/              the sentences the domain writes, one table per language (fights)
     application/          one use case per file (*.use-case.ts) + the DTOs they return
       ports/              what the use cases need from outside (*.repository.ts, *.importer.ts)
     infra/                adapters for the ports (Prisma)
     testing/              in-memory doubles for the ports, fixtures and seeds
     index.ts              composition root + cache boundary ('use cache', cacheTag)
-  core/                   shared kernel: pure rules more than one module uses (slug)
+  core/                   shared kernel: pure rules more than one module uses (slug, locale, number and plural forms)
+  i18n/                   the words of pages and components: messages/<locale>/<namespace>.ts, server.ts, client.tsx, rich.tsx
   application/            shared by every module's use cases: UseCase, pagination, ports/ (Clock)
   infra/                  shared adapters: config/ (env, Zod), database/ (Prisma client), auth/ (API keys), SystemClock
   components/             atoms → molecules → organisms → templates, each in its own folder
@@ -96,7 +102,8 @@ app / components → modules/<feature>/index.ts → infra → application (use c
 
 - **Domain and `core`** import nothing from outside: no Prisma, no Next, no React, no `application/`, no `infra/`.
   They are synchronous: anything with a `Promise` talks to the outside world, so it is a port. Zod is allowed, to
-  describe data typed by hand (import files, JSON columns, API bodies).
+  describe data typed by hand (import files, JSON columns, API bodies). Neither imports `@/i18n`: the domain has its
+  own tables (`domain/words`) and takes the `Locale` from `src/core`.
 - **Application** owns the ports and depends only on them and on the domain. It never imports an adapter or a framework.
 - **A use case is one class with one public method**, `execute(input)`, in `<verb>-<noun>.use-case.ts` with its spec
   next to it. It gets its ports through the constructor. Time comes from the `Clock` port, never `new Date()`.
@@ -126,7 +133,7 @@ Other rules:
 | Pages and server components   | `page.spec.tsx` next to the route    | `renderServer` (`src/testing/render-server.tsx`) with the module mocked. `notFound()` rejects.           |
 | Route handlers                | `route.spec.ts` next to the route    | Call `GET`/`POST`... with a `Request`, the module mocked.                                                |
 | Prisma repositories/importers | `*.integration.spec.ts` next to them | A real Postgres from Testcontainers with the real migrations (`npm run test:integration`, needs Docker). |
-| The rules of this file        | `src/conventions/*.spec.ts`          | Read the schema and the source tree.                                                                     |
+| The rules of this file        | `src/conventions/*.spec.ts`          | Read the schema, the source tree and the message tables.                                                 |
 
 - Arrange / Act / Assert. The thing under test is `sut`. Names say the behavior.
 - Assert what a reader or a caller can see: text, roles, links, status codes, what was asked of the module. No snapshots.
@@ -134,6 +141,49 @@ Other rules:
 - Tests run in UTC whatever the machine says (`vitest.config.mts`).
 - `npm test` fails under 90% coverage of statements, branches, functions and lines. Prisma adapters are left out of
   that number: the integration tests cover them.
+
+## Languages
+
+The site is in English, Portuguese (Brazil), Spanish, Italian, Russian, French, Japanese and Chinese (simplified):
+`LOCALES` in `src/core/locale.ts`. English is the source, and the type of every other table.
+
+- **The address never says the language.** The reader picks it in the header (`LocalePicker`): the pick goes in the
+  `locale` cookie and the page loads again. With no cookie the browser's `Accept-Language` decides, and a visitor that
+  says nothing (a crawler) gets English. `src/proxy.ts` rewrites every address to `app/[locale]/...`, so each page is
+  still static, one copy per language. Never link to `/pt/...`, never add the language to `paths`, a canonical or the
+  sitemap. Search engines index English only: that is the price of one address per page.
+- **Every page lives under `app/[locale]`** (a convention test checks it). An address that matches no page lands on
+  `[locale]/[...rest]`, which shows our "not found". Route handlers (`api/`, `feed.xml`) and the sitemap stay outside
+  and stay in English. So do the share pictures (`opengraph-image.tsx`: no font of ours has every script): Next
+  writes their address with the language in it, the only address the proxy lets through.
+- **Server components** read the language by themselves, from the root param (`next/root-params`):
+  `const t = useT()` in a component that doesn't wait, `await getT()` in an async one and in `generateMetadata`
+  (`src/i18n/server.ts`; `useLocale()` / `getLocale()` for dates and domain texts). Nobody passes a `locale` prop for it.
+- **Client components** (`'use client'`) use `useT()` / `useLocale()` from `src/i18n/client.tsx`, which only has the
+  `client` namespace: it is all the browser downloads, keep it small. A component a client file imports cannot use
+  `@/i18n/server` (the build fails): it takes its words as props.
+- **Messages** are in `src/i18n/messages/<locale>/<namespace>.ts`: one namespace per page (`fighter`, `elo`...),
+  `chrome` for the frame, `parts` / `fightParts` / `profileParts` for the components. An entry is a string, or a function
+  that returns a string from the values it needs. Rules: a whole sentence per entry (never glue translated pieces in a
+  component: word order changes); plurals, number formats, capitals and list joins happen inside the entry, each
+  language its own way (`plural` and `formatNumber` in `src/core/format.ts`); a link or an emphasis inside a sentence is
+  a `<mark>` in the text, filled in with `rich()`. A new text goes in the English table first, then in the other seven:
+  the types fail until every language has it, and `src/conventions/i18n.spec.ts` fails if one is a copy of English or
+  lost a mark.
+- **The domain writes in every language too.** `modules/fights/domain/words/<locale>.ts` has the sentences of
+  `story`, `eloReason`, `headlines`, `era`... The logic (which case, which numbers) stays in the domain file; the wording
+  of each case is one entry. A domain function that returns words takes `locale` as its last parameter.
+- **Data stays as it comes**: names of fighters, events, teams and judges, method details, article titles and bodies,
+  category names. An article is shown in the language it was written in. Three things from the data are translated on
+  the way out: a division or ranking list (`divisionName`), a stance (`stanceName`) and a country (`countryName` in
+  `src/lib/flags.ts`, from `Intl`).
+- **A translation never promises more than English does**: "our Elo favors" stays that, "won the most recent title
+  fight" never becomes "champion". Dates go through `src/lib/dates.ts` with the locale; times stay in Eastern Time.
+- **In a spec** the language is English; `testLocale.set('pt')` (`src/testing/locale.ts`) changes it for one test, and a
+  client component is wrapped in `<LocaleProvider locale="pt">`. Assert against the table (`MESSAGES.pt...`), not
+  against a translated sentence typed in the spec.
+- The brand's display letter has no Cyrillic, Japanese or Chinese, and Inter has no Japanese or Chinese: those fall back
+  to the system's font.
 
 ## Dates
 

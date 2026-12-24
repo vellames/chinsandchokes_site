@@ -1,18 +1,20 @@
+import type { Locale } from '@/core/locale';
 import type { Corner, Fight, FightSummary, FighterRef, Round, ScorePair } from './fight';
 import {
   decidingRound,
   disputedRounds,
-  isDecision,
   leader,
   other,
   roundVotes,
   total,
   wentToCards,
 } from './scoring';
+import { type CardAtFinish, lookup, type WinMethod, type Words, wordsFor } from './words';
 
 /**
  * The words on the fight pages, written from the numbers alone. Every sentence states something the
  * stats or the scorecards say, so it can run for hundreds of fights without inventing anything.
+ * Which sentence applies is decided here; how it reads in each language is in `words/`.
  */
 
 type Names = Readonly<Record<Corner, string>>;
@@ -29,102 +31,107 @@ export function clock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const plain = (score: ScorePair, first: Corner) => `${score[first]}–${score[other(first)]}`;
 
-export function decisionName(method: FightSummary['method']): string {
-  if (method === 'decision_split') return 'split decision';
-  if (method === 'decision_majority') return 'majority decision';
-  return 'unanimous decision';
+type Won = { readonly winner: Corner; readonly method: WinMethod };
+
+/** Somebody won: the method is neither a draw nor a no contest. */
+const isWon = <T extends Pick<FightSummary, 'winner'>>(fight: T): fight is T & Won =>
+  fight.winner !== null;
+
+export function decisionName(method: FightSummary['method'], locale: Locale): string {
+  const { decision } = wordsFor(locale).story;
+  if (method === 'decision_split' || method === 'decision_majority') return decision(method);
+  return decision('decision_unanimous');
 }
+
+const noWinner = (fight: FightSummary, w: Words['story']) =>
+  fight.method === 'draw' ? w.draw : w.noContest;
 
 /** "Strickland, split decision", "Van, KO/TKO in round 5", "Draw". */
-export function resultLine(fight: FightSummary): string {
-  if (!fight.winner) return fight.method === 'draw' ? 'Draw' : 'No contest';
-  return `${names(fight.fighters)[fight.winner]}, ${ending(fight)}`;
-}
-
-function ending(fight: FightSummary): string {
-  if (isDecision(fight.method)) return decisionName(fight.method);
-  const how = { ko_tko: 'KO/TKO', submission: 'submission', dq: 'disqualification' }[
-    fight.method as 'ko_tko' | 'submission' | 'dq'
-  ];
-  return `${how} in round ${fight.endRound}`;
+export function resultLine(fight: FightSummary, locale: Locale): string {
+  const w = wordsFor(locale).story;
+  if (!isWon(fight)) return noWinner(fight, w);
+  return w.result(names(fight.fighters)[fight.winner], fight.method, fight.endRound);
 }
 
 /** The result without the winner, as a sentence start: "Split decision", "KO/TKO in round 5", "Draw". */
-export function howItEnded(fight: FightSummary): string {
-  const text = fight.winner ? ending(fight) : resultLine(fight);
-  return text.charAt(0).toUpperCase() + text.slice(1);
+export function howItEnded(fight: FightSummary, locale: Locale): string {
+  const w = wordsFor(locale).story;
+  return isWon(fight) ? w.endingAlone(fight.method, fight.endRound) : noWinner(fight, w);
 }
 
 /** Our AI judge's card with the leader first: "Chimaev 48–47", "Even, 28–28". */
-export function aiLine(fight: FightSummary): string | null {
+export function aiLine(fight: FightSummary, locale: Locale): string | null {
   if (!fight.ai) return null;
+  const w = wordsFor(locale).story;
   const lead = leader(fight.ai);
   return lead
-    ? `${names(fight.fighters)[lead]} ${plain(fight.ai, lead)}`
-    : `Even, ${plain(fight.ai, 'a')}`;
+    ? w.aiAhead(names(fight.fighters)[lead], fight.ai[lead], fight.ai[other(lead)])
+    : w.aiEven(fight.ai.a, fight.ai.b);
 }
 
-export function matchup(fight: Pick<FightSummary, 'fighters'>): string {
+export function matchup(fight: Pick<FightSummary, 'fighters'>, locale: Locale): string {
   const n = names(fight.fighters);
-  return `${n.a} vs. ${n.b}`;
+  return wordsFor(locale).story.versus(n.a, n.b);
 }
 
-export function headline(fight: Fight): string {
+export function headline(fight: Fight, locale: Locale): string {
   if (fight.headline) return fight.headline;
+  const w = wordsFor(locale).story.headline;
   const n = names(fight.fighters);
-  const pair = matchup(fight);
-  if (fight.method === 'no_contest') return `${pair} ended with no winner`;
-  if (fight.method === 'draw') return `${pair} ended in a draw`;
+  if (fight.method === 'no_contest') return w.noContest(n.a, n.b);
+  if (fight.method === 'draw') return w.draw(n.a, n.b);
   const winner = fight.winner;
-  if (!winner) return pair;
-  const [w, l] = [n[winner], n[other(winner)]];
-  if (fight.method === 'dq') return `${w} beat ${l} by disqualification`;
-  if (fight.method === 'ko_tko') return `${w} stopped ${l} in round ${fight.endRound}`;
-  if (fight.method === 'submission') return `${w} submitted ${l} in round ${fight.endRound}`;
-  if (decidingRound(fight)) return `${pair} came down to one round`;
-  if (fight.method === 'decision_split') return `${pair} split the judges`;
-  if (fight.method === 'decision_majority') return `${w} edged ${l} on two of three cards`;
-  return `${w} beat ${l} on all three cards`;
+  if (!winner) return matchup(fight, locale);
+  const [won, lost] = [n[winner], n[other(winner)]];
+  if (fight.method === 'dq') return w.dq(won, lost);
+  if (fight.method === 'ko_tko') return w.koTko(won, lost, fight.endRound);
+  if (fight.method === 'submission') return w.submission(won, lost, fight.endRound);
+  if (decidingRound(fight)) return w.oneRound(n.a, n.b);
+  if (fight.method === 'decision_split') return w.split(n.a, n.b);
+  if (fight.method === 'decision_majority') return w.majority(won, lost);
+  return w.unanimous(won, lost);
 }
 
-export function dek(fight: Fight): string {
+export function dek(fight: Fight, locale: Locale): string {
   if (fight.dek) return fight.dek;
-  if (fight.method === 'no_contest') {
-    return `The fight was stopped in round ${fight.endRound} and officially doesn't count for either fighter.`;
-  }
+  const w = wordsFor(locale).story.dek;
+  if (fight.method === 'no_contest') return w.noContest(fight.endRound);
   if (!wentToCards(fight.method)) {
-    const detail = fight.methodDetail ? `${fight.methodDetail}, ` : '';
-    const lead = fight.ai ? leader(fight.ai) : null;
-    const n = names(fight.fighters);
-    const time = `${detail}${clock(fight.endSecond)} of round ${fight.endRound}.`;
-    if (!fight.ai) return time;
-    if (!lead) return `${time} Our AI judge had it even until then.`;
-    return `${time} Our AI judge had ${n[lead]} ahead ${lead === fight.winner ? '' : 'until then '}after ${count(completed(fight), 'round')}.`;
+    return w.finish({
+      detail: fight.methodDetail,
+      time: clock(fight.endSecond),
+      round: fight.endRound,
+      card: cardAtFinish(fight),
+    });
   }
-  if (fight.scorecards.length === 0 && !fight.ai)
-    return 'There are no round scores on record for this fight, so we show the result and the stats.';
-  if (fight.scorecards.length === 0)
-    return "We couldn't confirm the judges' round scores, so we only show the result.";
+  if (fight.scorecards.length === 0) return fight.ai ? w.unconfirmed : w.noScores;
   const deciding = decidingRound(fight);
-  if (deciding) {
-    const stake = fight.isTitle ? 'and it decided the title' : 'and it decided the fight';
-    return `The judges agreed on every round but one. Round ${deciding} split them, ${stake}.`;
-  }
+  if (deciding) return w.oneRound(deciding, fight.isTitle);
   const disputed = disputedRounds(fight);
-  if (disputed.length === 0) return 'The three judges agreed on who won every round.';
-  return `The judges disagreed on ${disputed.length === 1 ? 'round' : 'rounds'} ${list(disputed.map(String))}.`;
+  return disputed.length === 0 ? w.agreed : w.disagreed(disputed);
+}
+
+function cardAtFinish(fight: Fight): CardAtFinish {
+  if (!fight.ai) return { kind: 'none' };
+  const lead = leader(fight.ai);
+  if (!lead) return { kind: 'even' };
+  return {
+    kind: 'ahead',
+    name: names(fight.fighters)[lead],
+    untilThen: lead !== fight.winner,
+    rounds: completed(fight),
+  };
 }
 
 function completed(fight: Pick<Fight, 'rounds'>): number {
   return fight.rounds.filter((r) => r.ai).length;
 }
 
-export function list(items: readonly string[]): string {
-  if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+/** "1 and 3", "Ana, Bia and Cris". */
+export function list(items: readonly string[], locale: Locale): string {
+  return wordsFor(locale).text.list(items);
 }
 
 /** The fight was stopped in this round, so judges never scored it. */
@@ -133,101 +140,97 @@ export function cutShort(fight: Pick<FightSummary, 'method' | 'endRound'>, round
 }
 
 /** Why there is no card from our AI judge. */
-export function noAiReason(fight: Pick<FightSummary, 'method' | 'endRound'>): string {
-  return cutShort(fight, 1) ? 'Ended before a full round' : 'Not scored by our AI judge';
+export function noAiReason(
+  fight: Pick<FightSummary, 'method' | 'endRound'>,
+  locale: Locale,
+): string {
+  const w = wordsFor(locale).story.noAi;
+  return cutShort(fight, 1) ? w.endedEarly : w.notScored;
 }
 
 /** Who took the round, for the heading of the round panel. */
-export function roundTitle(fight: Fight, round: Round): string {
+export function roundTitle(fight: Fight, round: Round, locale: Locale): string {
+  const w = wordsFor(locale).story.roundTitle;
   const n = names(fight.fighters);
-  if (cutShort(fight, round.number)) return `Round ${round.number}: the finish`;
+  if (cutShort(fight, round.number)) return w.finish(round.number);
   const votes = roundVotes(fight, round.number);
   const cards = votes.a + votes.b + votes.even;
   if (cards > 0) {
-    if (votes.a === cards) return `Round ${round.number}: ${n.a}`;
-    if (votes.b === cards) return `Round ${round.number}: ${n.b}`;
-    return `Round ${round.number}: the judges split`;
+    if (votes.a === cards) return w.won(round.number, n.a);
+    if (votes.b === cards) return w.won(round.number, n.b);
+    return w.split(round.number);
   }
-  if (!round.ai) return `Round ${round.number}`;
-  return round.ai.winner
-    ? `Round ${round.number}: ${n[round.ai.winner]} on our card`
-    : `Round ${round.number}: even`;
+  if (!round.ai) return w.plain(round.number);
+  return round.ai.winner ? w.onOurCard(round.number, n[round.ai.winner]) : w.even(round.number);
 }
 
 const CONTROL_WORTH_SAYING = 45;
+const CORNERS = ['a', 'b'] as const;
 
 /** Two to four plain sentences about the round. */
-export function roundText(fight: Fight, round: Round): string {
+export function roundText(fight: Fight, round: Round, locale: Locale): string {
+  const { text, story } = wordsFor(locale);
+  const w = story.round;
   const n = names(fight.fighters);
-  const { a, b } = round.stats;
-  const out: string[] = [];
-
-  if (a.significantLanded === 0 && b.significantLanded === 0) {
-    out.push('Neither fighter landed a significant strike.');
-  } else if (a.significantLanded === b.significantLanded) {
-    out.push(`Both landed ${count(a.significantLanded, 'significant strike')}.`);
-  } else {
-    const top: Corner = a.significantLanded > b.significantLanded ? 'a' : 'b';
-    out.push(
-      `${n[top]} landed ${count(round.stats[top].significantLanded, 'significant strike')} to ${round.stats[other(top)].significantLanded}.`,
-    );
-  }
-
-  for (const corner of ['a', 'b'] as const) {
-    const s = round.stats[corner];
-    const did: string[] = [];
-    if (s.knockdowns > 0) did.push(`scored ${count(s.knockdowns, 'knockdown')}`);
-    if (s.takedownsLanded > 0)
-      did.push(`landed ${s.takedownsLanded} of ${count(s.takedownsAttempted, 'takedown')}`);
-    if (s.controlSeconds !== null && s.controlSeconds >= CONTROL_WORTH_SAYING)
-      did.push(`held control for ${clock(s.controlSeconds)}`);
-    if (s.submissionAttempts > 0) did.push(`tried ${count(s.submissionAttempts, 'submission')}`);
-    if (did.length > 0) out.push(`${n[corner]} ${list(did)}.`);
-  }
-
-  const taken = fight.deductions.filter((d) => d.round === round.number);
-  for (const d of taken)
-    out.push(`The referee took ${count(d.points, 'point')} from ${n[d.corner]}.`);
-
-  const votes = roundVotes(fight, round.number);
-  const cards = votes.a + votes.b + votes.even;
-  if (cards > 0) {
-    for (const corner of ['a', 'b'] as const) {
-      if (votes[corner] === cards)
-        out.push(`${cards === 3 ? 'All three' : `All ${cards}`} judges gave it to ${n[corner]}.`);
-    }
-    if (votes.a < cards && votes.b < cards) {
-      const parts: string[] = [];
-      for (const corner of ['a', 'b'] as const)
-        if (votes[corner] > 0) parts.push(`${votes[corner]} for ${n[corner]}`);
-      if (votes.even > 0) parts.push(`${votes.even} even`);
-      out.push(`Judges: ${parts.join(', ')}.`);
-    }
-  }
-  return out.join(' ');
+  return text.sentences([
+    strikes(round, n, w),
+    ...CORNERS.flatMap((corner) => actions(round.stats[corner], n[corner], w)),
+    ...fight.deductions
+      .filter((d) => d.round === round.number)
+      .map((d) => w.deduction(d.points, n[d.corner])),
+    ...judged(fight, round, n, w),
+  ]);
 }
 
-const FACTOR_LESSON: Readonly<Record<string, string>> = {
-  'head strikes':
-    'Clean shots to the head are the easiest thing for a judge to see. Count those before you count total punches.',
-  'body strikes':
-    'Body shots get less noise from the crowd, but they score as effective striking too.',
-  'leg strikes':
-    'Leg kicks score most when they change how the other fighter moves. Watch the stance, not just the kick.',
-  knockdowns:
-    'A knockdown is the clearest sign of damage in a round. Judges weigh damage before activity.',
-  takedowns:
-    'A takedown scores for what it leads to. After it lands, ask what the fighter on top did with the position.',
-  'control time':
-    'Holding someone down matters most when it leads to strikes or submission threats. Judges look at that first.',
-  'submissions and reversals':
-    'A submission try counts when it puts the other fighter in real danger, even if they escape.',
-  'non-significant strikes':
-    'Small shots in the clinch and on the ground add up when nothing bigger happens in the round.',
-};
+function strikes(round: Round, n: Names, w: Words['story']['round']): string {
+  const { a, b } = round.stats;
+  if (a.significantLanded === 0 && b.significantLanded === 0) return w.noStrikes;
+  if (a.significantLanded === b.significantLanded) return w.sameStrikes(a.significantLanded);
+  const top: Corner = a.significantLanded > b.significantLanded ? 'a' : 'b';
+  return w.moreStrikes(
+    n[top],
+    round.stats[top].significantLanded,
+    round.stats[other(top)].significantLanded,
+  );
+}
+
+/** What a fighter did besides striking, when there is anything to say. */
+function actions(s: Round['stats'][Corner], name: string, w: Words['story']['round']): string[] {
+  const did = {
+    knockdowns: s.knockdowns,
+    takedowns:
+      s.takedownsLanded > 0 ? { landed: s.takedownsLanded, attempted: s.takedownsAttempted } : null,
+    control:
+      s.controlSeconds !== null && s.controlSeconds >= CONTROL_WORTH_SAYING
+        ? clock(s.controlSeconds)
+        : null,
+    submissions: s.submissionAttempts,
+  };
+  const any = did.knockdowns > 0 || did.takedowns || did.control || did.submissions > 0;
+  return any ? [w.actions(name, did)] : [];
+}
+
+/** Who the official judges gave the round to. */
+function judged(fight: Fight, round: Round, n: Names, w: Words['story']['round']): string[] {
+  const votes = roundVotes(fight, round.number);
+  const cards = votes.a + votes.b + votes.even;
+  if (cards === 0) return [];
+  const all = CORNERS.find((corner) => votes[corner] === cards);
+  if (all) return [w.allJudges(cards, n[all])];
+  const sides = CORNERS.filter((corner) => votes[corner] > 0).map((corner) => ({
+    name: n[corner],
+    votes: votes[corner],
+  }));
+  return [w.votes(sides, votes.even)];
+}
+
+/** What moved our AI judge in a round ("head strikes"), as the model names it, in the reader's language. */
+export function factorName(factor: string, locale: Locale): string {
+  return lookup(wordsFor(locale).story.factors, factor) ?? factor;
+}
 
 /** What to look for in the next fight, taken from what moved our AI judge most in this one. */
-export function lesson(fight: Fight): string | null {
+export function lesson(fight: Fight, locale: Locale): string | null {
   const focus = decidingRound(fight);
   const rounds = focus ? fight.rounds.filter((r) => r.number === focus) : fight.rounds;
   const tally = new Map<string, number>();
@@ -237,7 +240,7 @@ export function lesson(fight: Fight): string | null {
     );
   }
   const [top] = [...tally.entries()].sort((x, y) => y[1] - x[1]);
-  return top ? (FACTOR_LESSON[top[0]] ?? null) : null;
+  return top ? lookup(wordsFor(locale).story.lessons, top[0]) : null;
 }
 
 export function totals(fight: Pick<Fight, 'rounds'>, corner: Corner) {
@@ -265,31 +268,27 @@ export function officialTotals(fight: Fight): string | null {
 }
 
 /** The line above the scorecards: what is missing, where the judges split, and any point taken away. */
-export function cardsNote(fight: Fight): string {
-  const notes: string[] = [];
+export function cardsNote(fight: Fight, locale: Locale): string {
+  const { text, story } = wordsFor(locale);
+  const w = story.cards;
   const disputed = disputedRounds(fight);
-  if (!fight.ai)
-    notes.push(
-      "Our AI judge didn't score this fight. It needs complete stats and five-minute rounds under today's rules.",
-    );
-  if (fight.scorecards.length === 0) {
-    notes.push(
-      wentToCards(fight.method)
-        ? "We couldn't confirm the official round scores, so only our card is here."
-        : 'There is no public official card for this fight, so only ours is here.',
-    );
-  } else if (disputed.length > 0) {
-    notes.push(
-      `The judges disagreed on ${disputed.length === 1 ? 'round' : 'rounds'} ${list(disputed.map(String))}.`,
-    );
-  } else {
-    notes.push('The judges agreed on who won every round.');
-  }
   const short = names(fight.fighters);
-  for (const d of fight.deductions) {
-    notes.push(
-      `The referee took ${d.points === 1 ? 'a point' : `${d.points} points`} from ${short[d.corner]} in round ${d.round}${fight.rounds[d.round - 1]?.ai ? ', and every card here includes it' : ''}.`,
-    );
-  }
-  return notes.join(' ');
+  return text.sentences([
+    ...(fight.ai ? [] : [w.noAi]),
+    fight.scorecards.length === 0
+      ? wentToCards(fight.method)
+        ? w.unconfirmed
+        : w.notPublic
+      : disputed.length > 0
+        ? w.disagreed(disputed)
+        : w.agreed,
+    ...fight.deductions.map((d) =>
+      w.deduction({
+        points: d.points,
+        name: short[d.corner],
+        round: d.round,
+        included: Boolean(fight.rounds[d.round - 1]?.ai),
+      }),
+    ),
+  ]);
 }

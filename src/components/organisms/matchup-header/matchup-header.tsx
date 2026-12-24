@@ -3,11 +3,14 @@ import type { ReactNode } from 'react';
 import {
   career,
   type Corner,
+  divisionName,
   type FighterProfile,
   type Matchup,
   matchups,
   story,
 } from '@/modules/fights';
+import { rich } from '@/i18n/rich';
+import { useLocale, useT } from '@/i18n/server';
 import { paths } from '@/lib/site';
 import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
 
@@ -39,27 +42,31 @@ export function MatchupHeader({
   matchup: Matchup;
   children?: ReactNode;
 }) {
+  const { matchupHeader: t, shared } = useT().profileParts;
+  const locale = useLocale();
   const { chance, elo, caveats } = matchup;
   const fighters = { a, b };
   const short = story.names(fighters);
-  const division = { a: matchups.divisionNow(a), b: matchups.divisionNow(b) };
+  const named = (f: FighterProfile) => {
+    const division = matchups.divisionNow(f);
+    return division && divisionName(division, locale);
+  };
+  const division = { a: named(a), b: named(b) };
   const rank = { a: a.rating?.divisionRank ?? null, b: b.rating?.divisionRank ?? null };
   const kicker =
     division.a !== division.b
-      ? division.a && division.b && `${division.a} vs. ${division.b}`
+      ? division.a && division.b && t.divisions(division.a, division.b)
       : division.a && rank.a && rank.b
-        ? `${division.a} · No. ${rank.a} vs. No. ${rank.b} in our ranking`
+        ? t.ranked(division.a, rank.a, rank.b)
         : division.a;
   const facts = (corner: Corner) => {
     const record = career.proRecord(fighters[corner]);
-    const place = [
-      rank[corner] ? `No. ${rank[corner]}` : 'Not ranked',
-      division[corner] && `at ${division[corner]}`,
-    ];
-    return [place.filter(Boolean).join(' '), record && career.recordLine(record)]
+    return [t.place(rank[corner], division[corner]), record && career.recordLine(record, locale)]
       .filter(Boolean)
       .join(' · ');
   };
+  // Both numbers or no bar: a fighter we don't rate has no chance to show.
+  const points = elo.a !== null && elo.b !== null ? { a: elo.a, b: elo.b } : null;
   const favorite = chance && chance.a !== chance.b ? (chance.a > chance.b ? 'a' : 'b') : null;
 
   return (
@@ -68,13 +75,15 @@ export function MatchupHeader({
         <div className="flex flex-wrap items-center justify-between gap-x-6">
           <p className="kicker text-lime">{kicker}</p>
           <Link href={paths.compare()} className="inline-flex min-h-11 items-center link">
-            Compare two others
+            {t.compareOthers}
           </Link>
         </div>
         <div className="mt-5 grid grid-cols-2 items-center gap-x-4 gap-y-3 [grid-template-areas:'pa_pb'_'na_nb'_'sa_sb'] sm:gap-x-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_13rem_auto_13rem_minmax(0,1fr)] lg:gap-y-2.5 lg:[grid-template-areas:'na_pa_vs_pb_nb'_'sa_pa_vs_pb_sb']">
           <h1 className="contents">
             <Name fighter={a} corner="a" />{' '}
-            <span className="headline text-5xl text-edge [grid-area:vs] max-lg:sr-only">vs.</span>{' '}
+            <span className="headline text-5xl text-edge [grid-area:vs] max-lg:sr-only">
+              {shared.versus}
+            </span>{' '}
             <Name fighter={b} corner="b" />
           </h1>
           {(['a', 'b'] as const).map((corner) => (
@@ -90,11 +99,11 @@ export function MatchupHeader({
             </div>
           ))}
         </div>
-        {chance && elo.a !== null && elo.b !== null && (
+        {chance && points && (
           <div className="mt-9 lg:mt-11">
-            <p className="kicker text-center text-muted">Who our Elo favors</p>
+            <p className="kicker text-center text-muted">{t.favors}</p>
             <h2 className="headline mt-1.5 text-center text-[clamp(2.25rem,5vw,4rem)] text-balance">
-              {matchups.matchupHeadline(chance, short)}
+              {matchups.matchupHeadline(chance, short, locale)}
             </h2>
             <div className="mt-6 flex gap-1">
               {(['a', 'b'] as const).map((corner) => (
@@ -105,16 +114,17 @@ export function MatchupHeader({
                     corner === 'b' ? 'items-end sm:flex-row-reverse' : 'sm:flex-row'
                   } ${favorite === corner ? 'bg-lime text-charcoal' : 'bg-graphite'}`}
                 >
-                  <span className="figure sm:text-6xl">{chance[corner]}%</span>{' '}
+                  <span className="figure sm:text-6xl">{shared.percent(chance[corner])}</span>{' '}
                   <span className={favorite === corner ? 'font-semibold' : 'text-muted'}>
-                    <span className="sr-only">chance for </span>
-                    {short[corner]}, Elo {elo[corner]}
+                    {rich(t.side(short[corner], points[corner]), {
+                      sr: (text) => <span className="sr-only">{text}</span>,
+                    })}
                   </span>
                 </p>
               ))}
             </div>
             <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-pretty text-muted">
-              {matchups.chanceLine({ a: elo.a, b: elo.b }, chance, short)}
+              {matchups.chanceLine(points, chance, short, locale)}
             </p>
           </div>
         )}

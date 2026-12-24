@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { useLocale, useT } from '@/i18n/server';
+import { rich } from '@/i18n/rich';
 import { EloChange } from '@/components/atoms/elo-change/elo-change';
 import { formatDay } from '@/lib/dates';
 
@@ -25,7 +27,9 @@ export function EloExample({
   sides: Side[];
   children?: ReactNode;
 }) {
-  const facts = [date ? formatDay(date) : null, result].filter((fact) => fact != null);
+  const t = useT().parts.eloExample;
+  const locale = useLocale();
+  const facts = [date ? formatDay(date, locale) : null, result].filter((fact) => fact != null);
   return (
     <div role="group" aria-label={title} className="card p-5">
       <p className="subtitle">
@@ -53,9 +57,11 @@ export function EloExample({
             <span className={after > before ? 'font-bold' : 'text-muted'}>{name}</span>
             <span className="flex items-center gap-3">
               <span className="flex items-baseline">
-                <span className="num text-muted">{before}</span>
-                <span className="text-sm whitespace-pre text-muted"> to </span>
-                <span className="num">{after}</span>
+                {rich(t.change(before, after), {
+                  before: (number) => <span className="num text-muted">{number}</span>,
+                  word: (word) => <span className="text-sm whitespace-pre text-muted">{word}</span>,
+                  after: (number) => <span className="num">{number}</span>,
+                })}
               </span>
               <EloChange change={after - before} />
             </span>

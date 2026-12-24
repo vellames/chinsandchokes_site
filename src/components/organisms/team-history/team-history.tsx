@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { gyms, type Stint } from '@/modules/fights';
 import { paths } from '@/lib/site';
+import { useLocale, useT } from '@/i18n/server';
 
 const LINK = 'underline decoration-mark decoration-2 underline-offset-4';
 
@@ -16,8 +17,15 @@ export function TeamHistory({
   stays: readonly (Stint & { slug: string | null })[];
   through?: number;
 }) {
-  const dated = stays.filter((s) => gyms.yearsText(s)).reverse();
-  const others = stays.filter((s) => !gyms.yearsText(s));
+  const t = useT().fightParts.teamHistory;
+  const locale = useLocale();
+  const dated = stays
+    .flatMap((stay) => {
+      const years = gyms.yearsText(stay, locale);
+      return years ? [{ ...stay, years }] : [];
+    })
+    .reverse();
+  const others = stays.filter((s) => !gyms.yearsText(s, locale));
   if (dated.length === 0) return null;
   // Only the stays with a first year can be drawn. One with no last year runs to the latest year we know.
   const known = [...dated.flatMap((s) => [s.from, s.to, s.seen]), through ?? null].filter(
@@ -30,10 +38,8 @@ export function TeamHistory({
   );
   return (
     <section id="teams" className="scroll-mt-28">
-      <h2 className="title text-3xl">Teams over the years</h2>
-      <p className="mt-2 mb-4 max-w-2xl text-sm text-muted">
-        The gyms we have years for. A fighter can train at more than one at the same time.
-      </p>
+      <h2 className="title text-3xl">{t.title}</h2>
+      <p className="mt-2 mb-4 max-w-2xl text-sm text-muted">{t.intro}</p>
       {spans.length > 1 && (
         <div
           data-testid="team-timeline"
@@ -43,7 +49,7 @@ export function TeamHistory({
           {spans.map(({ stay, start, end }) => (
             <span
               key={`${stay.key}-${start}`}
-              title={`${stay.name}, ${gyms.yearsText(stay)}`}
+              title={t.stay(stay.name, stay.years)}
               style={{
                 marginLeft: `${(100 * (start - first)) / years}%`,
                 width: `${(100 * (end - start + 1)) / years}%`,
@@ -68,13 +74,13 @@ export function TeamHistory({
             <span className="min-w-0 font-semibold">
               <Name stay={stay} />
             </span>
-            <span className="shrink-0 text-muted tabular-nums">{gyms.yearsText(stay)}</span>
+            <span className="shrink-0 text-muted tabular-nums">{stay.years}</span>
           </li>
         ))}
       </ul>
       {others.length > 0 && (
         <p className="mt-4 max-w-2xl text-sm text-muted">
-          Also listed, with no years: {others.map((s) => s.name).join(', ')}.
+          {t.alsoListed(others.map((s) => s.name))}
         </p>
       )}
     </section>

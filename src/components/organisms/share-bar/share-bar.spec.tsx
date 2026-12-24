@@ -1,6 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LocaleProvider } from '@/i18n/client';
+import { CLIENT_MESSAGES } from '@/i18n/messages/client';
 import { ShareBar } from './share-bar';
 
 const URL = 'https://www.chinsandchokes.com/news/gane-keeps-belt';
@@ -103,5 +105,15 @@ describe('ShareBar', () => {
 
     expect(copy).toHaveBeenCalledWith(URL);
     expect(button()).toHaveTextContent('Send to a friend');
+  });
+
+  it('takes its words from the table of the language of the page', () => {
+    render(
+      <LocaleProvider locale="pt">
+        <ShareBar url={URL} title={TITLE} />
+      </LocaleProvider>,
+    );
+
+    expect(button()).toHaveTextContent(CLIENT_MESSAGES.pt.shareBar.send);
   });
 });

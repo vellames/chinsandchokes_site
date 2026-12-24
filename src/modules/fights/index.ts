@@ -288,6 +288,7 @@ export type {
 } from './domain/rating';
 export type { CareerEntry } from './domain/career';
 export * as career from './domain/career';
+export { divisionName, stanceName } from './domain/division';
 export { type EloReason, eloReason } from './domain/elo-reason';
 export type { DivisionEras, Era, EraYear, Reign, TitleStretch } from './domain/era';
 export * as eras from './domain/era';

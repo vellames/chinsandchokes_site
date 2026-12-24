@@ -49,8 +49,8 @@ const bout = (date: string, over: Partial<CareerBout> = {}): CareerBout => ({
 
 describe('records', () => {
   it('reads wins, losses, then draws and no contests only when there are any', () => {
-    expect(recordLine({ wins: 16, losses: 1, draws: 0, noContests: 0 })).toBe('16–1');
-    expect(recordLine({ wins: 36, losses: 19, draws: 1, noContests: 1 })).toBe(
+    expect(recordLine({ wins: 16, losses: 1, draws: 0, noContests: 0 }, 'en')).toBe('16–1');
+    expect(recordLine({ wins: 36, losses: 19, draws: 1, noContests: 1 }, 'en')).toBe(
       '36–19–1 (1 no contest)',
     );
   });
@@ -79,7 +79,7 @@ describe('records', () => {
     expect(
       recordsByPromotion(fights).map(({ promotion, record }) => [
         promotion.shortName,
-        recordLine(record),
+        recordLine(record, 'en'),
       ]),
     ).toEqual([
       ['UFC', '1–1'],
@@ -245,7 +245,7 @@ describe('Elo', () => {
       lastDate: '2026-05-09',
     };
     const note = (over: Partial<typeof rating> & { divisionRank?: number | null }, now = summary) =>
-      eloNote({ ...rating, ...over }, now, (day) => day);
+      eloNote({ ...rating, ...over }, now, (day) => day, 'en');
     expect(note({})).toBe(
       'Our Elo, fights through 2026-12-12. It was 1700 right after the last fight.',
     );
@@ -306,7 +306,7 @@ describe('views', () => {
   });
 
   it('cuts the career by title fights, finishes and losses, the whole of it first', () => {
-    expect(career.views(entries).map((v) => [v.key, v.label, v.entries.length])).toEqual([
+    expect(career.views(entries, 'en').map((v) => [v.key, v.label, v.entries.length])).toEqual([
       ['all', 'All', 5],
       ['title', 'Title fights', 1],
       ['finishes', 'Finishes', 3],
@@ -318,8 +318,8 @@ describe('views', () => {
     const wins = career.timeline({ fights: [win, anAnalysed()], bouts: [] });
     const finishes = career.timeline({ fights: [title], bouts: [] });
 
-    expect(career.views(wins).map((v) => v.key)).toEqual(['all']);
-    expect(career.views(finishes).map((v) => v.key)).toEqual(['all']);
+    expect(career.views(wins, 'en').map((v) => v.key)).toEqual(['all']);
+    expect(career.views(finishes, 'en').map((v) => v.key)).toEqual(['all']);
   });
 
   const opponentOf = (input: Parameters<typeof career.timeline>[0]) =>

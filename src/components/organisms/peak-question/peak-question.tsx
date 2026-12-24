@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
+import { useT } from '@/i18n/client';
 
 interface Option {
   readonly name: string;
@@ -19,6 +20,7 @@ export function PeakQuestion({
   options: readonly [Option, Option];
   href: string;
 }) {
+  const t = useT().peakQuestion;
   const [picked, setPicked] = useState<string | null>(null);
   const [higher, lower] = [...options].sort((x, y) => y.peak - x.peak) as [Option, Option];
   return (
@@ -36,22 +38,17 @@ export function PeakQuestion({
             {thumb}
             <span className="min-w-0">
               <span className="block text-lg font-semibold">{name}</span>
-              {picked && (
-                <span className="block text-sm text-muted">
-                  Peak {peak}, {when}
-                </span>
-              )}
+              {picked && <span className="block text-sm text-muted">{t.peak(peak, when)}</span>}
             </span>
           </button>
         ))}
       </div>
       <p role="status" className="mt-4 min-h-6 font-semibold">
-        {picked &&
-          `${picked === higher.name ? 'Right' : 'Not this time'}. ${higher.name} peaked ${higher.peak - lower.peak} ${higher.peak - lower.peak === 1 ? 'point' : 'points'} higher.`}
+        {picked && t.verdict(picked === higher.name, higher.name, higher.peak - lower.peak)}
       </p>
       {picked && (
         <Link href={href} className="link mt-1 inline-flex min-h-11 items-center">
-          See them side by side
+          {t.sideBySide}
         </Link>
       )}
     </>

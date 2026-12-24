@@ -1,10 +1,12 @@
 import { type Fight, scoring, story } from '@/modules/fights';
+import { useT } from '@/i18n/server';
 
 /** A coin flip is 50% sure, so the bar starts there. */
 const reach = (confidence: number) => Math.round(Math.max(0, confidence - 0.5) * 200);
 
 /** The whole fight at a glance: each round leans to the fighter our AI judge gave it to, further the surer it was. */
 export function FightStrip({ fight }: { fight: Fight }) {
+  const { common, fightStrip: t } = useT().fightParts;
   const names = story.names(fight.fighters);
   const rounds = fight.rounds.flatMap((round) => {
     const winner = round.ai?.winner;
@@ -25,8 +27,8 @@ export function FightStrip({ fight }: { fight: Fight }) {
           return (
             <li key={number} className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="w-7 font-semibold">
-                <span aria-hidden="true">R{number}</span>
-                <span className="sr-only">Round {number}</span>
+                <span aria-hidden="true">{common.roundShort(number)}</span>
+                <span className="sr-only">{common.round(number)}</span>
               </span>
               <span
                 aria-hidden="true"
@@ -53,8 +55,11 @@ export function FightStrip({ fight }: { fight: Fight }) {
                 </span>
               </span>
               <span className="basis-full pl-10 text-sm text-muted sm:basis-52 sm:pl-0">
-                {names[winner]}, {Math.round(ai.confidence * 100)}% sure
-                {judges && `. Most judges had ${names[other]}`}
+                {t.lean(
+                  names[winner],
+                  Math.round(ai.confidence * 100),
+                  judges ? names[other] : null,
+                )}
               </span>
             </li>
           );

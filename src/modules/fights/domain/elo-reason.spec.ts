@@ -4,7 +4,7 @@ import { eloReason } from './elo-reason';
 
 const lopes = { a: aFighter('Charles Oliveira'), b: aFighter('Diego Lopes') };
 const text = (fight: Parameters<typeof eloReason>[0], corner: 'a' | 'b') =>
-  eloReason(fight, corner)?.sentences.join(' ');
+  eloReason(fight, corner, 'en')?.sentences.join(' ');
 
 describe('eloReason', () => {
   it('explains an upset by finish from both sides', () => {
@@ -14,7 +14,7 @@ describe('eloReason', () => {
       winner: 'b',
       elo: anElo([2350, 2258], [2212, 2332], { weight: 98, winnerAhead: true, passed: true }),
     });
-    expect(eloReason(fight, 'b')?.chance).toBeCloseTo(0.41, 2);
+    expect(eloReason(fight, 'b', 'en')?.chance).toBeCloseTo(0.41, 2);
     expect(text(fight, 'b')).toBe(
       'Lopes was the underdog by our Elo, so the win was worth more. Lopes was ahead on the stats and got the finish, the kind of win that counts the most. The win was clear, so Lopes also moved ahead of Oliveira.',
     );
@@ -74,9 +74,9 @@ describe('eloReason', () => {
   });
 
   it("stays silent when the change can't be pinned on one fight", () => {
-    expect(eloReason(aFight(), 'a')).toBeNull();
+    expect(eloReason(aFight(), 'a', 'en')).toBeNull();
     expect(
-      eloReason(aFight({ elo: { ...anElo([1500, 1600], [1500, 1400]), why: null } }), 'a'),
+      eloReason(aFight({ elo: { ...anElo([1500, 1600], [1500, 1400]), why: null } }), 'a', 'en'),
     ).toBeNull();
   });
 });

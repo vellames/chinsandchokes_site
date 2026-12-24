@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { countryName } from '@/lib/flags';
+import { useLocale, useT } from '@/i18n/server';
 import { Flag } from '@/components/atoms/flag/flag';
 
 export interface StandingRow {
@@ -20,6 +22,7 @@ export function StandingsTable({
   unit: string;
   flags?: boolean;
 }) {
+  const locale = useLocale();
   return (
     <ol className="card">
       {rows.map(({ href, name, place, note, value }) => (
@@ -35,7 +38,9 @@ export function StandingsTable({
               </span>
             )}
             <span className="min-w-0">
-              <span className="block font-semibold group-hover:underline">{name}</span>
+              <span className="block font-semibold group-hover:underline">
+                {flags ? countryName(name, locale) : name}
+              </span>
               <span className="block text-sm text-muted">{note}</span>
             </span>
             <span className="text-right">
@@ -60,10 +65,11 @@ export function FoldedTable({
   unit: string;
   flags?: boolean;
 }) {
+  const { common } = useT().fightParts;
   const shown = rows.length > first + 3 ? first : rows.length;
   return (
     <Folded
-      label={`Show the other ${rows.length - shown}`}
+      label={common.showOther(rows.length - shown)}
       more={shown < rows.length && <StandingsTable rows={rows.slice(shown)} {...table} />}
     >
       <StandingsTable rows={rows.slice(0, shown)} {...table} />

@@ -1,6 +1,9 @@
 import Link from 'next/link';
+import { formatNumber } from '@/core/format';
+import type { Locale } from '@/core/locale';
 import {
   career,
+  divisionName,
   type getGroup,
   type getTeamRecord,
   group as groups,
@@ -8,7 +11,11 @@ import {
   type RatedFighter,
 } from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
+import { countryName } from '@/lib/flags';
 import { paths } from '@/lib/site';
+import type { Messages } from '@/i18n/messages';
+import { rich } from '@/i18n/rich';
+import { useLocale, useT } from '@/i18n/server';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { Flag } from '@/components/atoms/flag/flag';
 import { Folded } from '@/components/organisms/standings-table/standings-table';
@@ -28,56 +35,59 @@ export function GroupView({
   kind: groups.GroupKind;
   record?: Awaited<ReturnType<typeof getTeamRecord>>;
 }) {
-  const { name, size, today, ever, men, women, asOf } = view;
+  const { common, groupView: t } = useT().fightParts;
+  const locale = useLocale();
+  const { size, today, ever, men, women, asOf } = view;
   const country = kind === 'country';
+  const name = country ? countryName(view.name, locale) : view.name;
   const home = country
-    ? { href: paths.countries(), label: 'All countries' }
-    : { href: paths.teams(), label: 'All teams' };
+    ? { href: paths.countries(), label: t.allCountries }
+    : { href: paths.teams(), label: t.allTeams };
   const facts = [
     ...(today
       ? [
           {
-            value: `No. ${today.place}`,
-            label: `${country ? 'country' : 'team'} today, with ${today.points} points`,
+            value: t.place(today.place),
+            label: country ? t.countryToday(today.points) : t.teamToday(today.points),
           },
         ]
       : []),
     ...(record && record.team.winRate !== null
-      ? [{ value: `${Math.round(100 * record.team.winRate)}%`, label: 'of the fights won' }]
+      ? [{ value: common.percent(Math.round(100 * record.team.winRate)), label: t.fightsWon }]
       : []),
     ...(record
       ? [
           {
-            value: career.recordLine({ ...record.team.record, noContests: 0 }),
-            label: `wins and losses${record.team.record.draws > 0 ? ', draws last' : ''}`,
+            value: career.recordLine({ ...record.team.record, noContests: 0 }, locale),
+            label: t.winsAndLosses(record.team.record.draws > 0),
           },
         ]
       : []),
     ...(record?.team.titles
       ? [
           {
-            value: career.recordLine({ ...record.team.titles, noContests: 0 }),
-            label: 'in title fights',
+            value: career.recordLine({ ...record.team.titles, noContests: 0 }, locale),
+            label: t.titleFights,
           },
         ]
       : []),
-    { value: String(today?.top.length ?? 0), label: `in our top ${groups.TOP} of a division` },
+    { value: String(today?.top.length ?? 0), label: t.inTop(groups.TOP) },
     ...(country
       ? [
           {
             value: String(ever?.best.length ?? 0),
-            label: `among the ${groups.BEST_MEN} best men and ${groups.BEST_WOMEN} best women ever`,
+            label: t.amongBest(groups.BEST_MEN, groups.BEST_WOMEN),
           },
         ]
       : []),
     {
-      value: size.toLocaleString('en-US'),
-      label: size === 1 ? 'fighter on this site' : 'fighters on this site',
+      value: formatNumber(size, locale),
+      label: t.fighters(size),
     },
   ];
   const lists = [
-    { ...men, label: 'Men' },
-    { ...women, label: 'Women' },
+    { ...men, key: 'men', heading: t.men },
+    { ...women, key: 'women', heading: t.women },
   ];
   const ranked = lists.filter((l) => l.ranked.length > 0);
   const best = lists.filter((l) => l.best.length > 0);
@@ -89,7 +99,7 @@ export function GroupView({
       <h1 className="headline mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-5xl sm:text-7xl">
         {country && (
           <span aria-hidden="true" className="contents">
-            <Flag country={name} className="w-14 sm:w-20" />
+            <Flag country={view.name} className="w-14 sm:w-20" />
           </span>
         )}
         {name}
@@ -104,25 +114,24 @@ export function GroupView({
       </dl>
       {!country && (
         <p className="mt-4 max-w-2xl text-sm text-muted">
-          {record
-            ? 'The record counts only the fights when we know the fighter trained here. The other numbers use the latest team listed for each fighter.'
-            : "We don't know in which years the fighters trained here, so there's no record. The lists use the latest team listed for each fighter."}
+          {record ? t.recordNote : t.noRecordNote}
         </p>
       )}
       <section className="mt-14">
-        <h2 className="title">Ranked today</h2>
+        <h2 className="title">{t.rankedToday}</h2>
         {ranked.length === 0 ? (
-          <p className="mt-2 text-muted">Nobody from {name} is in our rankings right now.</p>
+          <p className="mt-2 text-muted">{t.nobodyRanked(name)}</p>
         ) : (
           <>
             <p className="mt-2 mb-6 max-w-2xl text-muted">
-              Active UFC fighters by our Elo{asOf && `, fights through ${formatDay(asOf)}`}.
+              {t.activeByElo(asOf && formatDay(asOf, locale))}
             </p>
             <Columns
-              lists={ranked.map(({ label, ranked: rows }) => ({
-                label,
+              lists={ranked.map(({ key, heading, ranked: rows }) => ({
+                key,
+                heading: heading(rows.length),
                 count: rows.length,
-                rows: rows.map(toRanked),
+                rows: rows.map((row) => toRanked(row, common, locale)),
               }))}
             />
           </>
@@ -131,16 +140,14 @@ export function GroupView({
       {record && <TeamFights name={name} {...record} />}
       {best.length > 0 && (
         <section className="mt-16">
-          <h2 className="title">{country ? 'The best ever' : 'Everyone listed here'}</h2>
-          <p className="mt-2 mb-6 max-w-2xl text-muted">
-            By the highest Elo each fighter reached right after a fight. It counts everyone, active
-            or not{!country && ', even when that night came before or after this gym'}.
-          </p>
+          <h2 className="title">{country ? t.bestEver : t.everyone}</h2>
+          <p className="mt-2 mb-6 max-w-2xl text-muted">{t.byPeak(!country)}</p>
           <Columns
-            lists={best.map(({ label, best: rows, total }) => ({
-              label,
+            lists={best.map(({ key, heading, best: rows, total }) => ({
+              key,
+              heading: heading(total),
               count: total,
-              rows: rows.map(toBest),
+              rows: rows.map((row) => toBest(row, t, locale)),
             }))}
           />
         </section>
@@ -155,36 +162,47 @@ interface Row {
   readonly elo: number;
 }
 
-const toRanked = ({ fighter, division, divisionRank, elo }: RankedFighter): Row => ({
+type Words = Messages['fightParts'];
+
+const toRanked = (
+  { fighter, division, divisionRank, elo }: RankedFighter,
+  t: Words['common'],
+  locale: Locale,
+): Row => ({
   fighter,
   elo,
-  note: `No. ${divisionRank} at ${division}`,
+  note: t.rankAt(divisionRank, divisionName(division, locale)),
 });
-const toBest = ({ peak, ...fighter }: RatedFighter): Row => ({
+const toBest = (
+  { peak, ...fighter }: RatedFighter,
+  t: Words['groupView'],
+  locale: Locale,
+): Row => ({
   fighter,
   elo: peak.elo,
-  note: `After ${peak.eventName}, ${formatDay(peak.date)}`,
+  note: t.afterEvent(peak.eventName, formatDay(peak.date, locale)),
 });
 
 function Columns({
   lists,
 }: {
-  lists: readonly { label: string; count: number; rows: readonly Row[] }[];
+  /** `heading` is the name of the list with its count, the count between `<count>` marks. */
+  lists: readonly { key: string; heading: string; count: number; rows: readonly Row[] }[];
 }) {
+  const t = useT().fightParts.groupView;
   return (
     <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
-      {lists.map(({ label, count, rows }) => {
+      {lists.map(({ key, heading, count, rows }) => {
         const shown = rows.length > FIRST + 3 ? FIRST : rows.length;
         return (
-          <div key={label}>
+          <div key={key}>
             <h3 className="subtitle mb-4">
-              {label}{' '}
-              <span className="font-normal text-muted">({count.toLocaleString('en-US')})</span>
+              {rich(heading, {
+                count: (words) => <span className="font-normal text-muted">{words}</span>,
+              })}
             </h3>
             <Folded
-              label={
-                rows.length < count ? `Show the top ${rows.length}` : `Show all ${rows.length}`
-              }
+              label={rows.length < count ? t.showTop(rows.length) : t.showAll(rows.length)}
               more={shown < rows.length && <Fighters rows={rows.slice(shown)} from={shown} />}
             >
               <Fighters rows={rows.slice(0, shown)} from={0} />

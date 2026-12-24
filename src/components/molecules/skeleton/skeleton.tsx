@@ -1,18 +1,26 @@
 import type { ReactNode } from 'react';
+import { useT } from '@/i18n/server';
 import { Bone } from '@/components/atoms/bone/bone';
 
 /** What every skeleton shares: it pulses, and assistive technology hears "Loading" instead of the blocks. */
 export function Skeleton({
-  label = 'Loading',
+  label,
   className = '',
   children,
 }: {
+  /** What is loading, when "Loading" alone is not enough. */
   label?: string;
   className?: string;
   children: ReactNode;
 }) {
+  const t = useT().parts.skeleton;
   return (
-    <div role="status" aria-busy="true" aria-label={label} className={`animate-pulse ${className}`}>
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label={label ?? t.loading}
+      className={`animate-pulse ${className}`}
+    >
       {children}
     </div>
   );

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useT } from '@/i18n/server';
 
 /** Under the title of a long page: the main thing to do with it, then the way to each part. */
 export function PageActions({
@@ -11,9 +12,10 @@ export function PageActions({
   /** In the middle, the main thing last for the eye: for the bottom of a band. */
   centered?: boolean;
 }) {
+  const t = useT().parts.pageActions;
   return (
     <nav
-      aria-label="On this page"
+      aria-label={t.label}
       className={`flex flex-wrap gap-2 ${centered ? 'justify-center' : ''}`}
     >
       <Link

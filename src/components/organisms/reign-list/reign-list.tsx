@@ -1,12 +1,11 @@
 import Link from 'next/link';
-import { type DivisionEras, eras as era, type Reign } from '@/modules/fights';
+import { type DivisionEras, divisionName, eras as era, type Reign } from '@/modules/fights';
+import { useLocale, useT } from '@/i18n/server';
 import { paths } from '@/lib/site';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 
 const COLUMNS = 'sm:grid-cols-[6.5rem_minmax(0,1.1fr)_5rem_6.5rem_minmax(0,1.4fr)_1.5rem]';
 
-const points = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
-const span = ({ from, to }: Reign) => (from === to ? String(from) : `${from} to ${to}`);
 const short = ({ from, to }: Reign) =>
   from === to ? String(from) : `${from}–${String(to).slice(2)}`;
 
@@ -15,6 +14,8 @@ const short = ({ from, to }: Reign) =>
  * opens (a `<details>`, no script) to show each year of it.
  */
 export function ReignList({ division }: { division: DivisionEras }) {
+  const { reignList: t, shared } = useT().profileParts;
+  const locale = useLocale();
   const stories = era.reignStories(division);
   return (
     <div className="card">
@@ -22,15 +23,16 @@ export function ReignList({ division }: { division: DivisionEras }) {
         aria-hidden="true"
         className={`hidden gap-x-4 border-b border-line py-2.5 text-sm text-muted sm:grid ${COLUMNS}`}
       >
-        <span>Years</span>
-        <span>Our No. 1</span>
-        <span className="text-right">Best Elo</span>
-        <span className="text-right">Widest lead</span>
-        <span>Last title fight</span>
+        <span>{t.years}</span>
+        <span>{shared.ourNo1}</span>
+        <span className="text-right">{t.bestElo}</span>
+        <span className="text-right">{t.widestLead}</span>
+        <span>{shared.lastTitleFight}</span>
       </div>
-      <ol aria-label={`${division.name}: every No. 1`}>
+      <ol aria-label={t.label(divisionName(division.name, locale))}>
         {stories.map((story) => {
           const { fighter, from, years, bestElo, widestLead, others } = story;
+          const span = t.span(from, story.to);
           return (
             <li key={`${fighter.slug}-${from}`} className="-mb-px border-b border-line">
               <details className="group">
@@ -39,9 +41,7 @@ export function ReignList({ division }: { division: DivisionEras }) {
                 >
                   <span className="flex items-baseline gap-2 sm:flex-col sm:gap-0.5">
                     <span className="num text-2xl">{short(story)}</span>
-                    <span className="text-sm text-muted">
-                      {years === 1 ? '1 year' : `${years} years`}
-                    </span>
+                    <span className="text-sm text-muted">{t.yearCount(years)}</span>
                   </span>
                   <span className="flex items-center gap-3 max-sm:col-start-1">
                     <FighterThumb fighter={fighter} />
@@ -53,19 +53,19 @@ export function ReignList({ division }: { division: DivisionEras }) {
                         {fighter.name}
                       </Link>
                       {story.era && (
-                        <span className="kicker bg-lime px-2 text-sm text-charcoal">Era</span>
+                        <span className="kicker bg-lime px-2 text-sm text-charcoal">{t.era}</span>
                       )}
                     </span>
                   </span>
                   <span className="max-sm:col-start-1 sm:text-right">
-                    <span className="text-sm text-muted sm:hidden">Best Elo </span>
+                    <span className="text-sm text-muted sm:hidden">{t.bestElo} </span>
                     <span className="num text-2xl max-sm:text-lg">{bestElo}</span>
                   </span>
                   <span className="tabular-nums max-sm:col-start-1 sm:text-right">
                     {widestLead !== null && (
                       <>
-                        <span className="text-sm text-muted sm:hidden">Widest lead </span>
-                        {points(widestLead)}
+                        <span className="text-sm text-muted sm:hidden">{t.widestLead} </span>
+                        {t.points(widestLead)}
                       </>
                     )}
                   </span>
@@ -73,9 +73,9 @@ export function ReignList({ division }: { division: DivisionEras }) {
                     className={`max-sm:col-start-1 ${others.length > 0 ? 'font-semibold' : 'text-muted'}`}
                   >
                     <span className="text-sm font-normal text-muted sm:hidden">
-                      Last title fight:{' '}
+                      {t.lastTitleFightLabel}{' '}
                     </span>
-                    {era.titleNote(story)}
+                    {era.titleNote(story, locale)}
                   </span>
                   <span
                     aria-hidden="true"
@@ -89,35 +89,33 @@ export function ReignList({ division }: { division: DivisionEras }) {
                   >
                     −
                   </span>
-                  <span className="sr-only">
-                    Show each year of {fighter.name}, {span(story)}
-                  </span>
+                  <span className="sr-only">{t.show(fighter.name, span)}</span>
                 </summary>
                 <div className="mb-4 border-l-[3px] border-ink pl-4 sm:ml-[6.5rem]">
                   <table
-                    aria-label={`${fighter.name}, ${span(story)}, year by year`}
+                    aria-label={t.yearByYear(fighter.name, span)}
                     className="w-full text-left text-sm"
                   >
                     <thead className="text-muted [&_th]:pb-1 [&_th]:font-normal">
                       <tr>
-                        <th scope="col">Year</th>
-                        <th scope="col">Elo</th>
-                        <th scope="col">Lead over our No. 2</th>
-                        <th scope="col">Last title fight</th>
+                        <th scope="col">{t.year}</th>
+                        <th scope="col">{t.elo}</th>
+                        <th scope="col">{t.lead}</th>
+                        <th scope="col">{shared.lastTitleFight}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {story.span.map(({ year, first, lead, belt, differs }) => (
                         <tr key={year} className="border-t border-line first:border-t-0">
                           <th scope="row" className="py-2 pr-3 font-semibold whitespace-nowrap">
-                            End of {year}
+                            {t.endOf(year)}
                           </th>
                           <td className="py-2 pr-3 tabular-nums">{first.elo}</td>
                           <td className="py-2 pr-3 tabular-nums">
-                            {lead !== null && points(lead)}
+                            {lead !== null && t.points(lead)}
                           </td>
                           <td className={`py-2 ${differs ? 'font-semibold' : 'text-muted'}`}>
-                            {!belt ? 'No title fight yet' : differs ? belt.name : 'Same fighter'}
+                            {!belt ? t.noTitleFight : differs ? belt.name : t.sameFighter}
                           </td>
                         </tr>
                       ))}

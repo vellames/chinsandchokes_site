@@ -1,6 +1,6 @@
 import { publicEnv } from '@/infra/config/public-env';
 
-/** Public site settings. Audience-facing copy stays in English (AGENTS.md). */
+/** Public site settings. The tagline and the description here are the English ones, for the feed and the share pictures. */
 export const site = {
   name: 'Chins & Chokes',
   tagline: 'From striking to grappling',
@@ -63,8 +63,11 @@ export const paths = {
   feed: () => '/feed.xml',
 };
 
-/** Every news list, for the links between them. */
-export const newsSections = (categories: readonly { slug: string; name: string }[]) => [
-  { href: paths.latest(), label: 'Latest' },
+/** Every news list, for the links between them. `latest` names the first one in the reader's language. */
+export const newsSections = (
+  categories: readonly { slug: string; name: string }[],
+  latest: string,
+) => [
+  { href: paths.latest(), label: latest },
   ...categories.map((c) => ({ href: paths.category(c.slug), label: c.name })),
 ];

@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useId, useRef, useState } from 'react';
+import { useT } from '@/i18n/client';
 
 /** Round tabs. Every panel is in the page (search engines read them all); one shows at a time. */
 export function RoundExplorer({
@@ -10,6 +11,7 @@ export function RoundExplorer({
   rounds: readonly { number: number; panel: ReactNode }[];
   initial: number;
 }) {
+  const t = useT().roundExplorer;
   const [current, setCurrent] = useState(initial);
   const tabs = useRef(new Map<number, HTMLButtonElement>());
   const id = useId();
@@ -24,7 +26,7 @@ export function RoundExplorer({
 
   return (
     <div>
-      <div role="tablist" aria-label="Choose a round" className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label={t.choose} className="flex flex-wrap gap-2">
         {rounds.map(({ number }) => {
           const on = number === current;
           return (
@@ -39,7 +41,7 @@ export function RoundExplorer({
               id={`${id}-tab-${number}`}
               aria-selected={on}
               aria-controls={`${id}-panel-${number}`}
-              aria-label={`Round ${number}`}
+              aria-label={t.round(number)}
               tabIndex={on ? 0 : -1}
               onClick={() => setCurrent(number)}
               onKeyDown={(event) => {
@@ -48,7 +50,7 @@ export function RoundExplorer({
               }}
               className="chip min-w-14"
             >
-              R{number}
+              {t.tab(number)}
             </button>
           );
         })}

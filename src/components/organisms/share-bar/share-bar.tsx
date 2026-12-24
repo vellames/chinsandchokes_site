@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/i18n/client';
 
 /** Our goal is a story people send to a friend: native share sheet first, then direct links. */
 export function ShareBar({ url, title }: { url: string; title: string }) {
+  const t = useT().shareBar;
   const [copied, setCopied] = useState(false);
   const encodedUrl = encodeURIComponent(url);
   const encodedText = encodeURIComponent(title);
@@ -30,7 +32,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" onClick={share} className="btn min-h-10 px-4 text-sm">
-        {copied ? 'Link copied' : 'Send to a friend'}
+        {copied ? t.copied : t.send}
       </button>
       <a
         className={link}

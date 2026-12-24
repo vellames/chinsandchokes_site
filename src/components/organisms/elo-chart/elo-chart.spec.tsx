@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { LocaleProvider } from '@/i18n/client';
+import { CLIENT_MESSAGES } from '@/i18n/messages/client';
 import { EloChart, type EloChartPoint } from './elo-chart';
 
 const POINTS: readonly EloChartPoint[] = [
@@ -316,5 +318,19 @@ describe('EloChart', () => {
     );
 
     expect(screen.getByText('Most points won')).toBeInTheDocument();
+  });
+
+  it('takes its words from the table of the language of the page', () => {
+    const words = CLIENT_MESSAGES.pt.eloChart;
+
+    render(
+      <LocaleProvider locale="pt">
+        <EloChart name="Bia Braga" points={POINTS} />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole('group', { name: words.label('Bia Braga') })).toBeInTheDocument();
+    expect(screen.getByText(words.versus('Win', 'Dani Dias'))).toBeInTheDocument();
+    expect(screen.getByText(words.toElo(1560))).toBeInTheDocument();
   });
 });

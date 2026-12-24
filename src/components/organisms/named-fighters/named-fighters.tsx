@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { type FighterRef, type RankedFighter, rating } from '@/modules/fights';
+import { divisionName, type FighterRef, type RankedFighter, rating } from '@/modules/fights';
+import { useLocale, useT } from '@/i18n/server';
 import { paths } from '@/lib/site';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 
@@ -9,12 +10,12 @@ export interface NamedFighter extends FighterRef {
 
 /** The fighters a story talks about, one tap away from their record and Elo. */
 export function NamedFighters({ fighters }: { fighters: readonly NamedFighter[] }) {
+  const { namedFighters: t, shared } = useT().profileParts;
+  const locale = useLocale();
   if (fighters.length === 0) return null;
   return (
     <aside className="mt-12">
-      <h2 className="subtitle">
-        {fighters.length === 1 ? 'The fighter in this story' : 'Fighters in this story'}
-      </h2>
+      <h2 className="subtitle">{t.title(fighters.length)}</h2>
       <ul className="mt-3">
         {fighters.map(({ ranked, ...fighter }) => (
           <li key={fighter.slug} className="-mb-px border-b border-line">
@@ -27,19 +28,18 @@ export function NamedFighters({ fighters }: { fighters: readonly NamedFighter[] 
                 <span className="block font-semibold group-hover:underline">{fighter.name}</span>
                 <span className="text-sm text-muted">
                   {ranked
-                    ? [
-                        rating.isChampion(ranked.official) && 'UFC champion',
-                        `No. ${ranked.divisionRank} at ${ranked.division} in our ranking`,
-                      ]
-                        .filter(Boolean)
-                        .join('. ')
-                    : 'Record and every fight'}
+                    ? t.ranked(
+                        ranked.divisionRank,
+                        divisionName(ranked.division, locale),
+                        rating.isChampion(ranked.official),
+                      )
+                    : t.unranked}
                 </span>
               </span>
               {ranked && (
                 <span className="shrink-0 text-right">
                   <span className="block num">{ranked.elo}</span>
-                  <span className="text-sm text-muted">our Elo</span>
+                  <span className="text-sm text-muted">{shared.ourElo}</span>
                 </span>
               )}
             </Link>

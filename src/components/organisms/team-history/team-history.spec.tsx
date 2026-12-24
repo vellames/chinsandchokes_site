@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { MESSAGES } from '@/i18n/messages';
+import { testLocale } from '@/testing/locale';
 import { aStint } from '@/modules/fights/testing/fighter-fixtures';
 import { TeamHistory } from './team-history';
 
@@ -78,5 +80,15 @@ describe('TeamHistory', () => {
 
     const [att] = [...screen.getByTestId('team-timeline').querySelectorAll('[title]')];
     expect((att as HTMLElement).style.width).toBe('50%');
+  });
+
+  it("takes its words from the table of the page's language", () => {
+    testLocale.set('pt');
+    const { teamHistory } = MESSAGES.pt.fightParts;
+
+    render(<TeamHistory stays={[NOVA, ATT, UNDATED]} />);
+
+    expect(screen.getByRole('heading', { level: 2, name: teamHistory.title })).toBeVisible();
+    expect(screen.getByText(teamHistory.alsoListed(['Chute Boxe']))).toBeVisible();
   });
 });

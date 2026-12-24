@@ -1,35 +1,37 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { useT } from '@/i18n/server';
 import { paths } from '@/lib/site';
 import { Logo } from '@/components/atoms/logo/logo';
+import { LocalePicker } from '@/components/organisms/locale-picker/locale-picker';
 import { MainNav, NavList, type NavLink } from '@/components/organisms/main-nav/main-nav';
 import { ThemeSwitch } from '@/components/organisms/theme-picker/theme-picker';
 
-const LINKS: readonly NavLink[] = [
-  { href: paths.rankings(), label: 'Rankings', also: [paths.countries(), paths.teams()] },
-  { href: paths.fighters(), label: 'Fighters' },
-  { href: paths.compare(), label: 'Compare' },
-  { href: paths.fights(), label: 'AI judge', also: [paths.judge(), paths.judges()] },
-  { href: paths.latest(), label: 'News', also: ['/category', '/tag'] },
-  { href: paths.records(), label: 'Records', also: [paths.numbers()] },
-  { href: paths.eras(), label: 'Eras' },
-];
-
 export function SiteHeader() {
+  const t = useT().chrome.header;
+  const links: readonly NavLink[] = [
+    { href: paths.rankings(), label: t.rankings, also: [paths.countries(), paths.teams()] },
+    { href: paths.fighters(), label: t.fighters },
+    { href: paths.compare(), label: t.compare },
+    { href: paths.fights(), label: t.aiJudge, also: [paths.judge(), paths.judges()] },
+    { href: paths.latest(), label: t.news, also: ['/category', '/tag'] },
+    { href: paths.records(), label: t.records, also: [paths.numbers()] },
+    { href: paths.eras(), label: t.eras },
+  ];
   return (
     <header data-theme="dark" className="sticky top-0 z-40 bg-charcoal text-ink">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 px-4 pt-2.5 sm:px-6 lg:flex-nowrap lg:pt-0">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 lg:gap-x-10 pt-2.5 sm:px-6 lg:flex-nowrap lg:pt-0">
         <Logo className="h-8 w-auto sm:h-10" />
-        <nav aria-label="Sections" className="max-lg:order-last max-lg:w-full">
-          <Suspense fallback={<NavList links={LINKS} />}>
-            <MainNav links={LINKS} />
+        <nav aria-label={t.sections} className="min-w-0 max-lg:order-last max-lg:w-full">
+          <Suspense fallback={<NavList links={links} />}>
+            <MainNav links={links} />
           </Suspense>
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
           <Link
             href={paths.fighters()}
-            aria-label="Find a fighter"
-            className="flex size-12 items-center justify-center hover:text-lime"
+            aria-label={t.findFighter}
+            className="flex size-11 items-center justify-center hover:text-lime sm:size-12"
           >
             <svg
               viewBox="0 0 24 24"
@@ -40,6 +42,7 @@ export function SiteHeader() {
               <path d="m15.5 15.5 5 5" strokeLinecap="round" />
             </svg>
           </Link>
+          <LocalePicker />
           <ThemeSwitch />
         </div>
       </div>

@@ -1,24 +1,26 @@
 import { type Fight, story } from '@/modules/fights';
+import { useT } from '@/i18n/server';
 
 /** Both fighters' stats added up over the fight. */
 export function FightTotals({ fight }: { fight: Fight }) {
+  const { common, fightTotals: t } = useT().fightParts;
   const names = story.names(fight.fighters);
   const [a, b] = [story.totals(fight, 'a'), story.totals(fight, 'b')];
   const rows: [string, string | number, string | number][] = [
-    ['Significant strikes', a.significantLanded, b.significantLanded],
-    ['Head strikes', a.headLanded, b.headLanded],
-    ['Body strikes', a.bodyLanded, b.bodyLanded],
-    ['Leg strikes', a.legLanded, b.legLanded],
-    ['Knockdowns', a.knockdowns, b.knockdowns],
+    [t.significant, a.significantLanded, b.significantLanded],
+    [common.stats.head, a.headLanded, b.headLanded],
+    [common.stats.body, a.bodyLanded, b.bodyLanded],
+    [common.stats.leg, a.legLanded, b.legLanded],
+    [t.knockdowns, a.knockdowns, b.knockdowns],
     [
-      'Takedowns',
-      `${a.takedownsLanded} of ${a.takedownsAttempted}`,
-      `${b.takedownsLanded} of ${b.takedownsAttempted}`,
+      common.stats.takedowns,
+      common.of(a.takedownsLanded, a.takedownsAttempted),
+      common.of(b.takedownsLanded, b.takedownsAttempted),
     ],
-    ['Submission attempts', a.submissionAttempts, b.submissionAttempts],
+    [t.submissionAttempts, a.submissionAttempts, b.submissionAttempts],
     ...(a.controlSeconds !== null && b.controlSeconds !== null
       ? [
-          ['Control time', story.clock(a.controlSeconds), story.clock(b.controlSeconds)] as [
+          [t.control, story.clock(a.controlSeconds), story.clock(b.controlSeconds)] as [
             string,
             string,
             string,
@@ -32,7 +34,7 @@ export function FightTotals({ fight }: { fight: Fight }) {
         <thead>
           <tr>
             <th className="w-[44%]">
-              <span className="sr-only">Stat</span>
+              <span className="sr-only">{t.stat}</span>
             </th>
             <th scope="col" className="py-2 text-right">
               {names.a}
@@ -65,14 +67,15 @@ export function GroundTime({ fight }: { fight: Fight }) {
       ? []
       : [{ ...r, ground: r.groundSeconds, seconds: r.seconds }],
   );
+  const { common, fightTotals: t } = useT().fightParts;
   if (rounds.length === 0) return null;
   return (
     <>
-      <h2 className="title">Time on the ground</h2>
+      <h2 className="title">{t.groundTime}</h2>
       <ul className="mt-6">
         {rounds.map((r) => (
           <li key={r.number} className="grid min-h-9 grid-cols-[2rem_1fr_7rem] items-center gap-3">
-            <b>R{r.number}</b>
+            <b>{common.roundShort(r.number)}</b>
             <span aria-hidden className="flex h-2.5 overflow-hidden bg-fill">
               <span
                 className="bg-ink"
@@ -80,7 +83,7 @@ export function GroundTime({ fight }: { fight: Fight }) {
               />
             </span>
             <span className="text-sm text-muted">
-              {story.clock(r.ground)} of {story.clock(r.seconds)}
+              {common.of(story.clock(r.ground), story.clock(r.seconds))}
             </span>
           </li>
         ))}

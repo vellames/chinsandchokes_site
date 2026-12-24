@@ -1,18 +1,15 @@
-import Image from 'next/image';
-import { flagUrl } from '@/lib/flags';
+import { useLocale } from '@/i18n/server';
+import { countryName } from '@/lib/flags';
+import { FlagImage } from '@/components/atoms/flag-image/flag-image';
 
-/** The country's flag. Nothing when we don't know the country. */
+/** The country's flag, named in the reader's language. Nothing when we don't know the country. */
 export function Flag({ country, className }: { country: string | null; className: string }) {
-  const url = flagUrl(country);
-  if (!url) return null;
+  const locale = useLocale();
   return (
-    <Image
-      src={url}
-      alt={country ?? ''}
-      width={40}
-      height={30}
-      unoptimized
-      className={`aspect-[4/3] h-auto object-cover ring-1 ring-black/40 ${className}`}
+    <FlagImage
+      country={country}
+      alt={country === null ? '' : countryName(country, locale)}
+      className={className}
     />
   );
 }

@@ -1,3 +1,5 @@
+import { intlTag, type Locale } from '@/core/locale';
+
 /**
  * Country names as the fighter data writes them, and their file in public/flags (flag-icons 7.9.0, MIT).
  * A country that isn't here, or a fighter with two, gets no flag.
@@ -131,3 +133,15 @@ export const flagUrl = (country: string | null): string | null => {
   const code = country === null ? undefined : CODES[country];
   return code ? `/flags/${code}.svg` : null;
 };
+
+/**
+ * A country in the reader's language ("Brasil", "ブラジル"). The data writes it in English; one `Intl` has no
+ * name for (a nation of the UK, two countries at once, a country that isn't in the list) stays as it came.
+ */
+export function countryName(country: string, locale: Locale): string {
+  const code = CODES[country];
+  if (locale === 'en' || code?.length !== 2) return country;
+  return (
+    new Intl.DisplayNames([intlTag(locale)], { type: 'region' }).of(code.toUpperCase()) ?? country
+  );
+}

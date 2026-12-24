@@ -1,4 +1,5 @@
 import type { FighterPhoto, FighterRef } from '@/modules/fights';
+import { useT } from '@/i18n/server';
 
 const LINK = 'underline underline-offset-2';
 
@@ -34,13 +35,12 @@ export function PhotoCredits({
   fighters: readonly FighterRef[];
   className?: string;
 }) {
+  const t = useT().parts.photoCredits;
   const shown = fighters.flatMap((f) => (f.photo ? [{ name: f.name, photo: f.photo }] : []));
   if (shown.length === 0) return null;
   return (
     <p className={`text-sm leading-relaxed text-muted ${className}`}>
-      {shown.length === 1
-        ? 'Drawing made with AI from a photo. '
-        : 'Drawings made with AI from photos. '}
+      {t.intro(shown.length)}{' '}
       {shown.map(({ name, photo }, i) => (
         <span key={name}>
           {i > 0 && ' · '}

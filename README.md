@@ -40,6 +40,20 @@ PGlite runs one backend for every connection, so set `DATABASE_POOL_MAX=1` and e
 Commits follow [Conventional Commits](https://www.conventionalcommits.org); a hook checks the message and formats the
 staged files. How the code is organized and tested is in [AGENTS.md](AGENTS.md).
 
+## Languages
+
+The site is in eight languages (English, Portuguese, Spanish, Italian, Russian, French, Japanese, Chinese). The
+address is the same in all of them: the reader picks in the header, the pick is kept in the `locale` cookie, and
+`src/proxy.ts` serves the page in that language. To see one without clicking:
+
+```bash
+curl -H 'Cookie: locale=pt' http://localhost:3000/rankings
+```
+
+The words are in `src/i18n/messages/<locale>/` (pages and components) and `src/modules/fights/domain/words/` (the
+sentences written from the data). To add a text, add it to the English table and then to the other seven: the
+typecheck and `src/conventions/i18n.spec.ts` fail until every language has it. Rules in [AGENTS.md](AGENTS.md#languages).
+
 ## Deploy (Vercel + Supabase)
 
 1. Import `vellames/chinsandchokes_site` in Vercel (Root Directory: the repo root, the default).

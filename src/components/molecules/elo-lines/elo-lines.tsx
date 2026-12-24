@@ -1,3 +1,4 @@
+import { useT } from '@/i18n/server';
 import { ticks } from '@/lib/chart';
 
 const TONES = {
@@ -22,6 +23,7 @@ const time = (date: string) => Date.parse(date);
 
 /** Several careers on one chart. The names live next to it, never only in the colors. */
 export function EloLines({ label, lines }: { label: string; lines: readonly EloLine[] }) {
+  const t = useT().parts.eloLines;
   const all = lines.flatMap((l) => l.points);
   if (all.length === 0) return null;
   const [from, to] = [
@@ -149,9 +151,7 @@ export function EloLines({ label, lines }: { label: string; lines: readonly EloL
         ))}
       </div>
       {strokes.some(({ idle }) => idle.length > 0) && (
-        <p className="mt-4 text-sm text-muted">
-          Dashed: more than two years without a fight that counts for our Elo.
-        </p>
+        <p className="mt-4 text-sm text-muted">{t.dashed}</p>
       )}
     </div>
   );

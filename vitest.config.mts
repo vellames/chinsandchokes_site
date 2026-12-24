@@ -9,6 +9,8 @@ export default defineConfig({
       '@': path('./src'),
       // The real package throws outside a React Server build; in tests it has nothing to guard.
       'server-only': path('./test/stubs/server-only.ts'),
+      // Only exists inside a Next build: in tests the language comes from src/testing/locale.ts.
+      'next/root-params': path('./test/stubs/root-params.ts'),
     },
   },
   test: {
@@ -28,6 +30,9 @@ export default defineConfig({
         // Types and interfaces only.
         'src/**/ports/**',
         'src/application/use-case.ts',
+        // Translations: tables of words, checked by the types (every language has every entry) and src/conventions.
+        'src/i18n/messages/**',
+        'src/modules/*/domain/words/**',
       ],
       reporter: ['text-summary', 'json-summary'],
       thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
@@ -41,6 +46,7 @@ export default defineConfig({
           // Adapters against a real database run apart: `npm run test:integration`.
           exclude: ['src/**/*.integration.spec.ts'],
           environment: 'node',
+          setupFiles: ['./test/setup-locale.ts'],
         },
       },
       {
@@ -49,7 +55,7 @@ export default defineConfig({
           name: 'ui',
           include: ['src/**/*.spec.tsx'],
           environment: 'jsdom',
-          setupFiles: ['./test/setup-ui.ts'],
+          setupFiles: ['./test/setup-ui.ts', './test/setup-locale.ts'],
         },
       },
     ],

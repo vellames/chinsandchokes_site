@@ -1,3 +1,4 @@
+import { useT } from '@/i18n/server';
 import { Bone } from '@/components/atoms/bone/bone';
 import {
   ChipBones,
@@ -20,8 +21,9 @@ function Field({ className = '', height = 'h-11' }: { className?: string; height
 
 /** `/fights`: the card's name next to the search box, the filters, then the fights. */
 export function FightBrowserSkeleton() {
+  const t = useT().profileParts.searchSkeleton;
   return (
-    <Skeleton label="Loading fights">
+    <Skeleton label={t.fights}>
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <Bone className="h-6 w-32" />
@@ -40,8 +42,9 @@ export function FightBrowserSkeleton() {
 
 /** `/fighters`: the search box, a chip per letter, the count and the list. */
 export function FighterResultsSkeleton() {
+  const t = useT().profileParts.searchSkeleton;
   return (
-    <Skeleton label="Loading fighters">
+    <Skeleton label={t.fighters}>
       <div className="flex max-w-xl items-end gap-2">
         <Field className="grow" />
         <Bone className="h-11 w-24" />

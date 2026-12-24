@@ -1,10 +1,18 @@
 import type { ReactNode } from 'react';
-import { career, type FighterProfile, matchups, rating, story } from '@/modules/fights';
+import {
+  career,
+  divisionName,
+  type FighterProfile,
+  matchups,
+  rating,
+  story,
+  stanceName,
+} from '@/modules/fights';
+import { formatNumber } from '@/core/format';
+import { useLocale, useT } from '@/i18n/server';
 import { formatDay } from '@/lib/dates';
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const percent = (share: number) => `${Math.round(100 * share)}%`;
-const perMinute = (n: number) => n.toFixed(1);
+const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 } as const;
 
 /** 1 when the first number is higher, -1 when the second is, 0 when they tie or one is missing. */
 const ahead = (a: number | null, b: number | null) =>
@@ -42,6 +50,10 @@ export function SideBySide({
   b: FighterProfile;
   comparable: boolean;
 }) {
+  const { sideBySide: t, shared } = useT().profileParts;
+  const locale = useLocale();
+  const percent = (share: number) => shared.percent(Math.round(100 * share));
+  const perMinute = (n: number) => formatNumber(n, locale, ONE_DECIMAL);
   const short = story.names({ a, b });
   const facts = (f: FighterProfile) => {
     const record = career.proRecord(f);
@@ -50,17 +62,15 @@ export function SideBySide({
     return {
       elo,
       peak: Math.max(0, ...career.eloPoints(f.fights).map((p) => p.elo), elo ?? 0) || null,
-      rank: f.rating?.divisionRank ? `No. ${f.rating.divisionRank}` : 'Not ranked',
-      division,
-      official: capitalize(
-        rating.officialLine(f.official, division)?.replace('UFC ', '') ?? 'not ranked',
-      ),
-      record: record && career.recordLine(record),
+      rank: f.rating?.divisionRank ? shared.rank(f.rating.divisionRank) : shared.notRanked,
+      division: division && divisionName(division, locale),
+      official: rating.officialPlace(f.official, division, locale) ?? t.notRankedByUfc,
+      record: record && career.recordLine(record, locale),
       promotions: career.recordsByPromotion(f.fights),
-      born: f.birthDate && formatDay(f.birthDate),
+      born: f.birthDate && formatDay(f.birthDate, locale),
       height: f.heightInches && career.feet(f.heightInches),
-      reach: f.reachInches && `${f.reachInches}″`,
-      stance: f.stance,
+      reach: f.reachInches && shared.inches(f.reachInches),
+      stance: f.stance && stanceName(f.stance, locale),
       average: career.averages(f.fights),
     };
   };
@@ -87,69 +97,61 @@ export function SideBySide({
   };
   const inPromotion = (f: typeof x, slug: string) => {
     const here = f.promotions.find(({ promotion }) => promotion.slug === slug);
-    return here ? career.recordLine(here.record) : null;
+    return here ? career.recordLine(here.record, locale) : null;
   };
   const promotions = new Map(
     [...x.promotions, ...y.promotions].map(({ promotion }) => [promotion.slug, promotion]),
   );
   const all: Group[] = [
     {
-      title: 'Our Elo',
+      title: t.ourElo,
       rows: [
-        { label: 'Our Elo', a: x.elo, b: y.elo, better: comparable ? ahead(x.elo, y.elo) : 0 },
+        { label: t.ourElo, a: x.elo, b: y.elo, better: comparable ? ahead(x.elo, y.elo) : 0 },
         {
-          label: 'Highest Elo',
+          label: shared.highestElo,
           a: x.peak,
           b: y.peak,
           better: comparable ? ahead(x.peak, y.peak) : 0,
         },
-        { label: 'Our ranking', a: x.rank, b: y.rank, under: [x.division, y.division] },
+        { label: shared.ourRanking, a: x.rank, b: y.rank, under: [x.division, y.division] },
         {
-          label: 'UFC ranking',
-          hint: 'For reference. It never feeds our Elo.',
+          label: t.ufcRanking,
+          hint: t.ufcRankingHint,
           a: x.official,
           b: y.official,
         },
       ],
     },
     {
-      title: 'Record',
+      title: t.record,
       rows: [
-        { label: 'Professional record', a: x.record, b: y.record },
+        { label: t.proRecord, a: x.record, b: y.record },
         ...[...promotions.values()].map(({ slug, shortName }) => ({
-          label: `In the ${shortName}`,
+          label: shared.inPromotion(shortName),
           a: inPromotion(x, slug),
           b: inPromotion(y, slug),
         })),
       ],
     },
     {
-      title: 'Body',
-      note: 'No better or worse here',
+      title: t.body,
+      note: t.bodyNote,
       rows: [
-        { label: 'Born', a: x.born, b: y.born },
-        { label: 'Height', a: x.height, b: y.height },
-        { label: 'Reach', a: x.reach, b: y.reach },
-        { label: 'Stance', a: x.stance, b: y.stance },
+        { label: shared.born, a: x.born, b: y.born },
+        { label: shared.height, a: x.height, b: y.height },
+        { label: shared.reach, a: x.reach, b: y.reach },
+        { label: shared.stance, a: x.stance, b: y.stance },
       ],
     },
     {
-      title: 'In an average fight',
-      note: 'UFC, Contender Series and Road to UFC fights on this site',
+      title: shared.averageFight,
+      note: t.averageNote,
       rows: [
-        stat('Significant strikes landed per minute', 'More is better', (f) => f.landed, perMinute),
-        stat(
-          'Significant strikes taken per minute',
-          'Fewer is better',
-          (f) => f.absorbed,
-          perMinute,
-          { more: false },
-        ),
-        stat('Significant strikes that land', 'Of the ones thrown', (f) => f.accuracy, percent, {
-          share: true,
-        }),
-        stat('Takedowns per 15 minutes', undefined, (f) => f.takedowns, perMinute),
-        stat('Time in control', 'Of the fight', (f) => f.control, percent, { share: true }),
+        stat(t.landed, t.moreIsBetter, (f) => f.landed, perMinute),
+        stat(t.absorbed, t.fewerIsBetter, (f) => f.absorbed, perMinute, { more: false }),
+        stat(t.accuracy, t.ofThrown, (f) => f.accuracy, percent, { share: true }),
+        stat(t.takedowns, undefined, (f) => f.takedowns, perMinute),
+        stat(t.control, t.ofFight, (f) => f.control, percent, { share: true }),
       ],
     },
   ];
@@ -162,11 +164,8 @@ export function SideBySide({
 
   return (
     <section id="tape" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:px-6">
-      <h2 className="title">Tale of the tape</h2>
-      <p className="mt-2 text-muted">
-        {short.a} on the left, {short.b} on the right. Lime marks the better number, where one is
-        better.
-      </p>
+      <h2 className="title">{t.title}</h2>
+      <p className="mt-2 text-muted">{t.intro(short.a, short.b)}</p>
       <table className="mt-7 w-full table-fixed">
         <colgroup>
           <col />
@@ -198,14 +197,14 @@ export function SideBySide({
             </tr>
             {rows.map((row) => (
               <tr key={row.label} className="border-t border-line">
-                <Side row={row} side={0} />
+                <Side row={row} side={0} unknown={t.unknown} />
                 <th scope="row" className="px-2 py-3.5 text-center align-middle font-semibold">
                   {row.label}
                   {row.hint && (
                     <span className="block text-sm font-normal text-muted">{row.hint}</span>
                   )}
                 </th>
-                <Side row={row} side={1} />
+                <Side row={row} side={1} unknown={t.unknown} />
               </tr>
             ))}
             <tr aria-hidden="true">
@@ -219,7 +218,7 @@ export function SideBySide({
 }
 
 /** One fighter's cell of a row: the value next to the middle, its bar growing away from it. */
-function Side({ row, side }: { row: Row; side: 0 | 1 }) {
+function Side({ row, side, unknown }: { row: Row; side: 0 | 1; unknown: string }) {
   const value = side === 0 ? row.a : row.b;
   const better = row.better === (side === 0 ? 1 : -1);
   const fill = row.bars?.[side];
@@ -227,7 +226,9 @@ function Side({ row, side }: { row: Row; side: 0 | 1 }) {
     <td className="py-3.5 align-middle">
       <div className={`flex items-center gap-4 ${side === 0 ? 'flex-row-reverse' : ''}`}>
         <div className={`min-w-0 shrink-0 max-sm:shrink ${side === 0 ? 'text-right' : ''}`}>
-          <Shown better={better}>{value}</Shown>
+          <Shown better={better} unknown={unknown}>
+            {value}
+          </Shown>
           {row.under?.[side] && (
             <span className="mt-0.5 block text-sm text-muted">{row.under[side]}</span>
           )}
@@ -249,11 +250,19 @@ function Side({ row, side }: { row: Row; side: 0 | 1 }) {
   );
 }
 
-function Shown({ better, children }: { better: boolean; children: ReactNode }) {
+function Shown({
+  better,
+  unknown,
+  children,
+}: {
+  better: boolean;
+  unknown: string;
+  children: ReactNode;
+}) {
   if (children === null)
     return (
       <span data-value className="text-muted">
-        Unknown
+        {unknown}
       </span>
     );
   return (

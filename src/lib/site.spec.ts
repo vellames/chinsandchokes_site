@@ -86,13 +86,13 @@ describe('paths', () => {
 
 describe('newsSections', () => {
   it('puts the latest stories first, then each section', () => {
-    expect(newsSections([{ slug: 'fight-iq', name: 'Fight IQ' }])).toEqual([
+    expect(newsSections([{ slug: 'fight-iq', name: 'Fight IQ' }], 'Latest')).toEqual([
       { href: '/news', label: 'Latest' },
       { href: '/category/fight-iq', label: 'Fight IQ' },
     ]);
   });
 
   it('is only the latest stories when there is no section', () => {
-    expect(newsSections([])).toEqual([{ href: '/news', label: 'Latest' }]);
+    expect(newsSections([], 'Latest')).toEqual([{ href: '/news', label: 'Latest' }]);
   });
 });

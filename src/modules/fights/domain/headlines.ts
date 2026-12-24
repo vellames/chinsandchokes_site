@@ -1,9 +1,11 @@
+import type { Locale } from '@/core/locale';
 import type { Corner, Fight, FightSummary } from './fight';
 import type { EloSummary } from './career';
 import type { FighterRef } from './fight';
 import type { EloPeak } from './rating';
 import { leader, other, roundVotes, total } from './scoring';
-import { list, names, roundText } from './story';
+import { names, roundText } from './story';
+import { wordsFor } from './words';
 
 /** The home page writes its own headlines after every import, so each one has to hold for any result. */
 
@@ -20,7 +22,7 @@ function passed({ elo, winner }: FightSummary): boolean {
 }
 
 /** "Diego Lopes just passed Charles Oliveira" from the highest such fight on the card, or the biggest climb of the night. */
-export function eventHeadline(fights: readonly FightSummary[]): string | null {
+export function eventHeadline(fights: readonly FightSummary[], locale: Locale): string | null {
   const wins = fights
     .flatMap((fight) =>
       fight.winner ? [{ fight, winner: fight.winner, points: gain(fight, fight.winner) }] : [],
@@ -32,10 +34,11 @@ export function eventHeadline(fights: readonly FightSummary[]): string | null {
   const best = passes[0] ?? wins.sort((x, y) => y.points - x.points)[0];
   if (!best) return null;
   const { fight, winner, points } = best;
+  const w = wordsFor(locale).headlines;
   const name = fight.fighters[winner].name;
   return passed(fight)
-    ? `${name} just passed ${fight.fighters[other(winner)].name}`
-    : `${name} gained ${points} ${points === 1 ? 'point' : 'points'}`;
+    ? w.passed(name, fight.fighters[other(winner)].name)
+    : w.gained(name, points);
 }
 
 /** Someone whose Elo moved on a card. */
@@ -79,11 +82,10 @@ export function movers(
 }
 
 /** Next to today's number of a leader. `peak` is the best number right after a fight. */
-export function formLine(elo: number, peak: number): string {
+export function formLine(elo: number, peak: number, locale: Locale): string {
+  const w = wordsFor(locale).headlines;
   const below = peak - elo;
-  return below <= 0
-    ? 'At the career best'
-    : `${below} ${below === 1 ? 'point' : 'points'} below the career best`;
+  return below <= 0 ? w.atBest : w.belowBest(below);
 }
 
 /** Of a list of peaks, best first: the two in a row that are hardest to tell apart. */
@@ -97,24 +99,24 @@ export function closestPeaks(peaks: readonly EloPeak[]): [EloPeak, EloPeak] | nu
 }
 
 /** "All three judges had Yan. Our AI judge had Dvalishvili." Only for fights where it saw a different winner. */
-export function disagreementHeadline(fight: Fight): string | null {
+export function disagreementHeadline(fight: Fight, locale: Locale): string | null {
   const ours = fight.ai && leader(fight.ai);
   if (!ours || !fight.winner || ours === fight.winner) return null;
   const n = names(fight.fighters);
-  const cards = fight.scorecards.length;
-  const votes = fight.scorecards.filter((card) => leader(total(card)) === fight.winner).length;
-  const word = ['', 'One', 'Two', 'Three'][votes] ?? String(votes);
-  const judges =
-    votes === 0
-      ? 'The judges'
-      : votes === cards && cards === 3
-        ? 'All three judges'
-        : `${word} ${votes === 1 ? 'judge' : 'judges'}`;
-  return `${judges} had ${n[fight.winner]}. Our AI judge had ${n[ours]}.`;
+  return wordsFor(locale).headlines.disagreement({
+    votes: fight.scorecards.filter((card) => leader(total(card)) === fight.winner).length,
+    cards: fight.scorecards.length,
+    winner: n[fight.winner],
+    ours: n[ours],
+  });
 }
 
+/** Under this many percent our AI judge was close to a coin flip. */
+const BARELY_SURE = 60;
+
 /** Which rounds our AI judge gave to someone else than most of the judges, and the numbers when it was a single one. */
-export function disagreementText(fight: Fight): string | null {
+export function disagreementText(fight: Fight, locale: Locale): string | null {
+  const w = wordsFor(locale).headlines;
   const n = names(fight.fighters);
   const different = fight.rounds.filter((round) => {
     const votes = roundVotes(fight, round.number);
@@ -122,10 +124,15 @@ export function disagreementText(fight: Fight): string | null {
   });
   const [round] = different;
   if (!round?.ai?.winner) return null;
-  if (different.length > 1)
-    return `It saw rounds ${list(different.map((r) => String(r.number)))} differently from most of the judges.`;
+  if (different.length > 1) return w.differentRounds(different.map((r) => r.number));
   const sure = Math.round(100 * round.ai.confidence);
-  return `Round ${round.number} made the difference. ${roundText(fight, round)} Our AI judge gave it to ${n[round.ai.winner]} and was ${sure < 60 ? 'only ' : ''}${sure}% sure.`;
+  return w.differentRound({
+    round: round.number,
+    story: roundText(fight, round, locale),
+    name: n[round.ai.winner],
+    sure,
+    barely: sure < BARELY_SURE,
+  });
 }
 
 /** Over the career chart. `when` formats a day, like "Oct 24, 2026". */
@@ -133,12 +140,9 @@ export function careerHeadline(
   { elo, peak, peakDate }: EloSummary,
   active: boolean,
   when: (day: string) => string,
+  locale: Locale,
 ): string {
-  if (!peakDate || elo === peak)
-    return active
-      ? 'At the highest point of the career'
-      : 'Left at the highest point of the career';
-  return active
-    ? `${peak - elo} ${peak - elo === 1 ? 'point' : 'points'} below the peak of ${when(peakDate)}`
-    : `The peak: ${peak}, on ${when(peakDate)}`;
+  const w = wordsFor(locale).headlines.career;
+  if (!peakDate || elo === peak) return w.atPeak(active);
+  return active ? w.belowPeak(peak - elo, when(peakDate)) : w.peak(peak, when(peakDate));
 }

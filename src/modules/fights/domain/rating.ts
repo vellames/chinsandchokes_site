@@ -1,4 +1,7 @@
+import type { Locale } from '@/core/locale';
+import { divisionName } from './division';
 import type { Corner, FighterRef } from './fight';
+import { wordsFor } from './words';
 
 /** Our Elo right before and right after a fight night, knowing only what had happened by then. */
 export interface RatingChange {
@@ -191,18 +194,19 @@ export const isChampion = (official: readonly OfficialRank[]) => official.some((
 export function officialFact(
   official: readonly OfficialRank[],
   division: string | null,
+  locale: Locale,
 ): { value: string; label: string } {
+  const w = wordsFor(locale).rating.official;
   const main = mainPlace(official, division);
-  if (!main) return { value: 'Not ranked', label: "in the UFC's own top 15" };
-  const place = ({ rank }: OfficialRank) => (rank === 0 ? 'champion' : `No. ${rank}`);
-  const others = official.filter((o) => o !== main).map((o) => `${place(o)} at ${o.division}`);
-  const value = main.rank === 0 ? 'Champion' : place(main);
+  if (!main) return { value: w.notRanked, label: w.notRankedLabel };
   return {
-    value,
-    label: [
-      `${main.division === division ? '' : `at ${main.division}, `}in the UFC's own ranking`,
-      ...others,
-    ].join(', '),
+    value: main.rank === 0 ? w.champion : w.place(main.rank),
+    label: w.label({
+      division: main.division === division ? null : divisionName(main.division, locale),
+      others: official
+        .filter((o) => o !== main)
+        .map((o) => ({ rank: o.rank, division: divisionName(o.division, locale) })),
+    }),
   };
 }
 
@@ -214,10 +218,28 @@ const mainPlace = (official: readonly OfficialRank[], division: string | null) =
 export function officialLine(
   official: readonly OfficialRank[],
   division: string | null,
+  locale: Locale,
 ): string | null {
   const place = mainPlace(official, division);
   if (!place) return null;
-  return `UFC ${place.rank === 0 ? 'champion' : `No. ${place.rank}`}${place.division === division ? '' : ` at ${place.division}`}`;
+  return wordsFor(locale).rating.officialLine({
+    rank: place.rank,
+    division: place.division === division ? null : divisionName(place.division, locale),
+  });
+}
+
+/** The same place for a row that already says "UFC": "Champion", "No. 2", or null outside the UFC's top 15. */
+export function officialPlace(
+  official: readonly OfficialRank[],
+  division: string | null,
+  locale: Locale,
+): string | null {
+  const place = mainPlace(official, division);
+  if (!place) return null;
+  return wordsFor(locale).rating.officialPlace({
+    rank: place.rank,
+    division: place.division === division ? null : divisionName(place.division, locale),
+  });
 }
 
 /** One rated night of a fighter: the Elo going in and coming out. */

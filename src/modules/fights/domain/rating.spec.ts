@@ -7,6 +7,7 @@ import {
   leads,
   officialFact,
   officialLine,
+  officialPlace,
   rivals,
   signed,
   toRankings,
@@ -78,34 +79,45 @@ describe("the UFC's own ranking", () => {
   const at = (division: string, rank: number) => ({ division, rank, asOf: '2026-12-12' });
 
   it('reads the place in our division first, then the best one elsewhere', () => {
-    expect(officialLine([at('Lightweight', 0)], 'Lightweight')).toBe('UFC champion');
-    expect(officialLine([at('Featherweight', 2), at('Lightweight', 4)], 'Lightweight')).toBe(
+    expect(officialLine([at('Lightweight', 0)], 'Lightweight', 'en')).toBe('UFC champion');
+    expect(officialLine([at('Featherweight', 2), at('Lightweight', 4)], 'Lightweight', 'en')).toBe(
       'UFC No. 4',
     );
-    expect(officialLine([at('Heavyweight', 2), at('Light Heavyweight', 1)], 'Middleweight')).toBe(
-      'UFC No. 1 at Light Heavyweight',
-    );
-    expect(officialLine([], 'Lightweight')).toBeNull();
+    expect(
+      officialLine([at('Heavyweight', 2), at('Light Heavyweight', 1)], 'Middleweight', 'en'),
+    ).toBe('UFC No. 1 at Light Heavyweight');
+    expect(officialLine([], 'Lightweight', 'en')).toBeNull();
     expect([
       isChampion([at('Lightweight', 1)]),
       isChampion([at('Lightweight', 1), at('Welterweight', 0)]),
     ]).toEqual([false, true]);
   });
 
+  it('says the same place without the UFC, for a row that already names it', () => {
+    expect(officialPlace([at('Lightweight', 0)], 'Lightweight', 'en')).toBe('Champion');
+    expect(officialPlace([at('Lightweight', 4)], 'Lightweight', 'en')).toBe('No. 4');
+    expect(officialPlace([at('Light Heavyweight', 1)], 'Middleweight', 'en')).toBe(
+      'No. 1 at Light Heavyweight',
+    );
+    expect(officialPlace([], 'Lightweight', 'en')).toBeNull();
+  });
+
   it('tells the place, and every other division the UFC ranks the fighter in', () => {
-    expect(officialFact([at('Lightweight', 0)], 'Lightweight')).toEqual({
+    expect(officialFact([at('Lightweight', 0)], 'Lightweight', 'en')).toEqual({
       value: 'Champion',
       label: "in the UFC's own ranking",
     });
-    expect(officialFact([at('Featherweight', 2), at('Lightweight', 4)], 'Lightweight')).toEqual({
+    expect(
+      officialFact([at('Featherweight', 2), at('Lightweight', 4)], 'Lightweight', 'en'),
+    ).toEqual({
       value: 'No. 4',
       label: "in the UFC's own ranking, No. 2 at Featherweight",
     });
-    expect(officialFact([at('Lightweight', 3)], 'Featherweight')).toEqual({
+    expect(officialFact([at('Lightweight', 3)], 'Featherweight', 'en')).toEqual({
       value: 'No. 3',
       label: "at Lightweight, in the UFC's own ranking",
     });
-    expect(officialFact([], 'Lightweight').value).toBe('Not ranked');
+    expect(officialFact([], 'Lightweight', 'en').value).toBe('Not ranked');
   });
 
   it('dates the lists', () => {

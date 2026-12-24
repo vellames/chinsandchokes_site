@@ -1,8 +1,10 @@
+import type { Locale } from '@/core/locale';
 import { divisionOf, eloPoints, eloSummary, resultOf } from './career';
 import type { Corner, FighterRef, FightSummary } from './fight';
 import type { AnalysedFight, BoutResult, FighterProfile } from './fighter';
 import { isWomens, winChance } from './rating';
 import { other } from './scoring';
+import { wordsFor } from './words';
 
 /** Two fighters side by side: who our Elo favors, the fights between them and the opponents they share. */
 export interface Matchup {
@@ -44,7 +46,8 @@ export const currentElo = (fighter: Pick<FighterProfile, 'rating' | 'fights'>) =
 export const divisionNow = ({ rating, fights }: Pick<FighterProfile, 'rating' | 'fights'>) =>
   rating?.division ?? divisionOf(fights);
 
-export function matchup(a: FighterProfile, b: FighterProfile): Matchup {
+export function matchup(a: FighterProfile, b: FighterProfile, locale: Locale): Matchup {
+  const w = wordsFor(locale).matchup.caveats;
   const [eloA, eloB] = [currentElo(a), currentElo(b)];
   const [divisionA, divisionB] = [divisionNow(a), divisionNow(b)];
   const couldMeet = isWomens(divisionA ?? '') === isWomens(divisionB ?? '');
@@ -58,29 +61,21 @@ export function matchup(a: FighterProfile, b: FighterProfile): Matchup {
       ...base,
       comparable: false,
       chance: null,
-      caveats: ["Men and women never meet in the UFC, so our Elo can't compare them."],
+      caveats: [w.menAndWomen],
     };
   if (eloA === null || eloB === null)
     return {
       ...base,
       comparable: true,
       chance: null,
-      caveats: ['Our Elo needs a rated fight from both, so there is no chance to show.'],
+      caveats: [w.unrated],
     };
   const share = Math.round(100 * winChance(eloA, eloB));
   const caveats = [
-    divisionA !== divisionB &&
-      'They fight at different weights, and our Elo knows nothing about size.',
+    divisionA !== divisionB && w.weights,
+    ...[a, b].map((f) => !f.rating?.active && w.inactive(f.name)),
     ...[a, b].map(
-      (f) =>
-        !f.rating?.active &&
-        `${f.name} isn't active in the UFC, so this uses the Elo after the last fight that counted.`,
-    ),
-    ...[a, b].map(
-      (f) =>
-        f.rating?.active &&
-        eloPoints(f.fights).length < FEW_NIGHTS &&
-        `${f.name} is new to our ranking, so the number can still move a lot.`,
+      (f) => f.rating?.active && eloPoints(f.fights).length < FEW_NIGHTS && w.newcomer(f.name),
     ),
   ].filter((text) => typeof text === 'string');
   return { ...base, comparable: true, chance: { a: share, b: 100 - share }, caveats };
@@ -106,11 +101,13 @@ function sharedOpponents(a: FighterProfile, b: FighterProfile): SharedOpponent[]
 export function matchupHeadline(
   chance: Matchup['chance'],
   names: Readonly<Record<Corner, string>>,
+  locale: Locale,
 ): string {
-  if (!chance) return `${names.a} and ${names.b}, side by side`;
-  if (Math.abs(chance.a - chance.b) <= CLOSE) return "Our Elo can't split them";
+  const w = wordsFor(locale).matchup.headline;
+  if (!chance) return w.sideBySide(names.a, names.b);
+  if (Math.abs(chance.a - chance.b) <= CLOSE) return w.tooClose;
   const [favorite, share] = chance.a > chance.b ? [names.a, chance.a] : [names.b, chance.b];
-  return share >= 65 ? `${favorite} is the clear favorite` : `${favorite} has the edge`;
+  return share >= 65 ? w.clearFavorite(favorite) : w.edge(favorite);
 }
 
 /** What the chance means, in fights out of a hundred: never who will win. */
@@ -118,13 +115,16 @@ export function chanceLine(
   elo: Readonly<Record<Corner, number>>,
   chance: NonNullable<Matchup['chance']>,
   names: Readonly<Record<Corner, string>>,
+  locale: Locale,
 ): string {
+  const w = wordsFor(locale).matchup;
   const apart = Math.abs(elo.a - elo.b);
-  if (apart === 0) return 'They have the same Elo, so each gets an even chance.';
+  if (apart === 0) return w.sameElo;
   const share = Math.max(chance.a, chance.b);
-  return [
-    `${elo.a > elo.b ? names.a : names.b} is ${apart} Elo ${apart === 1 ? 'point' : 'points'} ahead.`,
-    `Out of 100 fights between fighters this far apart, our Elo expects the one ahead to win about ${share}.`,
-    ...(2 * share - 100 <= CLOSE ? ['That is close to a coin flip.'] : []),
-  ].join(' ');
+  return w.chance({
+    ahead: elo.a > elo.b ? names.a : names.b,
+    apart,
+    share,
+    coinFlip: 2 * share - 100 <= CLOSE,
+  });
 }

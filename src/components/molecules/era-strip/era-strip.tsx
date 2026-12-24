@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { type DivisionEras, eras as era } from '@/modules/fights';
+import { type DivisionEras, divisionName, eras as era } from '@/modules/fights';
+import { useLocale, useT } from '@/i18n/server';
 
 const YEAR = {
   era: 'bg-mark',
@@ -37,6 +38,8 @@ export function EraStrip({
   titles?: boolean;
   className?: string;
 }) {
+  const t = useT().parts.eraStrip;
+  const locale = useLocale();
   const span = Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const columns = { gridTemplateColumns: `repeat(${span.length}, minmax(0, 1fr))` };
   const inEra = (year: number) =>
@@ -45,9 +48,7 @@ export function EraStrip({
   return (
     <div
       role="img"
-      aria-label={`${division.name}, ${from} to ${to}: our No. 1 of each year, with the eras marked${
-        titles ? ', and whether the same fighter had won the last title fight' : ''
-      }`}
+      aria-label={t.label(divisionName(division.name, locale), from, to, titles)}
       className={`flex flex-col gap-1.5 ${className}`}
     >
       <div className="grid h-7 gap-0.5" style={columns}>
@@ -78,14 +79,15 @@ export function EraStrip({
 
 /** The squares of an `EraStrip`, said in words. */
 export function EraStripLegend({ titles = false }: { titles?: boolean }) {
+  const t = useT().parts.eraStrip.legend;
   const items = [
-    { className: YEAR.era, text: `An era: our No. 1 for ${era.ERA_YEARS} years or more in a row` },
-    { className: YEAR.other, text: 'Our No. 1 for 1 or 2 years' },
+    { className: YEAR.era, text: t.era(era.ERA_YEARS) },
+    { className: YEAR.other, text: t.other },
     ...(titles
       ? [
-          { className: TITLE.same, text: 'The same fighter had won the last title fight' },
-          { className: TITLE.other, style: HATCH, text: 'Someone else had' },
-          { className: TITLE.none, text: 'No title fight yet' },
+          { className: TITLE.same, text: t.sameTitle },
+          { className: TITLE.other, style: HATCH, text: t.otherTitle },
+          { className: TITLE.none, text: t.noTitle },
         ]
       : []),
   ];

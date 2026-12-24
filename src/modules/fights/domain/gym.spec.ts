@@ -7,7 +7,8 @@ const gym = (
   to: number | null,
   over: Partial<Gym> = {},
 ): Gym => ({ name, from, to, current: false, main: false, seen: null, ...over });
-const on = (gyms: Gym[], date: string) => teamsOn(stints(gyms), date).map(teamText);
+const on = (gyms: Gym[], date: string) =>
+  teamsOn(stints(gyms), date).map((item) => teamText(item, 'en'));
 
 describe('teamsOn', () => {
   const career = [
@@ -64,29 +65,37 @@ describe('stints', () => {
       gym('AKA (American Kickboxing Academy)', null, null, { current: true }),
       gym('American Kickboxing Academy', 2012, 2020),
     ]);
-    expect(stays.map((s) => [s.name, yearsText(s)])).toEqual([
+    expect(stays.map((s) => [s.name, yearsText(s, 'en')])).toEqual([
       ['American Kickboxing Academy', '2012 to 2020'],
     ]);
   });
 
   it('joins stays that overlap and keeps a return apart', () => {
-    expect(stints([gym('A', 2010, 2014), gym('A', 2013, 2016)]).map(yearsText)).toEqual([
-      '2010 to 2016',
-    ]);
     expect(
-      stints([gym('A', 2006, 2011), gym('A', 2014, null, { current: true })]).map(yearsText),
+      stints([gym('A', 2010, 2014), gym('A', 2013, 2016)]).map((item) => yearsText(item, 'en')),
+    ).toEqual(['2010 to 2016']);
+    expect(
+      stints([gym('A', 2006, 2011), gym('A', 2014, null, { current: true })]).map((item) =>
+        yearsText(item, 'en'),
+      ),
     ).toEqual(['2006 to 2011', 'Since 2014']);
     expect(
-      stints([gym('A', 2010, 2014), gym('A', 2012, null, { current: true })]).map(yearsText),
+      stints([gym('A', 2010, 2014), gym('A', 2012, null, { current: true })]).map((item) =>
+        yearsText(item, 'en'),
+      ),
     ).toEqual(['Since 2010']);
   });
 
   it('drops a report from inside a stay it knows', () => {
     expect(
-      stints([gym('A', 2010, 2014), gym('A', null, null, { seen: 2012 })]).map(yearsText),
+      stints([gym('A', 2010, 2014), gym('A', null, null, { seen: 2012 })]).map((item) =>
+        yearsText(item, 'en'),
+      ),
     ).toEqual(['2010 to 2014']);
     expect(
-      stints([gym('A', null, null, { seen: 2009 }), gym('A', 2010, 2014)]).map(yearsText),
+      stints([gym('A', null, null, { seen: 2009 }), gym('A', 2010, 2014)]).map((item) =>
+        yearsText(item, 'en'),
+      ),
     ).toEqual(['There in 2009', '2010 to 2014']);
   });
 

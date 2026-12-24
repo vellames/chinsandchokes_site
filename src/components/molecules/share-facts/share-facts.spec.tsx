@@ -26,6 +26,11 @@ describe('ShareFacts', () => {
 
 describe('shareText', () => {
   it('is a dash when there was nothing to compare', () => {
-    expect(shareText({ same: 0, total: 0 })).toBe('–');
+    expect(shareText({ same: 0, total: 0 }, 'en')).toBe('–');
+  });
+
+  it('writes the number the way the language does', () => {
+    expect(shareText({ same: 2, total: 3 }, 'en')).toBe('66.7%');
+    expect(shareText({ same: 2, total: 3 }, 'pt')).toBe('66,7%');
   });
 });

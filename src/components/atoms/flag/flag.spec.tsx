@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { testLocale } from '@/testing/locale';
 import { Flag } from './flag';
 
 describe('Flag', () => {
@@ -9,6 +10,14 @@ describe('Flag', () => {
     const flag = screen.getByRole('img', { name: 'Brazil' });
     expect(flag).toHaveAttribute('src', '/flags/br.svg');
     expect(flag).toHaveClass('w-4');
+  });
+
+  it('names the country in the language of the page', () => {
+    testLocale.set('pt');
+
+    render(<Flag country="Brazil" className="w-4" />);
+
+    expect(screen.getByRole('img', { name: 'Brasil' })).toBeInTheDocument();
   });
 
   it('shows nothing when we do not know the country', () => {

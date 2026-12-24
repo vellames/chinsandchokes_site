@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { type EloTrails, type RankedFighter, rating } from '@/modules/fights';
+import { divisionName, type EloTrails, type RankedFighter, rating } from '@/modules/fights';
 import { paths } from '@/lib/site';
+import { useLocale, useT } from '@/i18n/server';
 import { EloChange } from '@/components/atoms/elo-change/elo-change';
 import { Sparkline } from '@/components/atoms/sparkline/sparkline';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
@@ -21,23 +22,25 @@ export function RankingList({
   wide?: boolean;
   trails?: EloTrails;
 }) {
+  const { common, rankingList: t } = useT().fightParts;
+  const locale = useLocale();
   const columns = `grid grid-cols-[2rem_auto_1fr_auto] gap-x-3 px-1 sm:px-2 ${wide ? 'md:grid-cols-[2rem_2.5rem_1fr_11rem_6rem_4.5rem]' : ''} ${trails ? 'sm:grid-cols-[2rem_2.5rem_1fr_4rem_6rem_4.5rem]' : ''}`;
   return (
     <div className="card">
       <div aria-hidden="true" className={`kicker py-2.5 text-sm text-muted ${columns}`}>
-        <span className="col-span-3">Our ranking</span>
-        {wide && <span className="hidden md:block">UFC ranking</span>}
-        {wide && <span className="hidden text-right md:block">Last fight</span>}
+        <span className="col-span-3">{t.ourRanking}</span>
+        {wide && <span className="hidden md:block">{t.ufcRanking}</span>}
+        {wide && <span className="hidden text-right md:block">{t.lastFight}</span>}
         {trails && (
-          <span className="col-span-2 hidden text-right sm:block">Last fight, last 3 years</span>
+          <span className="col-span-2 hidden text-right sm:block">{t.lastFightAndYears}</span>
         )}
-        <span className="text-right">Our Elo</span>
+        <span className="text-right">{common.ourElo}</span>
       </div>
       <ol>
         {fighters.map(
           ({ fighter, elo, division, divisionRank, poundForPoundRank, lastFight, official }) => {
             const change = lastFight && rating.difference(lastFight.change);
-            const place = rating.officialLine(official, division) ?? 'Not in the UFC top 15';
+            const place = rating.officialLine(official, division, locale) ?? t.notInTop;
             return (
               <li key={fighter.slug} className="border-t border-line">
                 <Link
@@ -53,7 +56,9 @@ export function RankingList({
                       {fighter.name}
                     </span>
                     {showDivision && (
-                      <span className="block text-sm text-muted">{`No. ${divisionRank} at ${division}`}</span>
+                      <span className="block text-sm text-muted">
+                        {common.rankAt(divisionRank, divisionName(division, locale))}
+                      </span>
                     )}
                     <span className={`block text-sm text-muted ${wide ? 'md:hidden' : ''}`}>
                       {place}
