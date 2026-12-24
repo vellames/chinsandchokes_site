@@ -62,6 +62,10 @@ describe('/ai-judge', () => {
       'href',
       '/fights',
     );
+    expect(page.getByRole('link', { name: 'each official judge' })).toHaveAttribute(
+      'href',
+      '/judges',
+    );
     expect(
       page.getByRole('link', { name: 'round 3 of Petr Yan vs. Merab Dvalishvili' }),
     ).toHaveAttribute(

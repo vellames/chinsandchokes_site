@@ -128,6 +128,11 @@ export default function JudgePage() {
           higher. Most of those fights were in its training, so it had already seen the answers. The
           test above is the fair one.
         </p>
+        <p>
+          The humans have numbers too. See how often{' '}
+          <Link href={paths.judges()}>each official judge</Link> agrees with the other two, and with
+          our AI judge.
+        </p>
 
         <h2>What the percentage means</h2>
         <p>

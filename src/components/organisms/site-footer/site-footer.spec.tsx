@@ -23,11 +23,13 @@ describe('SiteFooter', () => {
       ['Rankings by country', '/countries'],
       ['Rankings by team', '/teams'],
       ['Best numbers and biggest upsets', '/records'],
+      ['How fights end, and our Elo checked', '/numbers'],
       ['Who ruled each division', '/eras'],
       ['Every fighter', '/fighters'],
       ['Compare two fighters', '/compare'],
       ['Fights, round by round', '/fights'],
       ['How our AI judge works', '/ai-judge'],
+      ['UFC judges by the numbers', '/judges'],
       ['News and breakdowns', '/news'],
     ]);
   });

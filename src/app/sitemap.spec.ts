@@ -5,8 +5,10 @@ import {
   getFighterIndex,
   getFightIndex,
   getGroupTables,
+  getJudges,
   getRankings,
 } from '@/modules/fights';
+import { A_FIELD, aTally } from '@/modules/fights/testing/judge-fixtures';
 import { anEraDivision } from '@/modules/fights/testing/era-fixtures';
 import { toRankings } from '@/modules/fights/domain/rating';
 import { aFighter, aRanked } from '@/modules/fights/testing/in-memory-fight-repository';
@@ -19,6 +21,7 @@ vi.mock('@/modules/fights', () => ({
   getFighterIndex: vi.fn(),
   getFightIndex: vi.fn(),
   getGroupTables: vi.fn(),
+  getJudges: vi.fn(),
   getRankings: vi.fn(),
 }));
 vi.mock('@/modules/news', () => ({ getArticleIndex: vi.fn(), getNavigation: vi.fn() }));
@@ -26,6 +29,7 @@ vi.mock('@/modules/news', () => ({ getArticleIndex: vi.fn(), getNavigation: vi.f
 const SITE = 'https://www.chinsandchokes.com';
 const UPDATED = new Date('2026-12-02T08:00:00Z');
 const NO_GROUPS = { asOf: null, today: [], ever: [], all: [] };
+const NO_JUDGES = { judges: [], field: A_FIELD, total: 0, fights: 0, rounds: 0, enough: 50 };
 
 describe('sitemap.xml', () => {
   beforeEach(() => {
@@ -37,6 +41,7 @@ describe('sitemap.xml', () => {
     vi.mocked(getRankings).mockResolvedValue(null);
     vi.mocked(getGroupTables).mockResolvedValue(NO_GROUPS);
     vi.mocked(getEras).mockResolvedValue([]);
+    vi.mocked(getJudges).mockResolvedValue(NO_JUDGES);
   });
 
   afterEach(() => {
@@ -56,13 +61,23 @@ describe('sitemap.xml', () => {
         '/countries',
         '/teams',
         '/records',
+        '/numbers',
         '/eras',
         '/ai-judge',
+        '/judges',
         '/image-credits',
         '/compare',
       ].map((path) => `${SITE}${path}`),
     );
     expect(entries[0]).toEqual({ url: `${SITE}/`, changeFrequency: 'hourly', priority: 1 });
+  });
+
+  it('lists the judges of the table', async () => {
+    vi.mocked(getJudges).mockResolvedValue({ ...NO_JUDGES, judges: [aTally('Ann Abel')] });
+
+    const urls = (await sitemap()).map((e) => e.url);
+
+    expect(urls).toContain(`${SITE}/judges/ann-abel`);
   });
 
   it('lists the eras of every division with a history', async () => {

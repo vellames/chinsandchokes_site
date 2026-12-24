@@ -6,10 +6,21 @@ import type {
 } from '../application/ports/fight.repository';
 import { lastName } from '../domain/last-name';
 import type { FighterProfile, FighterSummary } from '../domain/fighter';
-import type { EventRef, Fight, FighterRef, FightSummary, Round, Scorecard } from '../domain/fight';
+import type {
+  EventRef,
+  Fight,
+  FighterRef,
+  FightSummary,
+  Round,
+  Scorecard,
+  ScorePair,
+} from '../domain/fight';
 import { gymsSchema, stints, teamsOn } from '../domain/gym';
+import type { JudgedRound, SplitCard } from '../domain/judge';
+import type { Outcome } from '../domain/numbers';
 import { type FightElo, isWomens } from '../domain/rating';
 import { deductionsSchema, statsSchema, takedownsSchema } from '../domain/round-json';
+import { roundWinner } from '../domain/scoring';
 
 const eventSelect = {
   slug: true,
@@ -76,7 +87,12 @@ const fightSelect = {
   updatedAt: true,
   rounds: { orderBy: { number: 'asc' } },
   scores: {
-    select: { round: true, scoreA: true, scoreB: true, judge: { select: { name: true } } },
+    select: {
+      round: true,
+      scoreA: true,
+      scoreB: true,
+      judge: { select: { name: true, slug: true } },
+    },
     orderBy: { round: 'asc' },
   },
 } satisfies Prisma.FightSelect;
@@ -424,6 +440,82 @@ export class PrismaFightRepository implements FightRepository {
     return rows.sort((x, y) => (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0)).map(toSummary);
   }
 
+  async listOutcomes(): Promise<Outcome[]> {
+    const rows = await this.prisma.fight.findMany({
+      select: {
+        weightClass: true,
+        method: true,
+        winner: true,
+        fighterAId: true,
+        fighterBId: true,
+        event: { select: { date: true } },
+        ratingChanges: { select: { fighterId: true, before: true, number: true } },
+      },
+    });
+    return rows.map(({ event, fighterAId, fighterBId, ratingChanges, ...fight }) => {
+      const side = (id: string) => {
+        const change = ratingChanges.find((c) => c.fighterId === id);
+        return change && { before: change.before, number: change.number };
+      };
+      const [a, b] = [side(fighterAId), side(fighterBId)];
+      return { ...fight, date: toDay(event.date), elo: a && b ? { a, b } : null };
+    });
+  }
+
+  async listJudgedRounds(): Promise<JudgedRound[]> {
+    const fights = await this.prisma.fight.findMany({
+      where: { scores: { some: {} } },
+      select: {
+        id: true,
+        deductions: true,
+        event: { select: { date: true } },
+        rounds: { select: { number: true, aiWinner: true } },
+        scores: {
+          orderBy: { judge: { slug: 'asc' } },
+          select: {
+            round: true,
+            scoreA: true,
+            scoreB: true,
+            judge: { select: { slug: true, name: true } },
+          },
+        },
+      },
+    });
+    return fights.flatMap(({ id, deductions, event, rounds, scores }) => {
+      const taken = deductionsSchema.parse(deductions);
+      const ai = new Map(rounds.map((r) => [r.number, r.aiWinner]));
+      const date = toDay(event.date);
+      return [...new Set(scores.map((s) => s.round))].map((round) => ({
+        fightId: id,
+        round,
+        date,
+        picks: scores
+          .filter((s) => s.round === round)
+          .map(({ judge, scoreA, scoreB }) => ({
+            judge,
+            winner: roundWinner({ a: scoreA, b: scoreB }, round, taken),
+          })),
+        ai: ai.get(round) ?? null,
+      }));
+    });
+  }
+
+  async listSplitCardsOf(judgeSlug: string): Promise<SplitCard[]> {
+    const mine = { judge: { slug: judgeSlug } };
+    const rows = await this.prisma.fight.findMany({
+      where: { method: { in: ['decision_split', 'decision_majority'] }, scores: { some: mine } },
+      orderBy: [{ event: { date: 'desc' } }, { position: 'asc' }],
+      select: { ...summarySelect, scores: { where: mine, select: { scoreA: true, scoreB: true } } },
+    });
+    return rows.map((row) => ({
+      fight: toSummary(row),
+      card: {
+        a: row.scores.reduce((sum, s) => sum + s.scoreA, 0),
+        b: row.scores.reduce((sum, s) => sum + s.scoreB, 0),
+      },
+    }));
+  }
+
   async listRoster() {
     const [fighters, peaks] = await Promise.all([
       this.prisma.fighter.findMany({
@@ -688,13 +780,11 @@ function toRound(row: FightRow['rounds'][number]): Round {
 
 /** Rows arrive in round order; judges are listed by name so the table never reshuffles. */
 function toScorecards(scores: FightRow['scores']): Scorecard[] {
-  const byJudge = new Map<string, { a: number; b: number }[]>();
+  const byJudge = new Map<string, { judge: string; slug: string; rounds: ScorePair[] }>();
   for (const { judge, scoreA, scoreB } of scores) {
-    const rounds = byJudge.get(judge.name) ?? [];
-    rounds.push({ a: scoreA, b: scoreB });
-    byJudge.set(judge.name, rounds);
+    const card = byJudge.get(judge.slug) ?? { judge: judge.name, slug: judge.slug, rounds: [] };
+    card.rounds.push({ a: scoreA, b: scoreB });
+    byJudge.set(judge.slug, card);
   }
-  return [...byJudge]
-    .map(([judge, rounds]) => ({ judge, rounds }))
-    .sort((x, y) => x.judge.localeCompare(y.judge));
+  return [...byJudge.values()].sort((x, y) => x.judge.localeCompare(y.judge));
 }

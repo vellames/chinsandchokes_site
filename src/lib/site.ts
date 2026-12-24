@@ -43,11 +43,16 @@ export const paths = {
   /** `pair` comes from matchups.pairSlug. */
   matchup: (pair: string) => `/compare/${pair}`,
   records: () => '/records',
+  /** How fights end, and our Elo checked against the results. */
+  numbers: () => '/numbers',
   eras: () => '/eras',
   /** `division` is the slug of a ranking list, like "lightweight". */
   era: (division: string) => `/eras/${division}`,
   /** How the AI judge works. */
   judge: () => '/ai-judge',
+  /** The official judges, by the numbers. */
+  judges: () => '/judges',
+  officialJudge: (slug: string) => `/judges/${slug}`,
   /** Where the drawings of the fighters come from. */
   imageCredits: () => '/image-credits',
   rankings: () => '/rankings',

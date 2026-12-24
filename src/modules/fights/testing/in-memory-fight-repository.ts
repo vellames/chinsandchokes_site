@@ -5,6 +5,8 @@ import type {
 } from '../application/ports/fight.repository';
 import type { TitleWin, YearLeader } from '../domain/era';
 import type { FighterProfile } from '../domain/fighter';
+import type { JudgedRound, SplitCard } from '../domain/judge';
+import type { Outcome } from '../domain/numbers';
 import {
   type EloPeak,
   type EloStep,
@@ -21,7 +23,7 @@ import type {
   Round,
   Scorecard,
 } from '../domain/fight';
-import { isDecision, leader, wentToCards } from '../domain/scoring';
+import { isDecision, leader, roundWinner, total, wentToCards } from '../domain/scoring';
 
 /** Test double for the FightRepository port. Fights are listed in the order given. */
 export class InMemoryFightRepository implements FightRepository {
@@ -167,6 +169,37 @@ export class InMemoryFightRepository implements FightRepository {
       .sort((x, y) => gap(y) - gap(x))
       .slice(0, limit);
   }
+  async listOutcomes(): Promise<Outcome[]> {
+    return this.fights.map(({ event, weightClass, method, winner, elo }) => {
+      const { a, b } = elo?.sides ?? { a: null, b: null };
+      return { date: event.date, weightClass, method, winner, elo: a && b ? { a, b } : null };
+    });
+  }
+  async listJudgedRounds(): Promise<JudgedRound[]> {
+    return this.fights.flatMap(({ id, event, rounds, scorecards, deductions }) =>
+      rounds.flatMap(({ number, ai }) => {
+        const picks = scorecards.flatMap(({ judge, rounds: scores }) => {
+          const score = scores[number - 1];
+          return score
+            ? [{ judge: aJudge(judge), winner: roundWinner(score, number, deductions) }]
+            : [];
+        });
+        return picks.length > 0
+          ? [{ fightId: id, round: number, date: event.date, picks, ai: ai?.winner ?? null }]
+          : [];
+      }),
+    );
+  }
+  async listSplitCardsOf(judgeSlug: string): Promise<SplitCard[]> {
+    return this.fights
+      .filter((f) => f.method === 'decision_split' || f.method === 'decision_majority')
+      .flatMap((fight) =>
+        fight.scorecards
+          .filter((card) => aJudge(card.judge).slug === judgeSlug)
+          .map((card) => ({ fight, card: total(card) })),
+      )
+      .sort((x, y) => y.fight.event.date.localeCompare(x.fight.event.date));
+  }
   async listRoster() {
     const peaks = new Map(
       (await this.listPeaks(Infinity)).map(({ fighter, ...peak }) => [fighter.slug, peak]),
@@ -223,6 +256,11 @@ const NO_STATS: CornerStats = {
   submissionAttempts: 0,
   controlSeconds: 0,
 };
+
+/** The judge of aCard(name, ...). */
+export function aJudge(name: string) {
+  return { slug: name.toLowerCase().replace(/[^a-z]+/g, '-'), name };
+}
 
 export function aFighter(name: string, shortName = name.split(' ').at(-1) ?? name): FighterRef {
   return {

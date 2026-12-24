@@ -100,7 +100,11 @@ describe('PrismaFightRepository (integration)', () => {
         [2, 'b', { a: 9, b: 10 }],
         [3, 'a', { a: 10, b: 9 }],
       ]);
-      expect(fight?.scorecards.map((c) => c.judge)).toEqual(['Judge 1', 'Judge 2', 'Judge 3']);
+      expect(fight?.scorecards.map((c) => [c.judge, c.slug])).toEqual([
+        ['Judge 1', 'judge-1'],
+        ['Judge 2', 'judge-2'],
+        ['Judge 3', 'judge-3'],
+      ]);
       expect(fight?.scorecards[2]?.rounds).toEqual([
         { a: 10, b: 9 },
         { a: 9, b: 10 },
@@ -219,6 +223,60 @@ describe('PrismaFightRepository (integration)', () => {
         'cia-costa',
         'jiri-prochazka',
       ]);
+    });
+  });
+
+  describe('numbers', () => {
+    it('lists every fight in short with the Elo of each corner before it', async () => {
+      const outcomes = await sut.listOutcomes();
+
+      expect(outcomes.sort((x, y) => x.weightClass.localeCompare(y.weightClass))).toEqual([
+        {
+          date: '2026-05-09',
+          weightClass: 'Light Heavyweight',
+          method: 'decision_split',
+          winner: 'b',
+          elo: { a: { before: 1800, number: 1 }, b: { before: 1500, number: 1 } },
+        },
+        expect.objectContaining({ date: '2026-05-09', weightClass: 'Lightweight' }),
+        expect.objectContaining({
+          date: '2026-06-13',
+          elo: { a: { before: 1600, number: 2 }, b: { before: 1750, number: 2 } },
+        }),
+      ]);
+    });
+  });
+
+  describe('judges', () => {
+    it('lists every round on the cards with the pick of each judge and of our AI judge', async () => {
+      const rounds = await sut.listJudgedRounds();
+
+      const read = rounds
+        .map((r) => [r.date, r.round, r.picks.map((p) => p.winner).join(''), r.ai] as const)
+        .sort((x, y) => `${x[0]}${x[1]}`.localeCompare(`${y[0]}${y[1]}`));
+      expect(read).toEqual([
+        ['2026-05-09', 1, 'aaa', 'a'],
+        ['2026-05-09', 2, 'bbb', 'b'],
+        ['2026-05-09', 3, 'bba', 'a'],
+        ['2026-06-13', 1, 'aaa', 'a'],
+        ['2026-06-13', 2, 'aaa', 'a'],
+        ['2026-06-13', 3, 'aaa', 'a'],
+      ]);
+      expect(rounds[0]?.picks.map((p) => p.judge)).toEqual([
+        { slug: 'judge-1', name: 'Judge 1' },
+        { slug: 'judge-2', name: 'Judge 2' },
+        { slug: 'judge-3', name: 'Judge 3' },
+      ]);
+      expect(new Set(rounds.map((r) => r.fightId)).size).toBe(2);
+    });
+
+    it("gives a judge's total on the decisions that split the cards", async () => {
+      const cards = await sut.listSplitCardsOf('judge-3');
+
+      expect(cards.map(({ fight, card }) => [fight.slug, card])).toEqual([
+        ['prochazka-vs-costa', { a: 29, b: 28 }],
+      ]);
+      await expect(sut.listSplitCardsOf('judge-9')).resolves.toEqual([]);
     });
   });
 

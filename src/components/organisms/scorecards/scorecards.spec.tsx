@@ -30,6 +30,15 @@ describe('Scorecards', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('links a judge to their page when we have one', () => {
+    const cards = [{ ...aCard('One', 'abb'), slug: 'one' }, aCard('Two', 'abb')];
+
+    render(<Scorecards fight={aFight({ scorecards: cards })} />);
+
+    expect(screen.getByRole('link', { name: 'One' })).toHaveAttribute('href', '/judges/one');
+    expect(screen.queryByRole('link', { name: 'Two' })).not.toBeInTheDocument();
+  });
+
   it('has a column per round and a row per judge, with ours last', () => {
     render(<Scorecards fight={aFight()} />);
 

@@ -5,6 +5,7 @@ import {
   getFighterIndex,
   getFightIndex,
   getGroupTables,
+  getJudges,
   getRankings,
 } from '@/modules/fights';
 import { getArticleIndex, getNavigation } from '@/modules/news';
@@ -13,7 +14,7 @@ import { paths, siteUrl } from '@/lib/site';
 /** Built per request from cached lists. Prerendered, it would keep the list from the last deploy. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  const [articles, categories, fights, fighters, rankings, countries, teams, eras] =
+  const [articles, categories, fights, fighters, rankings, countries, teams, eras, judges] =
     await Promise.all([
       getArticleIndex(),
       getNavigation(),
@@ -23,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getGroupTables('country'),
       getGroupTables('team'),
       getEras(),
+      getJudges(),
     ]);
   const url = (path: string) => new URL(path, siteUrl()).toString();
   return [
@@ -41,12 +43,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     { url: url(paths.records()), changeFrequency: 'weekly', priority: 0.7 },
+    { url: url(paths.numbers()), changeFrequency: 'weekly', priority: 0.6 },
     ...[paths.eras(), ...eras.map((e) => paths.era(e.slug))].map((path) => ({
       url: url(path),
       changeFrequency: 'weekly' as const,
       priority: 0.6,
     })),
     { url: url(paths.judge()), changeFrequency: 'monthly', priority: 0.6 },
+    ...[paths.judges(), ...judges.judges.map((t) => paths.officialJudge(t.judge.slug))].map(
+      (path) => ({ url: url(path), changeFrequency: 'weekly' as const, priority: 0.5 }),
+    ),
     { url: url(paths.imageCredits()), changeFrequency: 'monthly', priority: 0.2 },
     { url: url(paths.compare()), changeFrequency: 'weekly', priority: 0.7 },
     ...(rankings

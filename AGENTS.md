@@ -180,6 +180,11 @@ Clarity comes before a strong identity. The roles and utilities are in `src/app/
 - `/eras/<division>` (`domain/era.ts`) says who was our No. 1 of a division at the end of each year: the highest Elo among those who
   fought in the 18 months before, in the weight class of their last fight. Three years in a row make an era. The belt next to it is
   "won the most recent title fight": the data has no vacated or stripped belts, so never call that name "the champion" there.
+- `/judges` (`domain/judge.ts`) counts how often each official judge gave a round to the same fighter as the other judges and as our AI
+  judge, on read from `JudgeScore`; no table for it. The list has only judges with 50 fights or more. Never present it as a ranking of who
+  judges best: agreeing isn't being right, and our AI judge learned from most of those rounds.
+- `/numbers` (`domain/numbers.ts`) says how fights end by year and division, and how often the fighter our Elo favored won, by the chance
+  `rating.winChance` gave. It only tests fights where both had more than three rated nights.
 - `/countries` and `/teams` (`domain/group.ts`) are worked out from `Fighter.country` and `Fighter.team` on each import; there are no
   tables for them. Today's table gives points to our top 15 of each division, so men and women count alike. The all-time one counts the
   best 100 men and 25 women by highest Elo, only for countries: the team history has too many gaps for a fair one.

@@ -15,7 +15,10 @@ import { GetFighterUseCase } from './application/get-fighter.use-case';
 import { GetFightsHomeUseCase } from './application/get-fights-home.use-case';
 import { GetFightsHubUseCase } from './application/get-fights-hub.use-case';
 import { GetGroupTablesUseCase } from './application/get-group-tables.use-case';
+import { GetJudgeUseCase } from './application/get-judge.use-case';
+import { GetJudgesUseCase } from './application/get-judges.use-case';
 import { GetGroupUseCase } from './application/get-group.use-case';
+import { GetNumbersUseCase } from './application/get-numbers.use-case';
 import { GetRankingTrailsUseCase } from './application/get-ranking-trails.use-case';
 import { GetRankingsUseCase } from './application/get-rankings.use-case';
 import { GetRecordsUseCase } from './application/get-records.use-case';
@@ -55,6 +58,9 @@ function wire() {
     getRankingTrails: new GetRankingTrailsUseCase(repository),
     getRecords: new GetRecordsUseCase(repository),
     getEras: new GetErasUseCase(repository),
+    getNumbers: new GetNumbersUseCase(repository),
+    getJudges: new GetJudgesUseCase(repository),
+    getJudge: new GetJudgeUseCase(repository),
     getGroupTables: new GetGroupTablesUseCase(repository),
     getGroup: new GetGroupUseCase(repository),
     getTeamRecord: new GetTeamRecordUseCase(repository),
@@ -137,6 +143,27 @@ export async function getRecords() {
   'use cache';
   cached();
   return fights().getRecords.execute();
+}
+
+/** How fights end, by year and by division, and how often the fighter our Elo favored won. */
+export async function getNumbers() {
+  'use cache';
+  cached();
+  return fights().getNumbers.execute();
+}
+
+/** The official judges with enough fights, each next to the other judges and to our AI judge. */
+export async function getJudges() {
+  'use cache';
+  cached();
+  return fights().getJudges.execute();
+}
+
+/** One official judge; null for a slug we don't have. */
+export async function getJudge(slug: string) {
+  'use cache';
+  cached();
+  return fights().getJudge.execute({ slug });
 }
 
 /** Every division with a history: who led it at the end of each year, and its title fights. */
@@ -258,6 +285,11 @@ export * as eras from './domain/era';
 export * as group from './domain/group';
 export type { AllTimeStanding, GroupKind, RatedFighter, Standing } from './domain/group';
 export * as gyms from './domain/gym';
+export type { Band, Endings } from './domain/numbers';
+export * as judges from './domain/judge';
+export type { JudgeRef, JudgeTally, Share, SplitCard } from './domain/judge';
+export type { JudgeOutput as JudgeView } from './application/get-judge.use-case';
+export type { JudgesOutput as JudgesView } from './application/get-judges.use-case';
 export type { Stint, TeamThen } from './domain/gym';
 export type { TeamFight, TeamRecord } from './domain/team-record';
 export * as headlines from './domain/headlines';

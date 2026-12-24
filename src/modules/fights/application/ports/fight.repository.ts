@@ -1,7 +1,9 @@
 import type { FightFilter } from '../../domain/fight-filter';
 import type { TitleWin, YearLeader } from '../../domain/era';
 import type { Gym } from '../../domain/gym';
+import type { JudgedRound, SplitCard } from '../../domain/judge';
 import type { FighterProfile, FighterSummary } from '../../domain/fighter';
+import type { Outcome } from '../../domain/numbers';
 import type { RosterFighter } from '../../domain/group';
 import type { EloPeak, EloStep, RankedFighter } from '../../domain/rating';
 import type { Agreement, EventSummary, Fight, FighterRef, FightSummary } from '../../domain/fight';
@@ -38,6 +40,12 @@ export interface FightRepository {
   listTitleWins(): Promise<TitleWin[]>;
   /** Wins by the fighter with the lower Elo, widest gap first, when both had at least `nights` rated nights behind them. */
   listUpsets(limit: number, nights: number): Promise<FightSummary[]>;
+  /** Every fight in short: how it ended and what our Elo said before it, in any order. */
+  listOutcomes(): Promise<Outcome[]>;
+  /** Every round an official judge scored, in any order. */
+  listJudgedRounds(): Promise<JudgedRound[]>;
+  /** One judge's total on each split or majority decision they scored, newest first. */
+  listSplitCardsOf(judgeSlug: string): Promise<SplitCard[]>;
   /** Every fighter in short, with the best number ever. */
   listRoster(): Promise<RosterFighter[]>;
   /** Every fighter with at least one gym in the history. */

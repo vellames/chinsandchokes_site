@@ -122,6 +122,8 @@ export interface Round {
 
 export interface Scorecard {
   readonly judge: string;
+  /** The judge's page, when the card came with one. */
+  readonly slug?: string;
   /** One entry per scored round, round 1 first. Point deductions are already taken off. */
   readonly rounds: readonly ScorePair[];
 }

@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { paths } from '@/lib/site';
 import { type Corner, type Fight, type ScorePair, scoring, story } from '@/modules/fights';
 
 /** The round or fight winner's points first: "10–9", and "8–9" when deductions cost them the lead. */
@@ -93,7 +95,13 @@ export function Scorecards({ fight }: { fight: Fight }) {
                 scope="row"
                 className="py-2 pr-1 pl-3 text-left text-sm font-normal sm:pl-4 sm:text-base"
               >
-                {card.judge}
+                {card.slug ? (
+                  <Link href={paths.officialJudge(card.slug)} className="hover:underline">
+                    {card.judge}
+                  </Link>
+                ) : (
+                  card.judge
+                )}
               </th>
               {scored.map((r) => {
                 const score = card.rounds[r.number - 1];

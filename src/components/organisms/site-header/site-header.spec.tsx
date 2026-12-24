@@ -58,10 +58,12 @@ describe('SiteHeader', () => {
     ['/compare/ana-alves-vs-bia-braga', ['Compare']],
     ['/fights/ufc-1/fight-1', ['AI judge']],
     ['/ai-judge', ['AI judge']],
+    ['/judges/ann-abel', ['AI judge']],
     ['/news/gane-keeps-belt', ['News']],
     ['/category/fight-iq', ['News']],
     ['/tag/ufc-334', ['News']],
     ['/records', ['Records']],
+    ['/numbers', ['Records']],
   ])('on %s marks %j as the open section', (pathname, marked) => {
     vi.mocked(usePathname).mockReturnValue(pathname);
 
