@@ -346,6 +346,24 @@ describe('PrismaFightRepository (integration)', () => {
       ]);
     });
 
+    it('keeps the last winner of a title fight in that division after a fight in another one', async () => {
+      // Alves won the lightweight title fight in May; say her June fight was up at welterweight.
+      const where = { slug: 'alves-vs-prochazka' };
+      await prisma.fight.updateMany({ where, data: { weightClass: 'Welterweight' } });
+      try {
+        const standings = await sut.listYearStandings();
+
+        expect(standings.map((s) => [s.division, s.place, s.fighter.slug, s.elo])).toEqual([
+          ['Light Heavyweight', 1, 'cia-costa', 1550],
+          ['Lightweight', 1, 'ana-alves', 1700],
+          ['Lightweight', 2, 'bia-braga', 1400],
+          ['Welterweight', 1, 'jiri-prochazka', 1650],
+        ]);
+      } finally {
+        await prisma.fight.updateMany({ where, data: { weightClass: 'Lightweight' } });
+      }
+    });
+
     it('lists who won each title fight', async () => {
       const wins = await sut.listTitleWins();
 

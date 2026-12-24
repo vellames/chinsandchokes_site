@@ -86,7 +86,7 @@ export const eras: Messages['eras'] = {
       },
     },
     notes: {
-      no1: "<strong>Il nostro n. 1.</strong> L'Elo più alto subito dopo l'ultimo incontro di ogni fighter, tra chi ha combattuto l'ultima volta in questa categoria, e non più di 18 mesi prima della fine dell'anno.",
+      no1: "<strong>Il nostro n. 1.</strong> L'Elo più alto subito dopo l'ultimo incontro di ogni fighter, tra chi ha combattuto l'ultima volta in questa categoria, e non più di 18 mesi prima della fine dell'anno. Chi ha vinto l'incontro per il titolo più recente della categoria resta lì, anche dopo un incontro in un'altra.",
       title:
         '<strong>Ultimo incontro titolato.</strong> Chi ha vinto il più recente incontro per il titolo della categoria, titoli ad interim compresi. Non teniamo traccia delle cinture lasciate vacanti o tolte, quindi quel nome può essere di qualcuno che aveva già cambiato strada. <link>Come funziona il nostro Elo</link>',
     },

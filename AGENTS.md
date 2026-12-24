@@ -244,7 +244,8 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
   where they differ most (`domain/gap.ts`: the two numbers of each gap, never what it means for a fight), the tape in groups and the
   latest fights of each. On the chart a stretch of more than two years without a rated fight is dashed.
 - `/eras/<division>` (`domain/era.ts`) says who was our No. 1 of a division at the end of each year: the highest Elo among those who
-  fought in the 18 months before, in the weight class of their last fight. Three years in a row make an era. The belt next to it is
+  fought in the 18 months before, in the weight class of their last fight (whoever won the division's most recent title fight stays in it, so a
+  night at another weight doesn't break a run). Three years in a row make an era. The belt next to it is
   "won the most recent title fight": the data has no vacated or stripped belts, so never call that name "the champion" there.
   `/eras` has a line per division with one square per year (`EraStrip`: an era or not); a division's page opens with its eras, draws
   the years on one line with the title fights under them (`EraTimeline`) and lists one line per spell as No. 1 (`ReignList`,

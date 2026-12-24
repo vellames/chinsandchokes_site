@@ -378,6 +378,21 @@ export class PrismaFightRepository implements FightRepository {
         SELECT e."date", f."weightClass", x."fighterId"
         FROM "Fight" f JOIN "FightEvent" e ON e."id" = f."eventId"
         CROSS JOIN LATERAL (VALUES (f."fighterAId"), (f."fighterBId")) x("fighterId")
+      ), title_win AS (
+        SELECT e."date", f."weightClass",
+          CASE f."winner" WHEN 'a' THEN f."fighterAId" ELSE f."fighterBId" END AS "fighterId"
+        FROM "Fight" f JOIN "FightEvent" e ON e."id" = f."eventId"
+        WHERE f."isTitle" AND f."winner" IN ('a', 'b')
+      ), last_title AS (
+        -- Who won the most recent title fight of each division by the end of the year.
+        SELECT DISTINCT ON (c."year", t."weightClass") c."year", t."weightClass", t."fighterId", t."date"
+        FROM cut c JOIN title_win t ON t."date" <= c."day"
+        ORDER BY c."year", t."weightClass", t."date" DESC
+      ), home AS (
+        -- That fighter stays in that division whatever the class of the last fight (the latest win, when it is two).
+        SELECT DISTINCT ON (t."year", t."fighterId") t."year", t."fighterId", t."weightClass"
+        FROM last_title t
+        ORDER BY t."year", t."fighterId", t."date" DESC
       ), last_fight AS (
         SELECT DISTINCT ON (c."year", s."fighterId") c."year", c."day", s."fighterId", s."weightClass", s."date"
         FROM cut c JOIN sides s ON s."date" <= c."day"
@@ -390,9 +405,12 @@ export class PrismaFightRepository implements FightRepository {
         JOIN "RatingChange" r ON r."fightId" = f."id"
         ORDER BY c."year", r."fighterId", e."date" DESC, r."number" DESC
       ), placed AS (
-        SELECT l."year", l."weightClass" AS "division", l."fighterId", o."after" AS "elo",
-          (row_number() OVER (PARTITION BY l."year", l."weightClass" ORDER BY o."after" DESC, l."fighterId"))::int AS "place"
+        SELECT l."year", COALESCE(h."weightClass", l."weightClass") AS "division", l."fighterId", o."after" AS "elo",
+          (row_number() OVER (
+            PARTITION BY l."year", COALESCE(h."weightClass", l."weightClass") ORDER BY o."after" DESC, l."fighterId"
+          ))::int AS "place"
         FROM last_fight l JOIN last_elo o ON o."year" = l."year" AND o."fighterId" = l."fighterId"
+        LEFT JOIN home h ON h."year" = l."year" AND h."fighterId" = l."fighterId"
         WHERE l."date" >= l."day" - INTERVAL '18 months'
       )
       SELECT "year", "division", "fighterId", "elo", "place" FROM placed WHERE "place" <= 2

@@ -90,7 +90,7 @@ export const eras: Messages['eras'] = {
       },
     },
     notes: {
-      no1: '<strong>Nuestro N.º 1.</strong> El Elo más alto justo después de la última pelea de cada quien, entre quienes tuvieron esa última pelea en esta división y no más de 18 meses antes del cierre del año.',
+      no1: '<strong>Nuestro N.º 1.</strong> El Elo más alto justo después de la última pelea de cada quien, entre quienes tuvieron esa última pelea en esta división y no más de 18 meses antes del cierre del año. Quien ganó la pelea de título más reciente de la división sigue en ella, aunque después haya peleado en otra.',
       /** `<link>` goes to the page that explains our Elo. */
       title:
         '<strong>Última pelea por el título.</strong> Quien ganó la pelea por el título más reciente de la división, títulos interinos incluidos. No registramos cinturones que quedaron vacantes o fueron retirados, así que ese nombre puede ser de alguien que ya se había ido. <link>Cómo funciona nuestro Elo</link>',

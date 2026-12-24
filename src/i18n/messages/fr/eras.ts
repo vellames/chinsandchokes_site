@@ -97,7 +97,7 @@ export const eras: Messages['eras'] = {
       },
     },
     notes: {
-      no1: "<strong>Notre n°\u00a01.</strong> L'Elo le plus haut juste après le dernier combat de chacun, parmi ceux dont le dernier combat a eu lieu dans cette catégorie et pas plus de 18 mois avant la fin de l'année.",
+      no1: "<strong>Notre n°\u00a01.</strong> L'Elo le plus haut juste après le dernier combat de chacun, parmi ceux dont le dernier combat a eu lieu dans cette catégorie et pas plus de 18 mois avant la fin de l'année. Celui qui a gagné le dernier combat pour le titre de la catégorie y reste, même après un combat dans une autre.",
       /** `<link>` goes to the page that explains our Elo. */
       title:
         "<strong>Dernier combat pour le titre.</strong> La personne qui a gagné le combat pour le titre le plus récent de la catégorie, titres intérimaires compris. Nous ne suivons pas les ceintures laissées vacantes ou retirées\u00a0: ce nom peut donc être celui de quelqu'un qui était déjà passé à autre chose. <link>Comment marche notre Elo</link>",

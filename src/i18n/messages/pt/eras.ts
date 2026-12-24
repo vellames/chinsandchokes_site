@@ -90,7 +90,7 @@ export const eras: Messages['eras'] = {
       },
     },
     notes: {
-      no1: '<strong>Nosso nº 1.</strong> O Elo mais alto logo depois da última luta de cada lutador, entre aqueles cuja última luta foi nesta categoria e no máximo 18 meses antes do fim do ano.',
+      no1: '<strong>Nosso nº 1.</strong> O Elo mais alto logo depois da última luta de cada lutador, entre aqueles cuja última luta foi nesta categoria e no máximo 18 meses antes do fim do ano. Quem venceu a luta de título mais recente da categoria continua nela, mesmo depois de lutar em outra.',
       /** `<link>` goes to the page that explains our Elo. */
       title:
         '<strong>Última luta pelo cinturão.</strong> Quem venceu a luta pelo cinturão mais recente da categoria, cinturões interinos incluídos. Não acompanhamos cinturões que ficaram vagos ou foram retirados, então esse nome pode ser de alguém que já tinha saído da categoria. <link>Como funciona o nosso Elo</link>',

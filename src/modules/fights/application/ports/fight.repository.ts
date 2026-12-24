@@ -33,7 +33,8 @@ export interface FightRepository {
   listYearLeaders(): Promise<EloPeak[]>;
   /**
    * The two highest Elos of each weight class at the end of each year, among the fighters whose last fight by then
-   * was in that class and no more than 18 months old. The Elo is the one right after each fighter's last rated night.
+   * was in that class and no more than 18 months old. Whoever won a class's most recent title fight stays in that
+   * class, whatever the class of the last fight. The Elo is the one right after each fighter's last rated night.
    */
   listYearStandings(): Promise<YearLeader[]>;
   /** Every title fight somebody won, in any order. */

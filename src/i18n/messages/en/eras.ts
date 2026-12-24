@@ -86,7 +86,7 @@ export const eras = {
       },
     },
     notes: {
-      no1: "<strong>Our No. 1.</strong> The highest Elo right after each fighter's last fight, among those whose last fight was in this division and no more than 18 months before the end of the year.",
+      no1: "<strong>Our No. 1.</strong> The highest Elo right after each fighter's last fight, among those whose last fight was in this division and no more than 18 months before the end of the year. Whoever won the division's most recent title fight stays in it, even after a fight in another division.",
       /** `<link>` goes to the page that explains our Elo. */
       title:
         "<strong>Last title fight.</strong> Whoever won the division's most recent title fight, interim titles included. We don't track belts that were vacated or taken away, so that name can be someone who had already moved on. <link>How our Elo works</link>",
