@@ -140,36 +140,14 @@ describe('/rankings', () => {
     expect(within(folded).getByText(/Elo is a rating system from chess/)).toBeInTheDocument();
   });
 
-  it('shows the three divisions where the No. 1 is closest to the No. 2, closest first', async () => {
-    const pair = (division: string, gap: number) => [
-      aRanked(`${division} One`, { elo: 2500, division, divisionRank: 1 }),
-      aRanked(`${division} Two`, { elo: 2500 - gap, division, divisionRank: 2 }),
-    ];
+  it('ranks no division by how close its No. 1 and No. 2 are', async () => {
     vi.mocked(getRankings).mockResolvedValue(
-      rating.toRankings(
-        [
-          ...pair('Flyweight', 120),
-          ...pair('Lightweight', 40),
-          ...pair('Welterweight', 300),
-          ...pair('Heavyweight', 75),
-          STRAWWEIGHT,
-        ],
-        '2026-12-12',
-      ),
+      rating.toRankings([...LIGHTWEIGHTS, ...HEAVY, STRAWWEIGHT], '2026-12-12'),
     );
 
     const page = within(await renderServer(<RankingsPage />));
 
-    const rows = under(page, 2, 'Closest races for No. 1').getAllByRole('listitem');
-    expect(rows.map((row) => row.textContent)).toEqual([
-      'Lightweight40Lightweight One over Lightweight Two',
-      'Heavyweight75Heavyweight One over Heavyweight Two',
-      'Flyweight120Flyweight One over Flyweight Two',
-    ]);
-    expect(within(rows[0] as HTMLElement).getByRole('link')).toHaveAttribute(
-      'href',
-      '/rankings/lightweight',
-    );
+    expect(page.queryByText(/Closest races/)).not.toBeInTheDocument();
   });
 
   it("says which day the UFC's own ranking is from, only when we have it", async () => {

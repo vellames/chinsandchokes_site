@@ -21,8 +21,6 @@ export const metadata: Metadata = {
 
 const POUND_FOR_POUND = 10;
 const DIVISION = 5;
-/** How many of the tightest races for No. 1 the page shows. */
-const RACES = 3;
 
 const MORE = [
   {
@@ -42,37 +40,6 @@ const MORE = [
   },
 ];
 
-/** The divisions where one result can change our No. 1: the smallest gaps, smallest first. */
-function Races({ leads }: { leads: readonly rating.DivisionLead[] }) {
-  if (leads.length === 0) return null;
-  return (
-    <section className="min-w-0">
-      <h2 className="kicker border-t-[3px] border-ink pt-3 text-muted">Closest races for No. 1</h2>
-      <p className="mt-1.5 mb-1 text-sm text-muted">
-        Points between our No. 1 and No. 2. One result can change these.
-      </p>
-      <ol>
-        {leads.map(({ table, first, second, lead }) => (
-          <li key={table.slug} className="border-b border-line">
-            <Link
-              href={paths.ranking(table.slug)}
-              className="group block py-3 -outline-offset-2 hover:bg-fill"
-            >
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="font-bold group-hover:underline">{table.name}</span>
-                <span className="num">{lead}</span>
-              </span>
-              <span className="block text-sm text-muted">
-                {first.fighter.name} over {second.fighter.name}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 function Divisions({
   id,
   title,
@@ -88,7 +55,7 @@ function Divisions({
     <section id={id} className="mt-16 scroll-mt-32">
       <SectionHeading>{title}</SectionHeading>
       {note && <p className="-mt-3 mb-6 max-w-2xl text-sm text-muted">{note}</p>}
-      <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-x-12 gap-y-12 md:grid-cols-2">
         {tables.map((table) => (
           <DivisionTop key={table.slug} table={table} top={DIVISION} />
         ))}
@@ -117,7 +84,7 @@ export default async function RankingsPage() {
     .filter((group) => group.tables.length > 0);
   const official = rankings.officialAsOf && (
     <>
-      Top {DIVISION} of each. Next to a name is the place in the UFC&apos;s own ranking of{' '}
+      Top {DIVISION} of each. Under each name is the place in the UFC&apos;s own ranking of{' '}
       {formatDay(rankings.officialAsOf)}, only as a reference.
     </>
   );
@@ -147,32 +114,29 @@ export default async function RankingsPage() {
           ]}
         />
       </div>
-      <div className="mt-12 grid items-start gap-x-12 gap-y-10 lg:grid-cols-[2.2fr_1fr]">
-        <section id="pound-for-pound" className="min-w-0 scroll-mt-32">
-          <SectionHeading>Pound for pound</SectionHeading>
-          <p className="-mt-3 mb-5 max-w-2xl text-muted">
-            The best fighters whatever they weigh. Men and women never meet, so each has a list.
-          </p>
-          <ListPicker
-            label="List"
-            initial={rankings.poundForPound[0]?.slug ?? ''}
-            lists={rankings.poundForPound.map(({ slug, name, fighters }) => ({
-              slug,
-              name: rating.isWomens(name) ? 'Women' : 'Men',
-              href: paths.ranking(slug),
-              more: `See all ${fighters.length}: ${name}`,
-              list: (
-                <RankingList
-                  fighters={fighters.slice(0, POUND_FOR_POUND)}
-                  showDivision
-                  trails={trails}
-                />
-              ),
-            }))}
-          />
-        </section>
-        <Races leads={rating.leads(rankings).slice(-RACES).reverse()} />
-      </div>
+      <section id="pound-for-pound" className="mt-12 scroll-mt-32">
+        <SectionHeading>Pound for pound</SectionHeading>
+        <p className="-mt-3 mb-5 max-w-2xl text-muted">
+          The best fighters whatever they weigh. Men and women never meet, so each has a list.
+        </p>
+        <ListPicker
+          label="List"
+          initial={rankings.poundForPound[0]?.slug ?? ''}
+          lists={rankings.poundForPound.map(({ slug, name, fighters }) => ({
+            slug,
+            name: rating.isWomens(name) ? 'Women' : 'Men',
+            href: paths.ranking(slug),
+            more: `See all ${fighters.length}: ${name}`,
+            list: (
+              <RankingList
+                fighters={fighters.slice(0, POUND_FOR_POUND)}
+                showDivision
+                trails={trails}
+              />
+            ),
+          }))}
+        />
+      </section>
       {groups.map(({ id, title, tables }, i) => (
         <Divisions key={id} id={id} title={title} tables={tables} note={i === 0 && official} />
       ))}

@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { aPhoto } from '@/modules/fights/testing/fighter-fixtures';
 import { aRanked } from '@/modules/fights/testing/in-memory-fight-repository';
 import { DivisionTop } from './division-top';
 
@@ -37,20 +38,23 @@ describe('DivisionTop', () => {
     render(<DivisionTop table={table([ANA, BIA, CAU])} top={2} />);
 
     const rows = screen.getAllByRole('listitem');
-    expect(rows.map((row) => row.textContent)).toEqual([
-      '1Ana AlvesUFC No. 62300',
-      '2Bia BragaUFC champion2251',
-    ]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent(/^1.*Ana AlvesUFC No\. 62300$/);
+    expect(rows[1]).toHaveTextContent(/^2.*Bia BragaUFC champion2251$/);
     expect(within(rows[0] as HTMLElement).getByRole('link')).toHaveAttribute(
       'href',
       '/fighters/ana-alves',
     );
   });
 
-  it("leaves the UFC place out for a fighter outside the UFC's top 15", () => {
-    render(<DivisionTop table={table([CAU])} top={5} />);
+  it("shows each fighter's drawing, or the initials while there is none", () => {
+    const drawn = { ...ANA, fighter: { ...ANA.fighter, photo: aPhoto() } };
+    const { container } = render(<DivisionTop table={table([drawn, BIA])} top={5} />);
 
-    expect(screen.getByRole('listitem')).toHaveTextContent('3Cau Costa2100');
+    const rows = screen.getAllByRole('listitem');
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+    expect(rows[0]?.querySelector('img')).toBeInTheDocument();
+    expect(rows[1]).toHaveTextContent('BB');
   });
 
   it('says how far the No. 1 is from the No. 2, when there are two', () => {
