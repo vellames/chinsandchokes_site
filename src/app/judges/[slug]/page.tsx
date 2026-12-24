@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ShareFacts, shareText } from '@/components/molecules/share-facts/share-facts';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { JudgeSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { getJudge, getJudges, judges, scoring, type SplitCard, story } from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
@@ -167,7 +167,7 @@ const list = (parts: readonly string[]) =>
 
 export default function JudgePage({ params }: Props) {
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense fallback={<JudgeSkeleton />}>
       <View params={params} />
     </Suspense>
   );

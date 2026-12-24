@@ -7,7 +7,7 @@ import { LinkMenu } from '@/components/molecules/link-menu/link-menu';
 import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
 import { EraTimeline } from '@/components/organisms/era-timeline/era-timeline';
 import { ReignList } from '@/components/organisms/reign-list/reign-list';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { EraSkeleton } from '@/components/templates/poster-skeleton/poster-skeleton';
 import { eras as era, getEras } from '@/modules/fights';
 import { paths } from '@/lib/site';
 
@@ -166,7 +166,7 @@ async function EraView({ params }: Pick<Props, 'params'>) {
 
 export default function EraPage({ params }: Pick<Props, 'params'>) {
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense fallback={<EraSkeleton />}>
       <EraView params={params} />
     </Suspense>
   );

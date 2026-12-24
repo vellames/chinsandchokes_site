@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { GroupView } from '@/components/organisms/group-view/group-view';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { GroupSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { getGroup, getGroupTables } from '@/modules/fights';
 import { paths } from '@/lib/site';
 
@@ -41,7 +41,7 @@ async function View({ params }: Pick<Props, 'params'>) {
 
 export default function CountryPage({ params }: Props) {
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense fallback={<GroupSkeleton />}>
       <View params={params} />
     </Suspense>
   );

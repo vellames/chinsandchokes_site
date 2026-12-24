@@ -9,6 +9,7 @@ import { SectionHeading } from '@/components/molecules/section-heading/section-h
 import { EmptyState } from '@/components/organisms/empty-state/empty-state';
 import { EventList, YearLinks } from '@/components/organisms/event-list/event-list';
 import { FightList } from '@/components/organisms/fight-list/fight-list';
+import { FightBrowserSkeleton } from '@/components/organisms/search-skeleton/search-skeleton';
 import {
   type EventSummary,
   type FightFilter,
@@ -158,16 +159,6 @@ async function Browser({
   );
 }
 
-function BrowserSkeleton() {
-  return (
-    <div className="animate-pulse" aria-busy="true" aria-label="Loading fights">
-      <div className="h-12 w-2/3 bg-fill" />
-      <div className="mt-6 h-11 w-1/2 bg-card" />
-      <div className="mt-6 h-[60rem] bg-card" />
-    </div>
-  );
-}
-
 export default async function FightsPage({ searchParams }: PageProps<'/fights'>) {
   const hub = await getFightsHub();
   if (!hub.latest) {
@@ -246,7 +237,7 @@ export default async function FightsPage({ searchParams }: PageProps<'/fights'>)
         className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-16 sm:px-6"
         aria-label="Browse fights"
       >
-        <Suspense fallback={<BrowserSkeleton />}>
+        <Suspense fallback={<FightBrowserSkeleton />}>
           <Browser hub={hub} searchParams={searchParams} />
         </Suspense>
       </section>

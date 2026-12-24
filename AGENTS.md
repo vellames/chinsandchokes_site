@@ -154,6 +154,10 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
   in the middle, the drawing with our Elo under it, the record on one side and the body on the other), a result badge and a points chip. Don't lean a whole table or a paragraph.
 - No boxes and no round corners. A list is a ruled table: `card` draws a thick rule on top and a thin one under, rows split with `border-line`. The winner is bold and the loser
   is muted. No text under 14px, except in the scorecard on phones and chart axes.
+- A `<Suspense>` fallback has the shape of the page it stands for, on a phone and on a desktop: the same band, columns and row heights, so nothing jumps when the page
+  comes in. A page that waits for its `params` has its own skeleton: `poster-skeleton` (the pages that open with a band), `record-skeleton` (a title over ruled tables),
+  `story-skeleton` (a story, a fight), `listing-skeleton` (lists of stories) and `search-skeleton` (the part of a page that waits for a search). They are built from `Bone` and
+  the parts in `molecules/skeleton`. A new page, or one whose top changes, gets or updates its skeleton in the same change.
 - A fighter's drawing is shown large where the page is about the fighter (`FighterPhoto`), with `PhotoCredits` under it. In a row it is the small `FighterThumb`. The home page
   shows the drawings without the credits: `/image-credits`, linked in the footer, has them all.
 

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { FightList } from '@/components/organisms/fight-list/fight-list';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { EventSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { getFightEvent, getFightEvents, story } from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
@@ -64,7 +64,7 @@ async function EventView({ params }: Pick<Props, 'params'>) {
 
 export default function FightEventPage({ params }: Props) {
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense fallback={<EventSkeleton />}>
       <EventView params={params} />
     </Suspense>
   );

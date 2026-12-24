@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { Pagination } from '@/components/molecules/pagination/pagination';
+import { FighterResultsSkeleton } from '@/components/organisms/search-skeleton/search-skeleton';
 import {
   career,
   findFighterByName,
@@ -122,16 +123,6 @@ async function Results({ searchParams }: { searchParams: PageProps<'/fighters'>[
   );
 }
 
-function ResultsSkeleton() {
-  return (
-    <div className="animate-pulse" aria-busy="true" aria-label="Loading fighters">
-      <div className="h-16 w-full max-w-xl bg-fill" />
-      <div className="mt-6 h-11 w-2/3 bg-card" />
-      <div className="mt-12 h-[60rem] bg-card" />
-    </div>
-  );
-}
-
 export default function FightersPage({ searchParams }: PageProps<'/fighters'>) {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
@@ -140,7 +131,7 @@ export default function FightersPage({ searchParams }: PageProps<'/fighters'>) {
         Everyone who has fought in the UFC, on the Contender Series or on Road to UFC. Open a name
         for the record, the numbers and each fight.
       </p>
-      <Suspense fallback={<ResultsSkeleton />}>
+      <Suspense fallback={<FighterResultsSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
     </div>

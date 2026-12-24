@@ -13,7 +13,7 @@ import { FighterCareer } from '@/components/organisms/fighter-career/fighter-car
 import { FighterHeader } from '@/components/organisms/fighter-header/fighter-header';
 import { FighterNumbers } from '@/components/organisms/fighter-numbers/fighter-numbers';
 import { TeamHistory } from '@/components/organisms/team-history/team-history';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { FighterSkeleton } from '@/components/templates/poster-skeleton/poster-skeleton';
 import {
   career,
   type FighterProfile,
@@ -247,7 +247,7 @@ function personData(fighter: FighterProfile) {
 
 export default function FighterPage({ params }: Props) {
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense fallback={<FighterSkeleton />}>
       <FighterView params={params} />
     </Suspense>
   );

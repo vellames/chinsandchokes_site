@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
 import { EventList, YearLinks } from '@/components/organisms/event-list/event-list';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { YearSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { getFightEvents, yearsOf } from '@/modules/fights';
 import { paths } from '@/lib/site';
 
@@ -68,7 +68,7 @@ async function YearView({ params }: Pick<Props, 'params'>) {
 
 export default function FightYearPage({ params }: Props) {
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense fallback={<YearSkeleton />}>
       <YearView params={params} />
     </Suspense>
   );

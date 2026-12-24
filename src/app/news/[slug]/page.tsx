@@ -13,6 +13,7 @@ import { ArticleGrid } from '@/components/organisms/article-grid/article-grid';
 import { ShareBar } from '@/components/organisms/share-bar/share-bar';
 import { SourcesBox } from '@/components/organisms/sources-box/sources-box';
 import { VideoEmbed } from '@/components/organisms/video-embed/video-embed';
+import { ArticleSkeleton } from '@/components/templates/story-skeleton/story-skeleton';
 import { type Article, getArticle, getFeed } from '@/modules/news';
 import { getFightersNamed } from '@/modules/fights';
 import { formatDateTime } from '@/lib/dates';
@@ -199,22 +200,6 @@ function articleData(article: Article, url: string) {
       logo: { '@type': 'ImageObject', url: new URL('/brand/mark.png', siteUrl()).toString() },
     },
   };
-}
-
-function ArticleSkeleton() {
-  return (
-    <div
-      className="mx-auto max-w-4xl animate-pulse px-4 pt-16 sm:px-6"
-      aria-busy="true"
-      aria-label="Loading"
-    >
-      <div className="h-3 w-24 bg-fill" />
-      <div className="mt-5 h-14 w-full bg-fill" />
-      <div className="mt-3 h-14 w-2/3 bg-fill" />
-      <div className="mt-6 h-5 w-5/6 bg-card" />
-      <div className="mt-10 aspect-[16/9] w-full bg-fill" />
-    </div>
-  );
 }
 
 export default function ArticlePage({ params }: Props) {

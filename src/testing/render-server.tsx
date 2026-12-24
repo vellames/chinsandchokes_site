@@ -12,6 +12,9 @@ import { prerender } from 'react-dom/static';
 export async function renderServer(element: ReactNode): Promise<HTMLElement> {
   const errors: unknown[] = [];
   const { prelude } = await prerender(element, {
+    // Past this many bytes React keeps a fallback in the HTML and swaps the content in with a script, which never
+    // runs here: ask for the content in place, whatever the size of the page and of its skeletons.
+    progressiveChunkSize: Number.POSITIVE_INFINITY,
     onError: (error) => {
       errors.push(error);
     },

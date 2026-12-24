@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ResultBadge } from '@/components/atoms/result-badge/result-badge';
 import { EloLines } from '@/components/molecules/elo-lines/elo-lines';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { MatchupSkeleton } from '@/components/templates/poster-skeleton/poster-skeleton';
 import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
 import { LatestFights } from '@/components/organisms/latest-fights/latest-fights';
 import { MatchupHeader } from '@/components/organisms/matchup-header/matchup-header';
@@ -265,7 +265,7 @@ function Shared({
 
 export default function MatchupPage({ params }: Props) {
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense fallback={<MatchupSkeleton />}>
       <MatchupView params={params} />
     </Suspense>
   );

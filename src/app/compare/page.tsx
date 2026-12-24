@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { CompareForm } from '@/components/organisms/compare-form/compare-form';
+import { MatchupPickerSkeleton } from '@/components/organisms/search-skeleton/search-skeleton';
 import {
   career,
   findFighterByName,
@@ -137,11 +138,7 @@ export default function ComparePage({ searchParams }: PageProps<'/compare'>) {
         See who our Elo favors, the numbers side by side, and what happened against the opponents
         they share.
       </p>
-      <Suspense
-        fallback={
-          <div className="h-[40rem] animate-pulse bg-card" aria-busy="true" aria-label="Loading" />
-        }
-      >
+      <Suspense fallback={<MatchupPickerSkeleton />}>
         <Picker searchParams={searchParams} />
       </Suspense>
     </div>

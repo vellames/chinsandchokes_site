@@ -48,7 +48,7 @@ async function Category({ params, searchParams }: Props) {
 
 export default function CategoryPage(props: Props) {
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense fallback={<ListingSkeleton sections />}>
       <Category {...props} />
     </Suspense>
   );

@@ -18,6 +18,7 @@ import { RoundExplorer } from '@/components/organisms/round-explorer/round-explo
 import { RoundPanel } from '@/components/organisms/round-panel/round-panel';
 import { Scorecards } from '@/components/organisms/scorecards/scorecards';
 import { ShareBar } from '@/components/organisms/share-bar/share-bar';
+import { FightSkeleton } from '@/components/templates/story-skeleton/story-skeleton';
 import {
   type Fight,
   getFight,
@@ -281,20 +282,6 @@ async function exploreLinks(fight: Fight): Promise<ExploreLink[]> {
         ]
       : []),
   ];
-}
-
-function FightSkeleton() {
-  return (
-    <div
-      className="mx-auto max-w-6xl animate-pulse px-4 pt-12 sm:px-6"
-      aria-busy="true"
-      aria-label="Loading"
-    >
-      <div className="h-4 w-64 bg-card" />
-      <div className="mt-5 h-40 w-2/3 bg-fill" />
-      <div className="mt-16 h-96 bg-card" />
-    </div>
-  );
 }
 
 export default function FightPage({ params }: Props) {

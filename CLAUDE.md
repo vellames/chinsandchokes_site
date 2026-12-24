@@ -30,7 +30,7 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
 - **Components**: atomic design, each component in its own folder with its spec. Look rules in AGENTS.md ("Look"): a
   dark poster band on top (home, fighter), ruled tables with no boxes or round corners under it, the brand's letter in
   titles and numbers, lime only as a fill (as text only on charcoal). A fighter's page opens with the tape (`FighterHeader`, leaning
-  `slab` blocks).
+  `slab` blocks). A `<Suspense>` fallback has the shape of its page (`*-skeleton`, built from `Bone`), never one generic grid.
 - **Fights data**: read from Postgres only, licensed (the repository is public: never commit the export or expose it as
   an API or feed), written for several promotions (`event.promotion`, never assume UFC). Elo is computed in
   `../referee_model` (ranking v4) and only shown here; a chance of winning always comes from `rating.winChance`.

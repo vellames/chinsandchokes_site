@@ -33,7 +33,7 @@ async function Latest({ searchParams }: Pick<PageProps<'/news'>, 'searchParams'>
 
 export default function LatestPage(props: PageProps<'/news'>) {
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense fallback={<ListingSkeleton sections />}>
       <Latest searchParams={props.searchParams} />
     </Suspense>
   );

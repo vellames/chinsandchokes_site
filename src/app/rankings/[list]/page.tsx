@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
 import { RankingList } from '@/components/organisms/ranking-list/ranking-list';
-import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
+import { RankingSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { getRankings } from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
@@ -88,7 +88,7 @@ async function RankingView({ params }: Pick<Props, 'params'>) {
 
 export default function RankingPage({ params }: Props) {
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense fallback={<RankingSkeleton />}>
       <RankingView params={params} />
     </Suspense>
   );
