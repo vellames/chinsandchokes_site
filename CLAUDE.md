@@ -36,6 +36,7 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
   `../referee_model` and only shown here; a chance of winning always comes from `rating.winChance`.
   Eras (`/eras`, `domain/era.ts`) are worked out on read from the rating history (year-end No. 1, three years make an era);
   no table for them. A fighter's Elo chart shades the title stretches (`eras.titleStretches`): until someone else wins a
-  title fight there, never "champion from X to Y". `/judges` (`domain/judge.ts`) and `/numbers` (`domain/numbers.ts`) are also worked out on read, from lean
+  title fight there, never "champion from X to Y". `/compare` says where two fighters differ most (`domain/gap.ts`) with the two
+  numbers only, never what it means for a fight. `/judges` (`domain/judge.ts`) and `/numbers` (`domain/numbers.ts`) are also worked out on read, from lean
   rows (`listJudgedRounds`, `listOutcomes`) that the pure domain adds up.
 - **Content**: every change to articles goes through the publishing API (`/api/v1`), not SQL.

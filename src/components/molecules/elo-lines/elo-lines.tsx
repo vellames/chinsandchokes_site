@@ -9,7 +9,14 @@ export interface EloLine {
   readonly key: string;
   readonly points: readonly { readonly date: string; readonly elo: number }[];
   readonly tone: keyof typeof TONES;
+  /** Written at the end of the line with its last Elo, on screens wide enough for it. */
+  readonly name?: string;
 }
+
+/** Longer than this between two rated fights and the line is dashed: nothing moved it in between. */
+const IDLE = 2 * 366 * 24 * 60 * 60 * 1000;
+/** The least room between two names at the ends, as a share of the height of the chart. */
+const NAME_ROOM = 9;
 
 const time = (date: string) => Date.parse(date);
 
@@ -36,10 +43,37 @@ export function EloLines({ label, lines }: { label: string; lines: readonly EloL
   );
   // The strongest line is drawn last, over the others.
   const drawn = [...lines].sort((p, q) => TONES[p.tone].order - TONES[q.tone].order);
+  const place = (p: { date: string; elo: number }) => ({ x: x(time(p.date)), y: y(p.elo) });
+  const strokes = drawn.map(({ key, points, tone }) => {
+    const runs: { x: number; y: number }[][] = [];
+    const idle: { from: { x: number; y: number }; to: { x: number; y: number } }[] = [];
+    points.forEach((point, i) => {
+      const before = points[i - 1];
+      const run = runs.at(-1);
+      if (before && run && time(point.date) - time(before.date) <= IDLE) run.push(place(point));
+      else {
+        if (before) idle.push({ from: place(before), to: place(point) });
+        runs.push([place(point)]);
+      }
+    });
+    return { key, tone, runs, idle };
+  });
+  // Highest end first; each name at least a line of text under the one before.
+  const ends = lines
+    .flatMap(({ key, name, points }) => {
+      const last = points.at(-1);
+      return name && last ? [{ key, name, elo: last.elo, top: y(last.elo) }] : [];
+    })
+    .sort((p, q) => p.top - q.top)
+    .reduce<{ key: string; name: string; elo: number; top: number }[]>((placed, end) => {
+      const above = placed.at(-1);
+      return [...placed, above ? { ...end, top: Math.max(end.top, above.top + NAME_ROOM) } : end];
+    }, []);
+  const side = ends.length > 0 ? 'sm:mr-36' : '';
 
   return (
     <div>
-      <div className="relative mr-1.5 h-60 sm:h-80" role="img" aria-label={label}>
+      <div className={`relative mr-1.5 h-60 sm:h-80 ${side}`} role="img" aria-label={label}>
         {grid.map((value) => (
           <div
             key={value}
@@ -55,16 +89,41 @@ export function EloLines({ label, lines }: { label: string; lines: readonly EloL
           aria-hidden="true"
           className="absolute inset-0 size-full overflow-visible"
         >
-          {drawn.map(({ key, points, tone }) => (
-            <polyline
-              key={key}
-              points={points.map((p) => `${x(time(p.date))},${y(p.elo)}`).join(' ')}
-              className={`fill-none ${TONES[tone].line}`}
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
+          {strokes.flatMap(({ key, tone, runs, idle }) => [
+            ...idle.map(({ from: start, to: end }, i) => (
+              <line
+                key={`${key}-idle-${i}`}
+                data-idle
+                x1={start.x}
+                y1={start.y}
+                x2={end.x}
+                y2={end.y}
+                className={`${TONES[tone].line} stroke-2`}
+                strokeDasharray="5 6"
+                vectorEffect="non-scaling-stroke"
+              />
+            )),
+            ...runs.map((run, i) => (
+              <polyline
+                key={`${key}-${i}`}
+                points={run.map((p) => `${p.x},${p.y}`).join(' ')}
+                className={`fill-none ${TONES[tone].line}`}
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            )),
+          ])}
         </svg>
+        {ends.map(({ key, name, elo, top }) => (
+          <span
+            key={key}
+            data-end
+            className="absolute left-full ml-4 -translate-y-1/2 whitespace-nowrap max-sm:hidden"
+            style={{ top: `${top}%` }}
+          >
+            <span className="num">{elo}</span> {name}
+          </span>
+        ))}
         {drawn.map(({ key, points, tone }) => {
           const last = points.at(-1);
           if (!last) return null;
@@ -78,7 +137,7 @@ export function EloLines({ label, lines }: { label: string; lines: readonly EloL
           );
         })}
       </div>
-      <div className="relative mt-1.5 mr-1.5 h-5 text-sm text-muted" aria-hidden="true">
+      <div className={`relative mt-1.5 mr-1.5 h-5 text-sm text-muted ${side}`} aria-hidden="true">
         {years.map((year) => (
           <span
             key={year}
@@ -89,6 +148,11 @@ export function EloLines({ label, lines }: { label: string; lines: readonly EloL
           </span>
         ))}
       </div>
+      {strokes.some(({ idle }) => idle.length > 0) && (
+        <p className="mt-4 text-sm text-muted">
+          Dashed: more than two years without a fight that counts for our Elo.
+        </p>
+      )}
     </div>
   );
 }

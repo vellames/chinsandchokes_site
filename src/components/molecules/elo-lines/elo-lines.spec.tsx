@@ -7,6 +7,7 @@ const yan: EloLine = {
   tone: 'main',
   points: [
     { date: '2020-01-01', elo: 1500 },
+    { date: '2022-01-01', elo: 1600 },
     { date: '2024-01-01', elo: 1700 },
   ],
 };
@@ -46,7 +47,7 @@ describe('EloLines', () => {
     const { container } = render(<EloLines label="Elo" lines={[yan]} />);
 
     expect(polylines(container).map((line) => line.getAttribute('points'))).toEqual([
-      '0,100 100,0',
+      '0,100 50.03422313483915,50 100,0',
     ]);
   });
 
@@ -65,7 +66,7 @@ describe('EloLines', () => {
       <EloLines label="Elo" lines={[yan, { key: 'song', tone: 'second', points: [] }]} />,
     );
 
-    expect(polylines(container)).toHaveLength(2);
+    expect(polylines(container)).toHaveLength(1);
     expect(dots(container)).toHaveLength(1);
   });
 
@@ -81,6 +82,10 @@ describe('EloLines', () => {
       tone: 'main',
       points: [
         { date: '2005-06-01', elo: 1500 },
+        ...[2007, 2009, 2011, 2013, 2015, 2017, 2019, 2021, 2023].map((year) => ({
+          date: `${year}-06-01`,
+          elo: 1500,
+        })),
         { date: '2025-06-01', elo: 2100 },
       ],
     };
@@ -103,5 +108,67 @@ describe('EloLines', () => {
     expect(dots(container)).toHaveLength(1);
     expect(dots(container)[0]).toHaveStyle({ left: '0%' });
     expect(yearAxis(container)).toEqual([]);
+  });
+
+  it('names each line at its end, with the Elo of that end', () => {
+    const { container } = render(
+      <EloLines
+        label="Elo"
+        lines={[
+          { ...yan, name: 'Yan' },
+          { ...song, name: 'Song' },
+        ]}
+      />,
+    );
+
+    const ends = [...container.querySelectorAll('[data-end]')];
+    expect(ends.map((end) => end.textContent)).toEqual(['1700 Yan', '1600 Song']);
+    expect(ends[0]).toHaveStyle({ top: '0%' });
+    expect(ends[1]).toHaveStyle({ top: '50%' });
+  });
+
+  it('keeps the names of two lines that end close from sitting on each other', () => {
+    const close = { ...song, name: 'Song', points: [{ date: '2024-01-01', elo: 1690 }] };
+
+    const { container } = render(<EloLines label="Elo" lines={[{ ...yan, name: 'Yan' }, close]} />);
+
+    const [first, second] = [...container.querySelectorAll<HTMLElement>('[data-end]')];
+    expect(first).toHaveStyle({ top: '0%' });
+    expect(second).toHaveStyle({ top: '9%' });
+  });
+
+  it('has no names at the ends when the page gives none', () => {
+    const { container } = render(<EloLines label="Elo" lines={[yan, song]} />);
+
+    expect(container.querySelector('[data-end]')).toBeNull();
+  });
+
+  it('dashes a stretch of more than two years without a rated fight, and says so', () => {
+    const back: EloLine = {
+      key: 'back',
+      tone: 'main',
+      points: [
+        { date: '2015-01-01', elo: 1500 },
+        { date: '2016-01-01', elo: 1600 },
+        { date: '2025-01-01', elo: 1700 },
+        { date: '2025-06-01', elo: 1650 },
+      ],
+    };
+
+    const { container } = render(<EloLines label="Elo" lines={[back]} />);
+
+    expect(polylines(container)).toHaveLength(2);
+    const idle = container.querySelectorAll('line[data-idle]');
+    expect(idle).toHaveLength(1);
+    expect(idle[0]).toHaveAttribute('stroke-dasharray');
+    expect(
+      screen.getByText('Dashed: more than two years without a fight that counts for our Elo.'),
+    ).toBeInTheDocument();
+  });
+
+  it('says nothing about dashes when no line has one', () => {
+    render(<EloLines label="Elo" lines={[yan, song]} />);
+
+    expect(screen.queryByText(/Dashed/)).not.toBeInTheDocument();
   });
 });

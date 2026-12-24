@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aFight, aFighter, anElo, aProfile } from '../testing/in-memory-fight-repository';
 import type { AnalysedFight, FighterProfile } from './fighter';
-import { matchup, matchupHeadline, pairSlug, parsePair } from './matchup';
+import { chanceLine, matchup, matchupHeadline, pairSlug, parsePair } from './matchup';
 
 const rated = (elo: number, over: Partial<NonNullable<FighterProfile['rating']>> = {}) => ({
   elo,
@@ -86,6 +86,7 @@ describe('matchup', () => {
       matchup(ana(), bia({ rating: rated(1500, { division: "Women's Flyweight" }) })).chance,
     ).toBeNull();
     expect(matchup(ana(), bia({ rating: null })).chance).toBeNull();
+    expect(matchup(ana(), bia({ rating: null })).elo).toEqual({ a: 1950, b: null });
   });
 
   it('lists the fights between them and the opponents they share', () => {
@@ -112,5 +113,26 @@ describe('matchupHeadline', () => {
     expect(matchupHeadline({ a: 42, b: 58 }, names)).toBe('Braga has the edge');
     expect(matchupHeadline({ a: 76, b: 24 }, names)).toBe('Alves is the clear favorite');
     expect(matchupHeadline(null, names)).toBe('Alves and Braga, side by side');
+  });
+});
+
+describe('chanceLine', () => {
+  const names = { a: 'Alves', b: 'Braga' };
+  it('says how far apart they are and what the chance means', () => {
+    expect(chanceLine({ a: 2252, b: 2301 }, { a: 47, b: 53 }, names)).toBe(
+      'Braga is 49 Elo points ahead. Out of 100 fights between fighters this far apart, our Elo expects the one ahead to win about 53. That is close to a coin flip.',
+    );
+    expect(chanceLine({ a: 1950, b: 1500 }, { a: 76, b: 24 }, names)).toBe(
+      'Alves is 450 Elo points ahead. Out of 100 fights between fighters this far apart, our Elo expects the one ahead to win about 76.',
+    );
+    expect(chanceLine({ a: 1501, b: 1500 }, { a: 50, b: 50 }, names)).toMatch(
+      /^Alves is 1 Elo point ahead\./,
+    );
+  });
+
+  it('gives each an even chance on the same Elo', () => {
+    expect(chanceLine({ a: 1500, b: 1500 }, { a: 50, b: 50 }, names)).toBe(
+      'They have the same Elo, so each gets an even chance.',
+    );
   });
 });

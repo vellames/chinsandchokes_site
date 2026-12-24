@@ -62,7 +62,7 @@ const BIA = aProfile('Bia Braga', {
 const NOBODY = aProfile('Caio Costa');
 
 function line(label: string) {
-  const row = screen.getByRole('rowheader', { name: label }).closest('tr');
+  const row = screen.getByRole('rowheader', { name: new RegExp(`^${label}`) }).closest('tr');
   if (!row) throw new Error(`no row for ${label}`);
   const [a, b] = within(row).getAllByRole('cell');
   if (!a || !b) throw new Error(`row ${label} is missing a side`);
@@ -71,7 +71,7 @@ function line(label: string) {
 
 const values = (label: string) => {
   const { a, b } = line(label);
-  return [a.textContent, b.textContent];
+  return [a, b].map((cell) => cell.querySelector('[data-value]')?.textContent);
 };
 
 /** Which side of the row is in lime. */
@@ -82,21 +82,20 @@ const better = (label: string) => {
 };
 
 describe('SideBySide', () => {
-  it('heads each side with the fighter, linked to their page', () => {
+  it('heads each side with the fighter and each group with what it is about', () => {
     render(<SideBySide a={ANA} b={BIA} comparable />);
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Side by side' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Tale of the tape' })).toBeInTheDocument();
     expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual([
-      'AlvesAna Alves',
-      'BragaBia Braga',
+      'Alves',
+      'Braga',
+      'Our Elo',
+      'Record',
+      'BodyNo better or worse here',
+      'In an average fightUFC, Contender Series and Road to UFC fights on this site',
     ]);
-    expect(screen.getByRole('link', { name: 'Ana Alves' })).toHaveAttribute(
-      'href',
-      '/fighters/ana-alves',
-    );
-    expect(screen.getByRole('link', { name: 'Bia Braga' })).toHaveAttribute(
-      'href',
-      '/fighters/bia-braga',
+    expect(screen.getByText(/Alves on the left, Braga on the right/)).toHaveTextContent(
+      'Lime marks the better number, where one is better.',
     );
   });
 
@@ -104,8 +103,10 @@ describe('SideBySide', () => {
     render(<SideBySide a={ANA} b={BIA} comparable />);
 
     expect(values('Our Elo')).toEqual(['1700', '1600']);
-    expect(values('Division')).toEqual(['Lightweight', 'Featherweight']);
     expect(values('Our ranking')).toEqual(['No. 3', 'Not ranked']);
+    expect(line('Our ranking').a).toHaveTextContent('No. 3Lightweight');
+    expect(line('Our ranking').b).toHaveTextContent('Not rankedFeatherweight');
+    expect(values('In the UFC')).toEqual(['0–1', '1–0']);
     expect(values('UFC ranking')).toEqual(['Champion', 'No. 4 at Bantamweight']);
     expect(values('Professional record')).toEqual(['10–2', '8–1–1']);
     expect(values('Born')).toEqual(['Mar 4, 1995', 'Nov 20, 1998']);
@@ -150,7 +151,7 @@ describe('SideBySide', () => {
   it('never marks a fact that is not a contest', () => {
     render(<SideBySide a={ANA} b={BIA} comparable />);
 
-    for (const label of ['Division', 'Our ranking', 'UFC ranking', 'Born', 'Height', 'Reach'])
+    for (const label of ['Our ranking', 'UFC ranking', 'Born', 'Height', 'Reach'])
       expect(better(label)).toBeNull();
   });
 
@@ -168,7 +169,6 @@ describe('SideBySide', () => {
 
     expect(values('Our Elo')).toEqual(['1700', 'Unknown']);
     expect(better('Our Elo')).toBeNull();
-    expect(values('Division')).toEqual(['Lightweight', 'Unknown']);
     expect(values('Born')).toEqual(['Mar 4, 1995', 'Unknown']);
     expect(values('Significant strikes landed per minute')).toEqual(['4.0', 'Unknown']);
     expect(better('Significant strikes landed per minute')).toBeNull();
@@ -179,7 +179,7 @@ describe('SideBySide', () => {
 
     expect(screen.getAllByRole('rowheader').map((th) => th.textContent)).toEqual([
       'Our ranking',
-      'UFC ranking',
+      'UFC rankingFor reference. It never feeds our Elo.',
     ]);
     expect(values('Our ranking')).toEqual(['Not ranked', 'Not ranked']);
     expect(values('UFC ranking')).toEqual(['Not ranked', 'Not ranked']);
@@ -206,35 +206,29 @@ describe('SideBySide', () => {
     expect(values('Significant strikes landed per minute')).toEqual(['4.0', '0.0']);
   });
 
-  it('explains the lime and where the averages come from', () => {
+  it('says which way each average is better, and draws both as bars from the middle', () => {
     render(<SideBySide a={ANA} b={BIA} comparable />);
 
-    expect(screen.getByText(/Lime marks the better number/)).toHaveTextContent(
-      'Averages cover the UFC, Contender Series and Road to UFC fights on this site.',
+    expect(line('Significant strikes landed per minute').a.closest('tr')).toHaveTextContent(
+      'More is better',
     );
-  });
-
-  it('shows the drawing of a fighter who has one, with the credit of the photo', () => {
-    const photo = {
-      url: '/fighters/ana-alves.webp',
-      author: 'Jo Lens',
-      license: 'CC BY 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
-      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ana.jpg',
+    expect(line('Significant strikes taken per minute').a.closest('tr')).toHaveTextContent(
+      'Fewer is better',
+    );
+    const bars = (label: string) => {
+      const { a, b } = line(label);
+      return [a, b].map((cell) => cell.querySelector<HTMLElement>('[data-bar]')?.style.width);
     };
-
-    render(<SideBySide a={{ ...ANA, photo }} b={BIA} comparable />);
-
-    expect(screen.getByRole('img', { name: 'Drawing of Ana Alves' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Jo Lens' })).toHaveAttribute(
-      'href',
-      'https://commons.wikimedia.org/wiki/File:Ana.jpg',
-    );
+    // The bigger number fills its side; a share is drawn as what it is.
+    expect(bars('Significant strikes landed per minute')).toEqual(['100%', '75%']);
+    expect(bars('Time in control')).toEqual(['25%', '0%']);
+    expect(bars('Reach')).toEqual([undefined, undefined]);
   });
 
-  it('has no credit line when neither fighter has a drawing', () => {
-    render(<SideBySide a={ANA} b={BIA} comparable />);
+  it('draws no bar where one side has no number', () => {
+    render(<SideBySide a={ANA} b={NOBODY} comparable />);
 
-    expect(screen.queryByText(/made with AI/)).not.toBeInTheDocument();
+    const { a } = line('Significant strikes landed per minute');
+    expect(a.querySelector('[data-bar]')).toBeNull();
   });
 });

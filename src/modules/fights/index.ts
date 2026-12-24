@@ -302,6 +302,7 @@ export type { JudgesOutput as JudgesView } from './application/get-judges.use-ca
 export type { Stint, TeamThen } from './domain/gym';
 export type { TeamFight, TeamRecord } from './domain/team-record';
 export * as headlines from './domain/headlines';
+export { type Gap, widestGaps } from './domain/gap';
 export * as matchups from './domain/matchup';
 export type { Matchup, SharedOpponent } from './domain/matchup';
 export * as rating from './domain/rating';

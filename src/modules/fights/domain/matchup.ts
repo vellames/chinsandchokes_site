@@ -10,6 +10,8 @@ export interface Matchup {
   readonly comparable: boolean;
   /** Whole percentages that add up to 100. Null when either has no Elo or they could never meet. */
   readonly chance: Readonly<Record<Corner, number>> | null;
+  /** The Elo the chance comes from: today's for an active fighter, the last that counted for the others. */
+  readonly elo: Readonly<Record<Corner, number | null>>;
   /** What the reader should know before trusting the chance. */
   readonly caveats: readonly string[];
   /** Newest first. */
@@ -25,6 +27,8 @@ export interface SharedOpponent {
 
 const SEPARATOR = '-vs-';
 const FEW_NIGHTS = 3;
+/** The points of chance between the two under which our Elo doesn't pick one. */
+const CLOSE = 6;
 
 /** One address per pair, whoever comes first. */
 export const pairSlug = (a: string, b: string) => [a, b].sort().join(SEPARATOR);
@@ -44,7 +48,11 @@ export function matchup(a: FighterProfile, b: FighterProfile): Matchup {
   const [eloA, eloB] = [currentElo(a), currentElo(b)];
   const [divisionA, divisionB] = [divisionNow(a), divisionNow(b)];
   const couldMeet = isWomens(divisionA ?? '') === isWomens(divisionB ?? '');
-  const base = { meetings: meetings(a, b), shared: sharedOpponents(a, b) };
+  const base = {
+    elo: { a: eloA, b: eloB },
+    meetings: meetings(a, b),
+    shared: sharedOpponents(a, b),
+  };
   if (!couldMeet)
     return {
       ...base,
@@ -100,7 +108,23 @@ export function matchupHeadline(
   names: Readonly<Record<Corner, string>>,
 ): string {
   if (!chance) return `${names.a} and ${names.b}, side by side`;
-  if (Math.abs(chance.a - chance.b) <= 6) return "Our Elo can't split them";
+  if (Math.abs(chance.a - chance.b) <= CLOSE) return "Our Elo can't split them";
   const [favorite, share] = chance.a > chance.b ? [names.a, chance.a] : [names.b, chance.b];
   return share >= 65 ? `${favorite} is the clear favorite` : `${favorite} has the edge`;
+}
+
+/** What the chance means, in fights out of a hundred: never who will win. */
+export function chanceLine(
+  elo: Readonly<Record<Corner, number>>,
+  chance: NonNullable<Matchup['chance']>,
+  names: Readonly<Record<Corner, string>>,
+): string {
+  const apart = Math.abs(elo.a - elo.b);
+  if (apart === 0) return 'They have the same Elo, so each gets an even chance.';
+  const share = Math.max(chance.a, chance.b);
+  return [
+    `${elo.a > elo.b ? names.a : names.b} is ${apart} Elo ${apart === 1 ? 'point' : 'points'} ahead.`,
+    `Out of 100 fights between fighters this far apart, our Elo expects the one ahead to win about ${share}.`,
+    ...(2 * share - 100 <= CLOSE ? ['That is close to a coin flip.'] : []),
+  ].join(' ');
 }

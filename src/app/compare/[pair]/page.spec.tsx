@@ -7,6 +7,7 @@ import {
   aFighter,
   aProfile,
   aRanked,
+  aRound,
 } from '@/modules/fights/testing/in-memory-fight-repository';
 import { renderServer } from '@/testing/render-server';
 import MatchupPage, { generateMetadata, generateStaticParams } from './page';
@@ -70,28 +71,29 @@ describe('/compare/[pair]', () => {
 
     expect(page.getByRole('heading', { level: 1 })).toHaveTextContent('Ana Alves vs. Bia Braga');
     expect(page.getByRole('heading', { name: 'Alves has the edge' })).toBeInTheDocument();
-    expect(page.getByText('63%')).not.toHaveClass('text-muted');
-    expect(page.getByText('37%')).toHaveClass('text-muted');
-    expect(page.getByText('chance for Ana Alves')).toBeInTheDocument();
-    expect(page.getByText('chance for Bia Braga')).toBeInTheDocument();
+    expect(page.getByText('63%').closest('p')).toHaveTextContent('63% chance for Alves, Elo 1700');
+    expect(page.getByText('37%').closest('p')).toHaveTextContent('37% chance for Braga, Elo 1500');
+    expect(page.getByText(/Alves is 200 Elo points ahead/)).toBeInTheDocument();
     expect(
       page.getByText(/Ana Alves is new to our ranking.*Bia Braga is new to our ranking/),
     ).toBeInTheDocument();
-    expect(page.getByText(/The chance comes only from our Elo/)).toBeInTheDocument();
+    expect(page.getByText(/The chance comes only from our Elo/)).toHaveTextContent(
+      'It is not betting advice.',
+    );
     expect(page.getByRole('link', { name: 'Compare two others' })).toHaveAttribute(
       'href',
       '/compare',
     );
   });
 
-  it('mutes the first chance when our Elo favors the second fighter', async () => {
+  it('fills the side of the second fighter when our Elo favors her', async () => {
     have(ana({ rating: aRating({ elo: 1500 }) }), bia({ rating: aRating({ elo: 1700 }) }));
 
     const page = await render();
 
     expect(page.getByRole('heading', { name: 'Braga has the edge' })).toBeInTheDocument();
-    expect(page.getByText('37%')).toHaveClass('text-muted');
-    expect(page.getByText('63%')).not.toHaveClass('text-muted');
+    expect(page.getByText('37%').closest('p')).not.toHaveClass('bg-lime');
+    expect(page.getByText('63%').closest('p')).toHaveClass('bg-lime');
     expect(page.getByRole('heading', { name: 'Two careers in our Elo' })).toBeInTheDocument();
   });
 
@@ -115,6 +117,57 @@ describe('/compare/[pair]', () => {
       '/fighters/cia-costa',
     );
     expect(shared.queryByRole('link', { name: 'Dani Dias' })).not.toBeInTheDocument();
+  });
+
+  it('opens with where the two differ most, then the tape, the latest fights and the way to each part', async () => {
+    const tenMinutes = (landed: number) => {
+      const rounds = [aRound(1, 'a', { a: { significantLanded: landed } }), aRound(2, 'a')];
+      return anAnalysed({ fight: aFight({ rounds }), corner: 'a', rounds });
+    };
+    have(
+      ana({ birthDate: '2001-10-10', fights: [...ana().fights, tenMinutes(80)] }),
+      bia({ birthDate: '1990-10-12', fights: [...bia().fights, tenMinutes(30)] }),
+    );
+
+    const page = await render();
+
+    const gaps = page.getByRole('heading', { name: 'Where they differ most' });
+    const list = within(gaps.parentElement ?? gaps);
+    expect(list.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Age11 yearsAlves was born in 2001, Braga in 1990.',
+      // The other fights of each dilute the ten minutes above.
+      'Volume1.5 vs. 0.8Alves lands 1.5 significant strikes a minute, Braga 0.8.',
+    ]);
+    expect(page.getByRole('heading', { name: 'Tale of the tape' })).toBeInTheDocument();
+    expect(page.getByRole('heading', { name: 'Latest fights' })).toBeInTheDocument();
+    const nav = within(page.getByRole('navigation', { name: 'On this page' }));
+    expect(nav.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
+      '#tape',
+      '#meetings',
+      '#shared',
+      '#latest',
+      '#careers',
+    ]);
+  });
+
+  it('has no list of gaps when nothing sets the two apart, and credits the drawings at the end', async () => {
+    const photo = {
+      url: '/fighters/ana-alves.webp',
+      author: 'Jo Lens',
+      license: 'CC BY 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ana.jpg',
+    };
+    have(ana({ photo }), bia());
+
+    const page = await render();
+
+    expect(page.queryByRole('heading', { name: 'Where they differ most' })).not.toBeInTheDocument();
+    expect(page.getByRole('img', { name: 'Drawing of Ana Alves' })).toBeInTheDocument();
+    expect(page.getByRole('link', { name: 'Jo Lens' })).toHaveAttribute(
+      'href',
+      'https://commons.wikimedia.org/wiki/File:Ana.jpg',
+    );
   });
 
   it('counts the meetings and the shared opponents when there are several', async () => {

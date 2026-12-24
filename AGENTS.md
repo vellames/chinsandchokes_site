@@ -183,6 +183,9 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
   `../referee_model/src/site_ranking/chance_scale.py`). Never use the 400 of chess: it promises 85% and delivers 69%. Say who our Elo
   favors, never who will win, and never as betting advice.
 - `/compare/<a>-vs-<b>` (`domain/matchup.ts`) has one address per pair, in alphabetical order. `/records` lists peaks and upsets.
+  The page opens with the two face to face and one bar of the chance (`MatchupHeader`; `chanceLine` says what the number means), then
+  where they differ most (`domain/gap.ts`: the two numbers of each gap, never what it means for a fight), the tape in groups and the
+  latest fights of each. On the chart a stretch of more than two years without a rated fight is dashed.
 - `/eras/<division>` (`domain/era.ts`) says who was our No. 1 of a division at the end of each year: the highest Elo among those who
   fought in the 18 months before, in the weight class of their last fight. Three years in a row make an era. The belt next to it is
   "won the most recent title fight": the data has no vacated or stripped belts, so never call that name "the champion" there.
