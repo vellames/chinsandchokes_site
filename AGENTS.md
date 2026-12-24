@@ -152,7 +152,8 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
 - Lime is a fill: a win, points won, the main button, the open chip, one key thing per block. As a text it only goes on charcoal (a `band`, the header), never on `page` or `card`.
 - No boxes and no round corners. A list is a ruled table: `card` draws a thick rule on top and a thin one under, rows split with `border-line`. The winner is bold and the loser
   is muted. No text under 14px, except in the scorecard on phones and chart axes.
-- A fighter's drawing is shown large where the page is about the fighter (`FighterPhoto`), with `PhotoCredits` on the same page. In a row it is the small `FighterThumb`.
+- A fighter's drawing is shown large where the page is about the fighter (`FighterPhoto`), with `PhotoCredits` under it. In a row it is the small `FighterThumb`. The home page
+  shows the drawings without the credits: `/image-credits`, linked in the footer, has them all.
 
 ## Database
 

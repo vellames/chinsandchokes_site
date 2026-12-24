@@ -107,7 +107,7 @@ describe('/', () => {
     );
   });
 
-  it('shows the drawing of each leader, with the credit of the photo behind it', async () => {
+  it('shows the drawing of each leader, and leaves the photo credits to their own page', async () => {
     const drawn = aRanked('Petr Yan', { fighter: { ...aFighter('Petr Yan'), photo: aPhoto() } });
     const plain = aRanked('Arman Tsarukyan', { divisionRank: 2, poundForPoundRank: 2 });
     vi.mocked(getFightsHome).mockResolvedValue({
@@ -121,9 +121,7 @@ describe('/', () => {
     const leaders = within(page.getByRole('region', { name: 'Best right now, at any weight' }));
     expect(leaders.getByRole('img', { name: 'Drawing of Petr Yan' })).toBeInTheDocument();
     expect(leaders.queryByRole('img', { name: /Arman Tsarukyan/ })).not.toBeInTheDocument();
-    expect(page.getByText(/Drawing made with AI from a photo/)).toHaveTextContent(
-      'Petr Yan: Jane Doe, CC BY 2.0',
-    );
+    expect(page.queryByText(/made with AI from/)).not.toBeInTheDocument();
   });
 
   it('suggests every ranked name in the search box', async () => {

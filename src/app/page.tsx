@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
-import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
 import { EloChange } from '@/components/atoms/elo-change/elo-change';
 import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ArticleCard } from '@/components/molecules/article-card/article-card';
@@ -190,14 +189,10 @@ function Hero({
               ))}
             </ol>
           )}
-          <div className="-mt-6 flex flex-wrap items-baseline justify-between gap-x-8 lg:col-span-2">
+          <div className="-mt-6 lg:col-span-2">
             <More href={paths.ranking('pound-for-pound')}>
               See the top {listed}, pound for pound
             </More>
-            <PhotoCredits
-              fighters={fighters.map(({ fighter }) => fighter)}
-              className="max-w-[80ch]"
-            />
           </div>
         </section>
       </div>
