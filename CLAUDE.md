@@ -35,7 +35,8 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
   an API or feed), written for several promotions (`event.promotion`, never assume UFC). Elo is computed in
   `../referee_model` and only shown here; a chance of winning always comes from `rating.winChance`.
   Eras (`/eras`, `domain/era.ts`) are worked out on read from the rating history (year-end No. 1, three years make an era);
-  no table for them. A fighter's Elo chart shades the title stretches (`eras.titleStretches`): until someone else wins a
+  no table for them. A division's page lists one line per spell as No. 1 (`eras.reignStories`), with the title fights
+  said by `eras.titleNote`. A fighter's Elo chart shades the title stretches (`eras.titleStretches`): until someone else wins a
   title fight there, never "champion from X to Y". `/compare` says where two fighters differ most (`domain/gap.ts`) with the two
   numbers only, never what it means for a fight. `/judges` (`domain/judge.ts`) and `/numbers` (`domain/numbers.ts`) are also worked out on read, from lean
   rows (`listJudgedRounds`, `listOutcomes`) that the pure domain adds up.

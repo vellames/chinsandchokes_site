@@ -185,3 +185,77 @@ export function longestReign(
     null,
   );
 }
+
+/** One spell as our No. 1, with what the years inside it say. */
+export interface ReignStory extends Reign {
+  /** At least ERA_YEARS years in a row. */
+  readonly era: boolean;
+  readonly bestElo: number;
+  readonly widestLead: number | null;
+  /** The years of the reign, newest first. */
+  readonly span: readonly EraYear[];
+  /** Who else had won the last title fight, and in which years, oldest first. */
+  readonly others: readonly { readonly fighter: FighterRef; readonly years: readonly number[] }[];
+  /** Years of the reign before the division had a title fight. */
+  readonly untitled: number;
+}
+
+/** Every spell as our No. 1, newest first: one line per fighter instead of one per year. */
+export function reignStories({ years, reigns }: DivisionEras): ReignStory[] {
+  return reigns
+    .map((reign): ReignStory => {
+      const span = years.filter((y) => y.year >= reign.from && y.year <= reign.to);
+      const leads = span.flatMap((y) => (y.lead === null ? [] : [y.lead]));
+      const others: { fighter: FighterRef; years: number[] }[] = [];
+      for (const { year, belt, differs } of span) {
+        if (!belt || !differs) continue;
+        const known = others.find((o) => o.fighter.slug === belt.slug);
+        if (known) known.years.push(year);
+        else others.push({ fighter: belt, years: [year] });
+      }
+      return {
+        ...reign,
+        era: reign.years >= ERA_YEARS,
+        bestElo: Math.max(...span.map((y) => y.first.elo)),
+        widestLead: leads.length > 0 ? Math.max(...leads) : null,
+        span: span.toReversed(),
+        others,
+        untitled: span.filter((y) => !y.belt).length,
+      };
+    })
+    .toReversed();
+}
+
+/** Whether our No. 1 had also won the division's last title fight during the reign. Never "the champion". */
+export function titleNote({ years, from, others, untitled }: ReignStory): string {
+  if (untitled === years) return 'No title fight in the division yet.';
+  const differed = others.reduce((sum, o) => sum + o.years.length, 0);
+  if (differed > 0) {
+    if (years === 1) return `${others[0]?.fighter.name} had won it.`;
+    const who = others.map((o) => `${o.fighter.name} (${o.years.join(', ')})`).join(', ');
+    const when = differed === years ? 'every year' : `in ${differed} of ${years} years`;
+    return `Someone else had won it ${when}: ${who}.`;
+  }
+  if (untitled > 0) {
+    return `The same fighter had won it from ${from + untitled}. No title fight before that.`;
+  }
+  return years === 1 ? 'The same fighter had won it.' : 'The same fighter had won it, every year.';
+}
+
+const COUNT: Record<number, string> = { 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six' };
+
+/** The page's opening line: how many eras, and who is on top in the latest year we have. */
+export function eraSummary({ eras, years }: DivisionEras): string {
+  const count = eras.length;
+  const held =
+    count === 0
+      ? 'Nobody has been our No. 1 for three years in a row yet.'
+      : `${count === 1 ? 'One fighter was' : `${COUNT[count] ?? count} fighters were`} our No. 1 for three years in a row or more.`;
+  const latest = years.at(-1);
+  if (!latest) return held;
+  const ahead =
+    latest.lead === null
+      ? ''
+      : `, ${latest.lead} ${latest.lead === 1 ? 'point' : 'points'} ahead of our No. 2`;
+  return `${held} The latest No. 1 is ${latest.first.fighter.name}${ahead}.`;
+}

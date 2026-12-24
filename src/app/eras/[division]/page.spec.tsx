@@ -11,54 +11,81 @@ vi.mock(import('@/modules/fights'), async (importOriginal) => ({
 }));
 
 const params = (division: string) => ({ params: Promise.resolve({ division }) });
-const section = (page: ReturnType<typeof within>, name: string) => {
-  const heading = page.getByRole('heading', { level: 2, name });
-  return within(heading.parentElement ?? heading);
-};
 
 describe('/eras/[division]', () => {
-  it('opens with the longest reign, how often the belt agreed and the widest lead', async () => {
+  it('opens with the answer: how many eras, the latest No. 1 and each era', async () => {
     vi.mocked(getEras).mockResolvedValue([anEraDivision()]);
 
     const page = within(await renderServer(<EraPage {...params('lightweight')} />));
 
-    expect(page.getByRole('heading', { level: 1 })).toHaveTextContent('Lightweight eras');
-    expect(page.getByText('Longest time as our No. 1').parentElement).toHaveTextContent(
-      'Ana Alves3 years in a row, 2018 to 2020',
-    );
+    expect(page.getByRole('heading', { level: 1 })).toHaveTextContent('Who ruled lightweight?');
     expect(
-      page.getByText('years where our No. 1 had also won the last title fight').parentElement,
+      page.getByText(
+        'One fighter was our No. 1 for three years in a row or more. The latest No. 1 is Bia Braga.',
+      ),
+    ).toBeVisible();
+    const eras = within(page.getByRole('list', { name: 'The eras' })).getAllByRole('listitem');
+    expect(eras).toHaveLength(1);
+    expect(eras[0]).toHaveTextContent('2018 to 2020');
+    expect(eras[0]).toHaveTextContent('3 years as our No. 1');
+    expect(eras[0]).toHaveTextContent('Best year-end Elo 2500 · widest lead 150 points');
+    expect(within(eras[0] as HTMLElement).getByRole('link', { name: 'Ana Alves' })).toHaveAttribute(
+      'href',
+      '/fighters/ana-alves',
+    );
+  });
+
+  it('draws the years on one line and lists every No. 1', async () => {
+    vi.mocked(getEras).mockResolvedValue([anEraDivision()]);
+
+    const page = within(await renderServer(<EraPage {...params('lightweight')} />));
+
+    expect(
+      page.getByRole('heading', { level: 2, name: 'The whole story on one line' }),
+    ).toBeVisible();
+    expect(page.getByRole('img', { name: /^Lightweight, 2018 to 2021/ })).toBeInTheDocument();
+    expect(
+      page.getByRole('heading', { level: 2, name: 'Every No. 1, newest first' }),
+    ).toBeVisible();
+    expect(
+      within(page.getByRole('list', { name: 'Lightweight: every No. 1' })).getAllByRole('listitem'),
+    ).toHaveLength(2);
+  });
+
+  it('closes with the numbers of the division and how we count', async () => {
+    vi.mocked(getEras).mockResolvedValue([anEraDivision()]);
+
+    const page = within(await renderServer(<EraPage {...params('lightweight')} />));
+
+    expect(
+      page.getByText(/^years with a title fight on record where our No. 1 had also won/)
+        .parentElement,
     ).toHaveTextContent('2 of 3');
-    expect(page.getByText(/the widest lead over our No. 2/).parentElement).toHaveTextContent(
-      'the widest lead over our No. 2: Ana Alves over Bia Braga, 2020150 points',
+    expect(page.getByText(/^the widest lead over our No. 2/).parentElement).toHaveTextContent(
+      'the widest lead over our No. 2: Ana Alves over Bia Braga, 2020.150 points',
     );
-    expect(page.getByRole('table', { name: 'Lightweight, year by year' })).toBeInTheDocument();
-  });
-
-  it('lists the eras and the years the title fight and our number disagreed', async () => {
-    vi.mocked(getEras).mockResolvedValue([anEraDivision()]);
-
-    const page = within(await renderServer(<EraPage {...params('lightweight')} />));
-
-    const era = section(page, 'The eras').getByRole('link');
-    expect(era).toHaveAttribute('href', '/fighters/ana-alves');
-    expect(era).toHaveTextContent('Ana Alves');
-    expect(era).toHaveTextContent('2018–2020');
-    expect(era).toHaveTextContent('Best year-end Elo 2500. Widest lead 150 points.');
     expect(
-      section(page, 'When the title fight and our number disagreed').getByRole('listitem'),
-    ).toHaveTextContent('2021Ana Alves had won the last title fight. Our No. 1 was Bia Braga.');
+      page.getByText(/^have ended a year as our No. 1 since 2018/).parentElement,
+    ).toHaveTextContent('2 fighters');
+    expect(page.getByText('Our No. 1.')).toBeVisible();
+    expect(page.getByText('Last title fight.')).toBeVisible();
+    expect(page.getByRole('link', { name: 'How our Elo works' })).toHaveAttribute(
+      'href',
+      '/rankings#how',
+    );
   });
 
-  it('says so when no reign reached three years and the two never disagreed', async () => {
+  it('has no list of eras when no reign reached three years', async () => {
     vi.mocked(getEras).mockResolvedValue([
-      anEraDivision({ eras: [], years: anEraDivision().years.slice(0, 3) }),
+      anEraDivision({ eras: [], years: anEraDivision().years.slice(3) }),
     ]);
 
     const page = within(await renderServer(<EraPage {...params('lightweight')} />));
 
-    expect(page.getByText('Nobody stayed on top for three years in a row yet.')).toBeVisible();
-    expect(page.getByText('They never did: every year, the same name.')).toBeVisible();
+    expect(page.queryByRole('list', { name: 'The eras' })).not.toBeInTheDocument();
+    expect(
+      page.getByText(/^Nobody has been our No. 1 for three years in a row yet\./),
+    ).toBeVisible();
   });
 
   it('links the other divisions and marks the open one', async () => {
@@ -69,12 +96,16 @@ describe('/eras/[division]', () => {
 
     const page = within(await renderServer(<EraPage {...params('heavyweight')} />));
 
-    const nav = within(page.getByRole('navigation', { name: 'Divisions' }));
-    expect(nav.getByRole('link', { name: 'Heavyweight' })).toHaveAttribute('aria-current', 'page');
-    expect(nav.getByRole('link', { name: 'Lightweight' })).toHaveAttribute(
+    const nav = within(page.getByRole('navigation', { name: 'Division' }));
+    expect(nav.getByRole('link', { name: 'Heavyweight', hidden: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(nav.getByRole('link', { name: 'Lightweight', hidden: true })).toHaveAttribute(
       'href',
       '/eras/lightweight',
     );
+    expect(page.getByRole('link', { name: 'Eras' })).toHaveAttribute('href', '/eras');
   });
 
   it('is not found for a division with no history', async () => {

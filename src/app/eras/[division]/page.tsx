@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
-import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
+import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
+import { LinkMenu } from '@/components/molecules/link-menu/link-menu';
+import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
 import { EraTimeline } from '@/components/organisms/era-timeline/era-timeline';
+import { ReignList } from '@/components/organisms/reign-list/reign-list';
 import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing-skeleton';
 import { eras as era, getEras } from '@/modules/fights';
 import { paths } from '@/lib/site';
@@ -40,129 +42,125 @@ async function EraView({ params }: Pick<Props, 'params'>) {
   const found = await load(params);
   if (!found) notFound();
   const { all, division } = found;
-  const { name, slug, years, longest, widest, compared, agreed } = division;
-  const splits = years.filter((y) => y.differs).reverse();
+  const { name, slug, years, reigns, widest, compared, agreed } = division;
+  const names = new Set(reigns.map((r) => r.fighter.slug)).size;
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-      <p className="text-base">
-        <Link href={paths.eras()} className="link">
-          All divisions
-        </Link>
-      </p>
-      <h1 className="headline mt-4 text-5xl sm:text-7xl">{name} eras</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-        A title fight says who won one night. Our Elo says who had the best results. Most years the
-        same name is on both. The years it isn&apos;t are the stories.
-      </p>
-      <div className="mt-8">
-        <ChipLinks
-          label="Divisions"
-          links={all.map((d) => ({ href: paths.era(d.slug), label: d.name }))}
-          current={paths.era(slug)}
-        />
-      </div>
-      <dl className="mt-8 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-3">
-        {longest && (
-          <div className="flex items-center gap-3.5 bg-card p-4 sm:p-5">
-            <FighterThumb fighter={longest.fighter} className="size-14" />
-            <div className="flex flex-col">
-              <dt className="text-sm text-muted">Longest time as our No. 1</dt>
-              <dd>
-                <span className="subtitle block">{longest.fighter.name}</span>
-                <span className="block text-sm text-muted">{era.reignText(longest)}</span>
-              </dd>
-            </div>
+    <>
+      <header data-theme="dark" className="band">
+        <div className="mx-auto max-w-6xl px-4 pt-7 pb-10 sm:px-6 sm:pt-9 sm:pb-12">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <p className="kicker text-lime">
+              <Link href={paths.eras()} className="underline underline-offset-4 hover:no-underline">
+                Eras
+              </Link>{' '}
+              · {name}
+            </p>
+            <LinkMenu
+              label="Division"
+              links={all.map((d) => ({ href: paths.era(d.slug), label: d.name }))}
+              current={paths.era(slug)}
+            />
           </div>
-        )}
-        {compared > 0 && (
-          <div className="flex flex-col-reverse justify-end bg-card p-4 sm:p-5">
-            <dt className="mt-1 text-sm text-muted">
-              years where our No. 1 had also won the last title fight
-            </dt>
-            <dd className="figure">
-              {agreed} of {compared}
-            </dd>
-          </div>
-        )}
-        {widest?.second && widest.lead !== null && (
-          <div className="flex flex-col-reverse justify-end bg-card p-4 sm:p-5">
-            <dt className="mt-1 text-sm text-muted">
-              the widest lead over our No. 2: {widest.first.fighter.name} over{' '}
-              {widest.second.fighter.name}, {widest.year}
-            </dt>
-            <dd className="figure">{points(widest.lead)}</dd>
-          </div>
-        )}
-      </dl>
-      <section className="mt-12">
-        <h2 className="title mb-5">Year by year</h2>
-        <EraTimeline division={division} />
-      </section>
-      <div className="mt-14 grid gap-x-8 gap-y-12 lg:grid-cols-2">
-        <section>
-          <h2 className="title">The eras</h2>
-          <p className="mt-1 mb-5 text-muted">
-            Our No. 1 for {era.ERA_YEARS} years or more in a row.
-          </p>
-          {division.eras.length === 0 ? (
-            <p className="text-muted">Nobody stayed on top for three years in a row yet.</p>
-          ) : (
-            <ol className="card">
-              {division.eras.map(({ fighter, from, to, bestElo, widestLead }) => (
-                <li key={`${fighter.slug}-${from}`} className="-mb-px border-b border-line">
-                  <Link
-                    href={paths.fighter(fighter.slug)}
-                    className="group flex items-center gap-3.5 px-4 py-3 -outline-offset-2 hover:bg-fill"
-                  >
-                    <FighterThumb fighter={fighter} />
-                    <span className="min-w-0 grow">
-                      <span className="block font-semibold group-hover:underline">
-                        {fighter.name}
-                      </span>
-                      <span className="block text-sm text-muted">
-                        Best year-end Elo {bestElo}.
-                        {widestLead !== null && ` Widest lead ${points(widestLead)}.`}
-                      </span>
+          <h1 className="headline mt-6 text-5xl sm:text-7xl">Who ruled {name.toLowerCase()}?</h1>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed">{era.eraSummary(division)}</p>
+          {division.eras.length > 0 && (
+            <ol
+              aria-label="The eras"
+              className="mt-8 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {division.eras.map(({ fighter, from, to, years: length, bestElo, widestLead }) => (
+                <li
+                  key={`${fighter.slug}-${from}`}
+                  className="flex gap-4 border-t-2 border-ink pt-4"
+                >
+                  <div className="w-24 shrink-0">
+                    <FighterPhoto fighter={fighter} sizes="96px" eager />
+                  </div>
+                  <div className="flex min-w-0 flex-col items-start gap-1">
+                    <span className="kicker bg-lime px-2.5 text-charcoal">
+                      {from} to {to}
                     </span>
-                    <span className="num whitespace-nowrap">
-                      {from}–{to}
+                    <Link
+                      href={paths.fighter(fighter.slug)}
+                      className="headline mt-1 text-3xl hover:underline"
+                    >
+                      {fighter.name}
+                    </Link>
+                    <span className="text-sm text-muted">{length} years as our No. 1</span>
+                    <span className="text-sm text-muted">
+                      Best year-end Elo {bestElo}
+                      {widestLead !== null && ` · widest lead ${points(widestLead)}`}
                     </span>
-                  </Link>
+                  </div>
                 </li>
               ))}
             </ol>
           )}
+        </div>
+      </header>
+      <div className="mx-auto flex max-w-6xl flex-col gap-14 px-4 pt-12 sm:px-6">
+        <section>
+          <h2 className="title">The whole story on one line</h2>
+          <p className="mt-1 mb-5 max-w-3xl text-muted">
+            One square per year. The top row is our No. 1. The bottom row says whether that same
+            fighter had also won the division&apos;s last title fight.
+          </p>
+          <EraTimeline division={division} />
         </section>
         <section>
-          <h2 className="title">When the title fight and our number disagreed</h2>
-          <p className="mt-1 mb-5 text-muted">At the end of each of these years.</p>
-          {splits.length === 0 ? (
-            <p className="text-muted">They never did: every year, the same name.</p>
-          ) : (
-            <ul className="card">
-              {splits.map(({ year, belt, first }) => (
-                <li key={year} className="-mb-px flex gap-4 border-b border-line px-4 py-3">
-                  <span className="w-11 shrink-0 font-bold tabular-nums">{year}</span>
-                  <span>
-                    {belt?.name} had won the last title fight. Our No. 1 was {first.fighter.name}.
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <h2 className="title">Every No. 1, newest first</h2>
+          <p className="mt-1 mb-5 max-w-3xl text-muted">
+            One line per fighter instead of one per year. Open a line to see each year.
+          </p>
+          <ReignList division={division} />
         </section>
+        <dl className="grid gap-x-8 gap-y-6 border-t-[3px] border-ink pt-5 sm:grid-cols-3">
+          {compared > 0 && (
+            <div className="flex flex-col-reverse justify-end">
+              <dt className="mt-1 text-muted">
+                years with a title fight on record where our No. 1 had also won the last one.
+              </dt>
+              <dd className="figure">
+                {agreed} of {compared}
+              </dd>
+            </div>
+          )}
+          {widest?.second && widest.lead !== null && (
+            <div className="flex flex-col-reverse justify-end">
+              <dt className="mt-1 text-muted">
+                the widest lead over our No. 2: {widest.first.fighter.name} over{' '}
+                {widest.second.fighter.name}, {widest.year}.
+              </dt>
+              <dd className="figure">{points(widest.lead)}</dd>
+            </div>
+          )}
+          <div className="flex flex-col-reverse justify-end">
+            <dt className="mt-1 text-muted">
+              have ended a year as our No. 1 since {years[0]?.year}.
+            </dt>
+            <dd className="figure">
+              {names} {names === 1 ? 'fighter' : 'fighters'}
+            </dd>
+          </div>
+        </dl>
+        <div className="grid gap-x-10 gap-y-4 border-t border-line pt-5 text-sm text-muted sm:grid-cols-2">
+          <p>
+            <strong className="text-ink">Our No. 1.</strong> The highest Elo right after each
+            fighter&apos;s last fight, among those whose last fight was in this division and no more
+            than 18 months before the end of the year.
+          </p>
+          <p>
+            <strong className="text-ink">Last title fight.</strong> Whoever won the division&apos;s
+            most recent title fight, interim titles included. We don&apos;t track belts that were
+            vacated or taken away, so that name can be someone who had already moved on.{' '}
+            <Link href={`${paths.rankings()}#how`} className="link">
+              How our Elo works
+            </Link>
+          </p>
+        </div>
+        <PhotoCredits fighters={division.eras.map((e) => e.fighter)} />
       </div>
-      <p className="mt-10 max-w-3xl text-sm text-muted">
-        How we count. Our No. 1 is the highest Elo, right after each fighter&apos;s last fight,
-        among those whose last fight was in this division and no more than 18 months before the end
-        of the year. The other name is whoever won the division&apos;s most recent title fight,
-        interim titles included. We don&apos;t track belts that were vacated or taken away, so that
-        name can be someone who had already moved on.{' '}
-        <Link href={`${paths.rankings()}#how`} className="link">
-          How our Elo works
-        </Link>
-      </p>
-    </div>
+    </>
   );
 }
 

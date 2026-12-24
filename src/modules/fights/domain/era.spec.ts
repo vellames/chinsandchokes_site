@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { aFighter } from '../testing/in-memory-fight-repository';
+import { anEraDivision } from '../testing/era-fixtures';
 import {
+  eraSummary,
   longestReign,
+  reignStories,
   reignText,
+  titleNote,
   titleStretches,
   toEras,
   type TitleWin,
@@ -176,5 +180,100 @@ describe('titleStretches', () => {
 
   it('is empty for a fighter who never won a title fight', () => {
     expect(titleStretches([title('2022-10-22', ANA)], BIA.slug)).toEqual([]);
+  });
+});
+
+describe('reignStories', () => {
+  const division = 'Lightweight';
+  const CAIO = aFighter('Caio Costa');
+  const lead = (year: number, fighter: typeof ANA, elo: number, second = elo - 100) => [
+    { year, division, place: 1 as const, fighter, elo },
+    { year, division, place: 2 as const, fighter: fighter === CAIO ? ANA : CAIO, elo: second },
+  ];
+  const [eras] = toEras(
+    [
+      ...lead(2015, BIA, 2000),
+      ...lead(2016, ANA, 2300, 2250),
+      ...lead(2017, ANA, 2400),
+      ...lead(2018, ANA, 2500, 2200),
+      ...lead(2019, BIA, 2380),
+      ...lead(2020, BIA, 2390),
+      ...lead(2021, CAIO, 2450),
+    ],
+    [
+      { date: '2016-03-01', division, fighter: BIA },
+      { date: '2017-03-01', division, fighter: ANA },
+      { date: '2018-03-01', division, fighter: CAIO },
+      { date: '2019-03-01', division, fighter: ANA },
+      { date: '2021-03-01', division, fighter: CAIO },
+    ],
+  );
+  const stories = reignStories(eras!);
+
+  it('tells each reign, newest first, with its best Elo and widest lead', () => {
+    expect(
+      stories.map((s) => [s.fighter.name, s.from, s.to, s.era, s.bestElo, s.widestLead]),
+    ).toEqual([
+      ['Caio Costa', 2021, 2021, false, 2450, 100],
+      ['Bia Braga', 2019, 2020, false, 2390, 100],
+      ['Ana Alves', 2016, 2018, true, 2500, 300],
+      ['Bia Braga', 2015, 2015, false, 2000, 100],
+    ]);
+    expect(stories[2]?.span.map((y) => y.year)).toEqual([2018, 2017, 2016]);
+  });
+
+  it('says who else had won the last title fight, and when', () => {
+    expect(stories.map(titleNote)).toEqual([
+      'The same fighter had won it.',
+      'Someone else had won it every year: Ana Alves (2019, 2020).',
+      'Someone else had won it in 2 of 3 years: Bia Braga (2016), Caio Costa (2018).',
+      'No title fight in the division yet.',
+    ]);
+  });
+
+  it('says when the title fights started inside a reign, or that one name was on both', () => {
+    const [late] = toEras(
+      [...lead(2015, ANA, 2000), ...lead(2016, ANA, 2100), ...lead(2017, BIA, 2200)],
+      [
+        { date: '2016-03-01', division, fighter: ANA },
+        { date: '2017-03-01', division, fighter: ANA },
+      ],
+    );
+    const [one] = toEras(
+      [...lead(2015, ANA, 2000)],
+      [{ date: '2015-03-01', division, fighter: BIA }],
+    );
+    const [same] = toEras(
+      [...lead(2015, ANA, 2000), ...lead(2016, ANA, 2100)],
+      [{ date: '2015-03-01', division, fighter: ANA }],
+    );
+
+    expect(reignStories(late!).map(titleNote)).toEqual([
+      'Ana Alves had won it.',
+      'The same fighter had won it from 2016. No title fight before that.',
+    ]);
+    expect(reignStories(one!).map(titleNote)).toEqual(['Bia Braga had won it.']);
+    expect(reignStories(same!).map(titleNote)).toEqual([
+      'The same fighter had won it, every year.',
+    ]);
+  });
+});
+
+describe('eraSummary', () => {
+  it('counts the eras and names the latest No. 1 with the lead', () => {
+    const division = anEraDivision();
+
+    expect(eraSummary(division)).toBe(
+      'One fighter was our No. 1 for three years in a row or more. The latest No. 1 is Bia Braga.',
+    );
+    expect(eraSummary({ ...division, eras: [] })).toBe(
+      'Nobody has been our No. 1 for three years in a row yet. The latest No. 1 is Bia Braga.',
+    );
+    expect(eraSummary({ ...division, eras: [...division.eras, ...division.eras] })).toBe(
+      'Two fighters were our No. 1 for three years in a row or more. The latest No. 1 is Bia Braga.',
+    );
+    expect(eraSummary({ ...division, years: division.years.slice(0, 3) })).toBe(
+      'One fighter was our No. 1 for three years in a row or more. The latest No. 1 is Ana Alves, 150 points ahead of our No. 2.',
+    );
   });
 });

@@ -189,6 +189,9 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
 - `/eras/<division>` (`domain/era.ts`) says who was our No. 1 of a division at the end of each year: the highest Elo among those who
   fought in the 18 months before, in the weight class of their last fight. Three years in a row make an era. The belt next to it is
   "won the most recent title fight": the data has no vacated or stripped belts, so never call that name "the champion" there.
+  `/eras` has a line per division with one square per year (`EraStrip`: an era or not); a division's page opens with its eras, draws
+  the years on one line with the title fights under them (`EraTimeline`) and lists one line per spell as No. 1 (`ReignList`,
+  `eras.reignStories`), which opens to show each year. The sentences about the title fight come from `eras.titleNote`.
 - The chart of a fighter's Elo shades the days the fighter was the last to win a title fight of a division (`eras.titleStretches`, from `listTitleWins`): from that win until someone
   else wins a title fight there. As on `/eras`, the data has no vacated or stripped belts: label it "<division> title" with the days and the note under the chart, never "champion from X to Y".
 - `/judges` (`domain/judge.ts`) counts how often each official judge gave a round to the same fighter as the other judges and as our AI
