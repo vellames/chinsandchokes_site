@@ -6,8 +6,8 @@ import { EloChange } from '@/components/atoms/elo-change/elo-change';
 import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ArticleCard } from '@/components/molecules/article-card/article-card';
 import { FighterSearch } from '@/components/molecules/fighter-search/fighter-search';
-import { DivisionPicker } from '@/components/organisms/division-picker/division-picker';
 import { EmptyState } from '@/components/organisms/empty-state/empty-state';
+import { ListPicker } from '@/components/organisms/list-picker/list-picker';
 import { PeakQuestion } from '@/components/organisms/peak-question/peak-question';
 import { LeadStory } from '@/components/organisms/lead-story/lead-story';
 import { RankingList } from '@/components/organisms/ranking-list/ranking-list';
@@ -423,12 +423,14 @@ function Divisions({ rankings, peaks }: { rankings: Rankings; peaks: FightsHome[
           Our order, with each fighter&apos;s place in the UFC&apos;s own ranking
           {rankings.officialAsOf && ` of ${formatDay(rankings.officialAsOf)}`} for reference.
         </p>
-        <DivisionPicker
+        <ListPicker
+          label="Division"
           initial={FIRST_DIVISION}
-          divisions={rankings.divisions.map(({ slug, name, fighters }) => ({
+          lists={rankings.divisions.map(({ slug, name, fighters }) => ({
             slug,
             name,
             href: paths.ranking(slug),
+            more: `Full ${name} ranking`,
             list: <RankingList fighters={fighters.slice(0, DIVISION_TOP)} />,
           }))}
         />
