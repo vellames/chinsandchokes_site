@@ -139,6 +139,6 @@ export function careerHeadline(
       ? 'At the highest point of the career'
       : 'Left at the highest point of the career';
   return active
-    ? `${peak - elo} points below the peak of ${when(peakDate)}`
+    ? `${peak - elo} ${peak - elo === 1 ? 'point' : 'points'} below the peak of ${when(peakDate)}`
     : `The peak: ${peak}, on ${when(peakDate)}`;
 }

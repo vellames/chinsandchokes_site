@@ -28,6 +28,12 @@ const show = (
 ) =>
   render(<CareerList entries={entries} between={new Map()} stays={[]} name="Braga" {...props} />);
 
+/** How it ended is one line, the event and the day the next. */
+const expectNight = (how: string, where: string) => {
+  expect(screen.getByText(how)).toBeInTheDocument();
+  expect(screen.getByText(where)).toBeInTheDocument();
+};
+
 describe('CareerList', () => {
   describe('a fight we analyse', () => {
     it('shows the result, the opponent with a link, how it ended and the night', () => {
@@ -38,23 +44,23 @@ describe('CareerList', () => {
         'href',
         '/fighters/ana-alves',
       );
-      expect(screen.getByText('Split decision. UFC 1, May 9, 2026')).toBeInTheDocument();
+      expectNight('Split decision', 'UFC 1, May 9, 2026');
     });
 
-    it('shows the points and the Elo before and after', () => {
+    it('shows the points and the Elo after, with the one before for a screen reader', () => {
       show([ratedWin()]);
 
       const row = screen.getByRole('listitem');
       expect(within(row).getByText('+30')).toBeInTheDocument();
-      expect(row).toHaveTextContent(/, from\s*1500\s*→\s*to\s*1530/);
+      expect(row).toHaveTextContent(/, from 1500 to\s*1530/);
     });
 
     it("says the opponent's Elo that night, when the fight was rated", () => {
       show([ratedWin(), fight()]);
 
       const [rated, unrated] = screen.getAllByRole('listitem');
-      expect(rated).toHaveTextContent('Ana Alves had an Elo of 1600 that night');
-      expect(unrated).not.toHaveTextContent('had an Elo of');
+      expect(rated).toHaveTextContent('Elo 1600 that night');
+      expect(unrated).not.toHaveTextContent('that night');
     });
 
     it('opens to say why the number moved', async () => {
@@ -112,20 +118,20 @@ describe('CareerList', () => {
 
       show([fight({ fight: ended })]);
 
-      expect(
-        screen.getByText('KO/TKO, round 2, 1:35. UFC 1 (title fight), May 9, 2026'),
-      ).toBeInTheDocument();
+      expectNight('KO/TKO, round 2, 1:35', 'UFC 1, May 9, 2026');
+      expect(screen.getByText('Title')).toBeInTheDocument();
     });
 
     it.each([
-      ['decision_unanimous', 'Unanimous decision. UFC 1, May 9, 2026'],
-      ['decision_majority', 'Majority decision. UFC 1, May 9, 2026'],
-      ['submission', 'Submission, round 3, 5:00. UFC 1, May 9, 2026'],
-      ['dq', 'Disqualification, round 3, 5:00. UFC 1, May 9, 2026'],
+      ['decision_unanimous', 'Unanimous decision'],
+      ['decision_majority', 'Majority decision'],
+      ['submission', 'Submission, round 3, 5:00'],
+      ['dq', 'Disqualification, round 3, 5:00'],
     ] as const)('writes %s as "%s"', (method, text) => {
       show([fight({ fight: aFight({ method }) })]);
 
-      expect(screen.getByText(text)).toBeInTheDocument();
+      expectNight(text, 'UFC 1, May 9, 2026');
+      expect(screen.queryByText('Title')).not.toBeInTheDocument();
     });
 
     it('shows a loss from the side of the fighter of the page', () => {
@@ -151,13 +157,13 @@ describe('CareerList', () => {
       show([fight({ fight: stopped })]);
 
       expect(screen.getByTitle('No contest')).toBeInTheDocument();
-      expect(screen.getByText('Round 1, 0:30. UFC 1, May 9, 2026')).toBeInTheDocument();
+      expectNight('Round 1, 0:30', 'UFC 1, May 9, 2026');
     });
 
     it('shows no points for a fight that did not count for our Elo', () => {
       show([fight({ elo: null })]);
 
-      expect(screen.getByRole('listitem')).not.toHaveTextContent('→');
+      expect(screen.getByRole('listitem')).not.toHaveTextContent(/from \d+ to/);
       expect(screen.queryByText(/^Why/)).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: /^Round by round/ })).toBeInTheDocument();
     });
@@ -185,10 +191,10 @@ describe('CareerList', () => {
 
       expect(screen.getByTitle('Win')).toBeInTheDocument();
       expect(screen.getByText('Caio Costa')).toBeInTheDocument();
-      expect(screen.getByText('Decision. Jungle Fight 1, Jan 2, 2020')).toBeInTheDocument();
+      expectNight('Decision', 'Jungle Fight 1, Jan 2, 2020');
       expect(screen.queryByRole('link')).not.toBeInTheDocument();
       expect(screen.queryByText(/Our AI judge/)).not.toBeInTheDocument();
-      expect(screen.getByRole('listitem')).not.toHaveTextContent('→');
+      expect(screen.getByRole('listitem')).not.toHaveTextContent(/from \d+ to/);
     });
 
     it('links the opponent who has a page', () => {
@@ -206,23 +212,19 @@ describe('CareerList', () => {
       show([bout({ result: 'loss', method: 'ko_tko', endRound: 3, endSecond: 130 })]);
 
       expect(screen.getByTitle('Loss')).toBeInTheDocument();
-      expect(
-        screen.getByText('KO/TKO, round 3, 2:10. Jungle Fight 1, Jan 2, 2020'),
-      ).toBeInTheDocument();
+      expectNight('KO/TKO, round 3, 2:10', 'Jungle Fight 1, Jan 2, 2020');
     });
 
     it('says only the round when the time is not on record', () => {
       show([bout({ method: 'submission', endRound: 1, endSecond: null })]);
 
-      expect(
-        screen.getByText('Submission, round 1. Jungle Fight 1, Jan 2, 2020'),
-      ).toBeInTheDocument();
+      expectNight('Submission, round 1', 'Jungle Fight 1, Jan 2, 2020');
     });
 
     it('says only the method when the round is not on record', () => {
       show([bout({ method: 'dq', endRound: null, endSecond: null })]);
 
-      expect(screen.getByText('Disqualification. Jungle Fight 1, Jan 2, 2020')).toBeInTheDocument();
+      expectNight('Disqualification', 'Jungle Fight 1, Jan 2, 2020');
     });
 
     it('shows only the day when nothing else is on record', () => {
@@ -261,24 +263,32 @@ describe('CareerList', () => {
   });
 
   describe('between fights', () => {
-    it('shows how the number moved before the fight, so the rows add up', () => {
+    it('says how the number moved before the next fight, so the rows add up', () => {
       const rated = aFight({ elo: anElo([1600, 1570], [1500, 1530]) });
-      const between = new Map([[rated.id, { before: 1488, after: 1500 }]]);
+      const between = new Map([[rated.id, { before: 1530, after: 1542 }]]);
 
       show([fight({ fight: rated, elo: { before: 1500, after: 1530 } })], { between });
 
-      const [, idle] = screen.getAllByRole('listitem');
-      expect(idle).toHaveTextContent('Between fights, as past opponents won or lost');
-      expect(idle).toHaveTextContent('+12');
-      expect(idle).toHaveTextContent(/1488\s*→\s*to\s*1500/);
+      expect(screen.getAllByRole('listitem')).toHaveLength(1);
+      expect(screen.getByRole('listitem')).toHaveTextContent('+12 before the next');
     });
 
-    it('adds no row when the number did not move', () => {
+    it('says nothing when the number did not move', () => {
       show([ratedWin()]);
 
-      expect(screen.getAllByRole('listitem')).toHaveLength(1);
-      expect(screen.queryByText(/Between fights/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/before the next/)).not.toBeInTheDocument();
     });
+  });
+
+  it('names the columns for the eye only, with the Elo ones when a fight was rated', () => {
+    const { container, rerender } = show([ratedWin()]);
+    const head = () => container.querySelector('[aria-hidden="true"][data-testid="career-head"]');
+    expect(head()).toHaveTextContent('OpponentHow and wherePointsElo after');
+
+    rerender(<CareerList entries={[bout()]} between={new Map()} stays={[]} name="Braga" />);
+
+    expect(head()).toHaveTextContent('OpponentHow and where');
+    expect(head()).not.toHaveTextContent('Points');
   });
 
   it('lists the career in the order given', () => {

@@ -68,6 +68,9 @@ describe('home headlines', () => {
       lastDate: '2026-05-09',
     };
     expect(careerHeadline(summary, true, (d) => d)).toBe('50 points below the peak of 2024-05-09');
+    expect(careerHeadline({ ...summary, elo: summary.peak - 1 }, true, (d) => d)).toBe(
+      '1 point below the peak of 2024-05-09',
+    );
     expect(careerHeadline(summary, false, (d) => d)).toBe('The peak: 1750, on 2024-05-09');
     expect(
       careerHeadline({ ...summary, elo: 1800, peak: 1800, peakDate: null }, true, (d) => d),

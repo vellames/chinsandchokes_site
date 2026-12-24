@@ -253,16 +253,16 @@ export function eloPoints(fights: readonly AnalysedFight[]): EloPoint[] {
 }
 
 /**
- * How the number moved between one rated fight and the next, by the id of the later fight: past opponents keep
+ * How the number moved between one rated fight and the next, by the id of the earlier fight: past opponents keep
  * winning and losing, so the Elo going into a fight is rarely the one that came out of the last. `fights` is newest first.
  */
 export function movesBetween(fights: readonly AnalysedFight[]): ReadonlyMap<string, RatingChange> {
   const rated = fights.flatMap(({ fight, elo }) => (elo ? [{ id: fight.id, elo }] : []));
   return new Map(
     rated.flatMap(({ id, elo }, i) => {
-      const last = rated[i + 1]?.elo;
-      return last && last.after !== elo.before
-        ? [[id, { before: last.after, after: elo.before }] as const]
+      const next = rated[i - 1]?.elo;
+      return next && next.before !== elo.after
+        ? [[id, { before: elo.after, after: next.before }] as const]
         : [];
     }),
   );

@@ -150,6 +150,8 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
 - The brand's letter (Barlow Condensed, italic capitals) is for what a reader scans: `headline` in the `<h1>` and the name card, `title` in a section, `figure` and `num` in the
   numbers. `kicker`, `chip` and `btn` are the same family upright, in spaced capitals. Names, sentences and anything longer than a line are Inter.
 - Lime is a fill: a win, points won, the main button, the open chip, one key thing per block. As a text it only goes on charcoal (a `band`, the header), never on `page` or `card`.
+- A `slab` is a leaning block, as on a fight card (what is inside goes in a `slab-in`, to stand straight). It is for the tape at the top of a fighter's page (`FighterHeader`: the name
+  in the middle, the drawing with our Elo under it, the record on one side and the body on the other), a result badge and a points chip. Don't lean a whole table or a paragraph.
 - No boxes and no round corners. A list is a ruled table: `card` draws a thick rule on top and a thin one under, rows split with `border-line`. The winner is bold and the loser
   is muted. No text under 14px, except in the scorecard on phones and chart axes.
 - A fighter's drawing is shown large where the page is about the fighter (`FighterPhoto`), with `PhotoCredits` under it. In a row it is the small `FighterThumb`. The home page
@@ -184,6 +186,8 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
 - `/eras/<division>` (`domain/era.ts`) says who was our No. 1 of a division at the end of each year: the highest Elo among those who
   fought in the 18 months before, in the weight class of their last fight. Three years in a row make an era. The belt next to it is
   "won the most recent title fight": the data has no vacated or stripped belts, so never call that name "the champion" there.
+- The chart of a fighter's Elo shades the days the fighter was the last to win a title fight of a division (`eras.titleStretches`, from `listTitleWins`): from that win until someone
+  else wins a title fight there. As on `/eras`, the data has no vacated or stripped belts: label it "<division> title" with the days and the note under the chart, never "champion from X to Y".
 - `/judges` (`domain/judge.ts`) counts how often each official judge gave a round to the same fighter as the other judges and as our AI
   judge, on read from `JudgeScore`; no table for it. The list has only judges with 50 fights or more. Never present it as a ranking of who
   judges best: agreeing isn't being right, and our AI judge learned from most of those rounds.

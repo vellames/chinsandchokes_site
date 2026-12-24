@@ -62,6 +62,36 @@ export interface DivisionEras {
   readonly agreed: number;
 }
 
+/** A stretch as the last title-fight winner of a division. Days are "2026-05-09". */
+export interface TitleStretch {
+  readonly division: string;
+  readonly from: string;
+  /** The day someone else won a title fight there. Null while nobody has. */
+  readonly to: string | null;
+}
+
+/**
+ * When a fighter was the last to win a title fight of a division, oldest first. A belt that was vacated or
+ * taken away isn't in the data: the stretch runs until someone else wins a title fight there.
+ */
+export function titleStretches(titleWins: readonly TitleWin[], slug: string): TitleStretch[] {
+  const divisions = new Set(titleWins.map((w) => w.division));
+  return [...divisions]
+    .flatMap((division) => {
+      const wins = titleWins
+        .filter((w) => w.division === division)
+        .sort((x, y) => x.date.localeCompare(y.date));
+      return wins.flatMap((win, i): TitleStretch[] => {
+        const mine = win.fighter.slug === slug;
+        const already = wins[i - 1]?.fighter.slug === slug;
+        if (!mine || already) return [];
+        const next = wins.slice(i + 1).find((w) => w.fighter.slug !== slug);
+        return [{ division, from: win.date, to: next?.date ?? null }];
+      });
+    })
+    .sort((x, y) => x.from.localeCompare(y.from));
+}
+
 /** One good year is a peak; three in a row is an era. */
 export const ERA_YEARS = 3;
 

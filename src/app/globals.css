@@ -161,6 +161,14 @@ body {
   color: var(--color-ink);
 }
 
+/* A leaning block, as on a fight card. What is inside goes in a slab-in, to stand straight again. */
+@utility slab {
+  transform: skewX(-10deg);
+}
+@utility slab-in {
+  transform: skewX(10deg);
+}
+
 @utility btn {
   cursor: pointer;
   background: var(--color-lime);

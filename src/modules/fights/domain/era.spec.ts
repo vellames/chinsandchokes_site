@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { aFighter } from '../testing/in-memory-fight-repository';
-import { longestReign, reignText, toEras, type TitleWin, type YearLeader } from './era';
+import {
+  longestReign,
+  reignText,
+  titleStretches,
+  toEras,
+  type TitleWin,
+  type YearLeader,
+} from './era';
 
 const ANA = aFighter('Ana Alves');
 const BIA = aFighter('Bia Braga');
@@ -136,5 +143,38 @@ describe('longestReign', () => {
       reign: { fighter: BIA, years: 3 },
     });
     expect(longestReign([])).toBeNull();
+  });
+});
+
+describe('titleStretches', () => {
+  it('runs from a title-fight win to the day someone else won one in that division', () => {
+    const stretches = titleStretches(
+      [title('2022-10-22', ANA), title('2023-10-21', ANA), title('2025-06-28', BIA)],
+      ANA.slug,
+    );
+
+    expect(stretches).toEqual([{ division: 'Lightweight', from: '2022-10-22', to: '2025-06-28' }]);
+  });
+
+  it('leaves the latest one open, and keeps each division apart', () => {
+    const stretches = titleStretches(
+      [
+        title('2025-11-15', ANA, 'Welterweight'),
+        title('2022-10-22', ANA),
+        title('2025-06-28', BIA),
+        title('2026-02-01', ANA),
+      ],
+      ANA.slug,
+    );
+
+    expect(stretches).toEqual([
+      { division: 'Lightweight', from: '2022-10-22', to: '2025-06-28' },
+      { division: 'Welterweight', from: '2025-11-15', to: null },
+      { division: 'Lightweight', from: '2026-02-01', to: null },
+    ]);
+  });
+
+  it('is empty for a fighter who never won a title fight', () => {
+    expect(titleStretches([title('2022-10-22', ANA)], BIA.slug)).toEqual([]);
   });
 });

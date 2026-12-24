@@ -4,15 +4,21 @@ import Link from 'next/link';
 export function PageActions({
   main,
   parts,
+  centered = false,
 }: {
   main: { href: string; label: string };
   parts: readonly { id: string; label: string }[];
+  /** In the middle, the main thing last for the eye: for the bottom of a band. */
+  centered?: boolean;
 }) {
   return (
-    <nav aria-label="On this page" className="flex flex-wrap gap-2">
+    <nav
+      aria-label="On this page"
+      className={`flex flex-wrap gap-2 ${centered ? 'justify-center' : ''}`}
+    >
       <Link
         href={main.href}
-        className="btn inline-flex min-h-11 items-center px-4 text-[0.9375rem]"
+        className={`btn inline-flex min-h-11 items-center px-4 text-[0.9375rem] ${centered ? 'order-last' : ''}`}
       >
         {main.label}
       </Link>

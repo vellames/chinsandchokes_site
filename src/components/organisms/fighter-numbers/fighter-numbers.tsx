@@ -1,9 +1,16 @@
+import type { ReactNode } from 'react';
 import { type AnalysedFight, career } from '@/modules/fights';
 
 const percent = (share: number) => `${Math.round(100 * share)}%`;
 
-/** Averages, how the fights ended and how often our AI judge agreed. */
-export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] }) {
+/** Averages, how the fights ended and how often our AI judge agreed. `aside` goes next to the endings. */
+export function FighterNumbers({
+  fights,
+  aside,
+}: {
+  fights: readonly AnalysedFight[];
+  aside?: ReactNode;
+}) {
   const average = career.averages(fights);
   const { decisions, sameWinner } = career.agreementOf(fights);
   const wins = career.waysTo('win', fights);
@@ -44,42 +51,47 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
       : []),
   ];
   return (
-    <section id="numbers" className="scroll-mt-28">
-      <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-12 px-4 pt-14 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
-        {stats && (
-          <div>
-            <h2 className="title">In an average fight</h2>
-            <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden border border-line bg-line [&>:last-child:nth-child(odd)]:col-span-2">
-              {stats.map(({ value, label, note }) => (
-                <div key={label} className="flex flex-col-reverse justify-end bg-card p-4 sm:p-5">
-                  <dt className="mt-1">
-                    {label}
-                    {note && <span className="block text-sm text-muted">{note}</span>}
-                  </dt>
-                  <dd className="figure">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-4 max-w-xl text-sm text-muted">
-              From {Math.round(average.minutes)} minutes of fights on this site. A significant
-              strike is any strike from a distance, plus the hard ones up close and on the ground.
-            </p>
-          </div>
-        )}
-        <div>
-          <h2 className="title">How the fights ended</h2>
-          <div className="card mt-5 px-4 py-1 sm:px-5">
+    <section id="numbers" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-16 sm:px-6">
+      {stats && (
+        <>
+          <h2 className="title">In an average fight</h2>
+          <p className="mt-2 mb-6 max-w-2xl text-muted">
+            From {Math.round(average.minutes)} minutes of fights on this site. A significant strike
+            is any strike from a distance, plus the hard ones up close and on the ground.
+          </p>
+          <dl className="mb-14 grid grid-cols-2 gap-8 lg:grid-cols-4">
+            {stats.map(({ value, label, note }) => (
+              <div
+                key={label}
+                className="flex flex-col-reverse justify-end border-t-[3px] border-ink pt-3"
+              >
+                <dt className="mt-2 font-semibold">
+                  {label}
+                  {note && (
+                    <span className="mt-0.5 block text-sm font-normal text-muted">{note}</span>
+                  )}
+                </dt>
+                <dd className="headline text-6xl sm:text-7xl">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      <div className="flex flex-wrap gap-x-14 gap-y-12">
+        <div className="min-w-0 flex-[999_1_30rem]">
+          <h2 className="title text-3xl">How the fights ended</h2>
+          <div className="card mt-3">
             <table className="w-full">
               <thead>
-                <tr>
+                <tr className="text-sm text-muted">
                   <th>
                     <span className="sr-only">Method</span>
                   </th>
                   <td aria-hidden="true" className="w-full" />
-                  <th scope="col" className="py-2 pl-3 text-right">
+                  <th scope="col" className="py-2 pl-4 text-right font-semibold">
                     Won
                   </th>
-                  <th scope="col" className="py-2 pl-3 text-right">
+                  <th scope="col" className="py-2 pl-4 text-right font-semibold">
                     Lost
                   </th>
                 </tr>
@@ -87,7 +99,7 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
               <tbody>
                 {ways.map(([label, won, lost]) => (
                   <tr key={label} className="border-t border-line">
-                    <th scope="row" className="py-2.5 text-left font-normal text-muted">
+                    <th scope="row" className="py-2.5 text-left font-semibold whitespace-nowrap">
                       {label}
                     </th>
                     <td aria-hidden="true" className="w-full py-2.5 pl-4">
@@ -97,14 +109,14 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
                         )}
                         {lost > 0 && (
                           <span
-                            className="border border-edge bg-fill"
+                            className="border-2 border-ink"
                             style={{ width: `${(100 * lost) / most}%` }}
                           />
                         )}
                       </span>
                     </td>
-                    <td className="py-2.5 pl-3 text-right font-semibold">{won}</td>
-                    <td className="py-2.5 pl-3 text-right font-semibold">{lost}</td>
+                    <td className="num py-2.5 pl-4 text-right text-[1.375rem]">{won}</td>
+                    <td className="num py-2.5 pl-4 text-right text-[1.375rem]">{lost}</td>
                   </tr>
                 ))}
               </tbody>
@@ -123,6 +135,7 @@ export function FighterNumbers({ fights }: { fights: readonly AnalysedFight[] })
             </p>
           )}
         </div>
+        {aside && <div className="min-w-0 flex-[1_1_20rem] empty:hidden">{aside}</div>}
       </div>
     </section>
   );

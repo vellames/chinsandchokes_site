@@ -147,4 +147,10 @@ describe('FighterNumbers', () => {
       expect(screen.queryByText(/Our AI judge picked/)).not.toBeInTheDocument();
     });
   });
+
+  it('puts what the page gives it next to how the fights ended', () => {
+    render(<FighterNumbers fights={[anAnalysed()]} aside={<h2>Teams over the years</h2>} />);
+
+    expect(screen.getByRole('heading', { name: 'Teams over the years' })).toBeInTheDocument();
+  });
 });

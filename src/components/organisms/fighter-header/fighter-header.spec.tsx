@@ -62,7 +62,9 @@ describe('FighterHeader', () => {
       />,
     );
 
-    expect(screen.getByRole('list', { name: 'Last 2 fights, newest first' })).toBeInTheDocument();
+    expect(boxOf('Last 2')).toContainElement(
+      screen.getByRole('list', { name: 'Last 2 fights, newest first' }),
+    );
   });
 
   it('shows our drawing of the fighter when there is one', () => {
@@ -88,7 +90,7 @@ describe('FighterHeader', () => {
       });
 
       const line = screen.getByRole('link', { name: 'England' }).closest('p');
-      expect(line).toHaveTextContent('Lightweight, England, Brazil, “The Hammer”');
+      expect(line).toHaveTextContent('Lightweight · England · Brazil · “The Hammer”');
       expect(screen.getByRole('link', { name: 'England' })).toHaveAttribute(
         'href',
         '/countries/united-kingdom',
@@ -111,13 +113,14 @@ describe('FighterHeader', () => {
       show({ rating: aRating({ elo: 1560 }), fights: FIGHTS, record: RECORD });
 
       expect(boxOf('our Elo')).toHaveTextContent('1560');
-      expect(boxOf('at Lightweight, our ranking')).toHaveTextContent('No. 3');
-      expect(screen.getByRole('link', { name: 'No. 3' })).toHaveAttribute(
+      expect(boxOf('Our ranking')).toHaveTextContent('No. 3 at Lightweight');
+      expect(screen.getByRole('link', { name: 'No. 3 at Lightweight' })).toHaveAttribute(
         'href',
         '/rankings/lightweight',
       );
       expect(boxOf("in the UFC's own top 15")).toHaveTextContent('Not ranked');
-      expect(boxOf('professional record, wins first')).toHaveTextContent('20–3');
+      expect(boxOf('Record')).toHaveTextContent('20–3');
+      expect(boxOf('Record')).toHaveTextContent('wins first');
     });
 
     it('says champion for the holder of the UFC belt', () => {
@@ -132,14 +135,14 @@ describe('FighterHeader', () => {
       show({ rating: aRating({ divisionRank: null }), fights: FIGHTS });
 
       expect(boxOf('our Elo')).toHaveTextContent('1600');
-      expect(screen.queryByText(/our ranking/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Our ranking/)).not.toBeInTheDocument();
       expect(screen.queryByText(/in the UFC's own/)).not.toBeInTheDocument();
     });
 
     it('leaves the UFC ranking out for a fighter who is no longer active', () => {
       show({ rating: aRating({ active: false }), fights: FIGHTS });
 
-      expect(boxOf('at Lightweight, our ranking')).toHaveTextContent('No. 3');
+      expect(boxOf('Our ranking')).toHaveTextContent('No. 3 at Lightweight');
       expect(screen.queryByText(/in the UFC's own/)).not.toBeInTheDocument();
     });
 
@@ -153,19 +156,20 @@ describe('FighterHeader', () => {
       show({ rating: aRating(), record: RECORD });
 
       expect(screen.queryByText('our Elo')).not.toBeInTheDocument();
-      expect(boxOf('at Lightweight, our ranking')).toHaveTextContent('No. 3');
+      expect(boxOf('Our ranking')).toHaveTextContent('No. 3 at Lightweight');
     });
 
     it('says where the draws are in a record that has them', () => {
       show({ record: { ...RECORD, draws: 1 } });
 
-      expect(boxOf('professional record, wins first and draws last')).toHaveTextContent('20–3–1');
+      expect(boxOf('Record')).toHaveTextContent('20–3–1');
+      expect(boxOf('Record')).toHaveTextContent('wins first and draws last');
     });
 
     it('adds the fights that came after the record was published', () => {
       show({ record: { ...RECORD, date: '2025-01-01' }, fights: FIGHTS });
 
-      expect(boxOf('professional record, wins first')).toHaveTextContent('21–3');
+      expect(boxOf('Record')).toHaveTextContent('21–3');
     });
   });
 
@@ -277,5 +281,15 @@ describe('FighterHeader', () => {
 
       expect(screen.queryByText(/^Our Elo, fights through/)).not.toBeInTheDocument();
     });
+  });
+
+  it('ends with whatever the page puts in it, like the way to each part', () => {
+    render(
+      <FighterHeader fighter={aProfile('Bia Braga')} teams={[]}>
+        <a href="#fights">Every fight</a>
+      </FighterHeader>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Every fight' }).closest('header')).toBeInTheDocument();
   });
 });

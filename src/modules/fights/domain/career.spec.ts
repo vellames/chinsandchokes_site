@@ -206,7 +206,7 @@ describe('Elo', () => {
     ]);
   });
 
-  it('finds the moves between fights, so the numbers add up', () => {
+  it('finds the moves between fights, by the fight they came after, so the numbers add up', () => {
     const [newest, middle, oldest] = fights
       .filter((f) => f.elo)
       .map((f, i) => ({ ...f, fight: { ...f.fight, id: `f${i}` } })) as [
@@ -215,7 +215,7 @@ describe('Elo', () => {
       AnalysedFight,
     ];
     expect([...movesBetween([newest, on('2026-01-01'), middle, oldest])]).toEqual([
-      ['f0', { before: 1650, after: 1640 }],
+      ['f1', { before: 1650, after: 1640 }],
     ]);
     expect(movesBetween([oldest]).size).toBe(0);
   });

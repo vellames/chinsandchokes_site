@@ -88,7 +88,7 @@ describe('EloChart', () => {
     expect(spoken(container)).toBeEmptyDOMElement();
     expect(screen.getByText('Win vs. Dani Dias')).toBeInTheDocument();
     expect(screen.getByText('May 9, 2026')).toBeInTheDocument();
-    expect(screen.getByText('Elo 1560')).toBeInTheDocument();
+    expect(screen.getByText('to Elo 1560')).toBeInTheDocument();
   });
 
   it('says how the picked fight ended and links to it, when it knows', () => {
@@ -220,5 +220,101 @@ describe('EloChart', () => {
     expect(svg.querySelectorAll('circle')).toHaveLength(0);
     expect(svg.querySelectorAll('text')).toHaveLength(0);
     expect(screen.getByText('Won')).toBeInTheDocument();
+  });
+
+  describe('title fights', () => {
+    const STRETCHES = [
+      {
+        from: '2024-06-01',
+        to: '2025-06-01',
+        label: 'Lightweight title, Jun 1, 2024 to Jun 1, 2025',
+        tone: 0,
+      },
+      { from: '2026-05-09', to: null, label: 'Welterweight title, since May 9, 2026', tone: 1 },
+    ];
+
+    it('shades each stretch with a title and names it under the chart', () => {
+      const { container } = render(
+        <EloChart name="Bia Braga" points={POINTS} stretches={STRETCHES} />,
+      );
+
+      const bands = wide(container).querySelectorAll('[data-testid="title-stretch"]');
+      expect(bands).toHaveLength(2);
+      // From the day of the win to the day someone else won, on a chart that runs from 58 to 936.
+      expect(Number(bands[0]?.getAttribute('x'))).toBeCloseTo(529.2, 0);
+      expect(Number(bands[0]?.getAttribute('width'))).toBeCloseTo(210, 0);
+      // An open one runs to the end of the chart.
+      expect(Number(bands[1]?.getAttribute('x'))).toBeCloseTo(936, 0);
+      expect(screen.getByText('Lightweight title, Jun 1, 2024 to Jun 1, 2025')).toBeInTheDocument();
+      expect(screen.getByText('Welterweight title, since May 9, 2026')).toBeInTheDocument();
+    });
+
+    it('gives the stretches of one division the same strength of lime, and another to the next', () => {
+      const again = {
+        from: '2022-03-05',
+        to: '2023-01-01',
+        label: 'Lightweight title, before',
+        tone: 0,
+      };
+      const { container } = render(
+        <EloChart name="Bia Braga" points={POINTS} stretches={[again, ...STRETCHES]} />,
+      );
+
+      const [first, second, third] = wide(container).querySelectorAll(
+        '[data-testid="title-stretch"]',
+      );
+      expect(first?.getAttribute('class')).toBe(second?.getAttribute('class'));
+      expect(third?.getAttribute('class')).not.toBe(first?.getAttribute('class'));
+    });
+
+    it('shades nothing and names nothing without a stretch', () => {
+      const { container } = render(<EloChart name="Bia Braga" points={POINTS} />);
+
+      expect(container.querySelector('[data-testid="title-stretch"]')).not.toBeInTheDocument();
+      expect(screen.queryByText('Title fight won')).not.toBeInTheDocument();
+    });
+
+    it('paints the dot of a title fight won in lime, and says so', () => {
+      const [first, second, last] = POINTS as [EloChartPoint, EloChartPoint, EloChartPoint];
+      const { container } = render(
+        <EloChart name="Bia Braga" points={[first, second, { ...last, title: true }]} />,
+      );
+
+      const dots = wide(container).querySelectorAll('circle');
+      expect(dots[2]).toHaveClass('fill-lime');
+      expect(dots[0]).not.toHaveClass('fill-lime');
+      expect(screen.getByText('Title fight won')).toBeInTheDocument();
+    });
+  });
+
+  it("shows the opponent's face and Elo that night in the panel", () => {
+    const [first, second, last] = POINTS as [EloChartPoint, EloChartPoint, EloChartPoint];
+    render(
+      <EloChart
+        name="Bia Braga"
+        points={[
+          first,
+          second,
+          {
+            ...last,
+            opponentElo: 1700,
+            face: { name: 'Dani Dias', shortName: 'Dias', photo: null, country: null },
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('Elo 1700 that night')).toBeInTheDocument();
+    expect(screen.getByText('DD')).toBeInTheDocument();
+  });
+
+  it('puts what the page gives it under the panel', () => {
+    render(
+      <EloChart name="Bia Braga" points={POINTS}>
+        <p>Most points won</p>
+      </EloChart>,
+    );
+
+    expect(screen.getByText('Most points won')).toBeInTheDocument();
   });
 });

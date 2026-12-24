@@ -77,4 +77,24 @@ describe('ExploreLinks', () => {
     expect(screen.getByText('AA')).toBeInTheDocument();
     expect(screen.getByText('BB')).toBeInTheDocument();
   });
+
+  it('puts up to three fighters beside a link about a list', () => {
+    render(
+      <ExploreLinks
+        title="More"
+        links={[
+          {
+            href: '/rankings/lightweight',
+            title: 'Lightweight ranking',
+            note: 'All 52 fighters',
+            fighters: [aFighter('Ana Alves'), aFighter('Bia Braga'), aFighter('Cia Costa')],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('AA')).toBeInTheDocument();
+    expect(screen.getByText('BB')).toBeInTheDocument();
+    expect(screen.getByText('CC')).toBeInTheDocument();
+  });
 });

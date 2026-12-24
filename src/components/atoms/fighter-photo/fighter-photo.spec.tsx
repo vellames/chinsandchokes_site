@@ -34,4 +34,14 @@ describe('FighterPhoto', () => {
     expect(screen.getByRole('img', { name: 'Russia' })).toHaveAttribute('src', '/flags/ru.svg');
     expect(screen.getByRole('img', { name: 'China' })).toHaveAttribute('src', '/flags/cn.svg');
   });
+
+  it('loads right away at the top of a page, and only when it comes near otherwise', () => {
+    const fighter = { ...aFighter('Petr Yan'), photo: aPhoto() };
+    const { rerender } = render(<FighterPhoto fighter={fighter} sizes="320px" />);
+    expect(screen.getByRole('img')).toHaveAttribute('loading', 'lazy');
+
+    rerender(<FighterPhoto fighter={fighter} sizes="320px" eager />);
+
+    expect(screen.getByRole('img')).toHaveAttribute('loading', 'eager');
+  });
 });

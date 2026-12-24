@@ -22,6 +22,7 @@ import {
   getRankings,
   getRecords,
   getTeamLinks,
+  getTitleStretches,
   gyms,
   linkTeams,
   matchups,
@@ -58,23 +59,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function FighterView({ params }: Pick<Props, 'params'>) {
   const fighter = await getFighter((await params).slug);
   if (!fighter) notFound();
-  const [articles, links, teams, stays] = await Promise.all([
+  const [articles, links, teams, stays, stretches] = await Promise.all([
     getArticlesMentioning([fighter.name]),
     exploreLinks(fighter),
     getTeamLinks(fighter.team),
     linkTeams(fighter.gyms),
+    getTitleStretches(fighter.slug),
   ]);
   const entries = career.timeline(fighter);
   // A few more than the limit isn't worth a click.
   const shown = entries.length > RECENT_FIGHTS + 3 ? RECENT_FIGHTS : entries.length;
   const between = career.movesBetween(fighter.fights);
   const elsewhere = entries.some((entry) => entry.kind === 'bout');
+  const teamHistory = (
+    <TeamHistory stays={stays} through={entries[0] && Number(entries[0].date.slice(0, 4))} />
+  );
   return (
     <article>
       <JsonLd data={personData(fighter)} />
-      <FighterHeader fighter={fighter} teams={teams} />
-      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+      <FighterHeader fighter={fighter} teams={teams}>
         <PageActions
+          centered
           main={{
             href: `${paths.compare()}?a=${fighter.slug}`,
             label: 'Compare with another fighter',
@@ -84,23 +89,21 @@ async function FighterView({ params }: Pick<Props, 'params'>) {
               ? [{ id: 'elo', label: 'Elo over the years' }]
               : []),
             ...(entries.length > 0 ? [{ id: 'fights', label: 'Every fight' }] : []),
+            ...(fighter.fights.length > 0 ? [{ id: 'numbers', label: 'Stats' }] : []),
             ...(fighter.gyms.some((g) => gyms.yearsText(g))
               ? [{ id: 'teams', label: 'Teams' }]
               : []),
-            ...(fighter.fights.length > 0 ? [{ id: 'numbers', label: 'Stats' }] : []),
             ...(links.length > 0 ? [{ id: 'explore', label: 'Keep exploring' }] : []),
           ]}
         />
-      </div>
-      <FighterCareer fighter={fighter} />
+      </FighterHeader>
+      <FighterCareer fighter={fighter} stretches={stretches} />
       {entries.length > 0 && (
-        <section id="fights" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:px-6">
-          <h2 className="title">
-            {fighter.rating ? 'What each fight was worth' : 'Fight by fight'}
-          </h2>
-          <p className="mt-2.5 mb-6 max-w-2xl text-muted">
+        <section id="fights" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-16 sm:px-6">
+          <h2 className="title">Every fight</h2>
+          <p className="mt-2 mb-5 max-w-2xl text-muted">
             {fighter.rating &&
-              'Points won or lost in our Elo. Open “Why” to see where they came from. The number also moves between fights: when a past opponent wins, the fight with them counts for more, and when they lose, for less. '}
+              'What each night was worth in our Elo. Open “Why” to see where the points came from. “Before the next” is how the number moved between fights: when a past opponent wins, the fight with them counts for more, and when they lose, for less. '}
             {elsewhere &&
               'Fights in other promotions are here too, but only the UFC, the Contender Series and Road to UFC move our Elo.'}
           </p>
@@ -147,16 +150,19 @@ async function FighterView({ params }: Pick<Props, 'params'>) {
           />
           {fighter.rating && (
             <p className="mt-4 max-w-3xl text-sm text-muted">
-              Elo shows the number before and after the fight, using only what had happened by that
-              night. Results on the same night count too, so once in a while a win costs a few
-              points. No contests and disqualifications don&apos;t count. Old tournaments had
-              several fights a night: the change for the whole night is on the last one.
+              The points and the Elo after use only what had happened by that night. Results on the
+              same night count too, so once in a while a win costs a few points. No contests and
+              disqualifications don&apos;t count. Old tournaments had several fights a night: the
+              change for the whole night is on the last one.
             </p>
           )}
         </section>
       )}
-      <TeamHistory stays={stays} through={entries[0] && Number(entries[0].date.slice(0, 4))} />
-      {fighter.fights.length > 0 && <FighterNumbers fights={fighter.fights} />}
+      {fighter.fights.length > 0 ? (
+        <FighterNumbers fights={fighter.fights} aside={teamHistory} />
+      ) : (
+        <div className="mx-auto max-w-6xl px-4 pt-16 empty:hidden sm:px-6">{teamHistory}</div>
+      )}
       <ExploreLinks title="Keep exploring" links={links} />
       {articles.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
@@ -182,7 +188,7 @@ async function exploreLinks(fighter: FighterProfile): Promise<ExploreLink[]> {
       href: paths.matchup(matchups.pairSlug(fighter.slug, rival.fighter.slug)),
       title: `${fighter.name} vs. ${rival.fighter.name}`,
       note: `Who our Elo favors today. ${rival.fighter.name} is our No. ${rival.divisionRank}.`,
-      fighters: [fighter, rival.fighter] as const,
+      fighters: [fighter, rival.fighter],
     })),
     ...(near
       ? [
@@ -190,6 +196,7 @@ async function exploreLinks(fighter: FighterProfile): Promise<ExploreLink[]> {
             href: paths.ranking(near.table.slug),
             title: `${near.table.name} ranking`,
             note: `All ${near.table.fighters.length} fighters, by our Elo.`,
+            fighters: near.table.fighters.slice(0, 3).map((ranked) => ranked.fighter),
           },
         ]
       : []),
@@ -199,6 +206,12 @@ async function exploreLinks(fighter: FighterProfile): Promise<ExploreLink[]> {
             href: paths.records(),
             title: `No. ${peak} on the highest Elo ever`,
             note: 'See the best numbers and the biggest upsets.',
+            fighters: [
+              ...peaks
+                .slice(0, 1)
+                .flatMap((p) => (p.fighter.slug === fighter.slug ? [] : [p.fighter])),
+              fighter,
+            ],
           },
         ]
       : []),

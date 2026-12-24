@@ -41,4 +41,14 @@ describe('RecentForm', () => {
 
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('says "Last 5" next to the list, unless the page already says it', () => {
+    const { rerender } = render(<RecentForm entries={entries(5)} />);
+    expect(screen.getByText('Last 5')).toBeInTheDocument();
+
+    rerender(<RecentForm entries={entries(5)} bare />);
+
+    expect(screen.queryByText('Last 5')).not.toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Last 5 fights, newest first' })).toBeInTheDocument();
+  });
 });

@@ -7,7 +7,16 @@ import { NameCard } from '@/components/atoms/name-card/name-card';
  * The fighter's 4:5 card: our drawing, made from an openly licensed photo, or the name card while
  * there is no photo we may use. Show <PhotoCredits> on the same page.
  */
-export function FighterPhoto({ fighter, sizes }: { fighter: FighterRef; sizes: string }) {
+export function FighterPhoto({
+  fighter,
+  sizes,
+  eager = false,
+}: {
+  fighter: FighterRef;
+  sizes: string;
+  /** At the top of a page: don't wait for it to come near the screen. */
+  eager?: boolean;
+}) {
   return (
     <div className="relative aspect-[4/5] overflow-hidden bg-graphite">
       {fighter.photo ? (
@@ -16,6 +25,7 @@ export function FighterPhoto({ fighter, sizes }: { fighter: FighterRef; sizes: s
           alt={`Drawing of ${fighter.name}`}
           fill
           sizes={sizes}
+          loading={eager ? 'eager' : 'lazy'}
           className="object-cover"
         />
       ) : (

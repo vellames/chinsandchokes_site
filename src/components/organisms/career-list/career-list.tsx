@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Fragment } from 'react';
 import {
   type BoutMethod,
   career,
@@ -29,10 +28,14 @@ const METHOD: Record<BoutMethod, string> = {
 /** Some fighters list many gyms for one year; the most likely come first. */
 const TEAMS = 2;
 
+/** The same columns for the names on top and for every row, from the width of a small laptop up. */
+const COLUMNS =
+  'lg:grid-cols-[2.25rem_minmax(0,1.5fr)_minmax(0,1.6fr)_4.75rem_8.5rem_6rem_7rem] lg:gap-x-5';
+
 /**
- * Every professional fight of a career, newest first. The ones we rate show the points and open to say why.
- * `stays` are the gyms of the fighter, to say the team of each night; `name` because the row shows the opponent.
- * `between` has the moves with no fight (career.movesBetween), so the numbers add up from one row to the next.
+ * Every professional fight of a career, newest first, as a ruled table. The ones we rate show the points and open
+ * to say why. `stays` are the gyms of the fighter, to say the team of each night; `name` because the row shows the
+ * opponent. `between` has the moves with no fight (career.movesBetween), so the numbers add up from one row to the next.
  */
 export function CareerList({
   entries,
@@ -45,21 +48,36 @@ export function CareerList({
   stays: readonly Stint[];
   name: string;
 }) {
+  const rated = entries.some((item) => item.kind === 'fight' && item.entry.elo);
   return (
-    <ul className="card">
-      {entries.map((item) => {
-        const row = item.kind === 'fight' ? fromFight(item.entry) : fromBout(item.entry);
-        const change = row.elo && rating.difference(row.elo);
-        const idle = between.get(row.key);
-        const teams = gyms.teamsOn(stays, item.date).slice(0, TEAMS);
-        return (
-          <Fragment key={row.key}>
-            <li className="border-t border-line px-4 py-3 first:border-t-0">
-              <div className="flex items-center gap-3">
-                <ResultBadge result={row.result} />
+    <div className="card">
+      <div
+        aria-hidden="true"
+        data-testid="career-head"
+        className={`hidden border-b border-line py-2.5 text-sm font-semibold text-muted lg:grid ${COLUMNS}`}
+      >
+        <span />
+        <span>Opponent</span>
+        <span>How and where</span>
+        {rated && <span className="text-right">Points</span>}
+        {rated && <span className="text-right">Elo after</span>}
+      </div>
+      <ul>
+        {entries.map((item) => {
+          const row = item.kind === 'fight' ? fromFight(item.entry) : fromBout(item.entry);
+          const change = row.elo && rating.difference(row.elo);
+          const idle = between.get(row.key);
+          const teams = gyms.teamsOn(stays, item.date).slice(0, TEAMS);
+          return (
+            <li
+              key={row.key}
+              className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-line py-3 first:border-t-0 ${COLUMNS}`}
+            >
+              <ResultBadge result={row.result} className="-skew-x-[10deg]" />
+              <div className="flex min-w-0 items-center gap-3">
                 <FighterThumb fighter={row.opponent} />
-                <div className="min-w-0 grow">
-                  <p className="font-semibold">
+                <div className="min-w-0">
+                  <p className="font-bold">
                     {row.opponent.slug ? (
                       <Link href={paths.fighter(row.opponent.slug)} className="hover:underline">
                         {row.opponent.name}
@@ -68,40 +86,61 @@ export function CareerList({
                       row.opponent.name
                     )}
                   </p>
-                  <p className="text-sm text-muted">
-                    {[row.how, [row.event, formatDay(item.date)].filter(Boolean).join(', ')]
-                      .filter(Boolean)
-                      .join('. ')}
-                  </p>
                   {row.opponentElo !== null && (
-                    <p className="text-sm text-muted">
-                      {row.opponent.name} had an Elo of{' '}
-                      <span className="font-semibold text-ink tabular-nums">{row.opponentElo}</span>{' '}
-                      that night
-                    </p>
-                  )}
-                  {teams.length > 0 && (
-                    <p className="text-sm text-muted">
-                      {name} trained at {teams.map(gyms.teamText).join(', ')}
-                    </p>
+                    <p className="text-sm text-muted">Elo {row.opponentElo} that night</p>
                   )}
                 </div>
-                {row.elo && change !== null && (
-                  <p className="flex shrink-0 flex-col items-end sm:flex-row sm:items-center sm:gap-4">
-                    <EloChange change={change} />
-                    <span className="text-sm text-muted tabular-nums sm:w-28 sm:text-right sm:text-base">
-                      <span className="sr-only">, from </span>
-                      {row.elo.before} <span aria-hidden="true">→</span>
-                      <span className="sr-only">to</span>{' '}
-                      <span className="text-ink">{row.elo.after}</span>
-                    </span>
+              </div>
+              <div className="col-span-full row-start-2 mt-2 min-w-0 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:mt-0">
+                {(row.how || row.title) && (
+                  <p className="flex flex-wrap items-center gap-x-2.5 text-[0.9375rem]">
+                    {row.how && <span>{row.how}</span>}
+                    {row.title && (
+                      <span className="kicker border border-edge px-1.5 text-sm text-muted">
+                        Title
+                      </span>
+                    )}
+                  </p>
+                )}
+                <p className="text-sm text-muted">
+                  {[row.event, formatDay(item.date)].filter(Boolean).join(', ')}
+                </p>
+                {row.ai && (
+                  <p className="text-sm text-muted">
+                    Our AI judge: <b className="font-semibold text-ink">{row.ai}</b>
+                    {row.disagrees && (
+                      <span className="ml-2 bg-lime px-2 py-0.5 font-semibold text-charcoal">
+                        Different winner
+                      </span>
+                    )}
+                  </p>
+                )}
+                {teams.length > 0 && (
+                  <p className="text-sm text-muted">
+                    {name} trained at {teams.map(gyms.teamText).join(', ')}
                   </p>
                 )}
               </div>
+              {row.elo && change !== null && (
+                <p className="col-start-3 row-start-1 flex flex-col items-end gap-1 lg:contents">
+                  <span className="lg:col-start-4 lg:row-start-1 lg:text-right">
+                    <EloChange change={change} className="num -skew-x-6 px-2.5 text-2xl" />
+                  </span>
+                  <span className="text-right lg:col-start-5 lg:row-start-1">
+                    <span className="sr-only">, from {row.elo.before} to </span>
+                    <span className="num block">{row.elo.after}</span>
+                    {idle && (
+                      <span className="block text-sm text-muted">
+                        {rating.signed(rating.difference(idle))} before the next
+                      </span>
+                    )}
+                  </span>
+                </p>
+              )}
               {(row.reason || row.link) && (
-                <div className="flex flex-wrap items-start gap-x-6 sm:pl-[5.75rem]">
+                <div className="col-span-full flex flex-wrap items-start gap-x-6 lg:contents">
                   {row.reason && change !== null && (
-                    <details className="group min-w-0 open:basis-full">
+                    <details className="group min-w-0 open:basis-full lg:col-start-6 lg:row-start-1 lg:open:col-span-full lg:open:col-start-1 lg:open:row-start-2">
                       <summary className="link flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-sm [&::-webkit-details-marker]:hidden">
                         <svg
                           viewBox="0 0 12 12"
@@ -122,42 +161,18 @@ export function CareerList({
                     <Link
                       href={row.link}
                       aria-label={`${row.linkText}: ${row.opponent.name}, ${formatDay(item.date)}`}
-                      className="link inline-flex min-h-11 items-center text-sm"
+                      className="link inline-flex min-h-11 items-center text-sm lg:col-start-7 lg:row-start-1"
                     >
                       {row.linkText}
                     </Link>
                   )}
-                  {row.ai && (
-                    <p className="flex min-h-11 items-center text-sm text-muted">
-                      <span>
-                        Our AI judge: <b className="font-semibold text-ink">{row.ai}</b>
-                        {row.disagrees && (
-                          <span className="ml-2 bg-lime px-2 py-0.5 font-semibold text-charcoal">
-                            Different winner
-                          </span>
-                        )}
-                      </span>
-                    </p>
-                  )}
                 </div>
               )}
             </li>
-            {idle && (
-              <li className="flex items-center justify-between gap-4 border-t border-line bg-fill px-4 py-2 text-sm text-muted">
-                <span>Between fights, as past opponents won or lost</span>
-                <span className="flex shrink-0 flex-col items-end tabular-nums sm:flex-row sm:gap-4">
-                  <span className="font-semibold">{rating.signed(rating.difference(idle))}</span>
-                  <span className="sm:w-28 sm:text-right">
-                    {idle.before} <span aria-hidden="true">→</span>
-                    <span className="sr-only">to</span> {idle.after}
-                  </span>
-                </span>
-              </li>
-            )}
-          </Fragment>
-        );
-      })}
-    </ul>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -188,7 +203,8 @@ function fromFight(entry: Analysed) {
     result: career.resultOf(entry),
     me: story.names(fight.fighters)[corner],
     opponent: fight.fighters[scoring.other(corner)],
-    event: `${fight.event.name}${fight.isTitle ? ' (title fight)' : ''}`,
+    event: fight.event.name,
+    title: fight.isTitle,
     how: how(name, fight.endRound, fight.endSecond, !scoring.wentToCards(fight.method)),
     ai: story.aiLine(fight),
     elo: entry.elo,
@@ -207,6 +223,7 @@ function fromBout(bout: Bout) {
     me: '',
     opponent: bout.opponent,
     event: bout.eventName,
+    title: false,
     how: how(
       bout.method && METHOD[bout.method],
       bout.endRound,

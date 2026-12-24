@@ -23,7 +23,8 @@ export function CareerFilter({
               onClick={() => setOpen(key)}
               className="chip"
             >
-              {label} <span className="tabular-nums opacity-70">{count}</span>
+              {label}
+              <span className="ml-1.5 tabular-nums opacity-70">{count}</span>
             </button>
           ))}
         </div>

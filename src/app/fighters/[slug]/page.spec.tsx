@@ -5,6 +5,7 @@ import {
   getFighter,
   getFightsHub,
   getRankings,
+  getTitleStretches,
   getRecords,
   getTeamLinks,
   group,
@@ -29,6 +30,7 @@ vi.mock(import('@/modules/fights'), async (importOriginal) => ({
   getFightsHub: vi.fn(),
   getRankings: vi.fn(),
   getRecords: vi.fn(),
+  getTitleStretches: vi.fn(),
   getTeamLinks: vi.fn(),
   linkTeams: vi.fn(),
 }));
@@ -71,6 +73,7 @@ describe('/fighters/[slug]', () => {
     vi.mocked(getRankings).mockResolvedValue(null);
     vi.mocked(getRecords).mockResolvedValue({ peaks: [], upsets: [], years: [] });
     vi.mocked(getArticlesMentioning).mockResolvedValue([]);
+    vi.mocked(getTitleStretches).mockResolvedValue([]);
     vi.mocked(getTeamLinks).mockResolvedValue([]);
     vi.mocked(linkTeams).mockImplementation(async (teams) =>
       group.linkTeams(teams, new Set(['nova-uniao'])),
@@ -87,11 +90,13 @@ describe('/fighters/[slug]', () => {
     expect(getFighter).toHaveBeenCalledWith('bia-braga');
     expect(getTeamLinks).toHaveBeenCalledWith('Nova União');
     expect(page.getByRole('heading', { level: 1 })).toHaveTextContent('Bia Braga');
-    expect(page.getByRole('heading', { name: 'What each fight was worth' })).toBeInTheDocument();
+    expect(page.getByRole('heading', { name: 'Every fight' })).toBeInTheDocument();
     expect(
-      page.getByText(/Points won or lost in our Elo\..*Fights in other promotions/),
+      page.getByText(/What each night was worth in our Elo\..*Fights in other promotions/),
     ).toBeInTheDocument();
-    expect(page.getByText(/Elo shows the number before and after the fight/)).toBeInTheDocument();
+    expect(
+      page.getByText(/The points and the Elo after use only what had happened/),
+    ).toBeInTheDocument();
     expect(page.getByRole('heading', { name: 'Teams over the years' })).toBeInTheDocument();
     expect(page.getAllByRole('link', { name: 'Nova União' })[0]).toHaveAttribute(
       'href',
@@ -101,8 +106,8 @@ describe('/fighters/[slug]', () => {
       '/compare?a=bia-braga',
       '#elo',
       '#fights',
-      '#teams',
       '#numbers',
+      '#teams',
       '#explore',
     ]);
   });
@@ -121,10 +126,10 @@ describe('/fighters/[slug]', () => {
   it('lists the fights without Elo talk before the first ratings', async () => {
     const page = await show({ ...UNKNOWN, fights: [agreed()] });
 
-    expect(page.getByRole('heading', { name: 'Fight by fight' })).toBeInTheDocument();
-    expect(page.queryByText(/Points won or lost in our Elo/)).not.toBeInTheDocument();
+    expect(page.getByRole('heading', { name: 'Every fight' })).toBeInTheDocument();
+    expect(page.queryByText(/What each night was worth in our Elo/)).not.toBeInTheDocument();
     expect(page.queryByText(/Fights in other promotions/)).not.toBeInTheDocument();
-    expect(page.queryByText(/Elo shows the number before and after/)).not.toBeInTheDocument();
+    expect(page.queryByText(/The points and the Elo after use only/)).not.toBeInTheDocument();
     expect(parts(page)).toEqual(['/compare?a=bia-braga', '#fights', '#numbers']);
   });
 
@@ -205,8 +210,12 @@ describe('/fighters/[slug]', () => {
       'href',
       '/compare/bia-braga-vs-cia-costa',
     );
-    expect(page.getByRole('link', { name: /Lightweight ranking/ })).toHaveTextContent(
-      'All 3 fighters, by our Elo.',
+    const ranking = page.getByRole('link', { name: /Lightweight ranking/ });
+    expect(ranking).toHaveTextContent('All 3 fighters, by our Elo.');
+    // The top three of the list, the leader of the records and the fighter: each link shows who it is about.
+    expect(ranking).toHaveTextContent('AABBCC');
+    expect(page.getByRole('link', { name: /No\. 2 on the highest Elo ever/ })).toHaveTextContent(
+      'AABB',
     );
     expect(page.getByRole('link', { name: /No\. 2 on the highest Elo ever/ })).toHaveAttribute(
       'href',
@@ -324,5 +333,19 @@ describe('/fighters/[slug]', () => {
     });
 
     expect(await generateStaticParams()).toEqual([{ slug: 'none' }]);
+  });
+
+  it('shades on the chart the days the fighter held a title, and keeps the menu inside the band', async () => {
+    vi.mocked(getTitleStretches).mockResolvedValue([
+      { division: 'Lightweight', from: '2026-05-09', to: null },
+    ]);
+
+    const page = await show(RATED);
+
+    expect(getTitleStretches).toHaveBeenCalledWith('bia-braga');
+    expect(page.getByText('Lightweight title, since May 9, 2026')).toBeInTheDocument();
+    expect(
+      page.getByRole('navigation', { name: 'On this page' }).closest('header'),
+    ).toBeInTheDocument();
   });
 });

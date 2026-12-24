@@ -5,7 +5,8 @@ import { paths } from '@/lib/site';
 const LINK = 'underline decoration-mark decoration-2 underline-offset-4';
 
 /**
- * Where the fighter trained, newest first. Gyms with no year go in one line at the end.
+ * Where the fighter trained, newest first. Gyms with no year go in one line at the end. The page gives it the room:
+ * it has no margins of its own.
  * `through` is the year of the latest fight: a stay with no last year is drawn up to it.
  */
 export function TeamHistory({
@@ -28,16 +29,16 @@ export function TeamHistory({
     stay.from === null ? [] : [{ stay, start: stay.from, end: stay.to ?? last }],
   );
   return (
-    <section id="teams" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-14 sm:px-6">
-      <h2 className="title">Teams over the years</h2>
-      <p className="mt-2.5 mb-6 max-w-2xl text-muted">
+    <section id="teams" className="scroll-mt-28">
+      <h2 className="title text-3xl">Teams over the years</h2>
+      <p className="mt-2 mb-4 max-w-2xl text-sm text-muted">
         The gyms we have years for. A fighter can train at more than one at the same time.
       </p>
       {spans.length > 1 && (
         <div
           data-testid="team-timeline"
           aria-hidden="true"
-          className="card mb-4 grid max-w-2xl gap-1.5 p-4"
+          className="card mb-4 grid max-w-2xl gap-1.5 py-4"
         >
           {spans.map(({ stay, start, end }) => (
             <span
@@ -62,7 +63,7 @@ export function TeamHistory({
         {dated.map((stay) => (
           <li
             key={`${stay.key}-${stay.from}-${stay.to}`}
-            className="flex items-baseline justify-between gap-4 border-t border-line px-4 py-3 first:border-t-0"
+            className="flex items-baseline justify-between gap-4 border-t border-line py-3 first:border-t-0"
           >
             <span className="min-w-0 font-semibold">
               <Name stay={stay} />

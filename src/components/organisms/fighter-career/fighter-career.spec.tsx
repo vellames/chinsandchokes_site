@@ -147,7 +147,7 @@ describe('FighterCareer', () => {
   it('lists the best wins by the Elo the opponent had that night, each linking to the fight', () => {
     render(<FighterCareer fighter={braga([WIN, LOSS])} />);
 
-    expect(screen.getByRole('heading', { level: 3, name: 'Best wins' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Best wins' })).toBeInTheDocument();
     expect(
       screen.getByText('The strongest fighters Bia Braga beat, by the Elo they had that night.'),
     ).toBeInTheDocument();
@@ -156,6 +156,7 @@ describe('FighterCareer', () => {
     expect(links[0]).toHaveAttribute('href', '/fights/ufc-2/alves-vs-braga');
     expect(links[0]).toHaveTextContent('Ana Alves');
     expect(links[0]).toHaveTextContent('1700');
+    expect(links[0]).toHaveTextContent('Elo that night');
     expect(links[0]).toHaveTextContent('Split decision, May 9, 2026');
   });
 
@@ -166,5 +167,38 @@ describe('FighterCareer', () => {
 
     expect(screen.queryByText('Best wins')).not.toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('marks on the chart when the fighter was the last to win a title fight', () => {
+    const { container } = render(
+      <FighterCareer
+        fighter={braga([WIN, LOSS])}
+        stretches={[
+          { division: 'Lightweight', from: '2024-06-01', to: '2025-06-28' },
+          { division: 'Welterweight', from: '2026-05-09', to: null },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('Lightweight title, Jun 1, 2024 to Jun 28, 2025')).toBeInTheDocument();
+    expect(screen.getByText('Welterweight title, since May 9, 2026')).toBeInTheDocument();
+    expect(screen.getByText(/until someone else won one in that division/)).toBeInTheDocument();
+    const bands = container.querySelectorAll('[data-testid="title-stretch"]');
+    expect(bands[0]?.getAttribute('class')).not.toBe(bands[1]?.getAttribute('class'));
+  });
+
+  it('says nothing about titles for a fighter who never won a title fight', () => {
+    render(<FighterCareer fighter={braga([WIN, LOSS])} />);
+
+    expect(screen.queryByText(/until someone else won one/)).not.toBeInTheDocument();
+  });
+
+  it('paints a title fight won in lime and shows the opponent of the picked night', () => {
+    const belt = { ...WIN, fight: { ...WIN.fight, isTitle: true } };
+
+    const { container } = render(<FighterCareer fighter={braga([belt, LOSS])} />);
+
+    expect(container.querySelectorAll('circle.fill-lime').length).toBeGreaterThan(0);
+    expect(screen.getByText('Elo 1700 that night')).toBeInTheDocument();
   });
 });

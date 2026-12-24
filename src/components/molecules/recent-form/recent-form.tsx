@@ -1,7 +1,8 @@
 import { type BoutResult, career, type CareerEntry } from '@/modules/fights';
 import { ResultBadge } from '@/components/atoms/result-badge/result-badge';
 
-const SHOWN = 5;
+/** How many fights the list shows. */
+export const RECENT_FORM_SIZE = 5;
 const AGAINST: Record<BoutResult, string> = {
   win: 'Win over',
   loss: 'Loss to',
@@ -10,14 +11,23 @@ const AGAINST: Record<BoutResult, string> = {
 };
 
 /** How the latest fights went, at a glance. `entries` is the career, newest first. */
-export function RecentForm({ entries }: { entries: readonly CareerEntry[] }) {
-  const latest = entries.slice(0, SHOWN);
+export function RecentForm({
+  entries,
+  bare = false,
+}: {
+  entries: readonly CareerEntry[];
+  /** Only the list: the page says "Last 5" itself. */
+  bare?: boolean;
+}) {
+  const latest = entries.slice(0, RECENT_FORM_SIZE);
   if (latest.length < 2) return null;
   return (
     <div className="flex items-center gap-3">
-      <span aria-hidden="true" className="text-sm text-muted">
-        Last {latest.length}
-      </span>
+      {!bare && (
+        <span aria-hidden="true" className="text-sm text-muted">
+          Last {latest.length}
+        </span>
+      )}
       <ol aria-label={`Last ${latest.length} fights, newest first`} className="flex gap-1.5">
         {latest.map((item, i) => {
           const result = career.entryResult(item);

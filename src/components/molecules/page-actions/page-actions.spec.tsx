@@ -38,4 +38,11 @@ describe('PageActions', () => {
 
     expect(screen.getAllByRole('link')).toHaveLength(1);
   });
+
+  it('goes to the middle of a band when asked, the links to each part first for the eye', () => {
+    render(<PageActions main={main} parts={[{ id: 'fights', label: 'Fights' }]} centered />);
+
+    expect(screen.getByRole('navigation', { name: 'On this page' })).toHaveClass('justify-center');
+    expect(screen.getByRole('link', { name: 'Compare with Song' })).toHaveClass('order-last');
+  });
 });
