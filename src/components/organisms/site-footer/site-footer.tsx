@@ -5,6 +5,7 @@ import { ThemePicker } from '@/components/organisms/theme-picker/theme-picker';
 
 const EXPLORE = [
   { href: paths.rankings(), label: 'Elo rankings' },
+  { href: paths.elo(), label: 'How our Elo works' },
   { href: paths.countries(), label: 'Rankings by country' },
   { href: paths.teams(), label: 'Rankings by team' },
   { href: paths.records(), label: 'Best numbers and biggest upsets' },

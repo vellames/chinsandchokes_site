@@ -295,7 +295,7 @@ model Fight {
   @@index([fighterBId])
 }
 
-/// Our Elo for one fighter today. Computed in referee_model (v3) and replaced by scripts/import-ratings.mjs.
+/// Our Elo for one fighter today. Computed in referee_model (v4) and replaced by scripts/import-ratings.mjs.
 model FighterRating {
   fighterId         String   @id @db.Uuid
   fighter           Fighter  @relation(fields: [fighterId], references: [id], onDelete: Cascade)

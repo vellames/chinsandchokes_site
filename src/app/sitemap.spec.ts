@@ -63,6 +63,7 @@ describe('sitemap.xml', () => {
         '/records',
         '/numbers',
         '/eras',
+        '/elo',
         '/ai-judge',
         '/judges',
         '/image-credits',

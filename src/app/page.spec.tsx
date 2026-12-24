@@ -99,7 +99,7 @@ describe('/', () => {
     );
     expect(page.getByRole('link', { name: 'How the number works' })).toHaveAttribute(
       'href',
-      '/rankings#how',
+      '/elo',
     );
     expect(page.getByRole('link', { name: 'Compare two fighters' })).toHaveAttribute(
       'href',

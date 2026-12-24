@@ -19,7 +19,7 @@ export function FightElo({ fight }: { fight: Fight }) {
       <h2 className="title">What it did to our Elo</h2>
       <p className="mt-1 mb-5 max-w-2xl text-muted">
         A surprising result moves the number more, and so does a clear win.{' '}
-        <Link href={`${paths.rankings()}#how`} className="link">
+        <Link href={paths.elo()} className="link">
           How it works
         </Link>
       </p>

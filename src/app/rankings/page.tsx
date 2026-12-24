@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
-import { EloExplainer } from '@/components/molecules/elo-explainer/elo-explainer';
 import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
 import { DivisionTop } from '@/components/organisms/division-top/division-top';
 import { EmptyState } from '@/components/organisms/empty-state/empty-state';
@@ -99,9 +98,9 @@ export default async function RankingsPage() {
         </div>
         <div className="grid justify-items-start gap-1.5">
           <span className="kicker text-muted">Fights through {formatDay(rankings.asOf)}</span>
-          <a href="#how" className="py-1 link">
+          <Link href={paths.elo()} className="py-1 link">
             How our Elo works
-          </a>
+          </Link>
         </div>
       </div>
       <div className="mt-8">
@@ -153,19 +152,17 @@ export default async function RankingsPage() {
           </li>
         ))}
       </ul>
-      <section id="how" className="mt-14 scroll-mt-32 bg-card p-5 sm:p-7">
+      <section className="mt-14 bg-card p-5 sm:p-7">
         <h2 className="title">How our Elo works</h2>
         <p className="mt-2 max-w-2xl text-muted">
-          Win and the number goes up. Beat someone strong and it goes up more.
+          Win and the number goes up. Beat someone strong and it goes up more. How you win counts
+          too, and so does how long you&apos;ve been away.
         </p>
-        <details className="mt-4">
-          <summary className="chip inline-flex cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <p className="mt-4">
+          <Link href={paths.elo()} className="link">
             Read the full explanation
-          </summary>
-          <div className="mt-6">
-            <EloExplainer asOf={formatDay(rankings.asOf)} />
-          </div>
-        </details>
+          </Link>
+        </p>
       </section>
     </div>
   );

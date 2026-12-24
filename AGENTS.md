@@ -177,11 +177,14 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
   (`/fighters/<slug>`). It is built for several promotions: never assume UFC in code, use `event.promotion`. All of it is read
   from Postgres; never call UFCalendar or the round judge from the site.
 - `domain/story.ts` writes the text from the numbers. Only state what the data says: no guesses about damage, no "robbery".
-- Elo (`/rankings` and the fighter page) is computed in `../referee_model` (ranking v3) and only shown here. An active fighter shows
+- Elo (`/rankings` and the fighter page) is computed in `../referee_model` (ranking v4: time away loosens a number for three years at most) and only shown here. An active fighter shows
   today's number; anyone else shows the number after the last UFC fight. Say "retired" only when `FighterRating.retired` is true.
 - A chance of winning always comes from `rating.winChance` (900 points for ten wins per loss, fitted and tested in
   `../referee_model/src/site_ranking/chance_scale.py`). Never use the 400 of chess: it promises 85% and delivers 69%. Say who our Elo
   favors, never who will win, and never as betting advice.
+- `/elo` explains the method to a fan, with real fights (`EloExample`). Every "how our Elo works" link goes there, and the footer too.
+  Its numbers are typed by hand and logged in `../referee_model/docs/pagina_elo.md`: check them again when the ranking version changes.
+  The chances in its table come from `rating.winChance`.
 - `/compare/<a>-vs-<b>` (`domain/matchup.ts`) has one address per pair, in alphabetical order. `/records` lists peaks and upsets.
   The page opens with the two face to face and one bar of the chance (`MatchupHeader`; `chanceLine` says what the number means), then
   where they differ most (`domain/gap.ts`: the two numbers of each gap, never what it means for a fight), the tape in groups and the

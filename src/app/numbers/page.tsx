@@ -80,7 +80,7 @@ export default async function NumbersPage() {
                 nights behind them: before that, a number says little. Each chance uses only what
                 had happened by that night. With few fights in a row, a few points of difference are
                 luck. It says who our Elo favors, not who will win, and it&apos;s no betting advice.{' '}
-                <Link href={`${paths.rankings()}#how`} className="link">
+                <Link href={paths.elo()} className="link">
                   How our Elo works
                 </Link>
               </p>

@@ -48,6 +48,8 @@ export const paths = {
   eras: () => '/eras',
   /** `division` is the slug of a ranking list, like "lightweight". */
   era: (division: string) => `/eras/${division}`,
+  /** How our Elo works: the method, with examples. */
+  elo: () => '/elo',
   /** How the AI judge works. */
   judge: () => '/ai-judge',
   /** The official judges, by the numbers. */

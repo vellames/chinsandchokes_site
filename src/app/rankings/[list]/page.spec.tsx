@@ -49,10 +49,7 @@ describe('/rankings/[list]', () => {
       '/rankings/womens-strawweight',
     );
     expect(page.getByRole('link', { name: 'All rankings' })).toHaveAttribute('href', '/rankings');
-    expect(page.getByRole('link', { name: 'How it works' })).toHaveAttribute(
-      'href',
-      '/rankings#how',
-    );
+    expect(page.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/elo');
     expect(page.getByText(/the one the UFC published on Dec 8, 2026/)).toBeInTheDocument();
   });
 

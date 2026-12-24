@@ -49,6 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.6,
     })),
+    { url: url(paths.elo()), changeFrequency: 'monthly', priority: 0.6 },
     { url: url(paths.judge()), changeFrequency: 'monthly', priority: 0.6 },
     ...[paths.judges(), ...judges.judges.map((t) => paths.officialJudge(t.judge.slug))].map(
       (path) => ({ url: url(path), changeFrequency: 'weekly' as const, priority: 0.5 }),

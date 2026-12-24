@@ -153,7 +153,7 @@ async function EraView({ params }: Pick<Props, 'params'>) {
             <strong className="text-ink">Last title fight.</strong> Whoever won the division&apos;s
             most recent title fight, interim titles included. We don&apos;t track belts that were
             vacated or taken away, so that name can be someone who had already moved on.{' '}
-            <Link href={`${paths.rankings()}#how`} className="link">
+            <Link href={paths.elo()} className="link">
               How our Elo works
             </Link>
           </p>

@@ -69,10 +69,7 @@ describe('/eras/[division]', () => {
     ).toHaveTextContent('2 fighters');
     expect(page.getByText('Our No. 1.')).toBeVisible();
     expect(page.getByText('Last title fight.')).toBeVisible();
-    expect(page.getByRole('link', { name: 'How our Elo works' })).toHaveAttribute(
-      'href',
-      '/rankings#how',
-    );
+    expect(page.getByRole('link', { name: 'How our Elo works' })).toHaveAttribute('href', '/elo');
   });
 
   it('has no list of eras when no reign reached three years', async () => {

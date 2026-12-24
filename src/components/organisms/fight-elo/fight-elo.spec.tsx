@@ -36,10 +36,7 @@ describe('FightElo', () => {
       'href',
       '/fighters/ana-alves',
     );
-    expect(screen.getByRole('link', { name: 'How it works' })).toHaveAttribute(
-      'href',
-      '/rankings#how',
-    );
+    expect(screen.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/elo');
   });
 
   it('says why each number moved, with the chance and the weight behind it', () => {

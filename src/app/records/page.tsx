@@ -18,7 +18,7 @@ export default async function RecordsPage() {
       <h1 className="headline text-5xl sm:text-7xl">Records by Elo</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         The best numbers any UFC fighter ever reached, and the wins our Elo expected least.{' '}
-        <Link href={`${paths.rankings()}#how`} className="link">
+        <Link href={paths.elo()} className="link">
           How our Elo works
         </Link>
       </p>

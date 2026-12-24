@@ -122,7 +122,7 @@ function Hero({
           </p>
           <FighterSearch id="home-search" className="mt-7 max-w-md" suggestions={names} />
           <div className="mt-2 flex flex-wrap gap-x-6">
-            <More href={`${paths.rankings()}#how`}>How the number works</More>
+            <More href={paths.elo()}>How the number works</More>
             <More href={paths.compare()}>Compare two fighters</More>
           </div>
         </div>

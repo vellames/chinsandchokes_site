@@ -62,10 +62,7 @@ describe('/records', () => {
     const year = section(page, 'The best Elo of each year').getByRole('link');
     expect(year).toHaveAttribute('href', '/fighters/cia-costa');
     expect(year).toHaveTextContent(/^2026.*Cia Costa1990$/);
-    expect(page.getByRole('link', { name: 'How our Elo works' })).toHaveAttribute(
-      'href',
-      '/rankings#how',
-    );
+    expect(page.getByRole('link', { name: 'How our Elo works' })).toHaveAttribute('href', '/elo');
   });
 
   it('says the records are on the way before the first ratings', async () => {

@@ -63,6 +63,7 @@ describe('paths', () => {
     [paths.records(), '/records'],
     [paths.numbers(), '/numbers'],
     [paths.judge(), '/ai-judge'],
+    [paths.elo(), '/elo'],
     [paths.judges(), '/judges'],
     [paths.officialJudge('ann-abel'), '/judges/ann-abel'],
     [paths.imageCredits(), '/image-credits'],

@@ -33,7 +33,9 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
   `slab` blocks).
 - **Fights data**: read from Postgres only, licensed (the repository is public: never commit the export or expose it as
   an API or feed), written for several promotions (`event.promotion`, never assume UFC). Elo is computed in
-  `../referee_model` and only shown here; a chance of winning always comes from `rating.winChance`.
+  `../referee_model` (ranking v4) and only shown here; a chance of winning always comes from `rating.winChance`.
+  `/elo` explains the method with real fights; every "how our Elo works" link goes there and its hand-typed numbers are
+  logged in `../referee_model/docs/pagina_elo.md`.
   Eras (`/eras`, `domain/era.ts`) are worked out on read from the rating history (year-end No. 1, three years make an era);
   no table for them. A division's page lists one line per spell as No. 1 (`eras.reignStories`), with the title fights
   said by `eras.titleNote`. A fighter's Elo chart shades the title stretches (`eras.titleStretches`): until someone else wins a

@@ -125,19 +125,20 @@ describe('/rankings', () => {
     );
   });
 
-  it('keeps how our Elo works folded at the end, one link away from the top', async () => {
+  it('says in one line how our Elo works and sends the reader to the full page, from the top and from the end', async () => {
     vi.mocked(getRankings).mockResolvedValue(
       rating.toRankings([...LIGHTWEIGHTS, STRAWWEIGHT], '2026-12-12'),
     );
 
     const page = within(await renderServer(<RankingsPage />));
 
-    expect(page.getByRole('link', { name: 'How our Elo works' })).toHaveAttribute('href', '#how');
+    expect(page.getByRole('link', { name: 'How our Elo works' })).toHaveAttribute('href', '/elo');
     const how = under(page, 2, 'How our Elo works');
-    const folded = how.getByRole('group');
-    expect(folded).not.toHaveAttribute('open');
-    expect(within(folded).getByText('Read the full explanation')).toBeInTheDocument();
-    expect(within(folded).getByText(/Elo is a rating system from chess/)).toBeInTheDocument();
+    expect(how.getByText(/Beat someone strong and it goes up more/)).toBeInTheDocument();
+    expect(how.getByRole('link', { name: 'Read the full explanation' })).toHaveAttribute(
+      'href',
+      '/elo',
+    );
   });
 
   it('ranks no division by how close its No. 1 and No. 2 are', async () => {

@@ -60,7 +60,7 @@ async function RankingView({ params }: Pick<Props, 'params'>) {
       <h1 className="headline mt-4 text-5xl sm:text-7xl">{table.name}</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
         {table.fighters.length} fighters, ordered by our Elo. Fights through {formatDay(asOf)}.{' '}
-        <Link href={`${paths.rankings()}#how`} className="link">
+        <Link href={paths.elo()} className="link">
           How it works
         </Link>
       </p>

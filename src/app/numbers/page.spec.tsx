@@ -52,10 +52,7 @@ describe('/numbers', () => {
       ['75% or more', '168', '79.0%', '80.4%'],
     ]);
     expect(page.getByText(/not who will win/)).toBeInTheDocument();
-    expect(page.getByRole('link', { name: 'How our Elo works' })).toHaveAttribute(
-      'href',
-      '/rankings#how',
-    );
+    expect(page.getByRole('link', { name: 'How our Elo works' })).toHaveAttribute('href', '/elo');
   });
 
   it('shows how fights end in each division, and year by year with the newest first', async () => {

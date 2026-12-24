@@ -20,6 +20,7 @@ describe('SiteFooter', () => {
       explore.getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]),
     ).toEqual([
       ['Elo rankings', '/rankings'],
+      ['How our Elo works', '/elo'],
       ['Rankings by country', '/countries'],
       ['Rankings by team', '/teams'],
       ['Best numbers and biggest upsets', '/records'],
