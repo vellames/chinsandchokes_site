@@ -1,4 +1,4 @@
-import Form from 'next/form';
+import { Form } from '@/components/atoms/form/form';
 import { MAX_NAME_LENGTH } from '@/modules/fights';
 import { useT } from '@/i18n/server';
 import { paths } from '@/lib/site';

@@ -105,7 +105,7 @@ describe('/fighters/[slug]/similar', () => {
     const meta = await generateMetadata(props());
 
     expect(meta.title).toBe(MESSAGES.pt.similar.meta.title('Ana Alves'));
-    expect(meta.alternates?.canonical).toBe('/fighters/ana-alves/similar');
+    expect(meta.alternates?.canonical).toBe('/pt/fighters/ana-alves/similar');
   });
 
   it('prerenders one page, or none before the first import', async () => {

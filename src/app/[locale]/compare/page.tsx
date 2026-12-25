@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { CompareForm } from '@/components/organisms/compare-form/compare-form';
 import { FighterChoices } from '@/components/organisms/fighter-choices/fighter-choices';
 import { MatchupPickerSkeleton } from '@/components/organisms/search-skeleton/search-skeleton';
+import { localePath } from '@/core/locale';
 import { divisionName, getRankings, matchups, parseName, rating } from '@/modules/fights';
 import { getLocale, getT, useT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { lookUpFighter } from '@/lib/look-up-fighter';
 import { paths } from '@/lib/site';
 
@@ -16,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t.title,
     description: t.description,
-    alternates: { canonical: paths.compare() },
+    alternates: await pageAlternates(paths.compare()),
   };
 }
 
@@ -29,7 +31,8 @@ async function Picker({ searchParams }: Pick<PageProps<'/[locale]/compare'>, 'se
     b ? lookUpFighter(b) : null,
   ]);
   if (first?.fighter && second?.fighter && first.fighter.slug !== second.fighter.slug) {
-    redirect(paths.matchup(matchups.pairSlug(first.fighter.slug, second.fighter.slug)));
+    const pair = matchups.pairSlug(first.fighter.slug, second.fighter.slug);
+    redirect(localePath(await getLocale(), paths.matchup(pair)));
   }
   const [t, locale] = [(await getT()).compare, await getLocale()];
   const divisions = rankings?.divisions ?? [];

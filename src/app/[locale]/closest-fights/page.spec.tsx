@@ -122,6 +122,6 @@ describe('/closest-fights', () => {
     const page = await show();
 
     expect(page.getByRole('heading', { level: 1 })).toHaveTextContent(MESSAGES.pt.closest.title);
-    expect((await generateMetadata()).alternates?.canonical).toBe('/closest-fights');
+    expect((await generateMetadata()).alternates?.canonical).toBe('/pt/closest-fights');
   });
 });

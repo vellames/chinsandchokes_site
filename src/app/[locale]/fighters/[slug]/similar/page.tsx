@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
@@ -10,6 +10,7 @@ import { HabitLines, habitNumber } from '@/components/organisms/habit-lines/habi
 import { SimilarSkeleton } from '@/components/templates/poster-skeleton/poster-skeleton';
 import { formatNumber } from '@/core/format';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { paths } from '@/lib/site';
 import { getFightsHub, getSimilarFighters, type SimilarFighters, STAR_ELO } from '@/modules/fights';
 
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
   return {
     title: t.title(found.fighter.name),
     description: t.description(found.fighter.name, found.hero.fighter.name),
-    alternates: { canonical: paths.similar(slug) },
+    alternates: await pageAlternates(paths.similar(slug)),
   };
 }
 

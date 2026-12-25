@@ -1,4 +1,4 @@
-import Form from 'next/form';
+import { Form } from '@/components/atoms/form/form';
 import { MAX_NAME_LENGTH } from '@/modules/fights';
 
 export interface PairField {

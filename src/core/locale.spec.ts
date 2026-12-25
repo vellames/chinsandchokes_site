@@ -4,9 +4,12 @@ import {
   intlTag,
   isLocale,
   LOCALE_NAMES,
+  localePath,
   LOCALES,
   type Locale,
   pickLocale,
+  SEARCH_LOCALES,
+  splitLocalePath,
 } from './locale';
 
 describe('locales', () => {
@@ -65,5 +68,56 @@ describe('pickLocale', () => {
     expect(pickLocale(undefined, null)).toBe('en');
     expect(pickLocale(undefined, 'de,*;q=0.5')).toBe('en');
     expect(pickLocale(undefined, ';;,')).toBe('en');
+  });
+});
+
+describe('localePath', () => {
+  it('leaves an English address as it is', () => {
+    expect(localePath('en', '/fighters/bia-braga')).toBe('/fighters/bia-braga');
+    expect(localePath('en', '/')).toBe('/');
+  });
+
+  it('puts any other language in front, and keeps the rest', () => {
+    expect(localePath('pt', '/')).toBe('/pt');
+    expect(localePath('pt', '/news?page=2')).toBe('/pt/news?page=2');
+    expect(localePath('ja', '/compare/a-vs-b#shared')).toBe('/ja/compare/a-vs-b#shared');
+    expect(localePath('es', '/?a=1')).toBe('/es?a=1');
+  });
+
+  it('leaves alone what has no language: a file, the API, a part of the page, another site', () => {
+    for (const address of [
+      '/feed.xml',
+      '/fighters/bia-braga.webp',
+      '/api/daily/picture/2026-12-01/1',
+      '#shared',
+      'https://www.instagram.com/chinsandchokes',
+      '//cdn.test/a',
+    ])
+      expect(localePath('pt', address)).toBe(address);
+  });
+
+  it('is not fooled by a dot after the path', () => {
+    expect(localePath('pt', '/fighters?name=B.J.')).toBe('/pt/fighters?name=B.J.');
+  });
+});
+
+describe('splitLocalePath', () => {
+  it('takes the language out of an address', () => {
+    expect(splitLocalePath('/pt')).toEqual({ locale: 'pt', path: '/' });
+    expect(splitLocalePath('/pt/rankings/lightweight')).toEqual({
+      locale: 'pt',
+      path: '/rankings/lightweight',
+    });
+  });
+
+  it('finds none in an address without it, even one that starts with the same letters', () => {
+    expect(splitLocalePath('/')).toEqual({ locale: null, path: '/' });
+    expect(splitLocalePath('/ptarmigan')).toEqual({ locale: null, path: '/ptarmigan' });
+  });
+});
+
+describe('SEARCH_LOCALES', () => {
+  it('are the languages search engines may list, English first', () => {
+    expect(SEARCH_LOCALES).toEqual(['en', 'pt', 'es']);
   });
 });

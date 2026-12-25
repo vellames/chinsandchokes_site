@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 
 /** A row of links to sibling lists, with the open one filled. */
 export function ChipLinks({

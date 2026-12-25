@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { JsonLd } from '@/components/atoms/json-ld/json-ld';
 import { ShareBar } from '@/components/organisms/share-bar/share-bar';
 import { rich } from '@/i18n/rich';
 import { getT, useLocale, useT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
-import { paths, site, siteUrl } from '@/lib/site';
+import { paths, site, pageUrl } from '@/lib/site';
 
 // Every number on this page is logged with its source in referee_model/docs/pagina_juiz.md. The texts, with their
 // numbers, are in the `aiJudge` messages.
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description: metaDescription,
-    alternates: { canonical: paths.judge() },
+    alternates: await pageAlternates(paths.judge()),
     openGraph: { type: 'article', title, description: dek },
   };
 }
@@ -51,7 +52,7 @@ const credit = (href: string) =>
 export default function JudgePage() {
   const t = useT().aiJudge;
   const locale = useLocale();
-  const url = new URL(paths.judge(), siteUrl()).toString();
+  const url = pageUrl(locale, paths.judge());
   return (
     <article className="mx-auto max-w-3xl px-4 pt-12 sm:px-6 sm:pt-16">
       <JsonLd

@@ -3,10 +3,11 @@ import type { Metadata, Viewport } from 'next';
 import { Barlow_Condensed, Inter } from 'next/font/google';
 import { SiteFooter } from '@/components/organisms/site-footer/site-footer';
 import { SiteHeader } from '@/components/organisms/site-header/site-header';
-import { intlTag, LOCALES } from '@/core/locale';
+import { intlTag, LOCALES, SEARCH_LOCALES } from '@/core/locale';
 import { LocaleProvider } from '@/i18n/client';
-import { getT, useLocale, useT } from '@/i18n/server';
-import { paths, site, siteUrl } from '@/lib/site';
+import { getLocale, getT, useLocale, useT } from '@/i18n/server';
+import { FEED } from '@/lib/alternates';
+import { site, siteUrl } from '@/lib/site';
 import { THEME_SCRIPT } from '@/lib/theme';
 import '../globals.css';
 
@@ -24,22 +25,25 @@ const barlow = Barlow_Condensed({
   display: 'swap',
 });
 
-/** One copy of every page per language; src/proxy.ts picks which one an address shows. */
+/** One copy of every page per language; src/proxy.ts says which one an address shows. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
 
 export async function generateMetadata(): Promise<Metadata> {
   const { tagline, description } = (await getT()).chrome;
+  const locale = await getLocale();
   return {
     metadataBase: siteUrl(),
     title: { default: `${site.name} — ${tagline}`, template: `%s | ${site.name}` },
     description,
     applicationName: site.name,
-    alternates: { types: { 'application/rss+xml': [{ url: paths.feed(), title: site.name }] } },
+    ...(!SEARCH_LOCALES.includes(locale) && { robots: { index: false, follow: true } }),
+    alternates: { types: FEED },
     openGraph: {
       type: 'website',
       siteName: site.name,
+      locale: intlTag(locale).replace('-', '_'),
       images: [{ url: '/brand/og-default.jpg', width: 1200, height: 630, alt: site.name }],
     },
     twitter: { card: 'summary_large_image' },

@@ -5,6 +5,7 @@ import { GroupView } from '@/components/organisms/group-view/group-view';
 import { GroupSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { getGroup, getGroupTables, getTeamRecord } from '@/modules/fights';
 import { getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { paths } from '@/lib/site';
 
 type Props = PageProps<'/[locale]/teams/[slug]'>;
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t.metaTitle(view.name),
     description: t.metaDescription(view.name, names, view.size > names.length),
-    alternates: { canonical: paths.team(view.slug) },
+    alternates: await pageAlternates(paths.team(view.slug)),
   };
 }
 

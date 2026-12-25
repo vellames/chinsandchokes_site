@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 
 /** One choice of many siblings in a small space: the open one shows, the rest drop down. No script: it is a `<details>`. */
 export function LinkMenu({

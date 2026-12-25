@@ -172,6 +172,6 @@ describe('/rankings/time-machine', () => {
     expect(page.getByRole('heading', { level: 1 })).toHaveTextContent(
       MESSAGES.pt.timeMachine.title('9 de julho de 2020'),
     );
-    expect((await generateMetadata()).alternates?.canonical).toBe('/rankings/time-machine');
+    expect((await generateMetadata()).alternates?.canonical).toBe('/pt/rankings/time-machine');
   });
 });

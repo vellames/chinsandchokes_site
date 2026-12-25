@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { gyms, type Stint } from '@/modules/fights';
 import { paths } from '@/lib/site';
 import { useLocale, useT } from '@/i18n/server';

@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ShareFacts, shareText } from '@/components/molecules/share-facts/share-facts';
 import { JudgeSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { getJudge, getJudges, judges, scoring, type SplitCard, story } from '@/modules/fights';
 import { rich } from '@/i18n/rich';
 import { getLocale, getT, useLocale, useT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
 
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       shareText(peers, locale),
       shareText(ai, locale),
     ),
-    alternates: { canonical: paths.officialJudge(judge.slug) },
+    alternates: await pageAlternates(paths.officialJudge(judge.slug)),
   };
 }
 

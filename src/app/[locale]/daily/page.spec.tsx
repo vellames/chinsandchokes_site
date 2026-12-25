@@ -52,6 +52,6 @@ describe('/daily', () => {
     const meta = await generateMetadata();
 
     expect(meta.title).toBe(MESSAGES.pt.daily.meta.title);
-    expect(meta.alternates?.canonical).toBe('/daily');
+    expect(meta.alternates?.canonical).toBe('/pt/daily');
   });
 });

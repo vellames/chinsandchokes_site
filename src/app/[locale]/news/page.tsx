@@ -6,11 +6,12 @@ import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing
 import { parsePageNumber } from '@/application/pagination';
 import { getLatestPage, getNavigation } from '@/modules/news';
 import { getT } from '@/i18n/server';
+import { storyAlternates } from '@/lib/alternates';
 import { newsSections, paths } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { title, description } = (await getT()).news;
-  return { title, description, alternates: { canonical: paths.latest() } };
+  return { title, description, alternates: storyAlternates(paths.latest()) };
 }
 
 async function Latest({ searchParams }: Pick<PageProps<'/[locale]/news'>, 'searchParams'>) {

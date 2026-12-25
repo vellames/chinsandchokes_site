@@ -6,6 +6,7 @@ import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing
 import { parsePageNumber } from '@/application/pagination';
 import { getTagPage } from '@/modules/news';
 import { getT } from '@/i18n/server';
+import { storyAlternates } from '@/lib/alternates';
 import { paths } from '@/lib/site';
 
 type Props = PageProps<'/[locale]/tag/[slug]'>;
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const result = await getTagPage(slug, 1);
   if (!result) return {};
-  return { title: result.tag.name, alternates: { canonical: paths.tag(slug) } };
+  return { title: result.tag.name, alternates: storyAlternates(paths.tag(slug)) };
 }
 
 async function Tag({ params, searchParams }: Props) {

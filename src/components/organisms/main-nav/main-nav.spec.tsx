@@ -37,6 +37,7 @@ describe('MainNav', () => {
   it.each([
     ['the section itself', '/fighters', 'Fighters'],
     ['a page inside the section', '/fighters/ana-alves', 'Fighters'],
+    ['the section in another language', '/pt/fighters', 'Fighters'],
     ['another address of the section', '/countries', 'Rankings'],
     ['a page inside another address of the section', '/countries/brazil', 'Rankings'],
   ])('marks the open section on %s', (_, pathname, label) => {

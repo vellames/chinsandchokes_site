@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import type { FighterRef } from '@/modules/fights';
 import { FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 

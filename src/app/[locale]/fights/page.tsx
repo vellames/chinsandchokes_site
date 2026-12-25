@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Form from 'next/form';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { Form } from '@/components/atoms/form/form';
+import { Link } from '@/components/atoms/link/link';
 import { FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { Pagination } from '@/components/molecules/pagination/pagination';
 import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
@@ -26,6 +26,7 @@ import {
 import { parsePageNumber } from '@/application/pagination';
 import { rich } from '@/i18n/rich';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
 
@@ -39,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t.title(since),
     description: t.description(since),
-    alternates: { canonical: paths.fights() },
+    alternates: await pageAlternates(paths.fights()),
   };
 }
 

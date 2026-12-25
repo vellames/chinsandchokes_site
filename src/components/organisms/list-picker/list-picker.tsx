@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
+import { Link } from '@/components/atoms/link/link';
 
 /** One list at a time. The lists are rendered on the server and only shown or hidden here. */
 export function ListPicker({

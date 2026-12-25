@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import type { EventSummary } from '@/modules/fights';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import type { ArticleSummary } from '@/modules/news';
 import { paths } from '@/lib/site';
 import { CoverImage, CoverPlaceholder } from '@/components/atoms/cover-image/cover-image';

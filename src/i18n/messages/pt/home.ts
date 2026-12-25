@@ -14,6 +14,12 @@ export const home: Messages['home'] = {
   emptyTitle: 'As primeiras matérias estão a caminho',
   /** A number as a share, in large type. */
   percent: (value: number) => `${value}%`,
+  /** For search engines and shared links. */
+  meta: {
+    title: 'Rankings do UFC pelo Elo e todas as lutas, round a round',
+    description:
+      'Quem é o melhor lutador do UFC? Nossos próprios rankings por Elo, categoria por categoria, e todas as lutas round a round, com as papeletas oficiais ao lado do nosso juiz de IA.',
+  },
   hero: {
     /** `<best>` marks the word painted in lime. */
     title: 'Quem é o <best>melhor</best> lutador do UFC?',

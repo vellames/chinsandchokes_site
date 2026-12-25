@@ -23,6 +23,7 @@ import { aSummary } from '@/modules/news/testing/article-fixtures';
 import { MESSAGES } from '@/i18n/messages';
 import { testLocale } from '@/testing/locale';
 import { renderServer } from '@/testing/render-server';
+import { structuredData } from '@/testing/structured-data';
 import FightPage, { generateMetadata, generateStaticParams } from './page';
 
 vi.mock(import('@/modules/fights'), async (importOriginal) => ({
@@ -76,6 +77,19 @@ describe('/fights/[event]/[fight]', () => {
     vi.mocked(linkTeams).mockImplementation(async (teams) =>
       group.linkTeams(teams, new Set(['nova-uniao'])),
     );
+  });
+
+  it('says where the page is, for search engines', async () => {
+    const page = await renderServer(<FightPage {...props()} />);
+
+    expect(structuredData(page, 'BreadcrumbList')).toMatchObject({
+      itemListElement: [
+        { name: 'Chins & Chokes' },
+        { name: 'Fights, round by round' },
+        { name: 'UFC 1' },
+        { name: 'Alves vs. Braga' },
+      ],
+    });
   });
 
   it('tells a decision from the event to the round that decided it', async () => {

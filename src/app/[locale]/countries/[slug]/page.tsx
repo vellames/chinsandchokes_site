@@ -5,6 +5,7 @@ import { GroupView } from '@/components/organisms/group-view/group-view';
 import { GroupSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { getGroup, getGroupTables } from '@/modules/fights';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { countryName } from '@/lib/flags';
 import { paths } from '@/lib/site';
 
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t.metaTitle(country),
     description: t.metaDescription(country, names, view.size > names.length),
-    alternates: { canonical: paths.country(view.slug) },
+    alternates: await pageAlternates(paths.country(view.slug)),
   };
 }
 

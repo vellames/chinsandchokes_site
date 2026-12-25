@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import Form from 'next/form';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { Form } from '@/components/atoms/form/form';
+import { Link } from '@/components/atoms/link/link';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { Pagination } from '@/components/molecules/pagination/pagination';
 import { FighterResultsSkeleton } from '@/components/organisms/search-skeleton/search-skeleton';
+import { localePath } from '@/core/locale';
 import {
   career,
   findFighterByName,
@@ -16,6 +17,7 @@ import {
 } from '@/modules/fights';
 import { parsePageNumber } from '@/application/pagination';
 import { getLocale, getT, useT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { countryName } from '@/lib/flags';
 import { paths } from '@/lib/site';
 
@@ -24,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t.title,
     description: t.description,
-    alternates: { canonical: paths.fighters() },
+    alternates: await pageAlternates(paths.fighters()),
   };
 }
 
@@ -50,7 +52,7 @@ async function Results({
   const page = parsePageNumber(params.page);
   if (page === null) notFound();
   const { fighter: only } = name && page === 1 ? await findFighterByName(name) : { fighter: null };
-  if (only) redirect(paths.fighter(only.slug));
+  if (only) redirect(localePath(await getLocale(), paths.fighter(only.slug)));
   const results = await searchFighters(name, letter, page);
   if (!results) notFound();
   const [t, locale] = [(await getT()).fighters, await getLocale()];

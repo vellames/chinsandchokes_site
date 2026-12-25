@@ -3,16 +3,17 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '@/i18n/client';
 import { CLIENT_MESSAGES } from '@/i18n/messages/client';
-import { reloadPage } from '@/lib/reload';
+import { goTo } from '@/lib/go-to';
 import { LocalePicker } from './locale-picker';
 
-vi.mock('@/lib/reload', () => ({ reloadPage: vi.fn() }));
+vi.mock('@/lib/go-to', () => ({ goTo: vi.fn() }));
 
 const picker = () => screen.getByRole('combobox', { name: 'Language' });
 
 describe('LocalePicker', () => {
   afterEach(() => {
     document.cookie = 'locale=; path=/; max-age=0';
+    window.history.replaceState(null, '', '/');
     vi.clearAllMocks();
   });
 
@@ -46,12 +47,27 @@ describe('LocalePicker', () => {
     expect(screen.getByText('FR')).toBeInTheDocument();
   });
 
-  it('remembers the pick for the whole site and loads the page again in it', async () => {
+  it('remembers the pick for the whole site and opens the same page in it', async () => {
+    window.history.replaceState(null, '', '/news?page=2#top');
     render(<LocalePicker />);
 
     await userEvent.selectOptions(picker(), 'Português');
 
     expect(document.cookie).toContain('locale=pt');
-    expect(reloadPage).toHaveBeenCalledOnce();
+    expect(goTo).toHaveBeenCalledExactlyOnceWith('/pt/news?page=2#top');
+  });
+
+  it('takes the old language out of the address', async () => {
+    window.history.replaceState(null, '', '/fr/rankings');
+    render(
+      <LocaleProvider locale="fr">
+        <LocalePicker />
+      </LocaleProvider>,
+    );
+
+    await userEvent.selectOptions(screen.getByRole('combobox'), 'English');
+
+    expect(document.cookie).toContain('locale=en');
+    expect(goTo).toHaveBeenCalledExactlyOnceWith('/rankings');
   });
 });

@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
 import { EventList, YearLinks } from '@/components/organisms/event-list/event-list';
 import { YearSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { getFightEvents, yearsOf } from '@/modules/fights';
 import { getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { paths } from '@/lib/site';
 
 type Props = PageProps<'/[locale]/fights/year/[year]'>;
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t.title(year),
     description: t.description(events.length, year),
-    alternates: { canonical: paths.fightYear(year) },
+    alternates: await pageAlternates(paths.fightYear(year)),
   };
 }
 

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { career } from '@/modules/fights';
 import { useLocale, useT } from '@/i18n/server';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { type DivisionEras, divisionName, eras as era, type Reign } from '@/modules/fights';
 import { useLocale, useT } from '@/i18n/server';
 import { paths } from '@/lib/site';

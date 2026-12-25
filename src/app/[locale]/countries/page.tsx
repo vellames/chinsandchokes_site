@@ -1,16 +1,20 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { EmptyState } from '@/components/organisms/empty-state/empty-state';
 import { GroupIndex } from '@/components/organisms/group-index/group-index';
 import { FoldedTable } from '@/components/organisms/standings-table/standings-table';
 import { divisionName, getGroupTables, group } from '@/modules/fights';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
 import { countryName } from '@/lib/flags';
 import { paths } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { ...(await getT()).groups.countries.meta, alternates: { canonical: paths.countries() } };
+  return {
+    ...(await getT()).groups.countries.meta,
+    alternates: await pageAlternates(paths.countries()),
+  };
 }
 
 const FIRST = 15;

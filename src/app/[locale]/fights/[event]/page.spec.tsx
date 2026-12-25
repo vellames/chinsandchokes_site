@@ -8,6 +8,7 @@ import {
 } from '@/modules/fights';
 import { aFight, aFighter, UFC } from '@/modules/fights/testing/in-memory-fight-repository';
 import { renderServer } from '@/testing/render-server';
+import { structuredData } from '@/testing/structured-data';
 import FightEventPage, { generateMetadata, generateStaticParams } from './page';
 
 vi.mock(import('@/modules/fights'), async (importOriginal) => ({
@@ -45,6 +46,19 @@ const props = (event = 'ufc-1') => ({
 describe('/fights/[event]', () => {
   beforeEach(() => {
     vi.mocked(getFightEvent).mockResolvedValue(card([DISPUTED, CLEAR]));
+  });
+
+  it('tells search engines what the event is and where the page is', async () => {
+    const page = await renderServer(<FightEventPage {...props()} />);
+
+    expect(structuredData(page, 'BreadcrumbList')).toMatchObject({
+      itemListElement: [
+        { name: 'Chins & Chokes' },
+        { name: 'Fights, round by round' },
+        { name: 'UFC 1' },
+      ],
+    });
+    expect(structuredData(page, 'SportsEvent')).toMatchObject({ startDate: '2026-05-09' });
   });
 
   it('shows the card with the day, the place and where our AI judge disagreed', async () => {

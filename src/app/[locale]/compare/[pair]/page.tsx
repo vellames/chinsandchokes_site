@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ResultBadge } from '@/components/atoms/result-badge/result-badge';
 import { EloLines } from '@/components/molecules/elo-lines/elo-lines';
@@ -23,8 +23,9 @@ import {
   widestGaps,
 } from '@/modules/fights';
 import { getLocale, getT, useT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
-import { paths, siteUrl } from '@/lib/site';
+import { paths, pageUrl } from '@/lib/site';
 
 type Props = PageProps<'/[locale]/compare/[pair]'>;
 
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t.title(a.name, b.name, matchups.matchup(a, b, locale).chance !== null),
     description: t.description(a.name, b.name),
-    alternates: { canonical: paths.matchup(matchups.pairSlug(a.slug, b.slug)) },
+    alternates: await pageAlternates(paths.matchup(matchups.pairSlug(a.slug, b.slug))),
   };
 }
 
@@ -88,7 +89,7 @@ async function MatchupView({ params }: Pick<Props, 'params'>) {
         </nav>
         <div className="mt-4 flex justify-center">
           <ShareBar
-            url={new URL(address, siteUrl()).toString()}
+            url={pageUrl(locale, address)}
             title={t.share(a.name, b.name, chance !== null)}
           />
         </div>

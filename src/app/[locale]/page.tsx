@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { JsonLd } from '@/components/atoms/json-ld/json-ld';
+import { Link } from '@/components/atoms/link/link';
 import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
 import { EloChange } from '@/components/atoms/elo-change/elo-change';
 import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
@@ -28,11 +29,21 @@ import { getHome } from '@/modules/news';
 import type { Locale } from '@/core/locale';
 import type { Messages } from '@/i18n/messages';
 import { rich } from '@/i18n/rich';
-import { getT, useLocale, useT } from '@/i18n/server';
+import { getLocale, getT, useLocale, useT } from '@/i18n/server';
 import { formatDay } from '@/lib/dates';
-import { paths } from '@/lib/site';
+import { pageAlternates } from '@/lib/alternates';
+import { paths, site } from '@/lib/site';
+import { siteData } from '@/lib/structured-data';
 
-export const metadata: Metadata = { alternates: { canonical: paths.home() } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = (await getT()).home.meta;
+  // The front page opens with what people search for; the name of the site comes after it, like on the others.
+  return {
+    title: { absolute: `${title} | ${site.name}` },
+    description,
+    alternates: await pageAlternates(paths.home()),
+  };
+}
 
 const STORIES = 4;
 const DIVISION_TOP = 5;
@@ -58,6 +69,7 @@ export default async function HomePage() {
   const news = leaders ? stories.slice(0, STORIES) : stories.slice(1, STORIES + 1);
   return (
     <>
+      <JsonLd data={siteData(await getLocale())} />
       {leaders ? (
         <Hero leaders={leaders} names={rating.rankedNames(fights.rankings)} />
       ) : (

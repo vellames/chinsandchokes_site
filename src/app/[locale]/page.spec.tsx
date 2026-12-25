@@ -18,7 +18,8 @@ import { aSummary } from '@/modules/news/testing/article-fixtures';
 import { MESSAGES } from '@/i18n/messages';
 import { testLocale } from '@/testing/locale';
 import { renderServer } from '@/testing/render-server';
-import HomePage, { metadata } from './page';
+import { structuredData } from '@/testing/structured-data';
+import HomePage, { generateMetadata } from './page';
 
 vi.mock('@/modules/fights', async (importOriginal) => ({
   ...(await importOriginal<typeof fightsModule>()),
@@ -348,6 +349,17 @@ describe('/', () => {
     expect(page.queryByRole('link', { name: /Story number 5/ })).not.toBeInTheDocument();
   });
 
+  it('names the site for search engines', async () => {
+    vi.mocked(getFightsHome).mockResolvedValue({
+      ...NO_FIGHTS,
+      leaders: { fighters: [aRanked('Ilia Topuria')], listed: 1, best: {} },
+    });
+
+    const page = await renderServer(<HomePage />);
+
+    expect(structuredData(page, 'WebSite')).toMatchObject({ name: 'Chins & Chokes' });
+  });
+
   it('opens straight with the question, with no line over it', async () => {
     vi.mocked(getFightsHome).mockResolvedValue({
       ...NO_FIGHTS,
@@ -403,7 +415,13 @@ describe('/', () => {
     );
   });
 
-  it('points the canonical address at the front page', () => {
+  it('tells search engines what is here, with the name of the site after it', async () => {
+    const metadata = await generateMetadata();
+
+    expect(metadata.title).toEqual({
+      absolute: 'UFC rankings by Elo, and every fight scored round by round | Chins & Chokes',
+    });
+    expect(metadata.description).toMatch(/^Who's the best fighter in the UFC\?/);
     expect(metadata.alternates?.canonical).toBe('/');
   });
 });

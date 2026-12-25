@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { countryName } from '@/lib/flags';
 import { useLocale, useT } from '@/i18n/server';
 import { Flag } from '@/components/atoms/flag/flag';

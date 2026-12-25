@@ -18,6 +18,12 @@ export const home: Messages['home'] = {
   emptyTitle: 'Первые материалы уже на подходе',
   /** A number as a share, in large type. */
   percent: (value: number) => `${value}%`,
+  /** For search engines and shared links. */
+  meta: {
+    title: 'Рейтинги UFC по Elo и все бои, раунд за раундом',
+    description:
+      'Кто лучший боец UFC? Наши собственные рейтинги по Elo в каждом весе и все бои раунд за раундом: официальные судейские записки рядом с нашим ИИ-судьёй.',
+  },
   hero: {
     /** `<best>` marks the word painted in lime. */
     title: 'Кто <best>лучший</best> боец UFC?',

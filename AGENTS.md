@@ -71,7 +71,7 @@ A single Next.js app (monolith) in Clean Architecture, one folder per feature:
 
 ```
 src/
-  proxy.ts                picks the reader's language and serves app/[locale]/... at the same address
+  proxy.ts                one address per language: serves English at the plain one, sends other readers to theirs
   app/                    routes only: read params, call a module, render components
     [locale]/             every page and the root layout; api/, the feed, the sitemap and robots stay outside
   modules/<feature>/      today: news, publishing, fights, leagues
@@ -147,15 +147,21 @@ Other rules:
 The site is in English, Portuguese (Brazil), Spanish, Italian, Russian, French, Japanese and Chinese (simplified):
 `LOCALES` in `src/core/locale.ts`. English is the source, and the type of every other table.
 
-- **The address never says the language.** The reader picks it in the header (`LocalePicker`): the pick goes in the
-  `locale` cookie and the page loads again. With no cookie the browser's `Accept-Language` decides, and a visitor that
-  says nothing (a crawler) gets English. `src/proxy.ts` rewrites every address to `app/[locale]/...`, so each page is
-  still static, one copy per language. Never link to `/pt/...`, never add the language to `paths`, a canonical or the
-  sitemap. Search engines index English only: that is the price of one address per page.
+- **Each language has its address**: English the plain one (`/rankings`), the others with their code in front
+  (`/pt/rankings`). An address with a language shows it, whatever the reader picked. At a plain one, `src/proxy.ts`
+  sends the reader (307) to the language of the `locale` cookie (the pick in the header, `LocalePicker`) or else of the
+  browser; a visitor that says nothing (a crawler) gets English. `/en/...` moves to the plain address (308). Pages stay
+  static, one copy per language.
+- **`paths` never has a language.** A link is `Link` from `atoms/link` and a search form is `Form` from `atoms/form`: they
+  add it (`next/link` and `next/form` fail the lint). Anything else uses `localePath(locale, path)`: a `redirect`, a
+  `router.push`; and `pageUrl(locale, path)` for a whole address (sharing, structured data).
+- **Search engines** may list the languages in `SEARCH_LOCALES` (`src/core/locale.ts`: en, pt, es). The other five ask not
+  to be listed (`noindex` in the root layout) until their texts are reviewed; opening one is adding it to that list.
+  See "Search engines".
 - **Every page lives under `app/[locale]`** (a convention test checks it). An address that matches no page lands on
-  `[locale]/[...rest]`, which shows our "not found". Route handlers (`api/`, `feed.xml`) and the sitemap stay outside
-  and stay in English. So do the share pictures (`opengraph-image.tsx`: no font of ours has every script): Next
-  writes their address with the language in it, the only address the proxy lets through.
+  `[locale]/[...rest]`, which shows our "not found". Route handlers (`api/`, `feed.xml`) and the sitemaps stay outside;
+  the feed and the API stay in English. So do the share pictures (`opengraph-image.tsx`: no font of ours has every script): Next
+  writes their address with the language in it, "en" too, so the proxy lets those through.
 - **Server components** read the language by themselves, from the root param (`next/root-params`):
   `const t = useT()` in a component that doesn't wait, `await getT()` in an async one and in `generateMetadata`
   (`src/i18n/server.ts`; `useLocale()` / `getLocale()` for dates and domain texts). Nobody passes a `locale` prop for it.
@@ -184,6 +190,21 @@ The site is in English, Portuguese (Brazil), Spanish, Italian, Russian, French, 
   against a translated sentence typed in the spec.
 - The brand's display letter has no Cyrillic, Japanese or Chinese, and Inter has no Japanese or Chinese: those fall back
   to the system's font.
+
+## Search engines
+
+- Every page's `generateMetadata` gives `alternates: await pageAlternates(paths.x())` (`src/lib/alternates.ts`): its own
+  address and the same page in each of `SEARCH_LOCALES`. A story, a category, a tag and `/news` aren't translated: they use
+  `storyAlternates`, which points every language at the plain address.
+- Crawlers get the title, the canonical address and the languages in the `<head>` (`htmlLimitedBots`, `src/lib/head-bots.ts`):
+  by default Next streams them into the `<body>` for Googlebot, where Google ignores them.
+- `/sitemap.xml` is a list of one sitemap per language (`app/sitemaps`, at `/sitemaps/sitemap/<language>.xml`). The pages come
+  from `src/lib/search-pages.ts`: a new page goes there in the same change. Of the comparisons, only the best ten of each
+  division two by two are listed.
+- Structured data goes through `JsonLd` and `src/lib/structured-data.ts` (the site, breadcrumbs, an event). Names, days and
+  addresses only: never our numbers or the licensed ones.
+- A page has a picture for shared links: `opengraph-image.tsx` next to it, drawn by `lib/share-image.tsx`, in English. The
+  one of `/daily` never gives the answer away, and one of a league never shows an Elo without its margin.
 
 ## Dates
 

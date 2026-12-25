@@ -104,6 +104,24 @@ describe('root layout', () => {
       expect(metadata.description).toMatch(/An Elo for every UFC fighter/);
     });
 
+    it.each(['en', 'pt', 'es'] as const)(
+      'may be listed by search engines in %s',
+      async (locale) => {
+        testLocale.set(locale);
+
+        expect((await generateMetadata()).robots).toBeUndefined();
+      },
+    );
+
+    it('asks not to be listed in the languages still under review', async () => {
+      testLocale.set('ja');
+
+      const metadata = await generateMetadata();
+
+      expect(metadata.robots).toEqual({ index: false, follow: true });
+      expect(metadata.openGraph).toMatchObject({ locale: 'ja' });
+    });
+
     it('resolves relative addresses against the public origin', async () => {
       const metadata = await generateMetadata();
 
@@ -124,6 +142,7 @@ describe('root layout', () => {
       expect(metadata.openGraph).toMatchObject({
         type: 'website',
         siteName: 'Chins & Chokes',
+        locale: 'en_US',
         images: [{ url: '/brand/og-default.jpg', width: 1200, height: 630, alt: 'Chins & Chokes' }],
       });
       expect(metadata.twitter).toEqual({ card: 'summary_large_image' });

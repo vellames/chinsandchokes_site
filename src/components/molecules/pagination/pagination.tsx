@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { useT } from '@/i18n/server';
 
 export function Pagination({

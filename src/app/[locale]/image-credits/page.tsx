@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { PhotoSource } from '@/components/molecules/photo-credits/photo-credits';
 import { getPicturedFighters, hasCredit } from '@/modules/fights';
 import { rich } from '@/i18n/rich';
 import { getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { paths } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = (await getT()).imageCredits;
-  return { title: t.title, ...t.meta, alternates: { canonical: paths.imageCredits() } };
+  return { title: t.title, ...t.meta, alternates: await pageAlternates(paths.imageCredits()) };
 }
 
 export default async function ImageCreditsPage() {

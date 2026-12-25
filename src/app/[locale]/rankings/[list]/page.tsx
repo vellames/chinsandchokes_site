@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { JsonLd } from '@/components/atoms/json-ld/json-ld';
+import { Link } from '@/components/atoms/link/link';
 import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
 import { RankingList } from '@/components/organisms/ranking-list/ranking-list';
 import { RankingSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { divisionName, getRankings } from '@/modules/fights';
 import { getLocale, getT } from '@/i18n/server';
 import { rich } from '@/i18n/rich';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
+import { breadcrumbs } from '@/lib/structured-data';
 
 type Props = PageProps<'/[locale]/rankings/[list]'>;
 
@@ -45,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t.metaTitle(divisionName(table.name, await getLocale())),
     description: t.metaDescription(names, Math.max(0, table.fighters.length - 3)),
-    alternates: { canonical: paths.ranking(table.slug) },
+    alternates: await pageAlternates(paths.ranking(table.slug)),
   };
 }
 
@@ -53,10 +56,17 @@ async function RankingView({ params }: Pick<Props, 'params'>) {
   const found = await load(params);
   if (!found) notFound();
   const { asOf, officialAsOf, all, table } = found;
-  const t = (await getT()).rankings.list;
+  const { rankings, chrome } = await getT();
+  const t = rankings.list;
   const locale = await getLocale();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <JsonLd
+        data={breadcrumbs(locale, [
+          { name: chrome.header.rankings, path: paths.rankings() },
+          { name: divisionName(table.name, locale), path: paths.ranking(table.slug) },
+        ])}
+      />
       <p className="text-base">
         <Link href={paths.rankings()} className="link">
           {t.all}

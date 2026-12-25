@@ -1,5 +1,6 @@
 import { within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { storyAlternates } from '@/lib/alternates';
 import { getTagPage } from '@/modules/news';
 import { aPage, aSummary } from '@/modules/news/testing/article-fixtures';
 import { renderServer } from '@/testing/render-server';
@@ -66,7 +67,7 @@ describe('/tag/[slug]', () => {
       expect(getTagPage).toHaveBeenCalledWith('ciryl-gane', 1);
       expect(metadata).toEqual({
         title: 'Ciryl Gane',
-        alternates: { canonical: '/tag/ciryl-gane' },
+        alternates: storyAlternates('/tag/ciryl-gane'),
       });
     });
 

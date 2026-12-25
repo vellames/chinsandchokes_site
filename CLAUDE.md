@@ -46,11 +46,15 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
   game drawn from the date: its answer never reaches the browser before the end (server action, blurred picture from
   `/api/daily/picture`, `sharp`). `/judges` (`domain/judge.ts`) and `/numbers` (`domain/numbers.ts`) are also worked out on read, from lean
   rows (`listJudgedRounds`, `listOutcomes`) that the pure domain adds up.
-- **i18n**: 8 languages (en, pt, es, it, ru, fr, ja, zh), English is the source. The address never changes: the reader
-  picks in the header, the pick is a cookie, `src/proxy.ts` rewrites to `app/[locale]/...` (every page lives there, still
-  static; crawlers get English). Words come from `src/i18n/messages/<locale>/<namespace>.ts` (`useT()` / `await getT()` on
+- **i18n**: 8 languages (en, pt, es, it, ru, fr, ja, zh), English is the source. Each has its address: English the plain one,
+  the others `/pt/...`; at a plain one `src/proxy.ts` sends the reader to the language of the cookie or the browser (crawlers
+  get English). `paths` has no language: `atoms/link`, `atoms/form` and `localePath()` add it. Search engines may list
+  `SEARCH_LOCALES` (en, pt, es), the rest is `noindex`. Every page lives in `app/[locale]/...`, still
+  static. Words come from `src/i18n/messages/<locale>/<namespace>.ts` (`useT()` / `await getT()` on
   the server via `next/root-params`, `@/i18n/client` and its `client` namespace in the browser) and, for the sentences the
   domain writes, from `modules/fights/domain/words/<locale>.ts` (those functions take `locale` last). Whole sentences per
   entry, plurals and numbers inside it, `rich()` for marks. Data (names, articles) is not translated; share pictures, the
   feed and the API stay in English. Detail in AGENTS.md ("Languages").
+- **SEO**: `pageAlternates` / `storyAlternates` in each page's metadata, one sitemap per language from `lib/search-pages.ts`,
+  structured data in `lib/structured-data.ts`, a share picture next to each page. Detail in AGENTS.md ("Search engines").
 - **Content**: every change to articles goes through the publishing API (`/api/v1`), not SQL.

@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
 import { LeagueTable } from '@/components/organisms/league-table/league-table';
 import { LeagueSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { divisionName } from '@/modules/fights';
 import { getLeagues, league as leagues } from '@/modules/leagues';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
 
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t.metaTitle(shortName),
     description: t.metaDescription(shortName, divisions.length),
-    alternates: { canonical: paths.league(slug) },
+    alternates: await pageAlternates(paths.league(slug)),
   };
 }
 

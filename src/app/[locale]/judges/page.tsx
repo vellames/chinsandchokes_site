@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { ShareFacts, shareText } from '@/components/molecules/share-facts/share-facts';
 import { getJudges } from '@/modules/fights';
 import { rich } from '@/i18n/rich';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { paths } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { ...(await getT()).judges.meta, alternates: { canonical: paths.judges() } };
+  return { ...(await getT()).judges.meta, alternates: await pageAlternates(paths.judges()) };
 }
 
 export default async function JudgesPage() {

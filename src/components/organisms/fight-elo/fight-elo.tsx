@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { eloReason, type Fight, rating, scoring, story } from '@/modules/fights';
 import { paths } from '@/lib/site';
 import { rich } from '@/i18n/rich';

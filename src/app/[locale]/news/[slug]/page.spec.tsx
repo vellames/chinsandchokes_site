@@ -1,5 +1,6 @@
 import { within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { storyAlternates } from '@/lib/alternates';
 import type * as fightsModule from '@/modules/fights';
 import { getFightersNamed } from '@/modules/fights';
 import { aFighter, aRanked } from '@/modules/fights/testing/in-memory-fight-repository';
@@ -301,7 +302,7 @@ describe('/news/[slug]', () => {
       expect(metadata).toEqual({
         title: 'Gane keeps the belt',
         description: 'A split decision in Paris.',
-        alternates: { canonical: '/news/gane-keeps-belt' },
+        alternates: storyAlternates('/news/gane-keeps-belt'),
         authors: undefined,
         openGraph: {
           type: 'article',

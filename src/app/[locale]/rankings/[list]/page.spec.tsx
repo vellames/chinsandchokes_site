@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getRankings, rating } from '@/modules/fights';
 import { aRanked } from '@/modules/fights/testing/in-memory-fight-repository';
 import { renderServer } from '@/testing/render-server';
+import { structuredData } from '@/testing/structured-data';
 import RankingPage, { generateMetadata, generateStaticParams } from './page';
 
 vi.mock(import('@/modules/fights'), async (importOriginal) => ({
@@ -28,6 +29,14 @@ describe('/rankings/[list]', () => {
     vi.mocked(getRankings).mockResolvedValue(
       rating.toRankings([...LIGHTWEIGHTS, CHAMPION], '2026-12-12'),
     );
+  });
+
+  it('says where the page is, for search engines', async () => {
+    const page = await renderServer(<RankingPage {...props('lightweight')} />);
+
+    expect(structuredData(page, 'BreadcrumbList')).toMatchObject({
+      itemListElement: [{ name: 'Chins & Chokes' }, { name: 'Rankings' }, { name: 'Lightweight' }],
+    });
   });
 
   it('shows the whole division and marks it among the lists', async () => {

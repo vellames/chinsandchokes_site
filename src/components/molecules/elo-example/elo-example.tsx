@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { useLocale, useT } from '@/i18n/server';
 import { rich } from '@/i18n/rich';
 import { EloChange } from '@/components/atoms/elo-change/elo-change';

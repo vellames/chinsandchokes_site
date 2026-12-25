@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { JsonLd } from '@/components/atoms/json-ld/json-ld';
+import { Link } from '@/components/atoms/link/link';
 import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
 import { PageActions } from '@/components/molecules/page-actions/page-actions';
 import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
@@ -36,8 +37,10 @@ import type { Locale } from '@/core/locale';
 import type { Messages } from '@/i18n/messages';
 import { rich } from '@/i18n/rich';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
-import { paths, siteUrl } from '@/lib/site';
+import { paths, pageUrl } from '@/lib/site';
+import { breadcrumbs } from '@/lib/structured-data';
 
 type Props = PageProps<'/[locale]/fights/[event]/[fight]'>;
 
@@ -69,7 +72,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: paths.fight(event, slug) },
+    alternates: await pageAlternates(paths.fight(event, slug)),
     openGraph: { type: 'article', title, description },
   };
 }
@@ -99,10 +102,17 @@ async function FightView({ params }: Pick<Props, 'params'>) {
   const headline = story.headline(fight, locale);
   const disputed = scoring.disputedRounds(fight);
   const initialRound = scoring.decidingRound(fight) ?? disputed.at(-1) ?? fight.endRound;
-  const url = new URL(paths.fight(event, slug), siteUrl()).toString();
+  const url = pageUrl(locale, paths.fight(event, slug));
 
   return (
     <article>
+      <JsonLd
+        data={breadcrumbs(locale, [
+          { name: (await getT()).chrome.footer.links.fights, path: paths.fights() },
+          { name: fight.event.name, path: paths.fightEvent(fight.event.slug) },
+          { name: story.matchup(fight, locale), path: paths.fight(event, slug) },
+        ])}
+      />
       <header>
         <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
           <p className="text-sm text-muted">

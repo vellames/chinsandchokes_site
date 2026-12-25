@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { rich } from '@/i18n/rich';
 import { useT } from '@/i18n/server';
 import { paths, site } from '@/lib/site';

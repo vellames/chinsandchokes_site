@@ -12,6 +12,12 @@ export const home = {
   emptyTitle: 'First stories are on the way',
   /** A number as a share, in large type. */
   percent: (value: number) => `${value}%`,
+  /** For search engines and shared links. */
+  meta: {
+    title: 'UFC rankings by Elo, and every fight scored round by round',
+    description:
+      "Who's the best fighter in the UFC? Our own Elo rankings, division by division, and every fight round by round, with the official cards next to our AI judge.",
+  },
   hero: {
     /** `<best>` marks the word painted in lime. */
     title: "Who's the <best>best</best> fighter in the UFC?",

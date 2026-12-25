@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
 import { LinkMenu } from '@/components/molecules/link-menu/link-menu';
 import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
@@ -11,6 +11,7 @@ import { EraSkeleton } from '@/components/templates/poster-skeleton/poster-skele
 import { divisionName, eras as era, getEras } from '@/modules/fights';
 import { rich } from '@/i18n/rich';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { paths } from '@/lib/site';
 
 type Props = PageProps<'/[locale]/eras/[division]'>;
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
       name,
       longest && { name: longest.fighter.name, reign: era.reignText(longest, locale) },
     ),
-    alternates: { canonical: paths.era(slug) },
+    alternates: await pageAlternates(paths.era(slug)),
   };
 }
 

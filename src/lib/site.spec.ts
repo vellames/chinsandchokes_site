@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { newsSections, paths, site, siteUrl } from './site';
+import { newsSections, pageUrl, paths, site, siteUrl } from './site';
 
 describe('site', () => {
   it('names the site and shows times in Eastern Time', () => {
@@ -107,5 +107,18 @@ describe('newsSections', () => {
 
   it('is only the latest stories when there is no section', () => {
     expect(newsSections([], 'Latest')).toEqual([{ href: '/news', label: 'Latest' }]);
+  });
+});
+
+describe('pageUrl', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('is the whole address, in the language of the page', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://www.chinsandchokes.com');
+
+    expect(pageUrl('en', '/elo')).toBe('https://www.chinsandchokes.com/elo');
+    expect(pageUrl('pt', '/elo')).toBe('https://www.chinsandchokes.com/pt/elo');
   });
 });

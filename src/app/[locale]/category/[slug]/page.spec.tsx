@@ -1,5 +1,6 @@
 import { within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { storyAlternates } from '@/lib/alternates';
 import { getCategoryPage, getNavigation } from '@/modules/news';
 import { aPage, aSummary } from '@/modules/news/testing/article-fixtures';
 import { renderServer } from '@/testing/render-server';
@@ -96,7 +97,7 @@ describe('/category/[slug]', () => {
       expect(metadata).toEqual({
         title: 'Fight IQ',
         description: 'How fights are won, one detail at a time.',
-        alternates: { canonical: '/category/fight-iq' },
+        alternates: storyAlternates('/category/fight-iq'),
       });
     });
 

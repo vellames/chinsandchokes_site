@@ -19,6 +19,12 @@ export const home: Messages['home'] = {
   emptyTitle: 'Les premiers articles arrivent',
   /** A number as a share, in large type. */
   percent: (value: number) => `${value}\u00a0%`,
+  /** For search engines and shared links. */
+  meta: {
+    title: "Classements UFC à l'Elo et tous les combats, round par round",
+    description:
+      "Qui est le meilleur combattant de l'UFC\u00a0? Nos propres classements à l'Elo, catégorie par catégorie, et tous les combats round par round, avec les cartes officielles à côté de notre juge IA.",
+  },
   hero: {
     /** `<best>` marks the word painted in lime. */
     title: "Qui est le <best>meilleur</best> combattant de l'UFC\u00a0?",

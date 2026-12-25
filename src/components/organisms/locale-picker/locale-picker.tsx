@@ -1,14 +1,22 @@
 'use client';
 
-import { intlTag, isLocale, LOCALE_COOKIE, LOCALE_NAMES, LOCALES } from '@/core/locale';
+import {
+  intlTag,
+  isLocale,
+  LOCALE_COOKIE,
+  LOCALE_NAMES,
+  localePath,
+  LOCALES,
+  splitLocalePath,
+} from '@/core/locale';
 import { useLocale, useT } from '@/i18n/client';
-import { reloadPage } from '@/lib/reload';
+import { goTo } from '@/lib/go-to';
 
 const YEAR = 60 * 60 * 24 * 365;
 
 /**
- * The language of the site, in the header. The pick goes in a cookie (src/proxy.ts reads it) and the page
- * loads again: the address stays the same, and nothing the browser kept in the old language is left.
+ * The language of the site, in the header. The pick goes in a cookie, for the next visit to a plain address
+ * (src/proxy.ts reads it), and the same page opens at its address in that language.
  */
 export function LocalePicker() {
   const locale = useLocale();
@@ -35,7 +43,8 @@ export function LocalePicker() {
           const picked = event.target.value;
           if (!isLocale(picked)) return;
           document.cookie = `${LOCALE_COOKIE}=${picked}; path=/; max-age=${YEAR}; samesite=lax`;
-          reloadPage();
+          const { pathname, search, hash } = window.location;
+          goTo(localePath(picked, `${splitLocalePath(pathname).path}${search}${hash}`));
         }}
         className="absolute inset-0 size-full cursor-pointer opacity-0"
       >

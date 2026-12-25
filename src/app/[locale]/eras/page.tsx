@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { EraStrip } from '@/components/molecules/era-strip/era-strip';
 import { type DivisionEras, divisionName, eras as era, getEras, rating } from '@/modules/fights';
 import type { Messages } from '@/i18n/messages';
 import { getT, useLocale, useT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { paths } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { ...(await getT()).eras.meta, alternates: { canonical: paths.eras() } };
+  return { ...(await getT()).eras.meta, alternates: await pageAlternates(paths.eras()) };
 }
 
 const COLUMNS = 'lg:grid-cols-[11rem_15rem_minmax(0,1fr)_15rem]';

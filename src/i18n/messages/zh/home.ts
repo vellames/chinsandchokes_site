@@ -12,6 +12,12 @@ const against = (outcome: Outcome, opponent: string) => {
 export const home: Messages['home'] = {
   emptyTitle: '第一批报道即将上线',
   percent: (value: number) => `${value}%`,
+  /** For search engines and shared links. */
+  meta: {
+    title: 'UFC Elo 排名，每场比赛逐回合打分',
+    description:
+      '谁是 UFC 最强的选手？我们自己的 Elo 排名，分级别呈现；每场比赛逐回合展示，官方记分卡与我们的 AI 裁判并列。',
+  },
   hero: {
     /** `<best>` marks the word painted in lime. */
     title: '谁是 UFC <best>最强</best>的选手？',

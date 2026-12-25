@@ -337,6 +337,11 @@ export async function getFighterStyle(slug: string) {
   return fights().getFighterStyle.execute(slug);
 }
 
+/** The slugs of the fighters with a page of who fights alike. */
+export async function getStyleIndex() {
+  return (await listStyles()).map(({ fighter }) => fighter.slug);
+}
+
 /** Who fights like a fighter: among the stars (an Elo of 2200 or more, once), or among everyone. */
 export async function getSimilarFighters(slug: string, everyone: boolean, limit: number) {
   'use cache';

@@ -1,3 +1,4 @@
+import { type Locale, localePath } from '@/core/locale';
 import { publicEnv } from '@/infra/config/public-env';
 
 /** Public site settings. The tagline and the description here are the English ones, for the feed and the share pictures. */
@@ -22,6 +23,10 @@ export function siteUrl(): URL {
   if (vercel) return new URL(`https://${vercel}`);
   return new URL('http://localhost:3000');
 }
+
+/** The whole address of a page in a language, to share it or to name it in structured data. */
+export const pageUrl = (locale: Locale, path: string): string =>
+  new URL(localePath(locale, path), siteUrl()).toString();
 
 export const paths = {
   home: () => '/',

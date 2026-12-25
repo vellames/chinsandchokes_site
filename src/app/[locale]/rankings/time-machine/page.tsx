@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Form from 'next/form';
-import Link from 'next/link';
 import { Suspense } from 'react';
+import { Form } from '@/components/atoms/form/form';
+import { Link } from '@/components/atoms/link/link';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
 import { LinkMenu } from '@/components/molecules/link-menu/link-menu';
@@ -18,6 +18,7 @@ import {
   story,
 } from '@/modules/fights';
 import { getLocale, getT, useLocale, useT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay, formatLongDay, formatMonth } from '@/lib/dates';
 import { paths } from '@/lib/site';
 
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t.title,
     description: t.description,
-    alternates: { canonical: paths.timeMachine() },
+    alternates: await pageAlternates(paths.timeMachine()),
   };
 }
 

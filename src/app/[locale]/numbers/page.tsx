@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { shareText } from '@/components/molecules/share-facts/share-facts';
 import { EndingBars } from '@/components/organisms/ending-bars/ending-bars';
 import { getNumbers } from '@/modules/fights';
 import { rich } from '@/i18n/rich';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { paths } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { ...(await getT()).numbers.meta, alternates: { canonical: paths.numbers() } };
+  return { ...(await getT()).numbers.meta, alternates: await pageAlternates(paths.numbers()) };
 }
 
 export default async function NumbersPage() {

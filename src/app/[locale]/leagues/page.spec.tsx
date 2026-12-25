@@ -61,7 +61,7 @@ describe('/leagues', () => {
     expect(page.queryByText('Heavyweight')).not.toBeInTheDocument();
     await expect(generateMetadata()).resolves.toMatchObject({
       title: MESSAGES.pt.leagues.meta.title,
-      alternates: { canonical: '/leagues' },
+      alternates: { canonical: '/pt/leagues' },
     });
   });
 });

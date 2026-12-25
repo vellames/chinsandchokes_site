@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { CoverImage } from '@/components/atoms/cover-image/cover-image';
 import { JsonLd } from '@/components/atoms/json-ld/json-ld';
 import { Kicker } from '@/components/atoms/kicker/kicker';
@@ -17,6 +17,7 @@ import { ArticleSkeleton } from '@/components/templates/story-skeleton/story-ske
 import { type Article, getArticle, getFeed } from '@/modules/news';
 import { getFightersNamed } from '@/modules/fights';
 import { getLocale, getT, useT } from '@/i18n/server';
+import { storyAlternates } from '@/lib/alternates';
 import { formatDateTime } from '@/lib/dates';
 import { paths, site, siteUrl } from '@/lib/site';
 
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: article.seoTitle ?? article.title,
     description,
-    alternates: { canonical: paths.article(article.slug) },
+    alternates: storyAlternates(paths.article(article.slug)),
     authors: article.author ? [{ name: article.author.name }] : undefined,
     openGraph: {
       type: 'article',

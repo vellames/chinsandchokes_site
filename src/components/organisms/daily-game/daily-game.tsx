@@ -1,10 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import type { Locale } from '@/core/locale';
+import { localePath } from '@/core/locale';
 import { useLocale, useT } from '@/i18n/client';
 import {
   type DailyRecord,
@@ -97,7 +98,7 @@ function ShareCard({ view }: { view: DailyView }) {
   const t = useT().daily;
   const hits = view.rows.map((row) => row.marks.map((mark) => mark.hit));
   const score = view.state === 'solved' ? String(view.rows.length) : 'X';
-  const url = new URL(paths.daily(), window.location.origin).href;
+  const url = new URL(localePath(useLocale(), paths.daily()), window.location.origin).href;
   const text = `${t.shared(view.dayLabel, score)}\n${squares(hits)}`;
   const [copied, share] = useShare({ text, url }, `${text}\n${url}`);
   return (

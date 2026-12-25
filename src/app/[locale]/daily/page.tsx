@@ -5,6 +5,7 @@ import { DailyGame } from '@/components/organisms/daily-game/daily-game';
 import { EmptyState } from '@/components/organisms/empty-state/empty-state';
 import { DailySkeleton } from '@/components/templates/poster-skeleton/poster-skeleton';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { dailyView } from '@/lib/daily-view';
 import { paths } from '@/lib/site';
 import { playDaily } from '@/modules/fights';
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t.title,
     description: t.description,
-    alternates: { canonical: paths.daily() },
+    alternates: await pageAlternates(paths.daily()),
   };
 }
 

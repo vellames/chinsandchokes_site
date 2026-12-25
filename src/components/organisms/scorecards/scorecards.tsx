@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { paths } from '@/lib/site';
 import { type Corner, type Fight, type ScorePair, scoring, story } from '@/modules/fights';
 import { useT } from '@/i18n/server';

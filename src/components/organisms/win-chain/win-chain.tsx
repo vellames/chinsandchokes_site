@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { FighterPhoto } from '@/components/atoms/fighter-photo/fighter-photo';
 import { type FightSummary, scoring, story } from '@/modules/fights';
 import { useLocale, useT } from '@/i18n/server';

@@ -6,6 +6,7 @@ import { ListingSkeleton } from '@/components/templates/listing-skeleton/listing
 import { parsePageNumber } from '@/application/pagination';
 import { getCategoryPage, getNavigation } from '@/modules/news';
 import { getT } from '@/i18n/server';
+import { storyAlternates } from '@/lib/alternates';
 import { newsSections, paths } from '@/lib/site';
 
 type Props = PageProps<'/[locale]/category/[slug]'>;
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: result.category.name,
     description: result.category.description ?? undefined,
-    alternates: { canonical: paths.category(slug) },
+    alternates: storyAlternates(paths.category(slug)),
   };
 }
 

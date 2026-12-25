@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { CONTROLS, type FighterRef, type FighterStyle, PLACES, TARGETS } from '@/modules/fights';
 import { useT } from '@/i18n/server';
 import { paths } from '@/lib/site';

@@ -21,6 +21,12 @@ const against = (outcome: Outcome, opponent: string) => {
 export const home: Messages['home'] = {
   emptyTitle: 'I primi articoli stanno arrivando',
   percent: (value: number) => `${value}%`,
+  /** For search engines and shared links. */
+  meta: {
+    title: "Classifiche UFC con l'Elo e ogni match, round per round",
+    description:
+      "Chi è il fighter più forte della UFC? Le nostre classifiche con l'Elo, categoria per categoria, e ogni match round per round, con i cartellini ufficiali accanto al nostro giudice IA.",
+  },
   hero: {
     title: 'Chi è il fighter <best>più forte</best> della UFC?',
     text: 'Ogni fighter ha un numero, il nostro Elo. Se vinci, sale. Batti qualcuno di forte e sale di più.',

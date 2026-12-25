@@ -160,6 +160,6 @@ describe('/compare/path', () => {
     expect(page.getByRole('heading', { level: 1 })).toHaveTextContent(
       MESSAGES.pt.path.found.title('Ana Alves', 'Cia Costa', 2),
     );
-    expect((await generateMetadata()).alternates?.canonical).toBe('/compare/path');
+    expect((await generateMetadata()).alternates?.canonical).toBe('/pt/compare/path');
   });
 });

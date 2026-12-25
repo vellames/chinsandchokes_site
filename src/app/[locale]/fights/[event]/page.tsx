@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { JsonLd } from '@/components/atoms/json-ld/json-ld';
+import { Link } from '@/components/atoms/link/link';
 import { FightList } from '@/components/organisms/fight-list/fight-list';
 import { EventSkeleton } from '@/components/templates/record-skeleton/record-skeleton';
 import { getFightEvent, getFightEvents, story } from '@/modules/fights';
 import { rich } from '@/i18n/rich';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
+import { breadcrumbs, eventData } from '@/lib/structured-data';
 
 type Props = PageProps<'/[locale]/fights/[event]'>;
 
@@ -32,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: t.title(event.name),
     description: t.description(fights.length, event.name, formatDay(event.date, locale)),
-    alternates: { canonical: paths.fightEvent(event.slug) },
+    alternates: await pageAlternates(paths.fightEvent(event.slug)),
   };
 }
 
@@ -43,9 +46,17 @@ async function EventView({ params }: Pick<Props, 'params'>) {
   const { event, fights } = result;
   const place = [event.venue, event.city].filter(Boolean).join(', ');
   const disagreed = fights.filter((f) => f.aiDisagrees);
-  const [t, locale] = [(await getT()).fights.event, await getLocale()];
+  const [{ fights: words, chrome }, locale] = [await getT(), await getLocale()];
+  const t = words.event;
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+      <JsonLd data={eventData(locale, event)} />
+      <JsonLd
+        data={breadcrumbs(locale, [
+          { name: chrome.footer.links.fights, path: paths.fights() },
+          { name: event.name, path: paths.fightEvent(event.slug) },
+        ])}
+      />
       <header className="mb-10">
         <p className="text-sm text-muted">
           {rich(t.where(formatDay(event.date, locale), place), {

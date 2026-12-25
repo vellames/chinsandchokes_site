@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { formatNumber } from '@/core/format';
 import type { Locale } from '@/core/locale';
 import {

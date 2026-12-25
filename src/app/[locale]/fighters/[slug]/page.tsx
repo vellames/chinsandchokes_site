@@ -35,8 +35,10 @@ import { getArticlesMentioning } from '@/modules/news';
 import type { Locale } from '@/core/locale';
 import type { Messages } from '@/i18n/messages';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { countryName } from '@/lib/flags';
-import { paths, siteUrl } from '@/lib/site';
+import { paths, pageUrl } from '@/lib/site';
+import { breadcrumbs } from '@/lib/structured-data';
 
 type Props = PageProps<'/[locale]/fighters/[slug]'>;
 
@@ -63,14 +65,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       record && career.recordLine(record, locale),
       fighter.fights.length,
     ),
-    alternates: { canonical: paths.fighter(fighter.slug) },
+    alternates: await pageAlternates(paths.fighter(fighter.slug)),
   };
 }
 
 async function FighterView({ params }: Pick<Props, 'params'>) {
   const fighter = await getFighter((await params).slug);
   if (!fighter) notFound();
-  const [t, locale] = [(await getT()).fighter, await getLocale()];
+  const [{ fighter: t, chrome }, locale] = [await getT(), await getLocale()];
   const [articles, links, teams, stays, stretches, style] = await Promise.all([
     getArticlesMentioning([fighter.name]),
     exploreLinks(fighter, t.explore, locale),
@@ -90,6 +92,12 @@ async function FighterView({ params }: Pick<Props, 'params'>) {
   return (
     <article>
       <JsonLd data={personData(fighter, t.jsonLd, locale)} />
+      <JsonLd
+        data={breadcrumbs(locale, [
+          { name: chrome.header.fighters, path: paths.fighters() },
+          { name: fighter.name, path: paths.fighter(fighter.slug) },
+        ])}
+      />
       <FighterHeader fighter={fighter} teams={teams}>
         <PageActions
           centered
@@ -253,7 +261,7 @@ function personData(fighter: FighterProfile, t: Messages['fighter']['jsonLd'], l
       nationality: country ? countryName(country, locale) : undefined,
       height: heightInches ? t.height(heightInches) : undefined,
       jobTitle: t.jobTitle,
-      url: new URL(paths.fighter(slug), siteUrl()).toString(),
+      url: pageUrl(locale, paths.fighter(slug)),
     },
   };
 }

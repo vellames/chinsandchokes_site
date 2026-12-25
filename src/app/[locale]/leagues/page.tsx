@@ -1,16 +1,17 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
 import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
 import { EmptyState } from '@/components/organisms/empty-state/empty-state';
 import { divisionName } from '@/modules/fights';
 import { getLeagues, league as leagues } from '@/modules/leagues';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { ...(await getT()).leagues.meta, alternates: { canonical: paths.leagues() } };
+  return { ...(await getT()).leagues.meta, alternates: await pageAlternates(paths.leagues()) };
 }
 
 /** Every promotion with the No. 1 of each division. */

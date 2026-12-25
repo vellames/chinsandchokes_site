@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { useT } from '@/i18n/server';
 
 /** Under the title of a long page: the main thing to do with it, then the way to each part. */

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import type { TeamThen } from '@/modules/fights';
 import { useT } from '@/i18n/server';
 import { rich } from '@/i18n/rich';

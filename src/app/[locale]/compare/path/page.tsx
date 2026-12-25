@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Suspense } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { PairForm } from '@/components/molecules/pair-form/pair-form';
 import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
 import { FighterChoices } from '@/components/organisms/fighter-choices/fighter-choices';
@@ -10,15 +10,16 @@ import { WinChain } from '@/components/organisms/win-chain/win-chain';
 import { PathSkeleton } from '@/components/templates/poster-skeleton/poster-skeleton';
 import { findPath, getRankings, getStrangePaths, parseName, rating, story } from '@/modules/fights';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { lookUpFighter } from '@/lib/look-up-fighter';
-import { paths, siteUrl } from '@/lib/site';
+import { paths, pageUrl } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = (await getT()).path.meta;
   return {
     title: t.title,
     description: t.description,
-    alternates: { canonical: paths.path() },
+    alternates: await pageAlternates(paths.path()),
   };
 }
 
@@ -128,7 +129,7 @@ async function View({ searchParams }: Pick<PageProps<'/[locale]/compare/path'>, 
             </SurpriseButton>
           )}
           {path?.fights && a && b && (
-            <ShareBar url={new URL(paths.path(a.slug, b.slug), siteUrl()).href} title={title} />
+            <ShareBar url={pageUrl(locale, paths.path(a.slug, b.slug))} title={title} />
           )}
         </div>
         {path?.fights && (

@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { Suspense } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { useT } from '@/i18n/server';
 import { paths } from '@/lib/site';
 import { Logo } from '@/components/atoms/logo/logo';

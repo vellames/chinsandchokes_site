@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { getRecords, rating, scoring, story } from '@/modules/fights';
 import { rich } from '@/i18n/rich';
 import { getLocale, getT } from '@/i18n/server';
 import { formatDay } from '@/lib/dates';
+import { pageAlternates } from '@/lib/alternates';
 import { paths } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { ...(await getT()).records.meta, alternates: { canonical: paths.records() } };
+  return { ...(await getT()).records.meta, alternates: await pageAlternates(paths.records()) };
 }
 
 export default async function RecordsPage() {

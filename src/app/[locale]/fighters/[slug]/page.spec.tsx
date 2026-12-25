@@ -27,6 +27,7 @@ import { aSummary } from '@/modules/news/testing/article-fixtures';
 import { MESSAGES } from '@/i18n/messages';
 import { testLocale } from '@/testing/locale';
 import { renderServer } from '@/testing/render-server';
+import { structuredData } from '@/testing/structured-data';
 import FighterPage, { generateMetadata, generateStaticParams } from './page';
 
 vi.mock(import('@/modules/fights'), async (importOriginal) => ({
@@ -251,6 +252,15 @@ describe('/fighters/[slug]', () => {
     expect(getArticlesMentioning).toHaveBeenCalledWith(['Bia Braga']);
     expect(page.getByRole('heading', { name: 'Stories about Bia Braga' })).toBeInTheDocument();
     expect(page.getByRole('link', { name: /Gane keeps the belt/ })).toBeInTheDocument();
+  });
+
+  it('says where the page is, for search engines', async () => {
+    vi.mocked(getFighter).mockResolvedValue(RATED);
+    const page = await renderServer(<FighterPage {...props()} />);
+
+    expect(structuredData(page, 'BreadcrumbList')).toMatchObject({
+      itemListElement: [{ name: 'Chins & Chokes' }, { name: 'Fighters' }, { name: 'Bia Braga' }],
+    });
   });
 
   it('describes the person for search engines, without what we do not know', async () => {

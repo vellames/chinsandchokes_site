@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { divisionName, type RankingTable } from '@/modules/fights';
 import { rich } from '@/i18n/rich';
 import { useLocale, useT } from '@/i18n/server';

@@ -14,6 +14,12 @@ export const home: Messages['home'] = {
   emptyTitle: '最初の記事は準備中です',
   /** A number as a share, in large type. */
   percent: (value: number) => `${value}%`,
+  /** For search engines and shared links. */
+  meta: {
+    title: 'EloによるUFCランキングと、全試合のラウンド別採点',
+    description:
+      'UFCで一番強いのは誰だ？当サイト独自のEloランキングを階級別に。全試合をラウンドごとに、公式スコアカードと当サイトのAIジャッジを並べて掲載。',
+  },
   hero: {
     /** `<best>` marks the word painted in lime. */
     title: 'UFCで<best>一番強い</best>のは誰だ？',

@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { JsonLd } from '@/components/atoms/json-ld/json-ld';
 import { EloExample } from '@/components/molecules/elo-example/elo-example';
 import { ShareBar } from '@/components/organisms/share-bar/share-bar';
 import { rating } from '@/modules/fights';
 import { rich } from '@/i18n/rich';
 import { getT, useLocale, useT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
-import { paths, site, siteUrl } from '@/lib/site';
+import { paths, site, pageUrl } from '@/lib/site';
 
 // Every number on this page is logged with its source in referee_model/docs/pagina_elo.md. The Elo before and after a
 // fight uses only the fights up to that night, so it stays the same until the method changes (today: ranking v5).
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description: metaDescription,
-    alternates: { canonical: paths.elo() },
+    alternates: await pageAlternates(paths.elo()),
     openGraph: { type: 'article', title, description: dek },
   };
 }
@@ -50,7 +51,7 @@ const linkTo = (href: string) =>
 export default function EloPage() {
   const t = useT().elo;
   const locale = useLocale();
-  const url = new URL(paths.elo(), siteUrl()).toString();
+  const url = pageUrl(locale, paths.elo());
   return (
     <article className="mx-auto max-w-3xl px-4 pt-12 sm:px-6 sm:pt-16">
       <JsonLd

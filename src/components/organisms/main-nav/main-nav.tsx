@@ -1,8 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type Ref, useEffect, useRef } from 'react';
+import { Link } from '@/components/atoms/link/link';
+import { splitLocalePath } from '@/core/locale';
 
 export interface NavLink {
   readonly href: string;
@@ -16,7 +17,7 @@ const LINK =
 
 /** The sections, with the open one marked. */
 export function MainNav({ links }: { links: readonly NavLink[] }) {
-  const pathname = usePathname();
+  const pathname = splitLocalePath(usePathname()).path;
   const inside = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
   const list = useRef<HTMLUListElement>(null);
   // On a phone the menu scrolls sideways: bring the open section into view.

@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useState } from 'react';
+import { Link } from '@/components/atoms/link/link';
 import { useT } from '@/i18n/client';
 import type { FighterRef } from '@/modules/fights';
 import { ticks } from '@/lib/chart';

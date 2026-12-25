@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { Kicker } from '@/components/atoms/kicker/kicker';
 import { useT } from '@/i18n/server';
 import { FighterSearch } from '@/components/molecules/fighter-search/fighter-search';

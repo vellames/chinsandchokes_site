@@ -79,6 +79,10 @@ const layers = [
         group: ['@prisma/*', 'pg', '**/generated/**', '@/infra/database/**'],
         message: 'Routes and components never talk to the database: call a module.',
       },
+      {
+        group: ['next/link', 'next/form'],
+        message: 'Use atoms/link and atoms/form: they keep the reader in the language of the page.',
+      },
     ),
   },
   {

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import { Link } from '@/components/atoms/link/link';
 import { ChipLinks } from '@/components/molecules/chip-links/chip-links';
 import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
 import { DivisionTop } from '@/components/organisms/division-top/division-top';
@@ -15,11 +15,12 @@ import {
   rating,
 } from '@/modules/fights';
 import { getLocale, getT } from '@/i18n/server';
+import { pageAlternates } from '@/lib/alternates';
 import { formatDay } from '@/lib/dates';
 import { paths } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { ...(await getT()).rankings.meta, alternates: { canonical: paths.rankings() } };
+  return { ...(await getT()).rankings.meta, alternates: await pageAlternates(paths.rankings()) };
 }
 
 const POUND_FOR_POUND = 10;
