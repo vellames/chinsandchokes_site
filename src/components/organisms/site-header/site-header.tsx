@@ -10,7 +10,11 @@ import { ThemeSwitch } from '@/components/organisms/theme-picker/theme-picker';
 export function SiteHeader() {
   const t = useT().chrome.header;
   const links: readonly NavLink[] = [
-    { href: paths.rankings(), label: t.rankings, also: [paths.countries(), paths.teams()] },
+    {
+      href: paths.rankings(),
+      label: t.rankings,
+      also: [paths.leagues(), paths.countries(), paths.teams()],
+    },
     { href: paths.fighters(), label: t.fighters },
     { href: paths.compare(), label: t.compare },
     {

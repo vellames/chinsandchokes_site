@@ -39,7 +39,8 @@ export const rankings: Messages['rankings'] = {
   },
   more: {
     /** Must stay short: it is a chip. */
-    chip: 'Страны, команды, эры',
+    chip: 'Другие рейтинги',
+    leagues: { title: 'За пределами UFC', note: 'Лучшие в PFL, KSW, Oktagon и Rizin.' },
     countries: { title: 'По странам', note: 'У кого лучшие бойцы, сегодня и за всю историю.' },
     teams: { title: 'По командам', note: 'Лучшие залы прямо сейчас и кто там тренируется.' },
     eras: {

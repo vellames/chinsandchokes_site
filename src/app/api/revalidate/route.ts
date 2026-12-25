@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
 import { serverEnv } from '@/infra/config/env';
 import { FIGHTS_CACHE_TAG } from '@/modules/fights';
+import { LEAGUES_CACHE_TAG } from '@/modules/leagues';
 import { NEWS_CACHE_TAG } from '@/modules/news';
 
 /**
@@ -17,6 +18,7 @@ export async function POST(request: Request) {
 
   revalidateTag(NEWS_CACHE_TAG, 'max');
   revalidateTag(FIGHTS_CACHE_TAG, 'max');
+  revalidateTag(LEAGUES_CACHE_TAG, 'max');
   return Response.json({ revalidated: true });
 }
 

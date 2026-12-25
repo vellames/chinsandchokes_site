@@ -12,7 +12,7 @@ vi.mock(import('@/modules/fights'), async (importOriginal) => ({
   getRecords: vi.fn(),
 }));
 
-/** Braga, at 1500, beat Alves, at 1700: our Elo gave her 37%. */
+/** Braga, at 1500, beat Alves, at 1700: our Elo gave her 35%. */
 const UPSET = aFight({ slug: 'alves-vs-braga', elo: anElo([1700, 1640], [1500, 1560]) });
 const PEAK = { fighter: aFighter('Ana Alves'), elo: 2105, date: '2025-03-08', eventName: 'UFC 0' };
 
@@ -42,7 +42,7 @@ describe('/records', () => {
     expect(upsets[0]).toHaveTextContent('4');
     expect(upsets[0]).toHaveTextContent('Bia Braga beat Ana Alves');
     expect(upsets[0]).toHaveTextContent(`Split decision. ${UPSET.event.name}, May 9, 2026`);
-    expect(upsets[0]).toHaveTextContent('37%chance');
+    expect(upsets[0]).toHaveTextContent('35%chance');
   });
 
   it('lists the highest Elo ever and the best of each year', async () => {

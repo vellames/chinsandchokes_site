@@ -24,6 +24,7 @@ export const chrome: Messages['chrome'] = {
     rss: 'Flux RSS',
     links: {
       rankings: 'Classements Elo',
+      leagues: 'Classements PFL, KSW, Oktagon et Rizin',
       elo: 'Comment marche notre Elo',
       countries: 'Classement par pays',
       teams: 'Classement par équipe',

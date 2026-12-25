@@ -60,8 +60,8 @@ describe('endingsByDivision', () => {
 
 describe('calibration', () => {
   it('groups the fights by the chance our Elo gave the favorite and counts how often it won', () => {
-    // 100 points apart is 56%, 400 is 74%.
-    const outcomes = [rated(1600, 1500, 'a'), rated(1500, 1600, 'a'), rated(1500, 1900, 'b')];
+    // 100 points apart is 58%, 300 is 72%.
+    const outcomes = [rated(1600, 1500, 'a'), rated(1500, 1600, 'a'), rated(1500, 1800, 'b')];
 
     const { bands, favorites } = calibration(outcomes, 3);
 
@@ -69,7 +69,7 @@ describe('calibration', () => {
       [55, 60, 2, 1],
       [70, 75, 1, 1],
     ]);
-    expect(bands[0]?.said).toBeCloseTo(0.5636, 3);
+    expect(bands[0]?.said).toBeCloseTo(0.5788, 3);
     expect(favorites).toEqual({ same: 2, total: 3 });
   });
 

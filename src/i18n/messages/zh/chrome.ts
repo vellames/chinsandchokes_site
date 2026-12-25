@@ -23,6 +23,7 @@ export const chrome: Messages['chrome'] = {
     rss: 'RSS 订阅',
     links: {
       rankings: 'Elo 排名',
+      leagues: 'PFL、KSW、Oktagon 和 Rizin 排名',
       elo: '我们的 Elo 如何运作',
       countries: '国家排名',
       teams: '团队排名',

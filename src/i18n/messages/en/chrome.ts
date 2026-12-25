@@ -22,6 +22,7 @@ export const chrome = {
     rss: 'RSS feed',
     links: {
       rankings: 'Elo rankings',
+      leagues: 'PFL, KSW, Oktagon and Rizin rankings',
       elo: 'How our Elo works',
       countries: 'Rankings by country',
       teams: 'Rankings by team',

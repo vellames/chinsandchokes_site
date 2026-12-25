@@ -70,9 +70,9 @@ describe('/compare/[pair]', () => {
     const page = await render();
 
     expect(page.getByRole('heading', { level: 1 })).toHaveTextContent('Ana Alves vs. Bia Braga');
-    expect(page.getByRole('heading', { name: 'Alves has the edge' })).toBeInTheDocument();
-    expect(page.getByText('63%').closest('p')).toHaveTextContent('63% chance for Alves, Elo 1700');
-    expect(page.getByText('37%').closest('p')).toHaveTextContent('37% chance for Braga, Elo 1500');
+    expect(page.getByRole('heading', { name: 'Alves is the clear favorite' })).toBeInTheDocument();
+    expect(page.getByText('65%').closest('p')).toHaveTextContent('65% chance for Alves, Elo 1700');
+    expect(page.getByText('35%').closest('p')).toHaveTextContent('35% chance for Braga, Elo 1500');
     expect(page.getByText(/Alves is 200 Elo points ahead/)).toBeInTheDocument();
     expect(
       page.getByText(/Ana Alves is new to our ranking.*Bia Braga is new to our ranking/),
@@ -91,9 +91,9 @@ describe('/compare/[pair]', () => {
 
     const page = await render();
 
-    expect(page.getByRole('heading', { name: 'Braga has the edge' })).toBeInTheDocument();
-    expect(page.getByText('37%').closest('p')).not.toHaveClass('bg-lime');
-    expect(page.getByText('63%').closest('p')).toHaveClass('bg-lime');
+    expect(page.getByRole('heading', { name: 'Braga is the clear favorite' })).toBeInTheDocument();
+    expect(page.getByText('35%').closest('p')).not.toHaveClass('bg-lime');
+    expect(page.getByText('65%').closest('p')).toHaveClass('bg-lime');
     expect(page.getByRole('heading', { name: 'Two careers in our Elo' })).toBeInTheDocument();
   });
 
@@ -227,7 +227,7 @@ describe('/compare/[pair]', () => {
 
     const page = await render();
 
-    expect(page.getByRole('heading', { name: 'Alves has the edge' })).toBeInTheDocument();
+    expect(page.getByRole('heading', { name: 'Alves is the clear favorite' })).toBeInTheDocument();
     expect(page.queryByText(/new to our ranking/)).not.toBeInTheDocument();
   });
 

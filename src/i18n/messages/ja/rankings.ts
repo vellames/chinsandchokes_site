@@ -34,7 +34,8 @@ export const rankings: Messages['rankings'] = {
   },
   more: {
     /** Must stay short: it is a chip. */
-    chip: '国、チーム、時代',
+    chip: 'その他のランキング',
+    leagues: { title: 'UFCの外の強者たち', note: 'PFL、KSW、Oktagon、RIZINの上位選手。' },
     countries: { title: '国別', note: '強い選手がそろっている国はどこか。現在と歴代。' },
     teams: { title: 'チーム別', note: '今のトップジムと、そこで練習している選手。' },
     eras: {

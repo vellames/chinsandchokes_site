@@ -32,7 +32,8 @@ export const rankings = {
   },
   more: {
     /** Must stay short: it is a chip. */
-    chip: 'Countries, teams, eras',
+    chip: 'More rankings',
+    leagues: { title: 'Beyond the UFC', note: 'The best of the PFL, KSW, Oktagon and Rizin.' },
     countries: { title: 'By country', note: 'Who has the best fighters, today and in history.' },
     teams: { title: 'By team', note: 'The best gyms right now, and who trains there.' },
     eras: {

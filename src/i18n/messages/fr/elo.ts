@@ -17,7 +17,7 @@ export const elo: Messages['elo'] = {
     title: 'La version courte',
     what: "L'Elo est un système de classement venu des échecs. Chaque combattant a un chiffre. Une victoire, il monte\u00a0; une défaite, il baisse. Battre quelqu'un de fort le fait beaucoup monter. Battre quelqu'un qu'on devait battre le fait à peine bouger.",
     start:
-      'Tout le monde démarre à 1500 à son premier combat ici. Personne ne vote, et aucun combattant ne reçoit de bonus pour une ceinture, un nom ou un highlight. Le chiffre sait seulement qui a affronté qui, qui a gagné, et comment.',
+      "Une carrière qui commence à l'UFC démarre à 1500. Une carrière qui commence ailleurs démarre vers 1200 et doit gagner sa montée. Personne ne vote, et aucun combattant ne reçoit de bonus pour une ceinture, un nom ou un highlight. Le chiffre sait seulement qui a affronté qui, qui a gagné, et comment.",
     points: [
       "Une surprise fait plus bouger le chiffre qu'une victoire que tout le monde attendait.",
       "Un finish (KO ou soumission) de celui qui menait déjà compte plus qu'une décision serrée.",
@@ -40,7 +40,7 @@ export const elo: Messages['elo'] = {
     coinFlip:
       "Donc 50 points d'écart, c'est proche d'un pile ou face. Ne cherchez pas trop à savoir qui est n°\u00a03 et qui est n°\u00a04 quand leurs chiffres se touchent presque.",
     chess:
-      "Aux échecs, 400 points veulent dire que le favori gagne dix parties pour une défaite. En MMA, des favoris de cette taille gagnent bien moins souvent\u00a0: un seul coup de poing termine un combat. Nous l'avons mesuré sur les combats UFC de 2012 à 2020, et il faut ici 900 points pour arriver à dix victoires pour une défaite. Ça s'est confirmé sur les combats disputés depuis.",
+      "Aux échecs, 400 points veulent dire que le favori gagne dix parties pour une défaite. En MMA, des favoris de cette taille gagnent bien moins souvent\u00a0: un seul coup de poing termine un combat. Nous l'avons mesuré sur les combats UFC de 2012 à 2020, et il faut ici 725 points pour arriver à dix victoires pour une défaite. Ça s'est confirmé sur les combats disputés depuis.",
     /** `<link>` goes to the page that checks our Elo against the results. */
     favors:
       "Il dit vers qui penche notre Elo, pas qui va gagner, et ce n'est pas un conseil de pari. <link>La fréquence à laquelle notre Elo voit juste</link> est vérifiée au grand jour, année par année.",
@@ -51,12 +51,12 @@ export const elo: Messages['elo'] = {
     serra: {
       title: 'Matt Serra vs Georges St-Pierre',
       result: 'Serra par KO, round 1',
-      text: 'Notre Elo donnait 16\u00a0% de chances à Serra. Le champion a été stoppé dès le premier round, et une seule soirée a valu 420 points.',
+      text: 'Notre Elo donnait 16\u00a0% de chances à Serra. Le champion a été stoppé dès le premier round, et une seule soirée a valu 315 points.',
     },
     jones: {
       title: 'Jon Jones vs Dominick Reyes',
       result: 'Jones par décision unanime',
-      text: "Jones avait presque 600 points d'avance et a gagné une décision serrée. Une défense de titre, et elle a valu 11 points.",
+      text: "Jones avait presque 500 points d'avance et a gagné une décision serrée. Une défense de titre, et elle a valu 12 points.",
     },
   },
   how: {
@@ -85,17 +85,17 @@ export const elo: Messages['elo'] = {
     first: {
       title: 'Islam Makhachev vs Alexander Volkanovski',
       result: 'Makhachev par décision unanime',
-      text: 'Une décision serrée\u00a0: deux juges avaient 48-47. Elle a compté 26 sur 100.',
+      text: 'Une décision serrée\u00a0: deux juges avaient 48-47. Elle a compté 27 sur 100.',
     },
     second: {
       title: 'Islam Makhachev vs Alexander Volkanovski 2',
       result: 'Makhachev par KO, round 1',
-      text: 'Un KO au premier round a compté 89 sur 100. Cette fois, notre Elo penchait pour Makhachev, et la victoire a quand même valu plus que la première.',
+      text: 'Un KO au premier round a compté 89 sur 100. Les deux chiffres étaient presque à égalité avant les deux combats, et cette victoire a valu presque le double de la première.',
     },
     silva: {
       title: 'Anderson Silva vs Chael Sonnen',
       result: 'Silva par soumission, round 5',
-      text: "Sonnen gagnait tous les rounds, puis s'est fait prendre en soumission au cinquième. Elle a compté 2 sur 100. Silva a gardé la ceinture et pris 3 points.",
+      text: "Sonnen gagnait tous les rounds, puis s'est fait prendre en soumission au cinquième. Elle a compté 2 sur 100. Silva a gardé la ceinture et pris 1 point.",
     },
   },
   clear: {
@@ -114,13 +114,13 @@ export const elo: Messages['elo'] = {
     yan: {
       title: 'Petr Yan vs Merab Dvalishvili 3',
       result: 'Yan par décision unanime',
-      text: "Les cartes étaient serrées\u00a0: la victoire n'a donc compté que 16 sur 100. Mais les trois juges avaient Yan, et ça en fait une victoire nette. Yan est arrivé avec 26 points de retard sur Dvalishvili et reparti avec 56 d'avance.",
+      text: "Les cartes étaient serrées\u00a0: la victoire n'a donc compté que 16 sur 100. Mais les trois juges avaient Yan, et ça en fait une victoire nette. Yan est arrivé avec 53 points de retard sur Dvalishvili et reparti avec 8 d'avance.",
     },
   },
   old: {
     title: 'Les vieux combats nous apprennent encore des choses',
     again:
-      "L'Elo classique se met à jour après un combat et ne regarde plus jamais en arrière. Le nôtre, si. À chaque nouveau résultat, nous notons à nouveau tous les combats de l'histoire de l'UFC, tous ensemble.",
+      "L'Elo classique se met à jour après un combat et ne regarde plus jamais en arrière. Le nôtre, si. À chaque nouveau résultat, nous notons à nouveau tous les combats, tous ensemble.",
     between:
       "C'est pour ça qu'un chiffre peut bouger entre deux combats. Si l'adversaire que vous avez battu enchaîne les victoires, votre victoire valait plus qu'il n'y paraissait, et votre chiffre monte pendant que vous êtes à la maison.",
     khabib: {
@@ -135,11 +135,17 @@ export const elo: Messages['elo'] = {
     title: 'Les longues absences',
     text: "Les gens changent. Un combattant qui revient après une longue coupure peut être meilleur, moins bon ou juste plus vieux. Plus l'écart entre deux combats est long, moins l'ancien chiffre retient le nouveau, et plus le combat du retour peut le faire bouger.",
     ceiling:
-      "Ça s'arrête à trois ans. Une absence de neuf ans est traitée comme une absence de trois. La plupart des longues coupures à l'UFC sont des carrières menées ailleurs, que nous ne voyons pas, et non des inconnus qui débarquent.",
-    horiguchi: {
-      title: 'Kyoji Horiguchi vs Tagir Ulanbekov',
-      result: 'Horiguchi par soumission, round 3',
-      text: "Horiguchi a quitté l'UFC en 2016 et y est revenu neuf ans plus tard. Une seule victoire a valu 210 points, plus du double d'une victoire classique. Sans plafond sur la durée d'absence, ça aurait fait 307.",
+      "Ça s'arrête à trois ans. Une absence de neuf ans est traitée comme une absence de trois.",
+  },
+  outside: {
+    title: 'Les combats hors UFC comptent aussi',
+    text: "Peu de carrières commencent à l'UFC. Nous comptons donc aussi les combats professionnels des autres organisations, des grandes ligues aux petits galas locaux. La même victoire y compte 41\u00a0% de ce qu'elle compte à l'UFC. Nous avons testé des poids de zéro jusqu'à celui de l'UFC, et c'est celui qui prédisait le mieux les combats de l'UFC.",
+    arrive:
+      "Une recrue arrive avec cette carrière. Si vous avez battu de bons adversaires ailleurs, vous entrez à l'UFC avec un chiffre élevé. C'est dans les combats avec une recrue que la différence est la plus grande\u00a0: depuis 2021, le favori de notre Elo en a gagné 63\u00a0%, contre 56\u00a0% sans ces carrières.",
+    gaethje: {
+      title: 'Justin Gaethje vs Michael Johnson',
+      result: 'Gaethje par KO, round 2',
+      text: "C'étaient les débuts de Justin Gaethje à l'UFC, après 17 victoires en 17 combats ailleurs. Cela valait déjà un chiffre proche de 2000 avant le premier coup de poing.",
     },
   },
   ranked: {
@@ -154,12 +160,12 @@ export const elo: Messages['elo'] = {
       'Un combattant est classé dans la catégorie de son dernier combat. Le pound for pound (toutes catégories confondues), ce sont simplement les chiffres les plus hauts toutes catégories réunies, avec une liste pour les hommes et une pour les femmes.',
     active:
       "Un combattant en activité affiche son chiffre d'aujourd'hui. Tous les autres affichent le chiffre d'après leur dernier combat UFC.",
-    only: "Seuls comptent les combats à l'UFC, aux Contender Series et à Road to UFC. C'est notre propre classement, pas celui de l'UFC. Nous montrons le classement de l'UFC à côté du nôtre uniquement pour que vous puissiez comparer. Il n'entre jamais dans nos chiffres.",
+    only: "Seuls les combattants de l'UFC figurent dans les classements, mais leurs combats dans d'autres organisations comptent dans le chiffre. C'est notre propre classement, pas celui de l'UFC. Nous montrons le classement de l'UFC à côté du nôtre uniquement pour que vous puissiez comparer. Il n'entre jamais dans nos chiffres.",
   },
   blind: {
     title: "Ce qu'il ne voit pas",
     items: [
-      '<strong>Les combats hors UFC.</strong> Une recrue avec une longue carrière ailleurs démarre à 1500 comme tout le monde\u00a0: son chiffre peut donc démarrer trop bas.',
+      "<strong>Le détail des combats hors UFC.</strong> Nous savons qui a gagné et comment, mais pas qui menait ni ce que disaient les cartes. Et quand un adversaire n'est jamais arrivé à l'UFC, il peut nous manquer une partie de sa carrière.",
       "<strong>Tout ce qui n'est pas un résultat.</strong> Les blessures, l'âge, une coupe de poids ratée, un combat accepté une semaine avant\u00a0: le chiffre n'en sait rien.",
       "<strong>Les styles.</strong> Il n'a qu'un chiffre par combattant. Il ne peut pas dire qu'un lutteur est un mauvais match-up pour tel striker.",
       '<strong>Une nouvelle catégorie.</strong> Le chiffre suit le combattant. Il ne sait pas ce que changeront 15 livres de plus (environ 7 kilos).',
@@ -177,6 +183,8 @@ export const elo: Messages['elo'] = {
   /** What changed in the method. `day` is the date of the change, already written out. */
   changed: {
     title: 'Ce qui a changé',
+    outside: (day: string) =>
+      `<strong>${day}.</strong> La carrière hors UFC a commencé à compter, à 41\u00a0% du poids. Avant, toutes les recrues démarraient à 1500.`,
     ceiling: (day: string) =>
       `<strong>${day}.</strong> Une absence ne rend plus un chiffre plus mobile que pendant trois ans au maximum. Avant, il n'y avait pas de plafond.`,
     finishes: (day: string) =>

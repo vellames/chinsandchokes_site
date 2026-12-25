@@ -52,15 +52,17 @@ describe('MatchupHeader', () => {
   it('says who our Elo favors, with the chance and the Elo of each and what the chance means', () => {
     show();
 
-    expect(screen.getByRole('heading', { name: 'Alves has the edge' })).toBeInTheDocument();
-    expect(screen.getByText('63%').closest('p')).toHaveTextContent(
-      '63% chance for Alves, Elo 1700',
+    expect(
+      screen.getByRole('heading', { name: 'Alves is the clear favorite' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('65%').closest('p')).toHaveTextContent(
+      '65% chance for Alves, Elo 1700',
     );
-    expect(screen.getByText('37%').closest('p')).toHaveTextContent(
-      '37% chance for Braga, Elo 1500',
+    expect(screen.getByText('35%').closest('p')).toHaveTextContent(
+      '35% chance for Braga, Elo 1500',
     );
-    expect(screen.getByText('63%').closest('p')).toHaveClass('bg-lime');
-    expect(screen.getByText('37%').closest('p')).not.toHaveClass('bg-lime');
+    expect(screen.getByText('65%').closest('p')).toHaveClass('bg-lime');
+    expect(screen.getByText('35%').closest('p')).not.toHaveClass('bg-lime');
     expect(
       screen.getByText(/Alves is 200 Elo points ahead\. Out of 100 fights/),
     ).toBeInTheDocument();
@@ -72,9 +74,9 @@ describe('MatchupHeader', () => {
       bia({ rating: aRating({ elo: 1700 }), fights: rated(1700) }),
     );
 
-    expect(screen.getByText('63%').closest('p')).toHaveTextContent('chance for Braga');
-    expect(screen.getByText('63%').closest('p')).toHaveClass('bg-lime');
-    expect(screen.getByText('37%').closest('p')).not.toHaveClass('bg-lime');
+    expect(screen.getByText('65%').closest('p')).toHaveTextContent('chance for Braga');
+    expect(screen.getByText('65%').closest('p')).toHaveClass('bg-lime');
+    expect(screen.getByText('35%').closest('p')).not.toHaveClass('bg-lime');
   });
 
   it('fills neither side on an even chance', () => {

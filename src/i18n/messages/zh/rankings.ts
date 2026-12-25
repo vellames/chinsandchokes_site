@@ -29,7 +29,8 @@ export const rankings: Messages['rankings'] = {
   },
   more: {
     /** A chip: short. */
-    chip: '国家、团队、时代',
+    chip: '更多排名',
+    leagues: { title: 'UFC 之外', note: 'PFL、KSW、Oktagon 和 Rizin 的最强选手。' },
     countries: { title: '按国家', note: '谁的选手最强，既看今天，也看历史。' },
     teams: { title: '按团队', note: '眼下最强的拳馆，以及谁在那里训练。' },
     eras: {

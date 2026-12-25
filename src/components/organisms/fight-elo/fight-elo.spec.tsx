@@ -46,9 +46,9 @@ describe('FightElo', () => {
       screen.getByText(/Braga was the underdog by our Elo, so the win was worth more\./),
     ).toBeInTheDocument();
     expect(screen.getByText('Braga’s chance, by our Elo')).toBeInTheDocument();
-    expect(screen.getByText('44%')).toBeInTheDocument();
+    expect(screen.getByText('42%')).toBeInTheDocument();
     expect(screen.getByText('Alves’s chance, by our Elo')).toBeInTheDocument();
-    expect(screen.getByText('56%')).toBeInTheDocument();
+    expect(screen.getByText('58%')).toBeInTheDocument();
     expect(screen.getAllByText('20 of 100')).toHaveLength(2);
   });
 

@@ -44,8 +44,8 @@ describe('picture of a shared comparison', () => {
 
     expect(screen.getByText('Who our Elo favors')).toBeInTheDocument();
     expect(screen.getByText('Ana Alves vs. Bia Braga')).toBeInTheDocument();
-    expect(screen.getByText('63%')).toBeInTheDocument();
-    expect(screen.getByText('37%')).toBeInTheDocument();
+    expect(screen.getByText('65%')).toBeInTheDocument();
+    expect(screen.getByText('35%')).toBeInTheDocument();
   });
 
   it('draws them side by side when there is no chance to show', async () => {

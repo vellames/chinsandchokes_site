@@ -23,6 +23,25 @@ export function RankingSkeleton() {
   );
 }
 
+/** A promotion: the other ones, the note about the margin, then a table per division. */
+export function LeagueSkeleton() {
+  return (
+    <Skeleton className={PAGE}>
+      <HeadBones crumb lines={3} />
+      <ChipBones count={4} className="mt-8" />
+      <Bone className="mt-10 h-12 max-w-2xl" />
+      <div className="mt-10 grid gap-x-12 gap-y-14 md:grid-cols-2">
+        {[0, 1, 2, 3].map((table) => (
+          <div key={table}>
+            <Bone className="mb-3 h-9 w-48" />
+            <RowBones rows={10} head />
+          </div>
+        ))}
+      </div>
+    </Skeleton>
+  );
+}
+
 /** One event: its fights as cards. */
 export function EventSkeleton() {
   return (

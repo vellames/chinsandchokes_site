@@ -63,8 +63,8 @@ describe('matchup', () => {
 
   it('gives chances that mirror each other and add up to 100', () => {
     const { chance, caveats } = matchup(ana(), bia(), 'en');
-    expect(chance).toEqual({ a: 76, b: 24 });
-    expect(matchup(bia(), ana(), 'en').chance).toEqual({ a: 24, b: 76 });
+    expect(chance).toEqual({ a: 81, b: 19 });
+    expect(matchup(bia(), ana(), 'en').chance).toEqual({ a: 19, b: 81 });
     expect(caveats).toEqual([]);
   });
 
@@ -78,7 +78,7 @@ describe('matchup', () => {
     const gone = matchup(ana(), bia({ rating: rated(1700, { active: false }) }), 'en');
     expect(gone.caveats).toEqual([expect.stringContaining("Bia Braga isn't active")]);
     // Someone who left keeps the number of the last fight, not today's.
-    expect(gone.chance).toEqual({ a: 76, b: 24 });
+    expect(gone.chance).toEqual({ a: 81, b: 19 });
   });
 
   it('shows no chance for a man and a woman, or without an Elo', () => {
@@ -111,7 +111,7 @@ describe('matchupHeadline', () => {
   it('grows with the gap and never names a winner', () => {
     expect(matchupHeadline({ a: 53, b: 47 }, names, 'en')).toBe("Our Elo can't split them");
     expect(matchupHeadline({ a: 42, b: 58 }, names, 'en')).toBe('Braga has the edge');
-    expect(matchupHeadline({ a: 76, b: 24 }, names, 'en')).toBe('Alves is the clear favorite');
+    expect(matchupHeadline({ a: 81, b: 19 }, names, 'en')).toBe('Alves is the clear favorite');
     expect(matchupHeadline(null, names, 'en')).toBe('Alves and Braga, side by side');
   });
 });
@@ -122,8 +122,8 @@ describe('chanceLine', () => {
     expect(chanceLine({ a: 2252, b: 2301 }, { a: 47, b: 53 }, names, 'en')).toBe(
       'Braga is 49 Elo points ahead. Out of 100 fights between fighters this far apart, our Elo expects the one ahead to win about 53. That is close to a coin flip.',
     );
-    expect(chanceLine({ a: 1950, b: 1500 }, { a: 76, b: 24 }, names, 'en')).toBe(
-      'Alves is 450 Elo points ahead. Out of 100 fights between fighters this far apart, our Elo expects the one ahead to win about 76.',
+    expect(chanceLine({ a: 1950, b: 1500 }, { a: 81, b: 19 }, names, 'en')).toBe(
+      'Alves is 450 Elo points ahead. Out of 100 fights between fighters this far apart, our Elo expects the one ahead to win about 81.',
     );
     expect(chanceLine({ a: 1501, b: 1500 }, { a: 50, b: 50 }, names, 'en')).toMatch(
       /^Alves is 1 Elo point ahead\./,

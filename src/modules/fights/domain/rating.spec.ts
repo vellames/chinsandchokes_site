@@ -139,9 +139,9 @@ describe('text', () => {
 });
 
 describe('winChance', () => {
-  it('is even at the same number, ten to one 900 points up, and mirrored', () => {
+  it('is even at the same number, ten to one 725 points up, and mirrored', () => {
     expect(winChance(1500, 1500)).toBe(0.5);
-    expect(winChance(2400, 1500)).toBeCloseTo(10 / 11);
+    expect(winChance(2225, 1500)).toBeCloseTo(10 / 11);
     expect(winChance(1500, 1700) + winChance(1700, 1500)).toBeCloseTo(1);
   });
 });

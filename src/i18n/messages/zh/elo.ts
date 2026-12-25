@@ -11,7 +11,7 @@ export const elo: Messages['elo'] = {
     title: '简短版',
     what: 'Elo 是一套来自国际象棋的评分系统。每位选手有一个数字。赢了就涨，输了就跌。击败强手，涨得多。击败本来就该赢的对手，几乎不动。',
     start:
-      '每个人在这里的第一场比赛都从 1500 分起步。没有人投票，也没有选手因为腰带、名气或集锦镜头而加分。这个数字只知道谁和谁打了、谁赢了、怎么赢的。',
+      '在 UFC 开始职业生涯的选手从 1500 分起步。在别处开始的选手从大约 1200 分起步，要靠自己打上来。没有人投票，也没有选手因为腰带、名气或集锦镜头而加分。这个数字只知道谁和谁打了、谁赢了、怎么赢的。',
     points: [
       '爆冷比人人都料到的胜利更能推动数字。',
       '本来就领先的选手完成终结，比势均力敌的判定分量更重。',
@@ -32,7 +32,7 @@ export const elo: Messages['elo'] = {
     coinFlip:
       '所以相差 50 分和抛硬币差不多。两个数字几乎贴在一起的时候，谁是第 3 名、谁是第 4 名，不必太当真。',
     chess:
-      '在国际象棋里，400 分的差距意味着热门每输一盘能赢十盘。在 MMA 里，这么大的热门赢得远没有那么多：一拳就能结束比赛。我们用 2012 到 2020 年的 UFC 比赛量过，在这里要 900 分的差距才对应十胜一负。这一点在之后的比赛里也成立。',
+      '在国际象棋里，400 分的差距意味着热门每输一盘能赢十盘。在 MMA 里，这么大的热门赢得远没有那么多：一拳就能结束比赛。我们用 2012 到 2020 年的 UFC 比赛量过，在这里要 725 分的差距才对应十胜一负。这一点在之后的比赛里也成立。',
     favors:
       '它说的是我们的 Elo 看好谁，不是谁会赢，也不是投注建议。<link>我们的 Elo 有多常说对</link>，是公开逐年检验的。',
   },
@@ -42,12 +42,12 @@ export const elo: Messages['elo'] = {
     serra: {
       title: 'Matt Serra vs Georges St-Pierre',
       result: 'Serra 第 1 回合 KO 获胜',
-      text: '我们的 Elo 给 Serra 的胜率是 16%。他在第一回合终结了冠军，这一晚值 420 分。',
+      text: '我们的 Elo 给 Serra 的胜率是 16%。他在第一回合终结了冠军，这一晚值 315 分。',
     },
     jones: {
       title: 'Jon Jones vs Dominick Reyes',
       result: 'Jones 一致判定获胜',
-      text: 'Jones 领先将近 600 分，以接近的比分赢下判定。一次卫冕，只值 11 分。',
+      text: 'Jones 领先将近 500 分，以接近的比分赢下判定。一次卫冕，只值 12 分。',
     },
   },
   how: {
@@ -74,17 +74,17 @@ export const elo: Messages['elo'] = {
     first: {
       title: 'Islam Makhachev vs Alexander Volkanovski',
       result: 'Makhachev 一致判定获胜',
-      text: '一场比分接近的判定：两位裁判打出 48-47。它的分量是 100 分里的 26 分。',
+      text: '一场比分接近的判定：两位裁判打出 48-47。它的分量是 100 分里的 27 分。',
     },
     second: {
       title: 'Islam Makhachev vs Alexander Volkanovski 2',
       result: 'Makhachev 第 1 回合 KO 获胜',
-      text: '第一回合 KO，分量是 100 分里的 89 分。这一次 Makhachev 是热门，但这场胜利还是比第一场更值钱。',
+      text: '第一回合 KO，分量是 100 分里的 89 分。两场比赛之前，两人的数字都几乎持平，而这场胜利的价值接近第一场的两倍。',
     },
     silva: {
       title: 'Anderson Silva vs Chael Sonnen',
       result: 'Silva 第 5 回合降服获胜',
-      text: 'Sonnen 每个回合都在赢，却在第五回合被降服。它的分量是 100 分里的 2 分。Silva 保住了腰带，涨了 3 分。',
+      text: 'Sonnen 每个回合都在赢，却在第五回合被降服。它的分量是 100 分里的 2 分。Silva 保住了腰带，涨了 1 分。',
     },
   },
   clear: {
@@ -97,13 +97,13 @@ export const elo: Messages['elo'] = {
     yan: {
       title: 'Petr Yan vs Merab Dvalishvili 3',
       result: 'Yan 一致判定获胜',
-      text: '计分卡上比分接近，所以这场胜利的分量只有 100 分里的 16 分。但三位裁判都判 Yan 胜，这就算明确。他赛前落后 Dvalishvili 26 分，赛后领先 56 分。',
+      text: '计分卡上比分接近，所以这场胜利的分量只有 100 分里的 16 分。但三位裁判都判 Yan 胜，这就算明确。Yan 赛前落后 Dvalishvili 53 分，赛后领先 8 分。',
     },
   },
   old: {
     title: '旧比赛还在不断教我们东西',
     again:
-      '经典的 Elo 打完一场就更新，从不回头看。我们的会回头看。每次有新结果进来，我们都会把 UFC 历史上的每一场比赛放在一起重新评一遍。',
+      '经典的 Elo 打完一场就更新，从不回头看。我们的会回头看。每次有新结果进来，我们都会把每一场比赛放在一起重新评一遍。',
     between:
       '所以一个数字会在两场比赛之间变动。如果你击败过的选手打出一波连胜，说明你那场胜利比当时看上去更有分量，你坐在家里，数字也会涨。',
     khabib: {
@@ -117,12 +117,17 @@ export const elo: Messages['elo'] = {
   away: {
     title: '离开赛场的时间',
     text: '人是会变的。一位长期休战后复出的选手，可能变强了，可能变弱了，也可能只是老了。所以两场比赛之间隔得越久，旧数字对新数字的约束就越小，复出战能带来的变动也越大。',
-    ceiling:
-      '这个效果到三年为止。离开九年的选手，和离开三年的选手同样对待。UFC 里大多数的长空档，其实是在别处继续打比赛，只是我们看不到，而不是来了个陌生人。',
-    horiguchi: {
-      title: 'Kyoji Horiguchi vs Tagir Ulanbekov',
-      result: 'Horiguchi 第 3 回合降服获胜',
-      text: 'Horiguchi 在 2016 年离开 UFC，九年后回归。一场胜利让他涨了 210 分，是普通一胜的两倍多。如果离开的时间不设上限，会是 307 分。',
+    ceiling: '这个效果到三年为止。离开九年的选手，和离开三年的选手同样对待。',
+  },
+  outside: {
+    title: 'UFC 以外的比赛也算数',
+    text: '很少有人的职业生涯从 UFC 开始。所以我们也计算其他赛事的职业比赛，从大型联盟到地方小赛事。同样的胜利，在那里的分量是在 UFC 的 41%。我们试过从零到与 UFC 相同之间的权重，这个数对 UFC 比赛的预测最准。',
+    arrive:
+      '新人会带着这段战绩进来。如果你在别处击败过好手，进入 UFC 时数字就很高。差别最大的是有新人出战的比赛：2021 年以来，我们的 Elo 看好的一方赢下了其中的 63%，而不计这些战绩时是 56%。',
+    gaethje: {
+      title: 'Justin Gaethje vs Michael Johnson',
+      result: 'Gaethje 第二回合 KO 获胜',
+      text: '这是 Justin Gaethje 的 UFC 首秀，此前在别处 17 战 17 胜。第一拳还没打出，数字就已接近 2000。',
     },
   },
   ranked: {
@@ -132,12 +137,12 @@ export const elo: Messages['elo'] = {
     division:
       '选手排在最近一场比赛所在的级别。P4P 就是所有级别里最高的那些数字，男子和女子各有一份榜单。',
     active: '活跃的选手显示今天的数字。其他人显示最后一场 UFC 比赛之后的数字。',
-    only: '只有 UFC、Contender Series 和 Road to UFC 的比赛才算数。这是我们自己的排名，不是 UFC 的。我们把 UFC 的排名放在旁边，只是为了方便你对照。它从不影响我们的数字。',
+    only: '排名里只有 UFC 选手，但他们在其他赛事的比赛也会算进数字。这是我们自己的排名，不是 UFC 的。我们把 UFC 的排名放在旁边，只是为了方便你对照。它从不影响我们的数字。',
   },
   blind: {
     title: '它看不到什么',
     items: [
-      '<strong>UFC 以外的比赛。</strong>在别处打过很多年的新人，也和所有人一样从 1500 分起步，所以起点可能偏低。',
+      '<strong>UFC 以外比赛的细节。</strong>我们知道谁赢了、怎么赢的，但不知道当时谁占上风，也不知道计分卡怎么打。如果对手从未进入 UFC，他们的部分战绩也可能缺失。',
       '<strong>结果以外的一切。</strong>伤病、年龄、一次糟糕的减重、只提前一周接下的比赛：这个数字都不知道。',
       '<strong>风格。</strong>每位选手只有一个数字。它说不出一位摔跤手对某位站立打击型选手是不是难缠的对手。',
       '<strong>新的级别。</strong>数字跟着选手走。它不知道多出来的 15 磅会带来什么。',
@@ -153,6 +158,8 @@ export const elo: Messages['elo'] = {
   },
   changed: {
     title: '改动记录',
+    outside: (day: string) =>
+      `<strong>${day}。</strong>UFC 以外的战绩开始计入，分量是 41%。之前每位新人都从 1500 分起步。`,
     ceiling: (day: string) =>
       `<strong>${day}。</strong>离开赛场的时间现在最多只让数字松动三年。之前没有上限。`,
     finishes: (day: string) =>

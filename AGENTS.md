@@ -74,7 +74,7 @@ src/
   proxy.ts                picks the reader's language and serves app/[locale]/... at the same address
   app/                    routes only: read params, call a module, render components
     [locale]/             every page and the root layout; api/, the feed, the sitemap and robots stay outside
-  modules/<feature>/      today: news, publishing, fights
+  modules/<feature>/      today: news, publishing, fights, leagues
     domain/               entities, value objects, pure rules and errors (synchronous, no I/O, no framework)
       words/              the sentences the domain writes, one table per language (fights)
     application/          one use case per file (*.use-case.ts) + the DTOs they return
@@ -231,9 +231,9 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
   (`/fighters/<slug>`). It is built for several promotions: never assume UFC in code, use `event.promotion`. All of it is read
   from Postgres; never call UFCalendar or the round judge from the site.
 - `domain/story.ts` writes the text from the numbers. Only state what the data says: no guesses about damage, no "robbery".
-- Elo (`/rankings` and the fighter page) is computed in `../referee_model` (ranking v4: time away loosens a number for three years at most) and only shown here. An active fighter shows
+- Elo (`/rankings` and the fighter page) is computed in `../referee_model` (ranking v5: fights outside the UFC count too, at 41% of the weight, and have no row of their own: they move the number between two UFC nights and set the one a newcomer arrives with) and only shown here. An active fighter shows
   today's number; anyone else shows the number after the last UFC fight. Say "retired" only when `FighterRating.retired` is true.
-- A chance of winning always comes from `rating.winChance` (900 points for ten wins per loss, fitted and tested in
+- A chance of winning always comes from `rating.winChance` (725 points for ten wins per loss, fitted and tested in
   `../referee_model/src/site_ranking/chance_scale.py`). Never use the 400 of chess: it promises 85% and delivers 69%. Say who our Elo
   favors, never who will win, and never as betting advice.
 - `/elo` explains the method to a fan, with real fights (`EloExample`). Every "how our Elo works" link goes there, and the footer too.
@@ -243,6 +243,10 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
   The page opens with the two face to face and one bar of the chance (`MatchupHeader`; `chanceLine` says what the number means), then
   where they differ most (`domain/gap.ts`: the two numbers of each gap, never what it means for a fight), the tape in groups and the
   latest fights of each. On the chart a stretch of more than two years without a rated fight is dashed.
+- `/leagues` and `/leagues/<slug>` (module `leagues`) rank the PFL, KSW, Oktagon and Rizin, each on its own, from `League` and `LeagueRank`. The numbers come
+  from `../referee_model/src/ranking_ligas` and are replaced all together by `scripts/import-leagues.mjs`. Always show the margin next to the Elo and never
+  say that a small gap means someone is better: neighbors are often too close to call. Don't mix these lists with `/rankings`. The Elo here can differ from the one on a
+  fighter's page (that one stops at the last UFC fight). Never call a No. 1 "the champion".
 - `/eras/<division>` (`domain/era.ts`) says who was our No. 1 of a division at the end of each year: the highest Elo among those who
   fought in the 18 months before, in the weight class of their last fight (whoever won the division's most recent title fight stays in it, so a
   night at another weight doesn't break a run). Three years in a row make an era. The belt next to it is

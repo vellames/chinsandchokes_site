@@ -75,6 +75,9 @@ export const paths = {
       ? `/rankings/time-machine?${new URLSearchParams({ day, division })}`
       : '/rankings/time-machine',
   ranking: (slug: string) => `/rankings/${slug}`,
+  /** The rankings of the other promotions: PFL, KSW... */
+  leagues: () => '/leagues',
+  league: (slug: string) => `/leagues/${slug}`,
   fight: (event: string, fight: string) => `/fights/${event}/${fight}`,
   feed: () => '/feed.xml',
 };
