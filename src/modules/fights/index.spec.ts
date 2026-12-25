@@ -206,13 +206,13 @@ describe('fights module', () => {
       expect(execute).toHaveBeenCalledOnce();
     });
 
-    it('caches them for hours under the fights tag', async () => {
+    it('caches them for days under the fights tag', async () => {
       answers(GetFighterIndexUseCase, INDEX);
 
       await getFighterIndex();
 
       expect(FIGHTS_CACHE_TAG).toBe('fights');
-      expect(cacheLife).toHaveBeenCalledWith('hours');
+      expect(cacheLife).toHaveBeenCalledWith('days');
       expect(cacheTag).toHaveBeenCalledWith('fights');
     });
   });

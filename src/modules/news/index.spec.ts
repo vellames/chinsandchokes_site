@@ -119,4 +119,13 @@ describe('news module', () => {
     expect(cacheLife).toHaveBeenCalledWith('minutes');
     expect(cacheTag).toHaveBeenCalledWith('news');
   });
+
+  it('keeps the stories of a fighter for hours, so those pages are not built again every minute', async () => {
+    answers(GetArticlesMentioningUseCase, []);
+
+    await getArticlesMentioning(['Islam Makhachev']);
+
+    expect(cacheLife).toHaveBeenCalledExactlyOnceWith('hours');
+    expect(cacheTag).toHaveBeenCalledWith('news');
+  });
 });

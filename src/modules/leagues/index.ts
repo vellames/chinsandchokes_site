@@ -30,8 +30,8 @@ function leagues() {
 
 /** Every promotion with its rankings; empty before the first import. */
 export async function getLeagues() {
-  'use cache';
-  cacheLife('hours');
+  'use cache: remote';
+  cacheLife('days');
   cacheTag(LEAGUES_CACHE_TAG);
   return leagues().getLeagues.execute({ top: TOP });
 }

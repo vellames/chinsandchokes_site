@@ -120,6 +120,10 @@ app / components → modules/<feature>/index.ts → infra → application (use c
 Other rules:
 
 - Strict TypeScript. Validate anything typed by hand (env, JSON columns, request bodies) with Zod.
+- **Reads of whole tables are cached with `'use cache: remote'`**, one copy for every server (2 MB at most each). On Vercel a plain
+  `'use cache'` lives in one server only: every new page would run the slow queries again, and a crawler is enough to
+  block the database. Plain is for one fighter, one fight, one event (`src/conventions/cache.spec.ts`). A page lives as long as its
+  shortest read, so a heavy page never reads something kept for minutes.
 - Cache Components is on. Data reads go through the cached functions of a module's `index.ts`; pages that read
   `params`/`searchParams` do it inside `<Suspense>`; dynamic routes need `generateStaticParams` with at least one entry.
 - Prettier formats everything (`npm run format`): single quotes, semicolons, 100 columns.

@@ -16,7 +16,7 @@ import { PrismaNewsRepository } from './infra/prisma-news-repository';
 /**
  * Composition root of the news module + the cache boundary.
  *
- * Every read is cached ('use cache') with the `news` tag and the `minutes` profile: content typed
+ * Reads are cached ('use cache') with the `news` tag and the `minutes` profile: content typed
  * straight into the database shows up within about a minute, or at once via POST /api/revalidate.
  * Scheduled articles (publishedAt in the future) appear when the cache next refreshes.
  */
@@ -80,9 +80,14 @@ export async function getArticle(slug: string) {
   return news().getArticle.execute({ slug });
 }
 
+/**
+ * The stories in a fighter's or a fight's page. For hours: a page lives as long as its shortest read, and those pages
+ * are thousands and heavy to build. A story published through the API still shows up at once.
+ */
 export async function getArticlesMentioning(words: readonly string[]) {
   'use cache';
-  cached();
+  cacheLife('hours');
+  cacheTag(NEWS_CACHE_TAG);
   return news().getArticlesMentioning.execute({ words });
 }
 

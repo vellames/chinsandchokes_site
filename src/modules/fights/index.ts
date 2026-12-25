@@ -47,24 +47,34 @@ import { PrismaFightRepository } from './infra/prisma-fight-repository';
 /**
  * Composition root of the fights module + the cache boundary.
  *
- * Finished fights change only when scripts/import-fights.mjs runs, so reads are cached for hours
- * with the `fights` tag; POST /api/revalidate refreshes them right after an import. Nothing here
+ * Finished fights change only when scripts/import-fights.mjs runs, so reads are cached for days
+ * with the `fights` tag; each import and POST /api/revalidate refresh them at once. Nothing here
  * calls the data provider or the round judge: both were read once, at import.
+ *
+ * What reads whole tables is `'use cache: remote'`, one copy for every server; a plain `'use cache'` lives in a single
+ * server, so it is only for one fighter, one fight or one event (`src/conventions/cache.spec.ts`).
  */
 export const FIGHTS_CACHE_TAG = 'fights';
 
 /** The same cards serve every guess of every reader: the game itself is never cached, its data is. */
 async function listFighterCards() {
-  'use cache';
+  'use cache: remote';
   cached();
   return new PrismaFightRepository(db()).listFighterCards();
 }
 
 /** Everyone we saw enough of: a fighter's map and the page of who fights alike are both worked out from it. */
 async function listStyles() {
-  'use cache';
+  'use cache: remote';
   cached();
   return (await new PrismaFightRepository(db()).listStyles()).filter(enoughSeen);
+}
+
+/** Every title fight won, for the chart of each fighter's career. */
+async function listTitleWins() {
+  'use cache: remote';
+  cached();
+  return new PrismaFightRepository(db()).listTitleWins();
 }
 
 function wire() {
@@ -92,7 +102,7 @@ function wire() {
     getFighterStyle: new GetFighterStyleUseCase({ listStyles }),
     getSimilarFighters: new GetSimilarFightersUseCase({ listStyles }),
     getEras: new GetErasUseCase(repository),
-    getTitleStretches: new GetTitleStretchesUseCase(repository),
+    getTitleStretches: new GetTitleStretchesUseCase({ listTitleWins }),
     getNumbers: new GetNumbersUseCase(repository),
     getJudges: new GetJudgesUseCase(repository),
     getJudge: new GetJudgeUseCase(repository),
@@ -115,18 +125,18 @@ function fights() {
 }
 
 function cached() {
-  cacheLife('hours');
+  cacheLife('days');
   cacheTag(FIGHTS_CACHE_TAG);
 }
 
 export async function getFightsHub() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getHub.execute();
 }
 
 export async function getFightEvents() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().listEvents.execute();
 }
@@ -144,13 +154,13 @@ export async function getFight(eventSlug: string, fightSlug: string) {
 }
 
 export async function getFightsHome() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getHome.execute();
 }
 
 export async function getFightIndex() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getFightIndex.execute();
 }
@@ -162,69 +172,69 @@ export async function getFighter(slug: string) {
 }
 
 export async function getRankings() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getRankings.execute();
 }
 
 /** The last three years of Elo of the top of every ranking, by slug. */
 export async function getRankingTrails() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getRankingTrails.execute();
 }
 
 export async function getRecords() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getRecords.execute();
 }
 
 /** How fights end, by year and by division, and how often the fighter our Elo favored won. */
 export async function getNumbers() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getNumbers.execute();
 }
 
 /** The official judges with enough fights, each next to the other judges and to our AI judge. */
 export async function getJudges() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getJudges.execute();
 }
 
 /** One official judge; null for a slug we don't have. */
 export async function getJudge(slug: string) {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getJudge.execute({ slug });
 }
 
 /** The fights that split the judges the most: the closest of all, and at most `limit` of the picked list. */
 export async function getClosestFights(filter: CloseFilter, limit: number) {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getClosestFights.execute({ filter, limit });
 }
 
 /** Our ranking of a division on any day of the past; null before the first import. */
 export async function getDayRanking(day: string | null, division: string | null, limit: number) {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getDayRanking.execute({ day, division, limit });
 }
 
 /** The fewest wins from one fighter (a slug) to another. */
 export async function findPath(from: string, to: string) {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().findPath.execute({ from, to });
 }
 
 /** A few picked paths, and pairs to surprise the reader with. */
 export async function getStrangePaths() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getStrangePaths.execute();
 }
@@ -248,28 +258,28 @@ export async function getTitleStretches(slug: string) {
 
 /** Every division with a history: who led it at the end of each year, and its title fights. */
 export async function getEras() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getEras.execute();
 }
 
 /** The tables of the countries or the teams, and the address and size of each one, in alphabetical order. */
 export async function getGroupTables(kind: GroupKind) {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getGroupTables.execute({ kind });
 }
 
 /** One country or team: who is ranked today and its best ever, at most `limit` men and women. */
 export async function getGroup(kind: GroupKind, slug: string, limit: number) {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getGroup.execute({ kind, slug, limit });
 }
 
 /** The team's record, with the latest `limit` fights and how many there are in all. */
 export async function getTeamRecord(name: string, limit: number) {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getTeamRecord.execute({ name, limit });
 }
@@ -287,7 +297,7 @@ export async function linkTeams<T extends { readonly name: string }>(
 export const getTeamLinks = (field: string | null) => linkTeams(teamsOf(field));
 
 export async function getFighterIndex() {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getFighterIndex.execute();
 }
