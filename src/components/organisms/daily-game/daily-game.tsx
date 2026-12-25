@@ -74,7 +74,7 @@ function useWait(waiting: boolean) {
 function Marks({ marks }: { marks: DailyView['rows'][number]['marks'] }) {
   const t = useT().daily;
   return (
-    <ul className="mt-2 grid grid-cols-3 gap-1 sm:grid-cols-6">
+    <ul className="mt-2 grid grid-cols-3 gap-1 sm:max-md:grid-cols-6 xl:grid-cols-6">
       {marks.map(({ label, value, hit, answer }) => (
         <li
           key={label}
