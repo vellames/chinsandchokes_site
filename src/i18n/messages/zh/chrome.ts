@@ -41,8 +41,6 @@ export const chrome: Messages['chrome'] = {
       daily: '每日选手',
       news: '新闻与解析',
     },
-    legal: (siteName: string) =>
-      `© ${siteName}。照片的署名见各页面，选手画像的来源见<credits>图片来源</credits>。比赛数据：UFCalendar。本站与 UFC 没有关联：我们的 Elo 和 AI 裁判不是官方排名，也不是官方计分卡。`,
   },
   notFound: {
     title: '拍垫认输',

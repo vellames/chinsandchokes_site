@@ -42,9 +42,6 @@ export const chrome: Messages['chrome'] = {
       daily: 'Боец дня',
       news: 'Новости и разборы',
     },
-    /** `<credits>` wraps the words that link to the image credits. */
-    legal: (siteName: string) =>
-      `© ${siteName}. Авторы фотографий указаны на каждой странице, а источники рисунков бойцов — в разделе <credits>об изображениях</credits>. Данные о боях: UFCalendar. Сайт не связан с UFC: наш Elo и наш ИИ-судья — это не официальные рейтинги и не официальные судейские записки.`,
   },
   notFound: {
     title: 'Сдача',

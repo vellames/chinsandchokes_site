@@ -40,9 +40,6 @@ export const chrome = {
       daily: 'Fighter of the day',
       news: 'News and breakdowns',
     },
-    /** `<credits>` wraps the words that link to the image credits. */
-    legal: (siteName: string) =>
-      `© ${siteName}. Photos are credited on each page, and the fighter drawings in <credits>image credits</credits>. Fight data: UFCalendar. Not affiliated with the UFC: our Elo and AI judge are not official rankings or scorecards.`,
   },
   notFound: {
     title: 'Tapped out',

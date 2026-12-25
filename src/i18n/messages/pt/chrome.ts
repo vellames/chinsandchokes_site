@@ -42,9 +42,6 @@ export const chrome: Messages['chrome'] = {
       daily: 'O lutador do dia',
       news: 'Notícias e análises',
     },
-    /** `<credits>` wraps the words that link to the image credits. */
-    legal: (siteName: string) =>
-      `© ${siteName}. As fotos têm crédito em cada página, e os desenhos dos lutadores, em <credits>créditos das imagens</credits>. Dados das lutas: UFCalendar. Sem vínculo com o UFC: nosso Elo e nosso juiz de IA não são rankings nem papeletas oficiais.`,
   },
   notFound: {
     title: 'Bateu em desistência',

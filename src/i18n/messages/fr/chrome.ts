@@ -42,9 +42,6 @@ export const chrome: Messages['chrome'] = {
       daily: 'Le combattant du jour',
       news: 'Actus et analyses',
     },
-    /** `<credits>` wraps the words that link to the image credits. */
-    legal: (siteName: string) =>
-      `© ${siteName}. Les photos sont créditées sur chaque page, et les dessins des combattants dans les <credits>crédits des images</credits>. Données des combats\u00a0: UFCalendar. Sans lien avec l'UFC\u00a0: notre Elo et notre juge IA ne sont ni des classements ni des cartes de juges officiels.`,
   },
   notFound: {
     title: 'Ça a tapé',

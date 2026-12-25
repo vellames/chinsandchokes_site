@@ -1,5 +1,5 @@
 import { within } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
+import { prerender } from 'react-dom/static';
 import { describe, expect, it, vi } from 'vitest';
 import { THEME_SCRIPT } from '@/lib/theme';
 import { LOCALES } from '@/core/locale';
@@ -13,18 +13,20 @@ vi.mock('next/font/google', () => ({
   Barlow_Condensed: () => ({ variable: 'font-barlow' }),
 }));
 vi.mock('@vercel/analytics/next', () => ({ Analytics: () => null }));
+vi.mock('@/lib/current-year', () => ({ currentYear: async () => '2026' }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/news' }));
 
 /**
  * The layout renders `<html>`, which a container `<div>` would drop: the whole document is parsed
  * apart, and its body is copied into the test document, where the queries by role work.
  */
-function renderDocument() {
-  const html = renderToString(
+async function renderDocument() {
+  const { prelude } = await prerender(
     <RootLayout params={Promise.resolve({ locale: testLocale.get() })}>
       <p>The page</p>
     </RootLayout>,
   );
+  const html = await new Response(prelude).text();
   const parsed = new DOMParser().parseFromString(html, 'text/html');
   const body = document.createElement('div');
   body.innerHTML = parsed.body.innerHTML;
@@ -33,18 +35,18 @@ function renderDocument() {
 }
 
 describe('root layout', () => {
-  it('is an English document with both fonts', () => {
-    const { html } = renderDocument();
+  it('is an English document with both fonts', async () => {
+    const { html } = await renderDocument();
 
     expect(html.getAttribute('lang')).toBe('en-US');
     expect(html.classList.contains('font-inter')).toBe(true);
     expect(html.classList.contains('font-barlow')).toBe(true);
   });
 
-  it('is a document in the language of the page, and tells the client components', () => {
+  it('is a document in the language of the page, and tells the client components', async () => {
     testLocale.set('pt');
 
-    const { html, body } = renderDocument();
+    const { html, body } = await renderDocument();
 
     expect(html.getAttribute('lang')).toBe('pt-BR');
     expect(within(body).getByRole('combobox', { name: CLIENT_MESSAGES.pt.language })).toHaveValue(
@@ -56,14 +58,14 @@ describe('root layout', () => {
     expect(generateStaticParams()).toEqual(LOCALES.map((locale) => ({ locale })));
   });
 
-  it('sets the theme the reader picked before the first paint', () => {
-    const { head } = renderDocument();
+  it('sets the theme the reader picked before the first paint', async () => {
+    const { head } = await renderDocument();
 
     expect(head.querySelector('script')?.textContent).toBe(THEME_SCRIPT);
   });
 
-  it('puts the page in the main landmark, between the header and the footer', () => {
-    const body = within(renderDocument().body);
+  it('puts the page in the main landmark, between the header and the footer', async () => {
+    const body = within((await renderDocument()).body);
 
     const main = body.getByRole('main');
     expect(main).toHaveAttribute('id', 'main');
@@ -77,16 +79,16 @@ describe('root layout', () => {
     ).toBeTruthy();
   });
 
-  it('starts with a link that skips to the content', () => {
-    const { body } = renderDocument();
+  it('starts with a link that skips to the content', async () => {
+    const { body } = await renderDocument();
 
     const skip = within(body).getByRole('link', { name: 'Skip to content' });
     expect(skip).toHaveAttribute('href', '#main');
     expect(body.firstElementChild).toBe(skip);
   });
 
-  it('marks the open section in the header', () => {
-    const header = within(within(renderDocument().body).getByRole('banner'));
+  it('marks the open section in the header', async () => {
+    const header = within(within((await renderDocument()).body).getByRole('banner'));
 
     expect(header.getByRole('link', { name: 'News' })).toHaveAttribute('aria-current', 'page');
     expect(header.getByRole('link', { name: 'Rankings' })).not.toHaveAttribute('aria-current');

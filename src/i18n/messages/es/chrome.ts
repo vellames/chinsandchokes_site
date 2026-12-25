@@ -42,9 +42,6 @@ export const chrome: Messages['chrome'] = {
       daily: 'El peleador del día',
       news: 'Noticias y análisis',
     },
-    /** `<credits>` wraps the words that link to the image credits. */
-    legal: (siteName) =>
-      `© ${siteName}. Las fotos llevan su crédito en cada página, y los dibujos de los peleadores en <credits>créditos de imágenes</credits>. Datos de peleas: UFCalendar. Sin relación con la UFC: nuestro Elo y nuestro juez de IA no son rankings ni tarjetas oficiales.`,
   },
   notFound: {
     title: 'Rendición',

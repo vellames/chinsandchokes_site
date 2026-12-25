@@ -230,7 +230,7 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
   `story-skeleton` (a story, a fight), `listing-skeleton` (lists of stories) and `search-skeleton` (the part of a page that waits for a search). They are built from `Bone` and
   the parts in `molecules/skeleton`. A new page, or one whose top changes, gets or updates its skeleton in the same change.
 - A fighter's drawing is shown large where the page is about the fighter (`FighterPhoto`), with `PhotoCredits` under it. In a row it is the small `FighterThumb`. The home page
-  shows the drawings without the credits: `/image-credits`, linked in the footer, has every credit we know.
+  shows the drawings without the credits: `/image-credits` has every credit we know (the footer has only the copyright and doesn't link it).
 
 ## Database
 

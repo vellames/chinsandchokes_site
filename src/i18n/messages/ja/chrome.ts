@@ -42,9 +42,6 @@ export const chrome: Messages['chrome'] = {
       daily: '今日のファイター',
       news: 'ニュースと解説',
     },
-    /** `<credits>` wraps the words that link to the image credits. */
-    legal: (siteName: string) =>
-      `© ${siteName}。写真のクレジットは各ページに、選手イラストのクレジットは<credits>画像クレジット</credits>に記載しています。試合データ：UFCalendar。UFCとは提携していません。当サイトのEloとAIジャッジは、公式のランキングでも公式のスコアカードでもありません。`,
   },
   notFound: {
     title: 'タップアウト',

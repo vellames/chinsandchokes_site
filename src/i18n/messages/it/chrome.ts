@@ -42,8 +42,6 @@ export const chrome: Messages['chrome'] = {
       daily: 'Il fighter del giorno',
       news: 'Notizie e analisi',
     },
-    legal: (siteName: string) =>
-      `© ${siteName}. Le foto sono accreditate in ogni pagina, i disegni dei fighter nei <credits>crediti delle immagini</credits>. Dati degli incontri: UFCalendar. Non siamo affiliati alla UFC: il nostro Elo e il nostro giudice IA non sono ranking né cartellini ufficiali.`,
   },
   notFound: {
     title: 'Tap out',

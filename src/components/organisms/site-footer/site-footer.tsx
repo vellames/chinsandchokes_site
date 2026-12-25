@@ -1,6 +1,6 @@
 import { Link } from '@/components/atoms/link/link';
-import { rich } from '@/i18n/rich';
 import { useT } from '@/i18n/server';
+import { currentYear } from '@/lib/current-year';
 import { paths, site } from '@/lib/site';
 import { Logo } from '@/components/atoms/logo/logo';
 import { ThemePicker } from '@/components/organisms/theme-picker/theme-picker';
@@ -75,15 +75,14 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted sm:px-6">
-          {rich(t.legal(site.name), {
-            credits: (words) => (
-              <Link href={paths.imageCredits()} className="underline underline-offset-2">
-                {words}
-              </Link>
-            ),
-          })}
+          <Copyright />
         </p>
       </div>
     </footer>
   );
+}
+
+/** Apart from the footer because it waits for the year. The same in every language: a name and a number. */
+async function Copyright() {
+  return `© ${site.name} ${await currentYear()}`;
 }

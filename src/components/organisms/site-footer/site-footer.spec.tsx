@@ -1,10 +1,13 @@
-import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { renderServer } from '@/testing/render-server';
 import { SiteFooter } from './site-footer';
 
+vi.mock('@/lib/current-year', () => ({ currentYear: async () => '2026' }));
+
 describe('SiteFooter', () => {
-  it('says what the site is', () => {
-    render(<SiteFooter />);
+  it('says what the site is', async () => {
+    await renderServer(<SiteFooter />);
 
     const footer = within(screen.getByRole('contentinfo'));
     expect(footer.getByRole('img', { name: 'Chins & Chokes' })).toBeInTheDocument();
@@ -12,8 +15,8 @@ describe('SiteFooter', () => {
     expect(footer.getByText(/An Elo for every UFC fighter/)).toBeInTheDocument();
   });
 
-  it('links to every part of the site', () => {
-    render(<SiteFooter />);
+  it('links to every part of the site', async () => {
+    await renderServer(<SiteFooter />);
 
     const explore = within(screen.getByRole('navigation', { name: 'Explore' }));
     expect(
@@ -40,8 +43,8 @@ describe('SiteFooter', () => {
     ]);
   });
 
-  it('links to our profiles in a new tab, and to the feed', () => {
-    render(<SiteFooter />);
+  it('links to our profiles in a new tab, and to the feed', async () => {
+    await renderServer(<SiteFooter />);
 
     for (const [name, href] of [
       ['Instagram', 'https://www.instagram.com/chinsandchokes'],
@@ -56,8 +59,8 @@ describe('SiteFooter', () => {
     expect(screen.getByRole('link', { name: 'RSS feed' })).toHaveAttribute('href', '/feed.xml');
   });
 
-  it('lets the reader go back to the theme of the system', () => {
-    render(<SiteFooter />);
+  it('lets the reader go back to the theme of the system', async () => {
+    await renderServer(<SiteFooter />);
 
     const themes = within(screen.getByRole('group', { name: 'Theme' }));
     expect(themes.getAllByRole('button').map((b) => b.textContent)).toEqual([
@@ -67,20 +70,15 @@ describe('SiteFooter', () => {
     ]);
   });
 
-  it('credits the images and the data, and says we are not the UFC', () => {
-    render(<SiteFooter />);
+  it('ends with the copyright of this year, and nothing else', async () => {
+    await renderServer(<SiteFooter />);
 
-    expect(screen.getByRole('link', { name: 'image credits' })).toHaveAttribute(
-      'href',
-      '/image-credits',
-    );
-    expect(screen.getByText(/Fight data: UFCalendar/)).toHaveTextContent(
-      'Not affiliated with the UFC: our Elo and AI judge are not official rankings or scorecards.',
-    );
+    expect(screen.getByText(/©/)).toHaveTextContent(/^© Chins & Chokes 2026$/);
+    expect(screen.queryByRole('link', { name: 'image credits' })).not.toBeInTheDocument();
   });
 
-  it('stays dark in both themes', () => {
-    render(<SiteFooter />);
+  it('stays dark in both themes', async () => {
+    await renderServer(<SiteFooter />);
 
     expect(screen.getByRole('contentinfo')).toHaveAttribute('data-theme', 'dark');
   });
