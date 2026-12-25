@@ -157,13 +157,25 @@ export const fightParts: Messages['fightParts'] = {
     notScored:
       'Il nostro giudice IA non ha valutato questo round. Gli servono statistiche complete e round da cinque minuti con le regole di oggi.',
     of: (name: string) => `${name}: `,
-    takedownsByMinute: 'Takedown, minuto per minuto',
-    takedownAttempts: 'Tentativi di takedown',
+  },
+  /** When each fighter tried a takedown in a round. */
+  takedownTimeline: {
+    title: 'Tentativi di takedown, minuto per minuto',
+    /** The key of the chart: a takedown that worked and one that didn't. */
+    landed: 'Riuscito',
+    stopped: 'Fermato',
+    /** Under a fighter's name: how many of their attempts worked. */
+    tally: (landed: number, tried: number) => `Riusciti ${landed} su ${tried}`,
+    /** Under the name of a fighter who never tried one. */
+    noAttempts: 'Nessun tentativo',
+    /** The key of the part of the round that was never fought. `time` is a clock: "2:30". */
+    endedAt: (time: string) => `Il match è finito a ${time}`,
+    /** The tooltip of one takedown attempt: the time in the round, who tried, and if it worked. */
     attemptTitle: (time: string, name: string, landed: boolean) =>
       `${time} ${name}, ${landed ? 'riuscito' : 'fermato'}`,
+    /** The same for screen readers. */
     attempt: (time: string, name: string, landed: boolean) =>
       `${time}: ${name}, ${landed ? 'riuscito' : 'fermato'}`,
-    legend: 'Pieno: riuscito. Contorno: fermato.',
   },
   scorecards: {
     even: 'Pari',

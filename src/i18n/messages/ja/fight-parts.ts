@@ -179,16 +179,25 @@ export const fightParts: Messages['fightParts'] = {
       '当サイトのAIジャッジはこのラウンドを採点していません。スタッツがそろっていて、現行ルールの5分ラウンドであることが必要です。',
     /** For screen readers, before a fighter's number in a stat: "Silva: 12". Keep the space at the end. */
     of: (name: string) => `${name}： `,
-    takedownsByMinute: 'テイクダウン、1分ごと',
-    takedownAttempts: 'テイクダウン試行',
+  },
+  /** When each fighter tried a takedown in a round. */
+  takedownTimeline: {
+    title: 'テイクダウン試行、1分ごと',
+    /** The key of the chart: a takedown that worked and one that didn't. */
+    landed: '成功',
+    stopped: '失敗',
+    /** Under a fighter's name: how many of their attempts worked. */
+    tally: (landed: number, tried: number) => `${tried}回中${landed}回成功`,
+    /** Under the name of a fighter who never tried one. */
+    noAttempts: '試行なし',
+    /** The key of the part of the round that was never fought. `time` is a clock: "2:30". */
+    endedAt: (time: string) => `${time}に試合終了`,
     /** The tooltip of one takedown attempt: the time in the round, who tried, and if it worked. */
     attemptTitle: (time: string, name: string, landed: boolean) =>
       `${time} ${name}、${landed ? '成功' : '失敗'}`,
     /** The same for screen readers. */
     attempt: (time: string, name: string, landed: boolean) =>
       `${time}：${name}、${landed ? '成功' : '失敗'}`,
-    /** The key of the takedown chart: a filled mark and an outlined one. */
-    legend: '塗りつぶし：成功。枠線のみ：失敗。',
   },
   scorecards: {
     /** A round or a card that no fighter won. */

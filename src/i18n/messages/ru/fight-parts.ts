@@ -193,16 +193,25 @@ export const fightParts: Messages['fightParts'] = {
       'Наш ИИ-судья не оценивал этот раунд. Ему нужны полная статистика и пятиминутные раунды по нынешним правилам.',
     /** For screen readers, before a fighter's number in a stat: "Silva: 12". Keep the space at the end. */
     of: (name: string) => `${name}: `,
-    takedownsByMinute: 'Тейкдауны по минутам',
-    takedownAttempts: 'Попытки тейкдаунов',
+  },
+  /** When each fighter tried a takedown in a round. */
+  takedownTimeline: {
+    title: 'Попытки тейкдаунов по минутам',
+    /** The key of the chart: a takedown that worked and one that didn't. */
+    landed: 'Удался',
+    stopped: 'Остановлен',
+    /** Under a fighter's name: how many of their attempts worked. */
+    tally: (landed: number, tried: number) => `Удалось ${landed} из ${tried}`,
+    /** Under the name of a fighter who never tried one. */
+    noAttempts: 'Нет попыток',
+    /** The key of the part of the round that was never fought. `time` is a clock: "2:30". */
+    endedAt: (time: string) => `Бой закончился на ${time}`,
     /** The tooltip of one takedown attempt: the time in the round, who tried, and if it worked. */
     attemptTitle: (time: string, name: string, landed: boolean) =>
       `${time} ${name}, ${landed ? 'тейкдаун удался' : 'тейкдаун остановлен'}`,
     /** The same for screen readers. */
     attempt: (time: string, name: string, landed: boolean) =>
       `${time}: ${name}, ${landed ? 'тейкдаун удался' : 'тейкдаун остановлен'}`,
-    /** The key of the takedown chart: a filled mark and an outlined one. */
-    legend: 'Заливка: удачный. Контур: остановлен.',
   },
   scorecards: {
     /** A round or a card that no fighter won. */

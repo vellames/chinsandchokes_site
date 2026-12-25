@@ -139,13 +139,25 @@ export const fightParts: Messages['fightParts'] = {
     notScored: '我们的 AI 裁判没有给这一回合打分。它需要完整的数据，以及现行规则下的五分钟回合。',
     /** Keep the space at the end. */
     of: (name: string) => `${name}： `,
-    takedownsByMinute: '抱摔，逐分钟',
-    takedownAttempts: '抱摔尝试',
+  },
+  /** When each fighter tried a takedown in a round. */
+  takedownTimeline: {
+    title: '抱摔尝试，逐分钟',
+    /** The key of the chart: a takedown that worked and one that didn't. */
+    landed: '成功',
+    stopped: '被防住',
+    /** Under a fighter's name: how many of their attempts worked. */
+    tally: (landed: number, tried: number) => `${tried}次中成功${landed}次`,
+    /** Under the name of a fighter who never tried one. */
+    noAttempts: '没有尝试',
+    /** The key of the part of the round that was never fought. `time` is a clock: "2:30". */
+    endedAt: (time: string) => `比赛在${time}结束`,
+    /** The tooltip of one takedown attempt: the time in the round, who tried, and if it worked. */
     attemptTitle: (time: string, name: string, landed: boolean) =>
       `${time} ${name}，${landed ? '成功' : '被防住'}`,
+    /** The same for screen readers. */
     attempt: (time: string, name: string, landed: boolean) =>
       `${time}：${name}，${landed ? '成功' : '被防住'}`,
-    legend: '实心：成功。空心：被防住。',
   },
   scorecards: {
     even: '平分',

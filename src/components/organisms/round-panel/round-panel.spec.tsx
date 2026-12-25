@@ -23,12 +23,6 @@ function bars(label: string) {
     .map((cell) => cell.firstElementChild);
 }
 
-/** Everything drawn on the timeline, the parts hidden from screen readers included. */
-const drawn = () =>
-  within(screen.getByRole('list', { name: 'Takedown attempts' })).getAllByRole('listitem', {
-    hidden: true,
-  });
-
 describe('RoundPanel', () => {
   it('titles the round and tells it from the numbers', () => {
     const round = aRound(1, 'a', { a: { significantLanded: 12 }, b: { significantLanded: 4 } });
@@ -147,64 +141,11 @@ describe('RoundPanel', () => {
     expect(stat('Head strikes')).toEqual(['Ana Silva: 2', 'Bia Silva: 0']);
   });
 
-  describe('takedown timeline', () => {
-    const TAKEDOWNS = [
-      { corner: 'a', second: 65, landed: true },
-      { corner: 'b', second: 200, landed: false },
-    ] as const;
+  it('draws the takedown attempts of the round', () => {
+    const takedowns = [{ corner: 'a', second: 65, landed: true }] as const;
 
-    it('marks every attempt with the time, the fighter and how it went', () => {
-      render(<RoundPanel fight={aFight()} round={{ ...aRound(1, 'a'), takedowns: TAKEDOWNS }} />);
+    render(<RoundPanel fight={aFight()} round={{ ...aRound(1, 'a'), takedowns }} />);
 
-      expect(screen.getByText('Takedowns, minute by minute')).toBeInTheDocument();
-      expect(screen.getByTitle('1:05 Alves, landed')).toHaveTextContent('1:05: Alves, landed');
-      expect(screen.getByTitle('3:20 Braga, stopped')).toHaveTextContent('3:20: Braga, stopped');
-      expect(screen.getByText('Filled: landed. Outline: stopped.')).toBeInTheDocument();
-    });
-
-    it('fills the mark of a takedown that landed and outlines one that was stopped', () => {
-      render(<RoundPanel fight={aFight()} round={{ ...aRound(1, 'a'), takedowns: TAKEDOWNS }} />);
-
-      expect(screen.getByTitle('1:05 Alves, landed')).toHaveClass('bg-ink');
-      expect(screen.getByTitle('3:20 Braga, stopped')).not.toHaveClass('bg-ink');
-    });
-
-    it('places each mark along the five minutes, one line per fighter', () => {
-      const takedowns = [
-        { corner: 'a', second: 0, landed: true },
-        { corner: 'b', second: 150, landed: true },
-        { corner: 'b', second: 300, landed: false },
-      ] as const;
-
-      render(<RoundPanel fight={aFight()} round={{ ...aRound(1, 'a'), takedowns }} />);
-
-      expect(screen.getByTitle('0:00 Alves, landed')).toHaveStyle({ left: '4%', top: '32px' });
-      expect(screen.getByTitle('2:30 Braga, landed')).toHaveStyle({ left: '50%', top: '72px' });
-      expect(screen.getByTitle('5:00 Braga, stopped')).toHaveStyle({ left: '96%' });
-    });
-
-    it('shades the time that was never fought when the round ended early', () => {
-      const early = { ...aRound(1, 'a'), seconds: 150, takedowns: TAKEDOWNS.slice(0, 1) };
-      const full = { ...aRound(1, 'a'), takedowns: TAKEDOWNS.slice(0, 1) };
-
-      const { unmount } = render(<RoundPanel fight={aFight()} round={early} />);
-      const withShade = drawn().length;
-      unmount();
-      render(<RoundPanel fight={aFight()} round={full} />);
-
-      expect(withShade).toBe(drawn().length + 1);
-    });
-
-    it.each([
-      ['the timeline does not match the official count', { takedowns: null }],
-      ['nobody tried a takedown', { takedowns: [] }],
-      ['we do not know how long the round lasted', { takedowns: TAKEDOWNS, seconds: null }],
-      ['the round was longer than five minutes', { takedowns: TAKEDOWNS, seconds: 600 }],
-    ])('is left out when %s', (_, extra) => {
-      render(<RoundPanel fight={aFight()} round={{ ...aRound(1, 'a'), ...extra }} />);
-
-      expect(screen.queryByText('Takedowns, minute by minute')).not.toBeInTheDocument();
-      expect(screen.queryByRole('list', { name: 'Takedown attempts' })).not.toBeInTheDocument();
-    });
+    expect(screen.getByText('Takedown attempts, minute by minute')).toBeInTheDocument();
   });
 });

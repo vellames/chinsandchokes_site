@@ -179,16 +179,25 @@ export const fightParts = {
       "Our AI judge didn't score this round. It needs complete stats and five-minute rounds under today's rules.",
     /** For screen readers, before a fighter's number in a stat: "Silva: 12". Keep the space at the end. */
     of: (name: string) => `${name}: `,
-    takedownsByMinute: 'Takedowns, minute by minute',
-    takedownAttempts: 'Takedown attempts',
+  },
+  /** When each fighter tried a takedown in a round. */
+  takedownTimeline: {
+    title: 'Takedown attempts, minute by minute',
+    /** The key of the chart: a takedown that worked and one that didn't. */
+    landed: 'Landed',
+    stopped: 'Stopped',
+    /** Under a fighter's name: how many of their attempts worked. */
+    tally: (landed: number, tried: number) => `Landed ${landed} of ${tried}`,
+    /** Under the name of a fighter who never tried one. */
+    noAttempts: 'No attempts',
+    /** The key of the part of the round that was never fought. `time` is a clock: "2:30". */
+    endedAt: (time: string) => `The fight ended at ${time}`,
     /** The tooltip of one takedown attempt: the time in the round, who tried, and if it worked. */
     attemptTitle: (time: string, name: string, landed: boolean) =>
       `${time} ${name}, ${landed ? 'landed' : 'stopped'}`,
     /** The same for screen readers. */
     attempt: (time: string, name: string, landed: boolean) =>
       `${time}: ${name}, ${landed ? 'landed' : 'stopped'}`,
-    /** The key of the takedown chart: a filled mark and an outlined one. */
-    legend: 'Filled: landed. Outline: stopped.',
   },
   scorecards: {
     /** A round or a card that no fighter won. */
