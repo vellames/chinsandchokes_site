@@ -40,7 +40,7 @@ describe('/leagues/[league]', () => {
     expect(page.getByRole('heading', { level: 2, name: 'Heavyweight' })).toBeInTheDocument();
     expect(page.getByText('Artur Szpilka')).toBeInTheDocument();
     expect(page.getByText(/^The number under each Elo is its margin\..*±324/)).toBeInTheDocument();
-    expect(page.getByText(/not only the ones in the KSW\. Fights through Dec 19/)).toBeVisible();
+    expect(page.getByText(/not only the ones in KSW\. Fights through Dec 19/)).toBeVisible();
     const others = within(page.getByRole('navigation', { name: 'Promotions' }));
     expect(others.getByRole('link', { name: 'KSW' })).toHaveAttribute('aria-current', 'page');
     expect(others.getByRole('link', { name: 'PFL' })).toHaveAttribute('href', '/leagues/pfl');

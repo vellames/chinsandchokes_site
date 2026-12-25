@@ -35,11 +35,11 @@ export const leagues = {
   league: {
     metaTitle: (name: string) => `${name} rankings by Elo`,
     metaDescription: (name: string, divisions: number) =>
-      `The best of the ${name} in ${divisions} divisions, by our Elo: from results only, with the margin of each number.`,
+      `The best of ${name} in ${divisions} divisions, by our Elo: from results only, with the margin of each number.`,
     all: 'All promotions',
     title: (name: string) => `${name} rankings`,
     intro: (name: string, day: string) =>
-      `The top 10 of each division by our Elo. It counts every professional fight we know of, not only the ones in the ${name}. Fights through ${day}.`,
+      `The top 10 of each division by our Elo. It counts every professional fight we know of, not only the ones in ${name}. Fights through ${day}.`,
     /** `points` is the usual margin of the promotion, in Elo points. */
     margin: (points: number) =>
       `The number under each Elo is its margin. Two times in three, the real level should be inside it. Here it is usually about ±${points}, so neighbors on a list are often too close to call.`,
