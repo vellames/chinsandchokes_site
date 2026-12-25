@@ -20,7 +20,7 @@ export const fighter: Messages['fighter'] = {
     /** “为什么” and “下一场之前” are the labels of the list under it (`profileParts.careerList`). */
     elo: '每一晚在我们的 Elo 里值多少分。点开“为什么”可以看到分数从哪里来。“下一场之前”是数字在两场比赛之间的变动：过去的对手赢了，和他们的那场比赛分量就更重；他们输了，分量就更轻。',
     elsewhere:
-      '在其他赛事的比赛也列在这里，但只有 UFC、Contender Series 和 Road to UFC 会影响我们的 Elo。',
+      '在其他赛事的比赛也列在这里。它们在我们的 Elo 里按 UFC 比赛 41% 的分量计算，体现在“下一场之前”和新人进入 UFC 时的数字里。',
     older: (fights: number) => `显示更早的 ${fights} 场比赛`,
     note: '分数和赛后 Elo 只用到那一晚为止发生的事。同一晚的其他结果也算数，所以偶尔一场胜利反而会丢几分。无结果和取消资格的比赛不算。早期的淘汰赛一晚要打好几场：整晚的变动记在最后一场上。',
   },

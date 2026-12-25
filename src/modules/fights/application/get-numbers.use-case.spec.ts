@@ -23,8 +23,8 @@ describe('GetNumbersUseCase', () => {
   });
 
   it('checks our Elo only on fighters with more than three rated nights', async () => {
-    const seasoned = aFight({ winner: 'a', elo: anElo([1900, 1910], [1500, 1490]) });
-    const newcomer = aFight({ winner: 'a', elo: anElo([1900, 1910], [1500, 1490], {}, 3) });
+    const seasoned = aFight({ winner: 'a', elo: anElo([1800, 1810], [1500, 1490]) });
+    const newcomer = aFight({ winner: 'a', elo: anElo([1800, 1810], [1500, 1490], {}, 3) });
 
     const { elo } = await makeSut(seasoned, newcomer).execute();
 

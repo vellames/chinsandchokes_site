@@ -134,9 +134,9 @@ export function toRankings(fighters: readonly RankedFighter[], asOf: string): Ra
 
 /**
  * Chance of beating the other fighter, 0 to 1. Chess uses 400 points for ten wins per loss, but in our Elo such favorites win far less.
- * 900 is what fits the fights of 2012 to 2020, and it held on the ones since: see referee_model/src/site_ranking/chance_scale.py.
+ * 725 is what fits the fights of 2012 to 2020, and it held on the ones since: see referee_model/src/site_ranking/chance_scale.py.
  */
-export const winChance = (mine: number, theirs: number) => 1 / (1 + 10 ** ((theirs - mine) / 900));
+export const winChance = (mine: number, theirs: number) => 1 / (1 + 10 ** ((theirs - mine) / 725));
 
 /** The fighters ranked closest to this one in the division, the one above first. Null when the fighter isn't ranked. */
 export function rivals(

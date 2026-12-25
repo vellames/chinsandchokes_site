@@ -10,11 +10,11 @@ import { formatDay } from '@/lib/dates';
 import { paths, site, siteUrl } from '@/lib/site';
 
 // Every number on this page is logged with its source in referee_model/docs/pagina_elo.md. The Elo before and after a
-// fight uses only the fights up to that night, so it stays the same until the method changes (today: ranking v4).
+// fight uses only the fights up to that night, so it stays the same until the method changes (today: ranking v5).
 // The texts, with their numbers, are in the `elo` messages.
-const UPDATED = '2026-12-24';
+const UPDATED = '2026-12-25';
 /** The days the method changed. */
-const CHANGED = { ceiling: '2026-12-24', finishes: '2026-12-22' };
+const CHANGED = { outside: '2026-12-25', ceiling: '2026-12-24', finishes: '2026-12-22' };
 
 export async function generateMetadata(): Promise<Metadata> {
   const { title, dek, metaDescription } = (await getT()).elo;
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const GAPS = [50, 100, 200, 300, 450, 900];
+const GAPS = [50, 100, 200, 300, 450, 725];
 
 /** Out of 100, the most a result can count. */
 const WEIGHTS = [
@@ -34,8 +34,8 @@ const WEIGHTS = [
   { how: 'typicalFinish', weight: 76 },
   { how: 'evenFinish', weight: 50 },
   { how: 'comebackFinish', weight: 25 },
-  { how: 'wideDecision', weight: 79 },
-  { how: 'closeDecision', weight: 26 },
+  { how: 'wideDecision', weight: 81 },
+  { how: 'closeDecision', weight: 27 },
   { how: 'splitDecision', weight: 8 },
   { how: 'draw', weight: 5 },
 ] as const;
@@ -127,8 +127,8 @@ export default function EloPage() {
           date="2007-04-07"
           result={t.surprise.serra.result}
           sides={[
-            { name: 'Matt Serra', before: 1643, after: 2063 },
-            { name: 'Georges St-Pierre', before: 2280, after: 2028 },
+            { name: 'Matt Serra', before: 1703, after: 2018 },
+            { name: 'Georges St-Pierre', before: 2231, after: 2012 },
           ]}
         >
           {t.surprise.serra.text}
@@ -139,8 +139,8 @@ export default function EloPage() {
           date="2020-02-08"
           result={t.surprise.jones.result}
           sides={[
-            { name: 'Jon Jones', before: 2688, after: 2699 },
-            { name: 'Dominick Reyes', before: 2097, after: 2090 },
+            { name: 'Jon Jones', before: 2682, after: 2694 },
+            { name: 'Dominick Reyes', before: 2195, after: 2185 },
           ]}
         >
           {t.surprise.jones.text}
@@ -186,8 +186,8 @@ export default function EloPage() {
           date="2023-02-11"
           result={t.how.first.result}
           sides={[
-            { name: 'Islam Makhachev', before: 2565, after: 2636 },
-            { name: 'Alexander Volkanovski', before: 2597, after: 2531 },
+            { name: 'Islam Makhachev', before: 2455, after: 2514 },
+            { name: 'Alexander Volkanovski', before: 2514, after: 2462 },
           ]}
         >
           {t.how.first.text}
@@ -201,8 +201,8 @@ export default function EloPage() {
           date="2023-10-21"
           result={t.how.second.result}
           sides={[
-            { name: 'Islam Makhachev', before: 2671, after: 2789 },
-            { name: 'Alexander Volkanovski', before: 2619, after: 2525 },
+            { name: 'Islam Makhachev', before: 2537, after: 2645 },
+            { name: 'Alexander Volkanovski', before: 2526, after: 2445 },
           ]}
         >
           {t.how.second.text}
@@ -213,8 +213,8 @@ export default function EloPage() {
           date="2010-08-07"
           result={t.how.silva.result}
           sides={[
-            { name: 'Anderson Silva', before: 2441, after: 2444 },
-            { name: 'Chael Sonnen', before: 2123, after: 2122 },
+            { name: 'Anderson Silva', before: 2358, after: 2359 },
+            { name: 'Chael Sonnen', before: 2104, after: 2102 },
           ]}
         >
           {t.how.silva.text}
@@ -241,8 +241,8 @@ export default function EloPage() {
           date="2026-10-24"
           result={t.clear.yan.result}
           sides={[
-            { name: 'Petr Yan', before: 2529, after: 2576 },
-            { name: 'Merab Dvalishvili', before: 2555, after: 2520 },
+            { name: 'Petr Yan', before: 2408, after: 2443 },
+            { name: 'Merab Dvalishvili', before: 2461, after: 2435 },
           ]}
         >
           {t.clear.yan.text}
@@ -259,7 +259,7 @@ export default function EloPage() {
         <EloExample
           title={t.old.khabib.title}
           result={t.old.khabib.result}
-          sides={[{ name: 'Khabib Nurmagomedov', before: 2173, after: 2357 }]}
+          sides={[{ name: 'Khabib Nurmagomedov', before: 2234, after: 2364 }]}
         >
           {t.old.khabib.text}
         </EloExample>
@@ -273,18 +273,27 @@ export default function EloPage() {
         <p>{t.away.ceiling}</p>
       </div>
 
+      <div className="prose-cc mt-8">
+        <h2>{t.outside.title}</h2>
+        <p>{t.outside.text}</p>
+        <p>{t.outside.arrive}</p>
+      </div>
+
       <div className="mt-6">
         <EloExample
-          title={t.away.horiguchi.title}
-          href={paths.fight('ufc-qatar-tsarukyan-vs-hooker', 'tagir-ulanbekov-vs-kyoji-horiguchi')}
-          date="2025-11-22"
-          result={t.away.horiguchi.result}
+          title={t.outside.gaethje.title}
+          href={paths.fight(
+            'ufc-fight-night-johnson-vs-gaethje',
+            'michael-johnson-vs-justin-gaethje',
+          )}
+          date="2017-07-07"
+          result={t.outside.gaethje.result}
           sides={[
-            { name: 'Kyoji Horiguchi', before: 1965, after: 2175 },
-            { name: 'Tagir Ulanbekov', before: 2029, after: 1900 },
+            { name: 'Justin Gaethje', before: 1964, after: 2106 },
+            { name: 'Michael Johnson', before: 1998, after: 1942 },
           ]}
         >
-          {t.away.horiguchi.text}
+          {t.outside.gaethje.text}
         </EloExample>
       </div>
 
@@ -317,6 +326,7 @@ export default function EloPage() {
 
         <h2>{t.changed.title}</h2>
         <ul>
+          <li>{rich(t.changed.outside(formatDay(CHANGED.outside, locale)), { strong })}</li>
           <li>{rich(t.changed.ceiling(formatDay(CHANGED.ceiling, locale)), { strong })}</li>
           <li>{rich(t.changed.finishes(formatDay(CHANGED.finishes, locale)), { strong })}</li>
         </ul>

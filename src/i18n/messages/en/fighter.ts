@@ -23,7 +23,7 @@ export const fighter = {
     elo: 'What each night was worth in our Elo. Open “Why” to see where the points came from. “Before the next” is how the number moved between fights: when a past opponent wins, the fight with them counts for more, and when they lose, for less.',
     /** For a fighter who also fought outside the UFC. */
     elsewhere:
-      'Fights in other promotions are here too, but only the UFC, the Contender Series and Road to UFC move our Elo.',
+      'Fights in other promotions are here too. They count in our Elo at 41% of the weight of a UFC fight, and they show up in “Before the next” and in the number a newcomer arrives with.',
     older: (fights: number) => `Show ${fights} older fights`,
     note: "The points and the Elo after use only what had happened by that night. Results on the same night count too, so once in a while a win costs a few points. No contests and disqualifications don't count. Old tournaments had several fights a night: the change for the whole night is on the last one.",
   },

@@ -15,7 +15,7 @@ export const elo = {
     title: 'The short version',
     what: 'Elo is a rating system from chess. Every fighter has a number. Win and it goes up, lose and it goes down. Beat someone strong and it goes up a lot. Beat someone you were supposed to beat and it barely moves.',
     start:
-      'Everyone starts at 1500 in their first fight here. Nobody votes, and no fighter gets a bonus for a belt, a name or a highlight. The number only knows who fought whom, who won, and how.',
+      'A career that starts in the UFC starts at 1500. One that starts anywhere else starts at about 1200 and has to earn its way up. Nobody votes, and no fighter gets a bonus for a belt, a name or a highlight. The number only knows who fought whom, who won, and how.',
     points: [
       'An upset moves the number more than a win everyone expected.',
       'A finish by the fighter who was winning counts more than a close decision.',
@@ -38,7 +38,7 @@ export const elo = {
     coinFlip:
       "So 50 points apart is close to a coin flip. Don't read much into who is No. 3 and who is No. 4 when their numbers almost touch.",
     chess:
-      'In chess, 400 points mean the favorite wins ten games for every loss. In MMA, favorites that big win far less often: one punch ends a fight. We measured it on UFC fights from 2012 to 2020, and it takes 900 points here to get ten wins per loss. That held on the fights since.',
+      'In chess, 400 points mean the favorite wins ten games for every loss. In MMA, favorites that big win far less often: one punch ends a fight. We measured it on UFC fights from 2012 to 2020, and it takes 725 points here to get ten wins per loss. That held on the fights since.',
     /** `<link>` goes to the page that checks our Elo against the results. */
     favors:
       "It says who our Elo favors, not who will win, and it's no betting advice. <link>How often our Elo gets it right</link> is checked in the open, year by year.",
@@ -49,12 +49,12 @@ export const elo = {
     serra: {
       title: 'Matt Serra vs. Georges St-Pierre',
       result: 'Serra by knockout, round 1',
-      text: 'Our Elo gave Serra a 16% chance. He stopped the champion in the first round, and one night was worth 420 points.',
+      text: 'Our Elo gave Serra a 16% chance. He stopped the champion in the first round, and one night was worth 315 points.',
     },
     jones: {
       title: 'Jon Jones vs. Dominick Reyes',
       result: 'Jones by unanimous decision',
-      text: 'Jones was almost 600 points ahead and won a close decision. A title defense, and it was worth 11 points.',
+      text: 'Jones was almost 500 points ahead and won a close decision. A title defense, and it was worth 12 points.',
     },
   },
   how: {
@@ -83,17 +83,17 @@ export const elo = {
     first: {
       title: 'Islam Makhachev vs. Alexander Volkanovski',
       result: 'Makhachev by unanimous decision',
-      text: 'A close decision: two judges had it 48-47. It counted 26 out of 100.',
+      text: 'A close decision: two judges had it 48-47. It counted 27 out of 100.',
     },
     second: {
       title: 'Islam Makhachev vs. Alexander Volkanovski 2',
       result: 'Makhachev by knockout, round 1',
-      text: 'A first-round knockout counted 89 out of 100. This time Makhachev was the favorite, and the win was still worth more than the first one.',
+      text: 'A first-round knockout counted 89 out of 100. The two numbers were almost even before both fights, and this win was worth almost twice the first one.',
     },
     silva: {
       title: 'Anderson Silva vs. Chael Sonnen',
       result: 'Silva by submission, round 5',
-      text: 'Sonnen was winning every round, then got caught in a submission in the fifth. It counted 2 out of 100. Silva kept the belt and gained 3 points.',
+      text: 'Sonnen was winning every round, then got caught in a submission in the fifth. It counted 2 out of 100. Silva kept the belt and gained 1 point.',
     },
   },
   clear: {
@@ -112,13 +112,13 @@ export const elo = {
     yan: {
       title: 'Petr Yan vs. Merab Dvalishvili 3',
       result: 'Yan by unanimous decision',
-      text: 'The cards were close, so the win counted only 16 out of 100. But all three judges had Yan, and that makes it clear. He went in 26 points behind Dvalishvili and came out 56 ahead.',
+      text: 'The cards were close, so the win counted only 16 out of 100. But all three judges had Yan, and that makes it clear. Yan went in 53 points behind Dvalishvili and came out 8 ahead.',
     },
   },
   old: {
     title: 'Old fights keep teaching us',
     again:
-      'Classic Elo updates after a fight and never looks back. Ours does look back. Every time new results come in, we rate every UFC fight in history again, all together.',
+      'Classic Elo updates after a fight and never looks back. Ours does look back. Every time new results come in, we rate every fight again, all together.',
     between:
       "That's why a number can move between fights. If the fighter you beat goes on a run, your win was better than it looked, and your number goes up while you sit at home.",
     khabib: {
@@ -133,11 +133,17 @@ export const elo = {
     title: 'Time away',
     text: 'People change. A fighter who comes back after a long layoff may be better, worse or just older. So the longer the gap between two fights, the less the old number holds the new one, and the more the comeback fight can move it.',
     ceiling:
-      "That stops at three years. A fighter who was gone for nine is treated like one who was gone for three. Most long gaps in the UFC are careers somewhere else, which we don't see, not strangers coming in.",
-    horiguchi: {
-      title: 'Kyoji Horiguchi vs. Tagir Ulanbekov',
-      result: 'Horiguchi by submission, round 3',
-      text: 'Horiguchi left the UFC in 2016 and came back nine years later. One win moved him 210 points, more than twice a typical win. With no ceiling on the time away it would have been 307.',
+      'That stops at three years. A fighter who was gone for nine is treated like one who was gone for three.',
+  },
+  outside: {
+    title: 'Fights outside the UFC count too',
+    text: 'Few careers start in the UFC. So we also count professional fights in other promotions, from the big leagues to small local shows. The same win counts 41% as much there as it does in the UFC. We tried weights from zero to the same as the UFC, and that one predicted UFC fights best.',
+    arrive:
+      'A newcomer brings that career along. Beat good fighters elsewhere and you walk into the UFC with a high number. It made the biggest difference in fights with a newcomer: since 2021, the fighter our Elo favored won 63% of those, up from 56% without those careers.',
+    gaethje: {
+      title: 'Justin Gaethje vs. Michael Johnson',
+      result: 'Gaethje by knockout, round 2',
+      text: 'This was the UFC debut of Justin Gaethje, after 17 wins in 17 fights elsewhere. That was worth a number close to 2000 before the first punch.',
     },
   },
   ranked: {
@@ -152,12 +158,12 @@ export const elo = {
       'A fighter is ranked in the division of their last fight. Pound for pound is just the highest numbers across all divisions, men and women in separate lists.',
     active:
       "An active fighter shows today's number. Anyone else shows the number after their last UFC fight.",
-    only: "Only fights in the UFC, on the Contender Series and on Road to UFC count. This is our own ranking, not the UFC's. We show the UFC's ranking next to ours only so you can compare. It never feeds our numbers.",
+    only: "Only UFC fighters are in the rankings, but their fights in other promotions count in the number. This is our own ranking, not the UFC's. We show the UFC's ranking next to ours only so you can compare. It never feeds our numbers.",
   },
   blind: {
     title: "What it can't see",
     items: [
-      '<strong>Fights outside the UFC.</strong> A newcomer with a long career elsewhere starts at 1500 like everyone else, so they can start too low.',
+      '<strong>Fights outside the UFC, up close.</strong> We know who won and how, but not who was ahead or what the cards said. And for an opponent who never reached the UFC, we may be missing part of the career.',
       "<strong>Anything that isn't a result.</strong> Injuries, age, a bad weight cut, a fight taken on a week's notice: the number doesn't know.",
       "<strong>Styles.</strong> It has one number per fighter. It can't say a wrestler is a bad matchup for a certain striker.",
       "<strong>A new division.</strong> The number moves with the fighter. It doesn't know what 15 more pounds will do.",
@@ -175,6 +181,8 @@ export const elo = {
   /** What changed in the method. `day` is the date of the change, already written out. */
   changed: {
     title: 'What changed',
+    outside: (day: string) =>
+      `<strong>${day}.</strong> A fighter's career outside the UFC started to count, at 41% of the weight. Before, every newcomer started at 1500.`,
     ceiling: (day: string) =>
       `<strong>${day}.</strong> Time away now loosens a number for three years at most. Before, there was no ceiling.`,
     finishes: (day: string) =>

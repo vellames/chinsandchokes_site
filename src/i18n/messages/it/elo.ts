@@ -16,7 +16,7 @@ export const elo: Messages['elo'] = {
     title: 'La versione breve',
     what: "L'Elo è un sistema di rating che viene dagli scacchi. Ogni fighter ha un numero. Se vinci sale, se perdi scende. Batti qualcuno di forte e sale di molto. Batti qualcuno che dovevi battere e si muove appena.",
     start:
-      'Al primo incontro qui, tutti partono da 1500. Nessuno vota, e nessun fighter riceve un bonus per una cintura, un nome o un highlight. Il numero sa solo chi ha combattuto contro chi, chi ha vinto e come.',
+      'Una carriera che comincia in UFC parte da 1500. Una che comincia altrove parte da circa 1200 e deve guadagnarsi la salita. Nessuno vota, e nessun fighter riceve un bonus per una cintura, un nome o un highlight. Il numero sa solo chi ha combattuto contro chi, chi ha vinto e come.',
     points: [
       'Una sorpresa muove il numero più di una vittoria che tutti si aspettavano.',
       'Una finalizzazione di chi stava vincendo conta più di una decisione tirata.',
@@ -37,7 +37,7 @@ export const elo: Messages['elo'] = {
     coinFlip:
       'Quindi 50 punti di distacco sono quasi un testa o croce. Non dare troppo peso a chi è n. 3 e chi è n. 4 quando i loro numeri quasi si toccano.',
     chess:
-      "Negli scacchi, 400 punti vogliono dire che il favorito vince dieci partite per ogni sconfitta. Nelle MMA favoriti così netti vincono molto meno spesso: basta un pugno per chiudere un incontro. L'abbiamo misurato sugli incontri UFC dal 2012 al 2020, e qui servono 900 punti per arrivare a dieci vittorie per ogni sconfitta. Ha retto anche sugli incontri venuti dopo.",
+      "Negli scacchi, 400 punti vogliono dire che il favorito vince dieci partite per ogni sconfitta. Nelle MMA favoriti così netti vincono molto meno spesso: basta un pugno per chiudere un incontro. L'abbiamo misurato sugli incontri UFC dal 2012 al 2020, e qui servono 725 punti per arrivare a dieci vittorie per ogni sconfitta. Ha retto anche sugli incontri venuti dopo.",
     favors:
       'Dice chi vede avanti il nostro Elo, non chi vincerà, e non è un consiglio per le scommesse. <link>Quanto spesso il nostro Elo ci prende</link> lo verifichiamo alla luce del sole, anno per anno.',
   },
@@ -47,12 +47,12 @@ export const elo: Messages['elo'] = {
     serra: {
       title: 'Matt Serra vs. Georges St-Pierre',
       result: 'Serra per KO, round 1',
-      text: 'Il nostro Elo dava a Serra il 16% di probabilità. Ha fermato il campione al primo round, e una sola sera è valsa 420 punti.',
+      text: 'Il nostro Elo dava a Serra il 16% di probabilità. Ha fermato il campione al primo round, e una sola sera è valsa 315 punti.',
     },
     jones: {
       title: 'Jon Jones vs. Dominick Reyes',
       result: 'Jones per decisione unanime',
-      text: 'Jones aveva quasi 600 punti di vantaggio e ha vinto una decisione tirata. Una difesa del titolo, ed è valsa 11 punti.',
+      text: 'Jones aveva quasi 500 punti di vantaggio e ha vinto una decisione tirata. Una difesa del titolo, ed è valsa 12 punti.',
     },
   },
   how: {
@@ -79,17 +79,17 @@ export const elo: Messages['elo'] = {
     first: {
       title: 'Islam Makhachev vs. Alexander Volkanovski',
       result: 'Makhachev per decisione unanime',
-      text: 'Una decisione tirata: per due giudici è finita 48-47. Ha contato 26 su 100.',
+      text: 'Una decisione tirata: per due giudici è finita 48-47. Ha contato 27 su 100.',
     },
     second: {
       title: 'Islam Makhachev vs. Alexander Volkanovski 2',
       result: 'Makhachev per KO, round 1',
-      text: 'Un KO al primo round ha contato 89 su 100. Stavolta il favorito era Makhachev, eppure la vittoria è valsa più della prima.',
+      text: 'Un KO al primo round ha contato 89 su 100. I due numeri erano quasi pari prima di entrambi gli incontri, e questa vittoria è valsa quasi il doppio della prima.',
     },
     silva: {
       title: 'Anderson Silva vs. Chael Sonnen',
       result: 'Silva per sottomissione, round 5',
-      text: 'Sonnen stava vincendo tutti i round, poi al quinto è finito in una sottomissione. Ha contato 2 su 100. Silva ha tenuto la cintura e ha guadagnato 3 punti.',
+      text: 'Sonnen stava vincendo tutti i round, poi al quinto è finito in una sottomissione. Ha contato 2 su 100. Silva ha tenuto la cintura e ha guadagnato 1 punto.',
     },
   },
   clear: {
@@ -108,13 +108,13 @@ export const elo: Messages['elo'] = {
     yan: {
       title: 'Petr Yan vs. Merab Dvalishvili 3',
       result: 'Yan per decisione unanime',
-      text: 'I cartellini erano tirati, quindi la vittoria ha contato solo 16 su 100. Ma tutti e tre i giudici hanno scelto Yan, e questo la rende netta. Era entrato con 26 punti meno di Dvalishvili ed è uscito con 56 in più.',
+      text: 'I cartellini erano tirati, quindi la vittoria ha contato solo 16 su 100. Ma tutti e tre i giudici hanno scelto Yan, e questo la rende netta. Yan era entrato con 53 punti meno di Dvalishvili ed è uscito con 8 in più.',
     },
   },
   old: {
     title: 'I vecchi incontri continuano a insegnarci qualcosa',
     again:
-      "L'Elo classico si aggiorna dopo un incontro e non si guarda più indietro. Il nostro sì. Ogni volta che arrivano nuovi risultati, rivalutiamo tutti gli incontri della storia della UFC, tutti insieme.",
+      "L'Elo classico si aggiorna dopo un incontro e non si guarda più indietro. Il nostro sì. Ogni volta che arrivano nuovi risultati, rivalutiamo tutti gli incontri, tutti insieme.",
     between:
       'Per questo un numero può muoversi tra un incontro e l’altro. Se il fighter che hai battuto infila una serie di vittorie, la tua vittoria valeva più di quanto sembrasse, e il tuo numero sale mentre sei a casa.',
     khabib: {
@@ -129,11 +129,17 @@ export const elo: Messages['elo'] = {
     title: 'Il tempo lontano dalla gabbia',
     text: "Le persone cambiano. Un fighter che torna dopo un lungo stop può essere migliore, peggiore o solo più vecchio. Quindi più è lungo l'intervallo tra due incontri, meno il vecchio numero trattiene quello nuovo, e più l'incontro del rientro può muoverlo.",
     ceiling:
-      'Tutto questo si ferma a tre anni. Un fighter che è mancato per nove viene trattato come uno che è mancato per tre. In UFC, la maggior parte dei lunghi intervalli sono carriere altrove, che noi non vediamo, non sconosciuti che arrivano.',
-    horiguchi: {
-      title: 'Kyoji Horiguchi vs. Tagir Ulanbekov',
-      result: 'Horiguchi per sottomissione, round 3',
-      text: 'Horiguchi ha lasciato la UFC nel 2016 ed è tornato nove anni dopo. Una sola vittoria lo ha mosso di 210 punti, più del doppio di una vittoria tipica. Senza un tetto al tempo di assenza sarebbero stati 307.',
+      'Tutto questo si ferma a tre anni. Un fighter che è mancato per nove viene trattato come uno che è mancato per tre.',
+  },
+  outside: {
+    title: 'Contano anche gli incontri fuori dalla UFC',
+    text: 'Poche carriere cominciano in UFC. Per questo contiamo anche gli incontri professionistici in altre promotion, dalle grandi leghe ai piccoli eventi locali. La stessa vittoria lì conta il 41% di quanto conta in UFC. Abbiamo provato pesi da zero fino a quello della UFC, e questo è quello che prevedeva meglio gli incontri della UFC.',
+    arrive:
+      'Chi esordisce porta con sé quella carriera. Se hai battuto buoni avversari altrove, entri in UFC con un numero alto. La differenza più grande è negli incontri con un esordiente: dal 2021, il favorito del nostro Elo ne ha vinti il 63%, contro il 56% senza quelle carriere.',
+    gaethje: {
+      title: 'Justin Gaethje vs. Michael Johnson',
+      result: 'Gaethje per KO, round 2',
+      text: "Era l'esordio in UFC di Justin Gaethje, dopo 17 vittorie in 17 incontri altrove. Valeva già un numero vicino a 2000 prima del primo pugno.",
     },
   },
   ranked: {
@@ -148,12 +154,12 @@ export const elo: Messages['elo'] = {
       "Un fighter entra nel ranking della categoria del suo ultimo incontro. Il pound for pound è semplicemente l'elenco dei numeri più alti di tutte le categorie, con uomini e donne in liste separate.",
     active:
       "Un fighter in attività mostra il numero di oggi. Chiunque altro mostra il numero dopo l'ultimo incontro in UFC.",
-    only: 'Contano solo gli incontri in UFC, alle Contender Series e a Road to UFC. Questo è il nostro ranking, non quello della UFC. Mostriamo il ranking della UFC accanto al nostro solo perché tu possa confrontarli. Non entra mai nei nostri numeri.',
+    only: 'Nei ranking ci sono solo i fighter della UFC, ma i loro incontri in altre promotion contano nel numero. Questo è il nostro ranking, non quello della UFC. Mostriamo il ranking della UFC accanto al nostro solo perché tu possa confrontarli. Non entra mai nei nostri numeri.',
   },
   blind: {
     title: 'Cosa non può vedere',
     items: [
-      '<strong>Gli incontri fuori dalla UFC.</strong> Chi esordisce con una lunga carriera altrove parte da 1500 come tutti, quindi può partire troppo in basso.',
+      '<strong>I dettagli degli incontri fuori dalla UFC.</strong> Sappiamo chi ha vinto e come, ma non chi era avanti né cosa dicevano i cartellini. E se un avversario non è mai arrivato in UFC, può mancarci una parte della sua carriera.',
       '<strong>Tutto ciò che non è un risultato.</strong> Infortuni, età, un taglio del peso andato male, un incontro accettato con una settimana di preavviso: il numero non lo sa.',
       '<strong>Gli stili.</strong> Ha un solo numero per fighter. Non può dire che un wrestler è un brutto accoppiamento per un certo striker.',
       '<strong>Una nuova categoria.</strong> Il numero si sposta insieme al fighter. Non sa cosa faranno 15 libbre in più.',
@@ -169,6 +175,8 @@ export const elo: Messages['elo'] = {
   },
   changed: {
     title: "Cos'è cambiato",
+    outside: (day: string) =>
+      `<strong>${day}.</strong> La carriera fuori dalla UFC ha iniziato a contare, al 41% del peso. Prima ogni esordiente partiva da 1500.`,
     ceiling: (day: string) =>
       `<strong>${day}.</strong> Il tempo di assenza ora rende un numero più mobile per tre anni al massimo. Prima non c'era un tetto.`,
     finishes: (day: string) =>

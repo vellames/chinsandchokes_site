@@ -30,7 +30,7 @@ export const fighter: Messages['fighter'] = {
     elo: "Ce que chaque soirée a valu dans notre Elo. Ouvrez «\u00a0Pourquoi\u00a0» pour voir d'où viennent les points. «\u00a0Avant le suivant\u00a0» montre comment le chiffre a bougé entre deux combats\u00a0: quand un ancien adversaire gagne, le combat contre cet adversaire compte plus\u00a0; quand il perd, il compte moins.",
     /** For a fighter who also fought outside the UFC. */
     elsewhere:
-      "Les combats dans d'autres organisations sont là aussi, mais seuls l'UFC, les Contender Series et Road to UFC font bouger notre Elo.",
+      "Les combats dans d'autres organisations sont là aussi. Ils comptent dans notre Elo à 41\u00a0% du poids d'un combat de l'UFC, et ils apparaissent dans «\u00a0Avant le suivant\u00a0» et dans le chiffre avec lequel arrive une recrue.",
     older: (fights: number) =>
       fights < 2 ? 'Afficher 1 combat plus ancien' : `Afficher ${fights} combats plus anciens`,
     note: "Les points et l'Elo d'après n'utilisent que ce qui s'était passé jusqu'à ce soir-là. Les résultats du même soir comptent aussi\u00a0: il arrive donc, de temps en temps, qu'une victoire coûte quelques points. Les no contests et les disqualifications ne comptent pas. Les vieux tournois avaient plusieurs combats par soirée\u00a0: la variation de toute la soirée figure sur le dernier.",

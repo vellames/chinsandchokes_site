@@ -14,7 +14,7 @@ describe('eloReason', () => {
       winner: 'b',
       elo: anElo([2350, 2258], [2212, 2332], { weight: 98, winnerAhead: true, passed: true }),
     });
-    expect(eloReason(fight, 'b', 'en')?.chance).toBeCloseTo(0.41, 2);
+    expect(eloReason(fight, 'b', 'en')?.chance).toBeCloseTo(0.39, 2);
     expect(text(fight, 'b')).toBe(
       'Lopes was the underdog by our Elo, so the win was worth more. Lopes was ahead on the stats and got the finish, the kind of win that counts the most. The win was clear, so Lopes also moved ahead of Oliveira.',
     );

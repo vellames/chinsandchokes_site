@@ -30,7 +30,7 @@ describe('/elo', () => {
 
     expect(page.getByRole('heading', { level: 1 })).toHaveTextContent('How our Elo works');
     expect(page.getByText(/Here is what moves it, with real fights\./)).toBeInTheDocument();
-    expect(page.getByText('Updated Dec 24, 2026')).toBeInTheDocument();
+    expect(page.getByText('Updated Dec 25, 2026')).toBeInTheDocument();
     expect(
       page.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
     ).toEqual([
@@ -41,6 +41,7 @@ describe('/elo', () => {
       'A clear win keeps you ahead',
       'Old fights keep teaching us',
       'Time away',
+      'Fights outside the UFC count too',
       'Who gets ranked',
       "What it can't see",
       "Why it isn't quite the Elo of chess",
@@ -53,12 +54,12 @@ describe('/elo', () => {
     const page = within(await renderServer(<EloPage />));
 
     expect(rows(page.getByRole('table', { name: 'Chance of winning by gap in Elo' }))).toEqual([
-      ['50 points', '53%'],
-      ['100 points', '56%'],
-      ['200 points', '63%'],
-      ['300 points', '68%'],
-      ['450 points', '76%'],
-      ['900 points', '91%'],
+      ['50 points', '54%'],
+      ['100 points', '58%'],
+      ['200 points', '65%'],
+      ['300 points', '72%'],
+      ['450 points', '81%'],
+      ['725 points', '91%'],
     ]);
     expect(page.getByText(/In chess, 400 points/)).toHaveTextContent(
       'favorites that big win far less often',
@@ -76,8 +77,8 @@ describe('/elo', () => {
       ['A typical finish', '76'],
       ['Finish in an even fight', '50'],
       ['Comeback finish, when the winner was clearly behind', '25'],
-      ['Decision, every round on every card (30-27)', '79'],
-      ['Decision, one round apart on every card (29-28)', '26'],
+      ['Decision, every round on every card (30-27)', '81'],
+      ['Decision, one round apart on every card (29-28)', '27'],
       ['Split decision', '8'],
       ['Draw', '5'],
     ]);
@@ -117,16 +118,25 @@ describe('/elo', () => {
       ],
       ['Khabib Nurmagomedov, two years without a fight', null],
       [
-        'Kyoji Horiguchi vs. Tagir Ulanbekov',
-        '/fights/ufc-qatar-tsarukyan-vs-hooker/tagir-ulanbekov-vs-kyoji-horiguchi',
+        'Justin Gaethje vs. Michael Johnson',
+        '/fights/ufc-fight-night-johnson-vs-gaethje/michael-johnson-vs-justin-gaethje',
       ],
     ]);
     const serra = within(page.getByRole('group', { name: 'Matt Serra vs. Georges St-Pierre' }));
     expect(serra.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Matt Serra1643 to 2063+420',
-      'Georges St-Pierre2280 to 2028−252',
+      'Matt Serra1703 to 2018+315',
+      'Georges St-Pierre2231 to 2012−219',
     ]);
     expect(serra.getByText(/Our Elo gave Serra a 16% chance/)).toBeInTheDocument();
+  });
+
+  it('says that fights outside the UFC count, for less, and that a newcomer brings them along', async () => {
+    const page = within(await renderServer(<EloPage />));
+
+    expect(page.getByText(/The same win counts 41% as much there/)).toBeInTheDocument();
+    const gaethje = within(page.getByRole('group', { name: /Justin Gaethje/ }));
+    expect(gaethje.getByText(/17 wins in 17 fights elsewhere/)).toBeInTheDocument();
+    expect(page.queryByText(/which we don't see/)).not.toBeInTheDocument();
   });
 
   it('says who our Elo favors, never who will win, and that it is no betting advice', async () => {
@@ -162,7 +172,7 @@ describe('/elo', () => {
     expect(data).toMatchObject({
       '@type': 'Article',
       headline: 'How our Elo works',
-      dateModified: '2026-12-24',
+      dateModified: '2026-12-25',
       url: `${SITE}/elo`,
       author: { '@type': 'Organization', name: 'Chins & Chokes' },
     });

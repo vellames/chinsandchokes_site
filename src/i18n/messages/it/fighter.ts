@@ -19,7 +19,7 @@ export const fighter: Messages['fighter'] = {
     /** «Perché» and «Prima del prossimo» are the labels of the list under it (`profileParts.careerList`). */
     elo: "Quanto è valsa ogni serata nel nostro Elo. Apri «Perché» per vedere da dove sono arrivati i punti. «Prima del prossimo» è come si è mosso il numero tra un incontro e l'altro: quando un vecchio avversario vince, l'incontro con lui conta di più, e quando perde, di meno.",
     elsewhere:
-      'Ci sono anche gli incontri in altre promotion, ma a muovere il nostro Elo sono solo UFC, Contender Series e Road to UFC.',
+      'Ci sono anche gli incontri in altre promotion. Nel nostro Elo contano il 41% di un incontro in UFC, e compaiono in «Prima del prossimo» e nel numero con cui arriva chi esordisce.',
     older: (fights: number) => `Mostra ${fights} incontri più vecchi`,
     note: "I punti e l'Elo successivo usano solo quello che era successo fino a quella sera. Contano anche i risultati della stessa serata, quindi ogni tanto una vittoria costa qualche punto. No contest e squalifiche non contano. I vecchi tornei avevano più incontri a sera: la variazione di tutta la serata è sull'ultimo.",
   },

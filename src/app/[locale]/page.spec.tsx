@@ -382,7 +382,7 @@ describe('/', () => {
     const record = page.getByRole('link', { name: /The biggest upset on record/ });
     expect(record).toHaveAttribute('href', '/records');
     expect(record).toHaveTextContent(
-      'Bia Braga beat Ana Alves. Our Elo gave the winner a 37% chance.',
+      'Bia Braga beat Ana Alves. Our Elo gave the winner a 35% chance.',
     );
   });
 

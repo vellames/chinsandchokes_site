@@ -25,7 +25,7 @@ export const fighter: Messages['fighter'] = {
     elo: 'Cuánto valió cada noche en nuestro Elo. Abre “Por qué” para ver de dónde salieron los puntos. “Antes de la siguiente” es cómo se movió el número entre peleas: cuando un rival del pasado gana, la pelea con ese rival cuenta más, y cuando pierde, menos.',
     /** For a fighter who also fought outside the UFC. */
     elsewhere:
-      'Las peleas en otras promotoras también están aquí, pero solo la UFC, el Contender Series y Road to UFC mueven nuestro Elo.',
+      'Las peleas en otras promotoras también están aquí. Cuentan en nuestro Elo con el 41% del peso de una pelea de la UFC, y aparecen en “Antes de la siguiente” y en el número con el que llega cada debutante.',
     older: (fights) =>
       fights === 1 ? 'Ver 1 pelea más antigua' : `Ver ${fights} peleas más antiguas`,
     note: 'Los puntos y el Elo de después usan solo lo que había pasado hasta esa noche. Los resultados de la misma noche también cuentan, así que de vez en cuando una victoria cuesta unos puntos. Las peleas sin resultado y las descalificaciones no cuentan. Los torneos viejos tenían varias peleas por noche: el cambio de toda la noche está en la última.',
