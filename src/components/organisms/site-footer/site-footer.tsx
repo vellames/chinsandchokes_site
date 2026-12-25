@@ -7,6 +7,7 @@ import { ThemePicker } from '@/components/organisms/theme-picker/theme-picker';
 
 const EXPLORE = [
   { href: paths.rankings(), label: 'rankings' },
+  { href: paths.leagues(), label: 'leagues' },
   { href: paths.elo(), label: 'elo' },
   { href: paths.countries(), label: 'countries' },
   { href: paths.teams(), label: 'teams' },

@@ -37,7 +37,8 @@ export const rankings: Messages['rankings'] = {
   },
   more: {
     /** Must stay short: it is a chip. */
-    chip: 'Países, equipes, eras',
+    chip: 'Mais rankings',
+    leagues: { title: 'Além do UFC', note: 'Os melhores de PFL, KSW, Oktagon e Rizin.' },
     countries: {
       title: 'Por país',
       note: 'Quem tem os melhores lutadores, hoje e na história.',

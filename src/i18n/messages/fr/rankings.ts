@@ -35,7 +35,11 @@ export const rankings: Messages['rankings'] = {
   },
   more: {
     /** Must stay short: it is a chip. */
-    chip: 'Pays, équipes, ères',
+    chip: 'Autres classements',
+    leagues: {
+      title: "Au-delà de l'UFC",
+      note: "Les meilleurs du PFL, du KSW, de l'Oktagon et du Rizin.",
+    },
     countries: {
       title: 'Par pays',
       note: "Qui a les meilleurs combattants, aujourd'hui et dans l'histoire.",

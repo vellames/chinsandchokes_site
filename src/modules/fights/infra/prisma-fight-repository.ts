@@ -18,6 +18,7 @@ import type {
 import { gymsSchema, stints, teamsOn } from '../domain/gym';
 import type { JudgedRound, SplitCard } from '../domain/judge';
 import type { Outcome } from '../domain/numbers';
+import { photoOf } from '../domain/photo';
 import { type FightElo, isWomens } from '../domain/rating';
 import { deductionsSchema, statsSchema, takedownsSchema } from '../domain/round-json';
 import { roundWinner } from '../domain/scoring';
@@ -643,16 +644,8 @@ function toEvent(row: EventRow): EventRef {
 }
 
 function toFighter(row: FighterRow): FighterRef {
-  const {
-    photoUrl: url,
-    photoAuthor: author,
-    photoLicense: license,
-    photoLicenseUrl: licenseUrl,
-    photoSourceUrl: sourceUrl,
-  } = row;
-  const photo =
-    url && author && license && sourceUrl ? { url, author, license, licenseUrl, sourceUrl } : null;
-  return { name: row.name, shortName: row.shortName, slug: row.slug, country: row.country, photo };
+  const { name, shortName, slug, country } = row;
+  return { name, shortName, slug, country, photo: photoOf(row) };
 }
 
 function toFighterSummary(row: FighterSummaryRow): FighterSummary {

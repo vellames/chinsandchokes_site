@@ -6,6 +6,7 @@ import { POST } from './route';
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }));
 vi.mock('@/infra/config/env', () => ({ serverEnv: vi.fn() }));
 vi.mock('@/modules/fights', () => ({ FIGHTS_CACHE_TAG: 'fights' }));
+vi.mock('@/modules/leagues', () => ({ LEAGUES_CACHE_TAG: 'leagues' }));
 vi.mock('@/modules/news', () => ({ NEWS_CACHE_TAG: 'news' }));
 
 const SECRET = 'a-secret-of-16-chars-or-more';
@@ -34,6 +35,7 @@ describe('POST /api/revalidate', () => {
     await expect(response.json()).resolves.toEqual({ revalidated: true });
     expect(revalidateTag).toHaveBeenCalledWith('news', 'max');
     expect(revalidateTag).toHaveBeenCalledWith('fights', 'max');
+    expect(revalidateTag).toHaveBeenCalledWith('leagues', 'max');
   });
 
   it('does not exist while no secret is configured', async () => {

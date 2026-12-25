@@ -24,6 +24,7 @@ export const chrome: Messages['chrome'] = {
     rss: 'RSS-лента',
     links: {
       rankings: 'Рейтинги по Elo',
+      leagues: 'Рейтинги PFL, KSW, Oktagon и Rizin',
       elo: 'Как устроен наш Elo',
       countries: 'Рейтинг стран',
       teams: 'Рейтинг команд',

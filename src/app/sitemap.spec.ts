@@ -12,6 +12,8 @@ import { A_FIELD, aTally } from '@/modules/fights/testing/judge-fixtures';
 import { anEraDivision } from '@/modules/fights/testing/era-fixtures';
 import { toRankings } from '@/modules/fights/domain/rating';
 import { aFighter, aRanked } from '@/modules/fights/testing/in-memory-fight-repository';
+import { getLeagues } from '@/modules/leagues';
+import { aLeague } from '@/modules/leagues/testing/league-fixtures';
 import { getArticleIndex, getNavigation } from '@/modules/news';
 import sitemap from './sitemap';
 
@@ -24,6 +26,7 @@ vi.mock('@/modules/fights', () => ({
   getJudges: vi.fn(),
   getRankings: vi.fn(),
 }));
+vi.mock('@/modules/leagues', () => ({ getLeagues: vi.fn() }));
 vi.mock('@/modules/news', () => ({ getArticleIndex: vi.fn(), getNavigation: vi.fn() }));
 
 const SITE = 'https://www.chinsandchokes.com';
@@ -34,6 +37,7 @@ const NO_JUDGES = { judges: [], field: A_FIELD, total: 0, fights: 0, rounds: 0, 
 describe('sitemap.xml', () => {
   beforeEach(() => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', SITE);
+    vi.mocked(getLeagues).mockResolvedValue([]);
     vi.mocked(getArticleIndex).mockResolvedValue([]);
     vi.mocked(getNavigation).mockResolvedValue([]);
     vi.mocked(getFightIndex).mockResolvedValue([]);
@@ -71,6 +75,15 @@ describe('sitemap.xml', () => {
       ].map((path) => `${SITE}${path}`),
     );
     expect(entries[0]).toEqual({ url: `${SITE}/`, changeFrequency: 'hourly', priority: 1 });
+  });
+
+  it('lists the other promotions once they have rankings', async () => {
+    vi.mocked(getLeagues).mockResolvedValue([aLeague('PFL')]);
+
+    const urls = (await sitemap()).map((e) => e.url);
+
+    expect(urls).toContain(`${SITE}/leagues`);
+    expect(urls).toContain(`${SITE}/leagues/pfl`);
   });
 
   it('lists the judges of the table', async () => {

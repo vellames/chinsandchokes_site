@@ -35,7 +35,8 @@ export const rankings: Messages['rankings'] = {
       `Top ${top} di ciascuna. Sotto ogni nome c'è il posto nel ranking ufficiale della UFC ${del(day)}, solo come riferimento.`,
   },
   more: {
-    chip: 'Paesi, team, ere',
+    chip: 'Altri ranking',
+    leagues: { title: 'Oltre la UFC', note: 'I migliori di PFL, KSW, Oktagon e Rizin.' },
     countries: { title: 'Per paese', note: 'Chi ha i fighter più forti, oggi e nella storia.' },
     teams: { title: 'Per team', note: 'Le migliori palestre del momento, e chi si allena lì.' },
     eras: {

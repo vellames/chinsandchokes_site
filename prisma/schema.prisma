@@ -181,6 +181,7 @@ model Fighter {
   careerOpponents  CareerBout[]   @relation("careerOpponents")
   rating           FighterRating?
   ratingChanges    RatingChange[]
+  leagueRanks      LeagueRank[]
   officialRanks    OfficialRank[]
   createdAt        DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
@@ -360,6 +361,55 @@ model OfficialRank {
 
   @@id([fighterId, division])
   @@unique([division, rank])
+}
+
+/// A promotion other than the UFC with its own ranking (PFL, KSW...). Computed in referee_model (src/ranking_ligas) and replaced by scripts/import-leagues.mjs.
+model League {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug         String       @unique
+  name         String
+  /// For tight spaces: "PFL".
+  shortName    String
+  /// Order on the page.
+  position     Int
+  /// Last fight day the calculation includes.
+  asOf         DateTime     @db.Date
+  /// The test of the ranking: fights of this promotion predicted with only what had happened before them...
+  testedFights Int
+  /// ...since this year...
+  testedSince  Int
+  /// ...and in how many of them the fighter our Elo favored won.
+  favoriteWon  Int
+  ranks        LeagueRank[]
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// One place in the ranking of a division of a promotion. Most of these fighters have no page here, so the name comes with the row.
+model LeagueRank {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  leagueId  String   @db.Uuid
+  league    League   @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  division  String
+  rank      Int
+  name      String
+  country   String?
+  /// Set when the fighter has a page here (fought in the UFC).
+  fighterId String?  @db.Uuid
+  fighter   Fighter? @relation(fields: [fighterId], references: [id], onDelete: SetNull)
+  elo       Int
+  /// One standard deviation of the calculation, in Elo points.
+  margin    Int
+  /// Record in this promotion only.
+  wins      Int
+  losses    Int
+  draws     Int
+  lastFight DateTime @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([leagueId, division, rank])
+  @@index([fighterId])
 }
 
 /// One round: what each fighter did and how our AI judge scored it (computed once, at import).

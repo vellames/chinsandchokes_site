@@ -85,6 +85,10 @@ Supabase branch/database.
    anyone who retired or left the UFC to `src/site_ranking/departures.csv`, or they stay in the ranking, and refresh
    `src/site_ranking/ufc_rankings.csv` from ufc.com/rankings.
 
+5. Rankings of the other promotions (`/leagues`): `.venv/bin/python src/ranking_ligas/export.py` in `../referee_model`, then
+   `node scripts/import-leagues.mjs ../referee_model/data/site/leagues.json` here. One request replaces them all (`PUT /api/v1/leagues`). First add anyone
+   who retired or left to `src/ranking_ligas/departures.csv`.
+
 ### How it is stored
 
 | Table                                                      | What it holds                                                                                                                                                                                                                                     |
@@ -92,6 +96,7 @@ Supabase branch/database.
 | `Promotion`                                                | Who runs the events: UFC, Contender Series, Road to UFC. A new one is created by the import (`event.promotion`).                                                                                                                                  |
 | `FightEvent`, `Fight`, `FightRound`, `JudgeScore`, `Judge` | Every fight we break down, from any promotion.                                                                                                                                                                                                    |
 | `Fighter`                                                  | One row per person, whatever the promotion: names, bio, photo and the published professional record with its date.                                                                                                                                |
+| `League`, `LeagueRank`                                     | The rankings of the PFL, KSW, Oktagon and Rizin, with the margin of each number. A fighter with a page here is linked to it.                                                                                                                      |
 | `FighterRating`                                            | Our Elo today, whether the fighter is active, and the division and pound for pound ranks.                                                                                                                                                         |
 | `RatingChange`                                             | Elo right before and after each fight night, one row per fighter and night (on the last fight of a tournament), plus why it moved: how much the result counted (0 to 100), who was ahead at the finish, whether the winner had to pass the loser. |
 | `OfficialRank`                                             | The UFC's own ranking (0 is the champion), shown next to ours for reference.                                                                                                                                                                      |

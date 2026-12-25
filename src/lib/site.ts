@@ -59,6 +59,9 @@ export const paths = {
   imageCredits: () => '/image-credits',
   rankings: () => '/rankings',
   ranking: (slug: string) => `/rankings/${slug}`,
+  /** The rankings of the other promotions: PFL, KSW... */
+  leagues: () => '/leagues',
+  league: (slug: string) => `/leagues/${slug}`,
   fight: (event: string, fight: string) => `/fights/${event}/${fight}`,
   feed: () => '/feed.xml',
 };

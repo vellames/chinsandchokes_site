@@ -4,6 +4,7 @@ import {
   EventSkeleton,
   GroupSkeleton,
   JudgeSkeleton,
+  LeagueSkeleton,
   RankingSkeleton,
   YearSkeleton,
 } from './record-skeleton';
@@ -18,6 +19,7 @@ describe('the skeletons of the record book pages', () => {
     ['YearSkeleton', YearSkeleton],
     ['JudgeSkeleton', JudgeSkeleton],
     ['GroupSkeleton', GroupSkeleton],
+    ['LeagueSkeleton', LeagueSkeleton],
   ])('%s says the page is loading, with a title, no text and no dark band', (_, Sut) => {
     render(<Sut />);
 
