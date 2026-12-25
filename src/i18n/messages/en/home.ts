@@ -13,7 +13,6 @@ export const home = {
   /** A number as a share, in large type. */
   percent: (value: number) => `${value}%`,
   hero: {
-    kicker: 'Our Elo · no votes, only results',
     /** `<best>` marks the word painted in lime. */
     title: "Who's the <best>best</best> fighter in the UFC?",
     text: 'Every fighter gets one number, our Elo. Win and it goes up. Beat someone strong and it goes up more.',

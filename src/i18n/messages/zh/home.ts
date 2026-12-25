@@ -13,7 +13,6 @@ export const home: Messages['home'] = {
   emptyTitle: '第一批报道即将上线',
   percent: (value: number) => `${value}%`,
   hero: {
-    kicker: '我们的 Elo · 没有投票，只看结果',
     /** `<best>` marks the word painted in lime. */
     title: '谁是 UFC <best>最强</best>的选手？',
     text: '每位选手都有一个数字，就是我们的 Elo。赢了就涨。击败强手，涨得更多。',

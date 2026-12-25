@@ -22,7 +22,6 @@ export const home: Messages['home'] = {
   emptyTitle: 'I primi articoli stanno arrivando',
   percent: (value: number) => `${value}%`,
   hero: {
-    kicker: 'Il nostro Elo · niente voti, solo risultati',
     title: 'Chi è il fighter <best>più forte</best> della UFC?',
     text: 'Ogni fighter ha un numero, il nostro Elo. Se vinci, sale. Batti qualcuno di forte e sale di più.',
     howItWorks: 'Come funziona il numero',

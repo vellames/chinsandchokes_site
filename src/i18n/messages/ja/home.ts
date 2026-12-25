@@ -15,7 +15,6 @@ export const home: Messages['home'] = {
   /** A number as a share, in large type. */
   percent: (value: number) => `${value}%`,
   hero: {
-    kicker: '当サイトのElo · 投票なし、結果だけ',
     /** `<best>` marks the word painted in lime. */
     title: 'UFCで<best>一番強い</best>のは誰だ？',
     text: '選手ひとりにつき数字はひとつ。当サイトのEloです。勝てば上がります。強い相手に勝てば、もっと上がります。',

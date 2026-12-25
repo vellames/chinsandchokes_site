@@ -348,6 +348,19 @@ describe('/', () => {
     expect(page.queryByRole('link', { name: /Story number 5/ })).not.toBeInTheDocument();
   });
 
+  it('opens straight with the question, with no line over it', async () => {
+    vi.mocked(getFightsHome).mockResolvedValue({
+      ...NO_FIGHTS,
+      leaders: { fighters: [aRanked('Ilia Topuria')], listed: 1, best: {} },
+    });
+
+    const page = within(await renderServer(<HomePage />));
+
+    const title = page.getByRole('heading', { level: 1 });
+    expect(title).toHaveTextContent("Who's the best fighter in the UFC?");
+    expect(title.previousElementSibling).toBeNull();
+  });
+
   it('teases the eras, asks which of two peaks was higher and shows the biggest upset', async () => {
     const peak = (name: string, elo: number) => ({
       fighter: aFighter(name),

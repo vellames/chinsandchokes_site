@@ -118,11 +118,7 @@ function Hero({
         className={`${WRAP} grid items-center gap-x-14 gap-y-10 pt-10 pb-12 sm:pt-16 sm:pb-16 lg:grid-cols-[1.35fr_1fr]`}
       >
         <div>
-          <p className="kicker flex items-center gap-3 text-lime">
-            <span aria-hidden="true" className="h-[3px] w-10 bg-lime" />
-            {t.kicker}
-          </p>
-          <h1 className="headline mt-5 text-6xl text-balance sm:text-7xl xl:text-8xl">
+          <h1 className="headline text-6xl text-balance sm:text-7xl xl:text-8xl">
             {rich(t.title, { best: (words) => <span className="text-lime">{words}</span> })}
           </h1>
           <p className="mt-6 max-w-[42ch] text-lg text-muted sm:text-xl">{t.text}</p>
