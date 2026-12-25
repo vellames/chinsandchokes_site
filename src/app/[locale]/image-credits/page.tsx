@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { PhotoSource } from '@/components/molecules/photo-credits/photo-credits';
-import { getPicturedFighters } from '@/modules/fights';
+import { getPicturedFighters, hasCredit } from '@/modules/fights';
 import { rich } from '@/i18n/rich';
 import { getT } from '@/i18n/server';
 import { paths } from '@/lib/site';
@@ -24,7 +24,8 @@ export default async function ImageCreditsPage() {
         {fighters.map((fighter) => {
           const { photo } = fighter;
           return (
-            photo && (
+            photo &&
+            hasCredit(photo) && (
               <li
                 key={fighter.slug}
                 className="flex items-center gap-3.5 border-b border-line py-2.5"

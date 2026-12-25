@@ -28,6 +28,26 @@ describe('PhotoSource', () => {
     expect(container).toHaveTextContent(/^John Roe, Public domain$/);
     expect(screen.getAllByRole('link')).toHaveLength(1);
   });
+
+  it('writes only what is known about the photo', () => {
+    const { container, rerender } = render(
+      <PhotoSource photo={aPhoto({ license: null, licenseUrl: null, sourceUrl: null })} />,
+    );
+    expect(container).toHaveTextContent(/^Jane Doe$/);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+
+    rerender(<PhotoSource photo={aPhoto({ author: null, sourceUrl: null })} />);
+    expect(container).toHaveTextContent(/^CC BY 2\.0$/);
+  });
+
+  it('links to the site of the photo when the author is unknown', () => {
+    render(<PhotoSource photo={aPhoto({ author: null, license: null, licenseUrl: null })} />);
+
+    expect(screen.getByRole('link', { name: 'commons.wikimedia.org' })).toHaveAttribute(
+      'href',
+      'https://commons.wikimedia.org/wiki/File:Petr_Yan.jpg',
+    );
+  });
 });
 
 describe('PhotoCredits', () => {
@@ -51,6 +71,19 @@ describe('PhotoCredits', () => {
 
     expect(container).toHaveTextContent(
       /^Drawings made with AI from photos\. Petr Yan: Jane Doe, CC BY 2\.0 · Song Yadong: John Roe, Public domain$/,
+    );
+  });
+
+  it('says how a drawing without a credit was made, and names nobody', () => {
+    const photo = aPhoto({ author: null, license: null, licenseUrl: null, sourceUrl: null });
+    const ana = { ...aFighter('Ana Alves'), photo };
+
+    const { container, rerender } = render(<PhotoCredits fighters={[ana]} />);
+    expect(container).toHaveTextContent(/^Drawing made with AI from a photo\.$/);
+
+    rerender(<PhotoCredits fighters={[ana, yan]} />);
+    expect(container).toHaveTextContent(
+      /^Drawings made with AI from photos\. Petr Yan: Jane Doe, CC BY 2\.0$/,
     );
   });
 });

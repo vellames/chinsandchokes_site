@@ -11,7 +11,7 @@ describe('fightersImportSchema', () => {
     ).toBe(true);
   });
 
-  it('takes a picture only with its credit, and only from our own folder', () => {
+  it('takes a picture with or without its credit, and only from our own folder', () => {
     const photo = {
       url: '/fighters/ana-silva.webp',
       author: 'Jane Doe',
@@ -24,6 +24,8 @@ describe('fightersImportSchema', () => {
     expect(accepts(photo)).toBe(true);
     expect(accepts(null)).toBe(true);
     expect(accepts({ ...photo, licenseUrl: null })).toBe(true);
+    expect(accepts({ url: photo.url })).toBe(true);
+    expect(accepts({ ...photo, author: null, license: null, sourceUrl: null })).toBe(true);
     expect(accepts({ ...photo, author: '' })).toBe(false);
     expect(accepts({ ...photo, url: 'https://ufc.com/ana.png' })).toBe(false);
   });

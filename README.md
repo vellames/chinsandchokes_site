@@ -114,6 +114,7 @@ new file. A round without it still shows; it is only left out of the map.
 
 The JSON is licensed data: keep it out of git. To show photos, put `<fighter-slug>.webp` and `credits.json` in
 `public/fighters/` and import again; without them the pages show a placeholder.
+The author, license and source of each photo are optional.
 
 ## Publishing API
 

@@ -16,11 +16,12 @@ export type FightMethod =
 
 export interface FighterPhoto {
   readonly url: string;
-  readonly author: string;
-  readonly license: string;
-  /** Null for public domain photos. */
+  /** The credit of the photo behind the drawing: each part is null when we don't have it. */
+  readonly author: string | null;
+  readonly license: string | null;
+  /** Also null for public domain photos. */
   readonly licenseUrl: string | null;
-  readonly sourceUrl: string;
+  readonly sourceUrl: string | null;
 }
 
 export interface FighterRef {

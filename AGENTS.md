@@ -209,7 +209,7 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
   `story-skeleton` (a story, a fight), `listing-skeleton` (lists of stories) and `search-skeleton` (the part of a page that waits for a search). They are built from `Bone` and
   the parts in `molecules/skeleton`. A new page, or one whose top changes, gets or updates its skeleton in the same change.
 - A fighter's drawing is shown large where the page is about the fighter (`FighterPhoto`), with `PhotoCredits` under it. In a row it is the small `FighterThumb`. The home page
-  shows the drawings without the credits: `/image-credits`, linked in the footer, has them all.
+  shows the drawings without the credits: `/image-credits`, linked in the footer, has every credit we know.
 
 ## Database
 
@@ -290,9 +290,9 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
   they change by themselves after each import. A reason may only cite numbers the ranking used.
 - The data is licensed. **This repository is public: never commit the export JSON**, and never expose the data as a readable API,
   feed or download.
-- A fighter's picture is our own color drawing, made with AI from an openly licensed photo (`public/fighters/<slug>.webp`, 640×800, from
-  `referee_model/src/site_photos`): no hats, caps or glasses. It needs the photo's author, license and source (checked in the database), shown by
-  `PhotoCredits` and on `/image-credits`. Never use a UFC or agency photo as the base. Without a picture the card shows the name.
+- A fighter's picture is our own color drawing, made with AI from a photo (`public/fighters/<slug>.webp`, 640×800, from
+  `referee_model/src/site_photos`): no hats, caps or glasses. The photo's author, license and source are optional: what we have is stored and
+  shown by `PhotoCredits` and on `/image-credits`, and a drawing without any of it still shows. Without a picture the card shows the name.
 - Pictures go up with the profile import (`photo` in the JSON), after the file itself is live.
 
 ## Publishing API

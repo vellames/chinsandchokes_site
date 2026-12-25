@@ -410,6 +410,7 @@ export * as headlines from './domain/headlines';
 export { type Gap, widestGaps } from './domain/gap';
 export * as matchups from './domain/matchup';
 export type { Matchup, SharedOpponent } from './domain/matchup';
+export { hasCredit } from './domain/photo';
 export * as rating from './domain/rating';
 export * as scoring from './domain/scoring';
 export * as story from './domain/story';

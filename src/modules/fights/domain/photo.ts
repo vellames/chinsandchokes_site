@@ -3,13 +3,13 @@ import type { FighterPhoto } from './fight';
 
 const text = z.string().trim().min(1).max(200);
 
-/** A picture of a fighter in public/fighters, with the credit of the openly licensed photo it comes from. */
+/** A picture of a fighter in public/fighters, with the credit of the photo it comes from when there is one. */
 export const photoSchema = z.object({
   url: z.string().regex(/^\/fighters\/[a-z0-9-]+\.webp$/),
-  author: text,
-  license: text,
-  licenseUrl: z.url({ protocol: /^https?$/ }).nullable(),
-  sourceUrl: z.url({ protocol: /^https$/ }),
+  author: text.nullish(),
+  license: text.nullish(),
+  licenseUrl: z.url({ protocol: /^https?$/ }).nullish(),
+  sourceUrl: z.url({ protocol: /^https$/ }).nullish(),
 });
 
 export type PhotoImport = z.infer<typeof photoSchema>;
@@ -23,15 +23,19 @@ interface PhotoRow {
   readonly photoSourceUrl: string | null;
 }
 
-/** The picture of a stored fighter; null when there is none, or when it has no complete credit. */
+/** The picture of a stored fighter; null when there is none. */
 export function photoOf(row: PhotoRow): FighterPhoto | null {
-  const {
-    photoUrl: url,
-    photoAuthor: author,
-    photoLicense: license,
-    photoSourceUrl: sourceUrl,
-  } = row;
-  return url && author && license && sourceUrl
-    ? { url, author, license, licenseUrl: row.photoLicenseUrl, sourceUrl }
+  return row.photoUrl
+    ? {
+        url: row.photoUrl,
+        author: row.photoAuthor,
+        license: row.photoLicense,
+        licenseUrl: row.photoLicenseUrl,
+        sourceUrl: row.photoSourceUrl,
+      }
     : null;
 }
+
+/** Whether anything is known about the photo a drawing was made from. */
+export const hasCredit = ({ author, license, sourceUrl }: FighterPhoto): boolean =>
+  Boolean(author ?? license ?? sourceUrl);

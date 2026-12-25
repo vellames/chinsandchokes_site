@@ -168,7 +168,7 @@ model Fighter {
   recordDraws      Int?
   recordNoContests Int?
   recordDate       DateTime?      @db.Date
-  /// Openly licensed photo. Never set without its author, license and source (checked by a constraint).
+  /// Our drawing. The author, license and source of the photo it was made from are optional: filled in when known.
   /// photoLicenseUrl is null for public domain photos, which have no license page.
   photoUrl         String?
   photoAuthor      String?

@@ -180,6 +180,22 @@ describe('PrismaFightRepository (integration)', () => {
       await expect(sut.findFighter('nobody')).resolves.toBeNull();
     });
 
+    it('stores and shows a picture that has no credit', async () => {
+      const where = { slug: 'bia-braga' };
+      await prisma.fighter.update({ where, data: { photoUrl: '/fighters/bia-braga.webp' } });
+
+      const bia = await sut.findFighter('bia-braga');
+      await prisma.fighter.update({ where, data: { photoUrl: null } });
+
+      expect(bia?.photo).toEqual({
+        url: '/fighters/bia-braga.webp',
+        author: null,
+        license: null,
+        licenseUrl: null,
+        sourceUrl: null,
+      });
+    });
+
     it('lists fighters in alphabetical order, by first letter or by name', async () => {
       const slugs = async (name: string | null, letter: string | null) =>
         (await sut.searchFighters({ name, letter, limit: 10, offset: 0 })).items.map((f) => f.slug);
