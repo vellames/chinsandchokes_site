@@ -372,6 +372,10 @@ describe('/', () => {
 
     const era = page.getByRole('link', { name: /Who ruled each division/ });
     expect(era).toHaveAttribute('href', '/eras/light-heavyweight');
+    expect(page.getByRole('link', { name: /Who's the fighter\?/ })).toHaveAttribute(
+      'href',
+      '/daily',
+    );
     expect(era).toHaveTextContent(
       'Jon Jones was our No. 1 at light heavyweight for 10 years in a row, 2011 to 2020.',
     );

@@ -35,6 +35,10 @@ export const chrome: Messages['chrome'] = {
       fights: '試合をラウンドごとに',
       judge: '当サイトのAIジャッジの仕組み',
       judges: '数字で見るUFCのジャッジ',
+      closest: '最も接戦だった試合',
+      timeMachine: '好きな日のランキング',
+      path: '2選手をつなぐ勝利の道',
+      daily: '今日のファイター',
       news: 'ニュースと解説',
     },
     /** `<credits>` wraps the words that link to the image credits. */

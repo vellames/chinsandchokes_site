@@ -45,6 +45,10 @@ export const rankings: Messages['rankings'] = {
       title: 'Qui a régné sur chaque catégorie',
       note: 'Notre n°\u00a01 à la fin de chaque année, à côté des combats pour le titre.',
     },
+    timeMachine: {
+      title: "Le classement à n'importe quel jour",
+      note: 'Choisissez un jour depuis 1993 et voyez qui était en tête.',
+    },
   },
   elo: {
     text: "Une victoire, et le chiffre monte. Une victoire contre quelqu'un de fort, et il monte encore plus. La manière de gagner compte aussi, tout comme la durée d'une absence.",

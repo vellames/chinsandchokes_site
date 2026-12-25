@@ -59,6 +59,8 @@ describe('SiteHeader', () => {
     ['/fights/ufc-1/fight-1', ['AI judge']],
     ['/ai-judge', ['AI judge']],
     ['/judges/ann-abel', ['AI judge']],
+    ['/closest-fights', ['AI judge']],
+    ['/rankings/time-machine', ['Rankings']],
     ['/news/gane-keeps-belt', ['News']],
     ['/category/fight-iq', ['News']],
     ['/tag/ufc-334', ['News']],

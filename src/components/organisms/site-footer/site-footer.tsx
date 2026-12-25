@@ -13,11 +13,15 @@ const EXPLORE = [
   { href: paths.records(), label: 'records' },
   { href: paths.numbers(), label: 'numbers' },
   { href: paths.eras(), label: 'eras' },
+  { href: paths.timeMachine(), label: 'timeMachine' },
   { href: paths.fighters(), label: 'fighters' },
   { href: paths.compare(), label: 'compare' },
+  { href: paths.path(), label: 'path' },
   { href: paths.fights(), label: 'fights' },
+  { href: paths.closest(), label: 'closest' },
   { href: paths.judge(), label: 'judge' },
   { href: paths.judges(), label: 'judges' },
+  { href: paths.daily(), label: 'daily' },
   { href: paths.latest(), label: 'news' },
 ] as const;
 

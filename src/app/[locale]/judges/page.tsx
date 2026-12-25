@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function JudgesPage() {
   const { judges, field, total, fights, rounds, enough } = await getJudges();
-  const t = (await getT()).judges;
+  const { judges: t, chrome } = await getT();
   const locale = await getLocale();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
@@ -25,6 +25,11 @@ export default async function JudgesPage() {
             </Link>
           ),
         })}
+      </p>
+      <p className="mt-2">
+        <Link href={paths.closest()} className="link inline-flex min-h-11 items-center">
+          {chrome.footer.links.closest}
+        </Link>
       </p>
       {judges.length === 0 ? (
         <p className="mt-10 border-t border-line py-8 text-muted">{t.empty}</p>

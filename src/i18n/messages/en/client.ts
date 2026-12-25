@@ -64,6 +64,45 @@ export const client = {
     /** The tab itself: as short as it gets. */
     tab: (number: number) => `R${number}`,
   },
+  daily: {
+    title: "Who's the fighter?",
+    intro: 'Six guesses. Lime means you got it. An arrow says if the answer is higher or lower.',
+    /** The title once it is over. */
+    solved: (guesses: number) =>
+      `Got it in ${['one', 'two', 'three', 'four', 'five', 'six'][guesses - 1] ?? guesses}`,
+    lost: (name: string) => `It was ${name}`,
+    /** What a screen reader says of the blurred drawing. */
+    picture: 'A blurred drawing of the fighter of the day',
+    sharper: 'The drawing gets sharper after each guess.',
+    field: 'Name a fighter',
+    submit: 'Guess',
+    left: (guesses: number) => `${guesses} ${guesses === 1 ? 'guess' : 'guesses'} left`,
+    unknown: (name: string) => `No fighter called “${name}”. Pick one from the list.`,
+    repeated: (name: string) => `You already tried ${name}.`,
+    failed: "That didn't go through. Try again.",
+    /** The name of the list, for screen readers. */
+    yourGuesses: 'Your guesses',
+    guess: (number: number) => `Guess ${number}`,
+    /** Read aloud in a square: which way the answer is. */
+    higher: 'the answer is higher',
+    lower: 'the answer is lower',
+    right: 'right',
+    wrong: 'wrong',
+    seeFights: 'See every fight',
+    card: "Your card to share. It doesn't give the name away.",
+    share: 'Share your card',
+    copied: 'Card copied',
+    /** The first line of the shared card: "Fighter of the day, Dec 25, 2026: 4/6". `score` is "4" or "X". */
+    shared: (day: string, score: string) => `Fighter of the day, ${day}: ${score}/6`,
+    next: (hours: number, minutes: number) => `Next fighter in ${hours} h ${minutes} min`,
+    run: 'Your run',
+    inARow: 'Days in a row',
+    solvedOf: 'Solved',
+    ofPlayed: (solved: number, played: number) => `${solved} of ${played}`,
+    best: 'Best',
+    guesses: (count: number) => `${count} ${count === 1 ? 'guess' : 'guesses'}`,
+    note: 'Kept in this browser only. No account. A new fighter every day at midnight ET.',
+  },
   shareBar: {
     send: 'Send to a friend',
     /** Stands in the button for two seconds after the link is copied. */

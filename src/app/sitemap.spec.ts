@@ -66,6 +66,10 @@ describe('sitemap.xml', () => {
         '/elo',
         '/ai-judge',
         '/judges',
+        '/daily',
+        '/closest-fights',
+        '/rankings/time-machine',
+        '/compare/path',
         '/image-credits',
         '/compare',
       ].map((path) => `${SITE}${path}`),
@@ -125,7 +129,9 @@ describe('sitemap.xml', () => {
 
     const entries = await sitemap();
 
-    const rankings = entries.filter((e) => e.url.includes('/rankings'));
+    const rankings = entries.filter(
+      (e) => e.url.includes('/rankings') && !e.url.endsWith('/time-machine'),
+    );
     expect(rankings.map((e) => e.url)).toEqual([
       `${SITE}/rankings`,
       `${SITE}/rankings/pound-for-pound`,

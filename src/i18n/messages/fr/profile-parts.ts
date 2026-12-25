@@ -154,6 +154,37 @@ export const profileParts: Messages['profileParts'] = {
     agreement: (same: number, decisions: number) =>
       `Notre juge IA a désigné le même vainqueur que les juges officiels dans <b>${same} ${decisions < 2 ? 'décision' : 'décisions'} sur ${decisions}</b>.`,
   },
+  fighterMap: {
+    title: 'Où se passe ce contrôle',
+    more: (name) => `${name}\u00a0: des combats qui vont au sol plus que la plupart.`,
+    less: (name) => `${name}\u00a0: des combats qui vont au sol moins que la plupart.`,
+    same: (name) =>
+      `${name}\u00a0: des combats qui vont au sol à peu près autant que ceux des autres.`,
+    controls: (name, time, average) =>
+      `Dans un combat de 15 minutes, ${name} contrôle pendant ${time}. La moyenne est de ${average}.`,
+    places: 'Où se passent les combats',
+    percent: (share) => `${share}\u00a0%`,
+    place: { distance: 'Distance', clinch: 'Clinch', ground: 'Sol' },
+    averagePlaces: (distance, clinch, ground) =>
+      `Moyenne\u00a0: ${distance}\u00a0% à distance, ${clinch}\u00a0% au clinch, ${ground}\u00a0% au sol.`,
+    byPosition: 'Temps de contrôle, par position',
+    position: {
+      halfGuard: 'Demi-garde',
+      back: 'Dos',
+      guard: 'Garde',
+      side: 'Contrôle latéral',
+      mount: 'Montée',
+      ground: 'Ailleurs au sol',
+      clinch: 'Clinch',
+    },
+    positionNote: 'Minutes par 15 de combat. Le trait marque la moyenne.',
+    strikes: 'Où touchent les frappes significatives',
+    target: { head: 'Tête', body: 'Corps', leg: 'Jambes' },
+    average: (value) => `Moyenne\u00a0: ${value}`,
+    alike: (name) => `Qui combat comme ${name}\u00a0?`,
+    closestStar: (name) => `Parmi les stars, ${name} s'en approche le plus`,
+    closest: (name) => `${name} s'en approche le plus`,
+  },
   matchupHeader: {
     /** Two fighters of different divisions. */
     divisions: (a: string, b: string) => `${a} vs ${b}`,

@@ -11,6 +11,7 @@ import { CareerList } from '@/components/organisms/career-list/career-list';
 import { type ExploreLink, ExploreLinks } from '@/components/organisms/explore-links/explore-links';
 import { FighterCareer } from '@/components/organisms/fighter-career/fighter-career';
 import { FighterHeader } from '@/components/organisms/fighter-header/fighter-header';
+import { FighterMap } from '@/components/organisms/fighter-map/fighter-map';
 import { FighterNumbers } from '@/components/organisms/fighter-numbers/fighter-numbers';
 import { TeamHistory } from '@/components/organisms/team-history/team-history';
 import { FighterSkeleton } from '@/components/templates/poster-skeleton/poster-skeleton';
@@ -19,6 +20,7 @@ import {
   divisionName,
   type FighterProfile,
   getFighter,
+  getFighterStyle,
   getFightsHub,
   getRankings,
   getRecords,
@@ -69,12 +71,13 @@ async function FighterView({ params }: Pick<Props, 'params'>) {
   const fighter = await getFighter((await params).slug);
   if (!fighter) notFound();
   const [t, locale] = [(await getT()).fighter, await getLocale()];
-  const [articles, links, teams, stays, stretches] = await Promise.all([
+  const [articles, links, teams, stays, stretches, style] = await Promise.all([
     getArticlesMentioning([fighter.name]),
     exploreLinks(fighter, t.explore, locale),
     getTeamLinks(fighter.team),
     linkTeams(fighter.gyms),
     getTitleStretches(fighter.slug),
+    getFighterStyle(fighter.slug),
   ]);
   const entries = career.timeline(fighter);
   // A few more than the limit isn't worth a click.
@@ -161,7 +164,11 @@ async function FighterView({ params }: Pick<Props, 'params'>) {
         </section>
       )}
       {fighter.fights.length > 0 ? (
-        <FighterNumbers fights={fighter.fights} aside={teamHistory} />
+        <FighterNumbers
+          fights={fighter.fights}
+          map={style && <FighterMap fighter={fighter} style={style} />}
+          aside={teamHistory}
+        />
       ) : (
         <div className="mx-auto max-w-6xl px-4 pt-16 empty:hidden sm:px-6">{teamHistory}</div>
       )}

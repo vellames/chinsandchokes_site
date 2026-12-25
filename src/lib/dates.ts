@@ -35,3 +35,17 @@ export function formatDateTime(date: Date, locale: Locale): string {
 export function formatDay(day: string, locale: Locale): string {
   return format(locale, 'day', { ...DATE, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 }
+
+/** The same day with the whole month, for a title: "July 9, 2020". */
+export function formatLongDay(day: string, locale: Locale): string {
+  return format(locale, 'longDay', { ...DATE, month: 'long', timeZone: 'UTC' }).format(
+    new Date(`${day}T00:00:00Z`),
+  );
+}
+
+/** The month of a calendar day: "Oct 2020". */
+export function formatMonth(day: string, locale: Locale): string {
+  return format(locale, 'month', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${day}T00:00:00Z`),
+  );
+}

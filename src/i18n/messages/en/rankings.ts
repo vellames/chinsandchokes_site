@@ -39,6 +39,10 @@ export const rankings = {
       title: 'Who ruled each division',
       note: 'Our No. 1 at the end of every year, next to the title fights.',
     },
+    timeMachine: {
+      title: 'The ranking on any day',
+      note: 'Pick a day since 1993 and see who was on top.',
+    },
   },
   elo: {
     text: "Win and the number goes up. Beat someone strong and it goes up more. How you win counts too, and so does how long you've been away.",

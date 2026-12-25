@@ -69,6 +69,19 @@ describe('paths', () => {
     [paths.imageCredits(), '/image-credits'],
     [paths.rankings(), '/rankings'],
     [paths.ranking('lightweight'), '/rankings/lightweight'],
+    [paths.similar('ana-alves'), '/fighters/ana-alves/similar'],
+    [paths.similar('ana-alves', true), '/fighters/ana-alves/similar?list=everyone'],
+    [paths.daily(), '/daily'],
+    [paths.dailyPicture('2026-12-25', 3), '/api/daily/picture/2026-12-25/3'],
+    [paths.closest(), '/closest-fights'],
+    [paths.closest('titles'), '/closest-fights?show=titles'],
+    [paths.path(), '/compare/path'],
+    [paths.path('matt-serra', 'jon-jones'), '/compare/path?from=matt-serra&to=jon-jones'],
+    [paths.timeMachine(), '/rankings/time-machine'],
+    [
+      paths.timeMachine('2020-07-09', 'lightweight'),
+      '/rankings/time-machine?day=2020-07-09&division=lightweight',
+    ],
     [paths.feed(), '/feed.xml'],
   ])('%s', (path, expected) => {
     expect(path).toBe(expected);

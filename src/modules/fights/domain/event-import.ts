@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { photoSchema } from './photo';
-import { deductionsSchema, statsSchema, takedownsSchema } from './round-json';
+import { deductionsSchema, positionsSchema, statsSchema, takedownsSchema } from './round-json';
 
 /**
  * One finished event, as referee_model/src/export_site.py writes it. Fighters and judges are referred
@@ -24,6 +24,8 @@ const round = z.object({
   groundSeconds: z.number().int().min(0).nullable(),
   stats: statsSchema,
   takedowns: takedownsSchema.nullable(),
+  /** Null, or left out by an older export, when nobody timed the positions. */
+  positions: positionsSchema.nullish(),
   ai: z
     .object({
       winner: corner.nullable(),

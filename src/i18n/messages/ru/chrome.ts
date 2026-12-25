@@ -35,6 +35,10 @@ export const chrome: Messages['chrome'] = {
       fights: 'Бои, раунд за раундом',
       judge: 'Как работает наш ИИ-судья',
       judges: 'Судьи UFC в цифрах',
+      closest: 'Самые равные бои',
+      timeMachine: 'Рейтинг на любой день',
+      path: 'Путь побед между двумя бойцами',
+      daily: 'Боец дня',
       news: 'Новости и разборы',
     },
     /** `<credits>` wraps the words that link to the image credits. */

@@ -22,6 +22,29 @@ const corner = z.enum(['a', 'b']);
 export const statsSchema = z.object({ a: cornerStats, b: cornerStats });
 /** Shape of FightRound.takedowns. */
 export const takedownsSchema = z.array(z.object({ corner, second: count, landed: z.boolean() }));
+const strikes = z.object({ head: count, body: count, leg: count });
+const cornerPositions = z.object({
+  /** Seconds in control in each position; `ground` is the rest of the ground. */
+  control: z.object({
+    clinch: count,
+    halfGuard: count,
+    guard: count,
+    side: count,
+    back: count,
+    mount: count,
+    ground: count,
+  }),
+  /** Every strike that landed, the light ones too. */
+  strikes,
+});
+/** Shape of FightRound.positions: seconds the round spent in each place, and what each corner did there. */
+export const positionsSchema = z.object({
+  distance: count,
+  clinch: count,
+  ground: count,
+  a: cornerPositions,
+  b: cornerPositions,
+});
 /** Shape of Fight.deductions. */
 export const deductionsSchema = z.array(
   z.object({ corner, round: count.min(1), points: count.min(1) }),

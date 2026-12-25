@@ -29,6 +29,10 @@ describe('/judges', () => {
 
     expect(page.getByRole('heading', { level: 1 })).toHaveTextContent('UFC judges by the numbers');
     expect(page.getByText(/11,905 rounds of 4,134 fights/)).toBeInTheDocument();
+    expect(page.getByRole('link', { name: 'The closest fights ever judged' })).toHaveAttribute(
+      'href',
+      '/closest-fights',
+    );
     expect(page.getByText(/learned from most of these rounds/)).toBeInTheDocument();
     const field = within(page.getByRole('list', { name: 'All judges together' }));
     expect(field.getAllByRole('listitem').map((li) => li.textContent)).toEqual([

@@ -65,6 +65,7 @@ export default async function HomePage() {
       )}
       {moves && <Moves moves={moves} rankings={rankings} />}
       <Teasers era={era} question={question} />
+      {leaders && <Daily />}
       {disagreement && <Judge disagreement={disagreement} />}
       {rankings && <Divisions rankings={rankings} peaks={peaks} />}
       {upset && <Upset fight={upset} />}
@@ -327,6 +328,31 @@ function Teasers({ era, question }: Pick<FightsHome, 'era' | 'question'>) {
           />
         </div>
       )}
+    </section>
+  );
+}
+
+/** The way into the fighter of the day. The drawing stays a mystery until the reader plays. */
+function Daily() {
+  const t = useT().daily.teaser;
+  return (
+    <section className={`${WRAP} pt-14`}>
+      <Link
+        href={paths.daily()}
+        className="card group flex flex-wrap items-center gap-x-5 gap-y-3 p-5 hover:border-edge sm:p-6"
+      >
+        <span
+          aria-hidden="true"
+          className="headline grid h-16 w-13 shrink-0 place-items-center bg-lime text-5xl text-charcoal"
+        >
+          ?
+        </span>
+        <span className="min-w-0 grow basis-60">
+          <span className="title block group-hover:underline">{t.title}</span>{' '}
+          <span className="mt-1 block text-muted">{t.text}</span>
+        </span>{' '}
+        <span className="link">{t.action}</span>
+      </Link>
     </section>
   );
 }

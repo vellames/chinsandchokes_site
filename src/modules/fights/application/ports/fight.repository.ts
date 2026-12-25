@@ -1,12 +1,17 @@
+import type { JudgedDecision } from '../../domain/closest';
+import type { FighterCard } from '../../domain/daily';
 import type { FightFilter } from '../../domain/fight-filter';
 import type { TitleWin, YearLeader } from '../../domain/era';
 import type { Gym } from '../../domain/gym';
 import type { JudgedRound, SplitCard } from '../../domain/judge';
 import type { FighterProfile, FighterSummary } from '../../domain/fighter';
 import type { Outcome } from '../../domain/numbers';
+import type { Win } from '../../domain/path';
+import type { DayStanding, Whereabouts } from '../../domain/time-machine';
 import type { RosterFighter } from '../../domain/group';
 import type { EloPeak, EloStep, RankedFighter } from '../../domain/rating';
 import type { Agreement, EventSummary, Fight, FighterRef, FightSummary } from '../../domain/fight';
+import type { StyleTotals } from '../../domain/style';
 
 /** Port: where finished fights come from. */
 export interface FightRepository {
@@ -47,6 +52,27 @@ export interface FightRepository {
   listJudgedRounds(): Promise<JudgedRound[]>;
   /** One judge's total on each split or majority decision they scored, newest first. */
   listSplitCardsOf(judgeSlug: string): Promise<SplitCard[]>;
+  /** Every decision with the judges' cards, in any order. */
+  listJudgedDecisions(): Promise<JudgedDecision[]>;
+  /** Every fight somebody won, in any order. */
+  listWins(): Promise<Win[]>;
+  /** These fights, in the order of the ids; an unknown id is skipped. */
+  listFightsById(ids: readonly string[]): Promise<FightSummary[]>;
+  /**
+   * The highest Elos of a division on each of these days (`YYYY-MM-DD`), by day and then by place, with the same rules as
+   * `listYearStandings`. `places` cuts each day's list; null keeps everyone.
+   */
+  listStandingsOn(
+    days: readonly string[],
+    division: string,
+    places: number | null,
+  ): Promise<DayStanding[]>;
+  /** Where each of these fighters is today, in any order. */
+  listWhereabouts(slugs: readonly string[]): Promise<Whereabouts[]>;
+  /** Everyone who fought in the promotion with the most fights here, with the facts a fan would guess by. */
+  listFighterCards(): Promise<{ promotion: string; cards: readonly FighterCard[] }>;
+  /** What every fighter did in the rounds whose positions were timed, added up, in any order. */
+  listStyles(): Promise<readonly StyleTotals[]>;
   /** Every fighter in short, with the best number ever. */
   listRoster(): Promise<RosterFighter[]>;
   /** Every fighter with at least one gym in the history. */

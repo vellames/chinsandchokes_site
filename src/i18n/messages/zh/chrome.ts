@@ -34,6 +34,10 @@ export const chrome: Messages['chrome'] = {
       fights: '比赛，逐回合',
       judge: '我们的 AI 裁判如何运作',
       judges: '用数字看 UFC 裁判',
+      closest: '最胶着的比赛',
+      timeMachine: '任意一天的排名',
+      path: '两位选手间的胜利之路',
+      daily: '每日选手',
       news: '新闻与解析',
     },
     legal: (siteName: string) =>

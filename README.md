@@ -103,6 +103,10 @@ record per promotion, and a `Fight` hides the `CareerBout` of the same day.
 Fights before November 2000 have no AI score (other rules and round lengths), and neither do fights with incomplete stats,
 such as the first two Contender Series seasons.
 
+`FightRound.positions` (where each round took place, for the fighter's map and "who fights like") comes in every new export. For an
+export made before it existed, run `python src/site_positions.py <in.json> <out.json>` in `../referee_model` and import the
+new file. A round without it still shows; it is only left out of the map.
+
 The JSON is licensed data: keep it out of git. To show photos, put `<fighter-slug>.webp` and `credits.json` in
 `public/fighters/` and import again; without them the pages show a placeholder.
 

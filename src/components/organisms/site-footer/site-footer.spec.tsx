@@ -26,11 +26,15 @@ describe('SiteFooter', () => {
       ['Best numbers and biggest upsets', '/records'],
       ['How fights end, and our Elo checked', '/numbers'],
       ['Who ruled each division', '/eras'],
+      ['The ranking on any day', '/rankings/time-machine'],
       ['Every fighter', '/fighters'],
       ['Compare two fighters', '/compare'],
+      ['A path between two fighters', '/compare/path'],
       ['Fights, round by round', '/fights'],
+      ['The closest fights ever judged', '/closest-fights'],
       ['How our AI judge works', '/ai-judge'],
       ['UFC judges by the numbers', '/judges'],
+      ['Fighter of the day', '/daily'],
       ['News and breakdowns', '/news'],
     ]);
   });

@@ -42,6 +42,10 @@ export const rankings: Messages['rankings'] = {
       title: 'Chi ha dominato ogni categoria',
       note: 'Il nostro n. 1 alla fine di ogni anno, accanto agli incontri per il titolo.',
     },
+    timeMachine: {
+      title: 'Il ranking in qualsiasi giorno',
+      note: 'Scegli un giorno dal 1993 e guarda chi era in vetta.',
+    },
   },
   elo: {
     text: 'Se vinci, il numero sale. Batti qualcuno di forte e sale di più. Conta anche come vinci, e da quanto tempo sei lontano dalla gabbia.',

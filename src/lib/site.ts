@@ -42,6 +42,17 @@ export const paths = {
   compare: () => '/compare',
   /** `pair` comes from matchups.pairSlug. */
   matchup: (pair: string) => `/compare/${pair}`,
+  /** From one fighter to another through wins. `from` and `to` are slugs. */
+  path: (from = '', to = '') =>
+    from || to ? `/compare/path?${new URLSearchParams({ from, to })}` : '/compare/path',
+  /** The fights that split the judges the most. `show` is "titles", a year or the slug of a division. */
+  closest: (show?: string) => (show ? `/closest-fights?show=${show}` : '/closest-fights'),
+  /** Who fights like a fighter: among the stars, or among everyone. */
+  similar: (slug: string, everyone = false) =>
+    `/fighters/${slug}/similar${everyone ? '?list=everyone' : ''}`,
+  daily: () => '/daily',
+  /** The drawing of the day after so many guesses, blurred on the server. */
+  dailyPicture: (day: string, guesses: number) => `/api/daily/picture/${day}/${guesses}`,
   records: () => '/records',
   /** How fights end, and our Elo checked against the results. */
   numbers: () => '/numbers',
@@ -58,6 +69,11 @@ export const paths = {
   /** Where the drawings of the fighters come from. */
   imageCredits: () => '/image-credits',
   rankings: () => '/rankings',
+  /** Our ranking of a division (a slug) on a day of the past ("2020-07-09"). */
+  timeMachine: (day?: string, division?: string) =>
+    day && division
+      ? `/rankings/time-machine?${new URLSearchParams({ day, division })}`
+      : '/rankings/time-machine',
   ranking: (slug: string) => `/rankings/${slug}`,
   fight: (event: string, fight: string) => `/fights/${event}/${fight}`,
   feed: () => '/feed.xml',

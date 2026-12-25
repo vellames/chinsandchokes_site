@@ -48,6 +48,10 @@ export const rankings: Messages['rankings'] = {
       title: 'Quién dominó cada división',
       note: 'Nuestro N.º 1 al cierre de cada año, junto a las peleas por el título.',
     },
+    timeMachine: {
+      title: 'El ranking en cualquier día',
+      note: 'Elige un día desde 1993 y mira quién estaba arriba.',
+    },
   },
   elo: {
     text: 'Si ganas, el número sube. Si le ganas a alguien fuerte, sube más. También cuenta cómo ganas, y cuánto tiempo llevas sin pelear.',

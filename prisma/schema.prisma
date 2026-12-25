@@ -375,6 +375,9 @@ model FightRound {
   stats         Json
   /// JSON array of { corner, second, landed }, in time order. Null when it doesn't match the official count.
   takedowns     Json?
+  /// { distance, clinch, ground, a: {...}, b: {...} } where the round took place, in seconds, with the control by
+  /// position and the strikes of each corner. Null when nobody timed it.
+  positions     Json?
   aiWinner      FightCorner?
   aiScoreA      Int?
   aiScoreB      Int?

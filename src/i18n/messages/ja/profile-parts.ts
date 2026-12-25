@@ -142,6 +142,36 @@ export const profileParts: Messages['profileParts'] = {
     agreement: (same: number, decisions: number) =>
       `判定決着<b>${decisions}試合中${same}試合</b>で、当サイトのAIジャッジは公式ジャッジと同じ勝者を選びました。`,
   },
+  fighterMap: {
+    title: 'どこでコントロールしているか',
+    more: (name) => `${name}の試合は、多くの選手よりグラウンドの時間が長めです。`,
+    less: (name) => `${name}の試合は、多くの選手よりグラウンドの時間が短めです。`,
+    same: (name) => `${name}の試合のグラウンドの時間は、ほかの選手と同じくらいです。`,
+    controls: (name, time, average) =>
+      `15分の試合で、${name}のコントロール時間は${time}。平均は${average}です。`,
+    places: '試合が行われる場所',
+    percent: (share) => `${share}%`,
+    place: { distance: '距離', clinch: 'クリンチ', ground: 'グラウンド' },
+    averagePlaces: (distance, clinch, ground) =>
+      `平均：距離${distance}%、クリンチ${clinch}%、グラウンド${ground}%。`,
+    byPosition: 'ポジション別のコントロール時間',
+    position: {
+      halfGuard: 'ハーフガード',
+      back: 'バック',
+      guard: 'ガード',
+      side: 'サイド',
+      mount: 'マウント',
+      ground: 'その他のグラウンド',
+      clinch: 'クリンチ',
+    },
+    positionNote: '試合時間15分あたりの分数。線は平均です。',
+    strikes: '有効打が当たる場所',
+    target: { head: '頭部', body: 'ボディ', leg: '脚' },
+    average: (value) => `平均：${value}`,
+    alike: (name) => `${name}に似た戦い方をするのは誰？`,
+    closestStar: (name) => `スター選手で最も近いのは${name}`,
+    closest: (name) => `最も近いのは${name}`,
+  },
   matchupHeader: {
     /** Two fighters of different divisions. */
     divisions: (a: string, b: string) => `${a} vs. ${b}`,

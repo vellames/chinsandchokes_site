@@ -67,6 +67,7 @@ export default async function RankingsPage() {
     { href: paths.countries(), ...t.more.countries },
     { href: paths.teams(), ...t.more.teams },
     { href: paths.eras(), ...t.more.eras },
+    { href: paths.timeMachine(), ...t.more.timeMachine },
   ];
   const groups = [
     { id: 'men', title: t.divisions.men, women: false },
@@ -130,7 +131,7 @@ export default async function RankingsPage() {
       ))}
       <ul
         id="more"
-        className="mt-16 grid scroll-mt-32 gap-x-8 border-t-[3px] border-ink sm:grid-cols-3"
+        className="mt-16 grid scroll-mt-32 gap-x-8 border-t-[3px] border-ink sm:grid-cols-2 lg:grid-cols-4"
       >
         {more.map(({ href, title, note }) => (
           <li key={href} className="border-b border-line">

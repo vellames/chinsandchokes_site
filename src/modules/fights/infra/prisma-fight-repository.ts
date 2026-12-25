@@ -4,6 +4,8 @@ import type {
   FightQuery,
   FightRepository,
 } from '../application/ports/fight.repository';
+import type { JudgedDecision } from '../domain/closest';
+import type { FighterCard } from '../domain/daily';
 import { lastName } from '../domain/last-name';
 import type { FighterProfile, FighterSummary } from '../domain/fighter';
 import type {
@@ -18,9 +20,12 @@ import type {
 import { gymsSchema, stints, teamsOn } from '../domain/gym';
 import type { JudgedRound, SplitCard } from '../domain/judge';
 import type { Outcome } from '../domain/numbers';
+import type { Win } from '../domain/path';
 import { type FightElo, isWomens } from '../domain/rating';
 import { deductionsSchema, statsSchema, takedownsSchema } from '../domain/round-json';
+import type { StyleTotals } from '../domain/style';
 import { roundWinner } from '../domain/scoring';
+import type { Whereabouts } from '../domain/time-machine';
 
 const eventSelect = {
   slug: true,
@@ -368,12 +373,41 @@ export class PrismaFightRepository implements FightRepository {
   }
 
   async listYearStandings() {
+    const { _max } = await this.prisma.fightEvent.aggregate({ _max: { date: true } });
+    const years = await this.prisma.$queryRaw<{ year: number }[]>`
+      SELECT DISTINCT EXTRACT(YEAR FROM "date")::int AS "year" FROM "FightEvent"`;
+    const last = _max.date && toDay(_max.date);
+    const days = years.map(({ year }) => `${year}-12-31`);
+    const rows = await this.standingsOn(
+      last ? days.map((day) => (day < last ? day : last)) : [],
+      2,
+    );
+    return rows.map(({ day, place, ...row }) => ({
+      ...row,
+      year: Number(day.slice(0, 4)),
+      place: place === 1 ? (1 as const) : (2 as const),
+    }));
+  }
+
+  async listStandingsOn(days: readonly string[], division: string, places: number | null) {
+    const rows = await this.standingsOn(days, places, division);
+    return rows.map(({ day, place, fighter, elo }) => ({ day, place, fighter, elo }));
+  }
+
+  /**
+   * Our ranking on each day, by division, day and place. Someone is in the division of the last fight, with the Elo
+   * right after the last rated night, for 18 months.
+   */
+  private async standingsOn(
+    days: readonly string[],
+    places: number | null,
+    division: string | null = null,
+  ) {
     const rows = await this.prisma.$queryRaw<
-      { year: number; division: string; fighterId: string; elo: number; place: number }[]
+      { day: string; division: string; fighterId: string; elo: number; place: number }[]
     >`
       WITH cut AS (
-        SELECT y."year", LEAST(make_date(y."year", 12, 31), (SELECT max("date") FROM "FightEvent")) AS "day"
-        FROM (SELECT DISTINCT EXTRACT(YEAR FROM "date")::int AS "year" FROM "FightEvent") y
+        SELECT DISTINCT d::date AS "day" FROM unnest(${[...days]}::text[]) d
       ), sides AS (
         SELECT e."date", f."weightClass", x."fighterId"
         FROM "Fight" f JOIN "FightEvent" e ON e."id" = f."eventId"
@@ -384,47 +418,214 @@ export class PrismaFightRepository implements FightRepository {
         FROM "Fight" f JOIN "FightEvent" e ON e."id" = f."eventId"
         WHERE f."isTitle" AND f."winner" IN ('a', 'b')
       ), last_title AS (
-        -- Who won the most recent title fight of each division by the end of the year.
-        SELECT DISTINCT ON (c."year", t."weightClass") c."year", t."weightClass", t."fighterId", t."date"
+        -- Who won the most recent title fight of each division by that day.
+        SELECT DISTINCT ON (c."day", t."weightClass") c."day", t."weightClass", t."fighterId", t."date"
         FROM cut c JOIN title_win t ON t."date" <= c."day"
-        ORDER BY c."year", t."weightClass", t."date" DESC
+        ORDER BY c."day", t."weightClass", t."date" DESC
       ), home AS (
         -- That fighter stays in that division whatever the class of the last fight (the latest win, when it is two).
-        SELECT DISTINCT ON (t."year", t."fighterId") t."year", t."fighterId", t."weightClass"
+        SELECT DISTINCT ON (t."day", t."fighterId") t."day", t."fighterId", t."weightClass"
         FROM last_title t
-        ORDER BY t."year", t."fighterId", t."date" DESC
+        ORDER BY t."day", t."fighterId", t."date" DESC
       ), last_fight AS (
-        SELECT DISTINCT ON (c."year", s."fighterId") c."year", c."day", s."fighterId", s."weightClass", s."date"
+        SELECT DISTINCT ON (c."day", s."fighterId") c."day", s."fighterId", s."weightClass", s."date"
         FROM cut c JOIN sides s ON s."date" <= c."day"
-        ORDER BY c."year", s."fighterId", s."date" DESC
+        ORDER BY c."day", s."fighterId", s."date" DESC
       ), last_elo AS (
-        SELECT DISTINCT ON (c."year", r."fighterId") c."year", r."fighterId", r."after"
+        SELECT DISTINCT ON (c."day", r."fighterId") c."day", r."fighterId", r."after"
         FROM cut c
         JOIN "FightEvent" e ON e."date" <= c."day"
         JOIN "Fight" f ON f."eventId" = e."id"
         JOIN "RatingChange" r ON r."fightId" = f."id"
-        ORDER BY c."year", r."fighterId", e."date" DESC, r."number" DESC
+        ORDER BY c."day", r."fighterId", e."date" DESC, r."number" DESC
       ), placed AS (
-        SELECT l."year", COALESCE(h."weightClass", l."weightClass") AS "division", l."fighterId", o."after" AS "elo",
+        SELECT l."day", COALESCE(h."weightClass", l."weightClass") AS "division", l."fighterId", o."after" AS "elo",
           (row_number() OVER (
-            PARTITION BY l."year", COALESCE(h."weightClass", l."weightClass") ORDER BY o."after" DESC, l."fighterId"
+            PARTITION BY l."day", COALESCE(h."weightClass", l."weightClass") ORDER BY o."after" DESC, l."fighterId"
           ))::int AS "place"
-        FROM last_fight l JOIN last_elo o ON o."year" = l."year" AND o."fighterId" = l."fighterId"
-        LEFT JOIN home h ON h."year" = l."year" AND h."fighterId" = l."fighterId"
+        FROM last_fight l JOIN last_elo o ON o."day" = l."day" AND o."fighterId" = l."fighterId"
+        LEFT JOIN home h ON h."day" = l."day" AND h."fighterId" = l."fighterId"
         WHERE l."date" >= l."day" - INTERVAL '18 months'
       )
-      SELECT "year", "division", "fighterId", "elo", "place" FROM placed WHERE "place" <= 2
-      ORDER BY "division", "year", "place"`;
-    const fighters = await this.prisma.fighter.findMany({
-      where: { id: { in: [...new Set(rows.map((r) => r.fighterId))] } },
-      select: { ...fighterSelect, id: true },
-    });
-    const byId = new Map(fighters.map(({ id, ...fighter }) => [id, toFighter(fighter)]));
-    return rows.flatMap(({ fighterId, place, ...row }) => {
-      const fighter = byId.get(fighterId);
-      return fighter ? [{ ...row, place: place === 1 ? (1 as const) : (2 as const), fighter }] : [];
+      SELECT "day"::text AS "day", "division", "fighterId", "elo", "place" FROM placed
+      WHERE (${places}::int IS NULL OR "place" <= ${places}::int)
+        AND (${division}::text IS NULL OR "division" = ${division}::text)
+      ORDER BY "division", "day", "place"`;
+    const fighters = await this.fightersById(rows.map((r) => r.fighterId));
+    return rows.flatMap(({ fighterId, ...row }) => {
+      const fighter = fighters.get(fighterId);
+      return fighter ? [{ ...row, fighter }] : [];
     });
   }
+
+  async listWhereabouts(slugs: readonly string[]): Promise<Whereabouts[]> {
+    const rows = await this.prisma.$queryRaw<
+      (Omit<Whereabouts, 'lastFight'> & { last: Date | null })[]
+    >`
+      SELECT x."slug", r."division", r."divisionRank" AS "rank", COALESCE(r."retired", false) AS "retired",
+        (SELECT max(e."date") FROM "Fight" f JOIN "FightEvent" e ON e."id" = f."eventId"
+         WHERE x."id" IN (f."fighterAId", f."fighterBId")) AS "last"
+      FROM "Fighter" x LEFT JOIN "FighterRating" r ON r."fighterId" = x."id"
+      WHERE x."slug" = ANY(${[...slugs]}::text[])`;
+    return rows.map(({ last, ...row }) => ({ ...row, lastFight: last && toDay(last) }));
+  }
+
+  async listFighterCards() {
+    const rows = await this.prisma.$queryRaw<
+      (Omit<FighterCard, 'fighter'> & { fighterId: string; promotion: string })[]
+    >`
+      WITH main AS (
+        SELECT p."id", p."shortName" FROM "Promotion" p
+        JOIN "FightEvent" e ON e."promotionId" = p."id" JOIN "Fight" f ON f."eventId" = e."id"
+        GROUP BY p."id" ORDER BY count(*) DESC, p."slug" LIMIT 1
+      ), sides AS (
+        SELECT x."fighterId", x."corner", f."id" AS "fightId", f."winner", f."weightClass", e."date", m."shortName"
+        FROM main m JOIN "FightEvent" e ON e."promotionId" = m."id" JOIN "Fight" f ON f."eventId" = e."id"
+        CROSS JOIN LATERAL (VALUES (f."fighterAId", 'a'), (f."fighterBId", 'b')) x("fighterId", "corner")
+      )
+      SELECT s."fighterId", min(s."shortName") AS "promotion",
+        (array_agg(s."weightClass" ORDER BY s."date" DESC, s."fightId"))[1] AS "division",
+        min(x."stance") AS "stance",
+        EXTRACT(YEAR FROM min(x."birthDate"))::int AS "born",
+        EXTRACT(YEAR FROM min(s."date"))::int AS "debut",
+        max(r."after")::int AS "best",
+        (count(*) FILTER (WHERE s."winner"::text = s."corner"))::int AS "wins",
+        count(*)::int AS "fights"
+      FROM sides s JOIN "Fighter" x ON x."id" = s."fighterId"
+      LEFT JOIN "RatingChange" r ON r."fightId" = s."fightId" AND r."fighterId" = s."fighterId"
+      GROUP BY s."fighterId"`;
+    const fighters = await this.fightersById(rows.map((r) => r.fighterId));
+    return {
+      promotion: rows[0]?.promotion ?? '',
+      cards: rows.flatMap(({ fighterId, promotion: _, ...card }) => {
+        const fighter = fighters.get(fighterId);
+        return fighter ? [{ ...card, fighter }] : [];
+      }),
+    };
+  }
+
+  async listStyles(): Promise<StyleTotals[]> {
+    const rows = await this.prisma.$queryRaw<
+      (Omit<StyleTotals, 'fighter'> & { fighterId: string })[]
+    >`
+      WITH sides AS (
+        SELECT x."fighterId", f."id" AS "fightId", f."weightClass", e."date",
+          r."positions" AS p, r."positions"->x.me AS own, r."positions"->x.you AS other, r."stats"->x.me AS stats
+        FROM "FightRound" r JOIN "Fight" f ON f."id" = r."fightId" JOIN "FightEvent" e ON e."id" = f."eventId"
+        CROSS JOIN LATERAL (VALUES (f."fighterAId", 'a', 'b'), (f."fighterBId", 'b', 'a')) x("fighterId", me, you)
+        WHERE r."positions" IS NOT NULL
+      ), added AS (
+        SELECT "fighterId", count(DISTINCT "fightId")::int AS "fights",
+          bool_or("weightClass" LIKE 'Women''s %') AS "women",
+          (array_agg("weightClass" ORDER BY "date" DESC, "fightId"))[1] AS "division",
+          sum((p->>'distance')::int)::int AS "distance",
+          sum((p->>'clinch')::int)::int AS "clinch",
+          sum((p->>'ground')::int)::int AS "ground",
+          jsonb_build_object(
+            'clinch', sum((own->'control'->>'clinch')::int),
+            'halfGuard', sum((own->'control'->>'halfGuard')::int),
+            'guard', sum((own->'control'->>'guard')::int),
+            'side', sum((own->'control'->>'side')::int),
+            'back', sum((own->'control'->>'back')::int),
+            'mount', sum((own->'control'->>'mount')::int),
+            'ground', sum((own->'control'->>'ground')::int)
+          ) AS "control",
+          sum((SELECT sum(value::int) FROM jsonb_each_text(other->'control')))::int AS "controlled",
+          jsonb_build_object(
+            'head', sum((own->'strikes'->>'head')::int),
+            'body', sum((own->'strikes'->>'body')::int),
+            'leg', sum((own->'strikes'->>'leg')::int)
+          ) AS "strikes",
+          jsonb_build_object(
+            'head', sum((stats->>'headLanded')::int),
+            'body', sum((stats->>'bodyLanded')::int),
+            'leg', sum((stats->>'legLanded')::int)
+          ) AS "significant",
+          sum((SELECT sum(value::int) FROM jsonb_each_text(other->'strikes')))::int AS "taken",
+          sum((stats->>'knockdowns')::int)::int AS "knockdowns",
+          sum((stats->>'takedownsAttempted')::int)::int AS "takedownsTried",
+          sum((stats->>'submissionAttempts')::int)::int AS "submissionsTried"
+        FROM sides GROUP BY "fighterId"
+      )
+      SELECT added.*, x."team",
+        (SELECT max(c."after")::int FROM "RatingChange" c WHERE c."fighterId" = added."fighterId") AS "best"
+      FROM added JOIN "Fighter" x ON x."id" = added."fighterId"`;
+    const fighters = await this.fightersById(rows.map((r) => r.fighterId));
+    return rows.flatMap(({ fighterId, ...totals }) => {
+      const fighter = fighters.get(fighterId);
+      return fighter ? [{ ...totals, fighter }] : [];
+    });
+  }
+
+  private async fightersById(ids: readonly string[]) {
+    const fighters = await this.prisma.fighter.findMany({
+      where: { id: { in: [...new Set(ids)] } },
+      select: { ...fighterSelect, id: true },
+    });
+    return new Map(fighters.map(({ id, ...fighter }) => [id, toFighter(fighter)]));
+  }
+
+  async listWins(): Promise<Win[]> {
+    const rows = await this.prisma.fight.findMany({
+      where: { winner: { not: null } },
+      select: {
+        id: true,
+        winner: true,
+        event: { select: { date: true } },
+        fighterA: { select: { slug: true } },
+        fighterB: { select: { slug: true } },
+      },
+    });
+    return rows.map(({ id, winner, event, fighterA: a, fighterB: b }) => ({
+      fightId: id,
+      date: toDay(event.date),
+      winner: winner === 'a' ? a.slug : b.slug,
+      loser: winner === 'a' ? b.slug : a.slug,
+    }));
+  }
+
+  async listFightsById(ids: readonly string[]) {
+    const rows = await this.prisma.fight.findMany({
+      where: { id: { in: [...ids] } },
+      select: summarySelect,
+    });
+    const byId = new Map(rows.map((row) => [row.id, toSummary(row)]));
+    return ids.flatMap((id) => byId.get(id) ?? []);
+  }
+
+  async listJudgedDecisions(): Promise<JudgedDecision[]> {
+    const rows = await this.prisma.fight.findMany({
+      where: { method: { in: [...DECISIONS] }, scores: { some: {} } },
+      select: {
+        id: true,
+        weightClass: true,
+        isTitle: true,
+        deductions: true,
+        event: { select: { date: true } },
+        rounds: { orderBy: { number: 'asc' }, select: { number: true, aiConfidence: true } },
+        scores: {
+          orderBy: { judge: { slug: 'asc' } },
+          select: { round: true, scoreA: true, scoreB: true },
+        },
+      },
+    });
+    return rows.map(({ id, weightClass, isTitle, deductions, event, rounds, scores }) => {
+      const taken = deductionsSchema.parse(deductions);
+      return {
+        fightId: id,
+        date: toDay(event.date),
+        division: weightClass,
+        isTitle,
+        rounds: rounds.map(({ number, aiConfidence }) => ({
+          picks: scores
+            .filter((s) => s.round === number)
+            .map((s) => roundWinner({ a: s.scoreA, b: s.scoreB }, number, taken)),
+          confidence: aiConfidence,
+        })),
+      };
+    });
+  }
+
   async listTitleWins() {
     const rows = await this.prisma.fight.findMany({
       where: { isTitle: true, winner: { not: null } },

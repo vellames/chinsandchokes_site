@@ -47,6 +47,10 @@ export const rankings: Messages['rankings'] = {
       title: 'Quem mandou em cada categoria',
       note: 'Nosso nº 1 no fim de cada ano, ao lado das lutas pelo cinturão.',
     },
+    timeMachine: {
+      title: 'O ranking em qualquer dia',
+      note: 'Escolha um dia desde 1993 e veja quem estava no topo.',
+    },
   },
   elo: {
     text: 'Venceu, o número sobe. Venceu alguém forte, sobe mais. O jeito de vencer também conta, assim como o tempo que você ficou sem lutar.',

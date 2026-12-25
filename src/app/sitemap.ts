@@ -54,6 +54,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...[paths.judges(), ...judges.judges.map((t) => paths.officialJudge(t.judge.slug))].map(
       (path) => ({ url: url(path), changeFrequency: 'weekly' as const, priority: 0.5 }),
     ),
+    { url: url(paths.daily()), changeFrequency: 'daily', priority: 0.7 },
+    ...[paths.closest(), paths.timeMachine(), paths.path()].map((path) => ({
+      url: url(path),
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    })),
     { url: url(paths.imageCredits()), changeFrequency: 'monthly', priority: 0.2 },
     { url: url(paths.compare()), changeFrequency: 'weekly', priority: 0.7 },
     ...(rankings

@@ -1,32 +1,14 @@
 'use client';
 
-import { useState } from 'react';
 import { useT } from '@/i18n/client';
+import { useShare } from '@/lib/use-share';
 
 /** Our goal is a story people send to a friend: native share sheet first, then direct links. */
 export function ShareBar({ url, title }: { url: string; title: string }) {
   const t = useT().shareBar;
-  const [copied, setCopied] = useState(false);
+  const [copied, share] = useShare({ title, url }, url);
   const encodedUrl = encodeURIComponent(url);
   const encodedText = encodeURIComponent(title);
-
-  async function share() {
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title, url });
-        return;
-      } catch {
-        // Cancelled or blocked: fall back to copying the link.
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard unavailable: the direct links below still work.
-    }
-  }
 
   const link = 'chip !min-h-10 text-sm';
   return (

@@ -1,6 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { EraSkeleton, FighterSkeleton, MatchupSkeleton } from './poster-skeleton';
+import {
+  ClosestSkeleton,
+  DailySkeleton,
+  SimilarSkeleton,
+  EraSkeleton,
+  FighterSkeleton,
+  MatchupSkeleton,
+  PathSkeleton,
+  TimeMachineSkeleton,
+} from './poster-skeleton';
 
 const count = (part: string, root: ParentNode = screen.getByRole('status')) =>
   root.querySelectorAll(`[data-bone="${part}"]`).length;
@@ -15,6 +24,11 @@ describe('the skeletons of the pages that open with a dark band', () => {
     ['FighterSkeleton', FighterSkeleton],
     ['MatchupSkeleton', MatchupSkeleton],
     ['EraSkeleton', EraSkeleton],
+    ['ClosestSkeleton', ClosestSkeleton],
+    ['TimeMachineSkeleton', TimeMachineSkeleton],
+    ['PathSkeleton', PathSkeleton],
+    ['DailySkeleton', DailySkeleton],
+    ['SimilarSkeleton', SimilarSkeleton],
   ])('%s says the page is loading, with the band on top and no text', (_, Sut) => {
     render(<Sut />);
 
@@ -47,5 +61,37 @@ describe('the skeletons of the pages that open with a dark band', () => {
 
     expect(count('photo', band())).toBe(3);
     expect(count('row')).toBeGreaterThan(0);
+  });
+
+  it('draws the closest fight as two fighters next to the rounds of four judges, over a list', () => {
+    render(<ClosestSkeleton />);
+
+    expect(count('photo', band())).toBe(2);
+    expect(count('judge', band())).toBe(4);
+    expect(count('chip')).toBe(4);
+    expect(count('row')).toBeGreaterThan(0);
+  });
+
+  it('draws the time machine as the line of years over a ranking', () => {
+    render(<TimeMachineSkeleton />);
+
+    expect(count('bar', band())).toBe(1);
+    expect(count('row')).toBe(15);
+  });
+
+  it('draws a path as two boxes over a row of fighters', () => {
+    render(<PathSkeleton />);
+
+    expect(count('field', band())).toBe(2);
+    expect(count('photo', band())).toBe(5);
+    expect(count('row')).toBe(5);
+  });
+
+  it('draws the fighter of the day as one drawing next to the box of the guess', () => {
+    render(<DailySkeleton />);
+
+    expect(count('photo', band())).toBe(1);
+    expect(count('field', band())).toBe(1);
+    expect(count('row')).toBe(3);
   });
 });

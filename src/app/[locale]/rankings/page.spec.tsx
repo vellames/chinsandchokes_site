@@ -105,7 +105,7 @@ describe('/rankings', () => {
     ]);
   });
 
-  it('jumps to each part of the page, and links the countries, the teams and the eras', async () => {
+  it('jumps to each part of the page, and links the countries, the teams, the eras and any day', async () => {
     vi.mocked(getRankings).mockResolvedValue(
       rating.toRankings([...LIGHTWEIGHTS, STRAWWEIGHT], '2026-12-12'),
     );
@@ -124,6 +124,10 @@ describe('/rankings', () => {
     expect(page.getByRole('link', { name: /Who ruled each division/ })).toHaveAttribute(
       'href',
       '/eras',
+    );
+    expect(page.getByRole('link', { name: /The ranking on any day/ })).toHaveAttribute(
+      'href',
+      '/rankings/time-machine',
     );
   });
 

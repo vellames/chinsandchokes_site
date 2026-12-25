@@ -35,6 +35,10 @@ export const chrome: Messages['chrome'] = {
       fights: 'Incontri, round per round',
       judge: 'Come funziona il nostro giudice IA',
       judges: 'I giudici UFC in numeri',
+      closest: 'Gli incontri più tirati',
+      timeMachine: 'Il ranking in qualsiasi giorno',
+      path: 'La strada tra due fighter',
+      daily: 'Il fighter del giorno',
       news: 'Notizie e analisi',
     },
     legal: (siteName: string) =>

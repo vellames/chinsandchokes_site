@@ -32,6 +32,21 @@ const JUDGES = [1, 2, 3].map((sourceId) => ({
 }));
 const PROMOTION = { slug: 'ufc', name: 'Ultimate Fighting Championship', shortName: 'UFC' };
 
+/** Corner a spends a minute on the back of corner b in every round. */
+const POSITIONS = {
+  distance: 200,
+  clinch: 20,
+  ground: 80,
+  a: {
+    control: { clinch: 5, halfGuard: 0, guard: 0, side: 0, back: 60, mount: 0, ground: 10 },
+    strikes: { head: 8, body: 1, leg: 1 },
+  },
+  b: {
+    control: { clinch: 0, halfGuard: 0, guard: 0, side: 0, back: 0, mount: 0, ground: 0 },
+    strikes: { head: 2, body: 0, leg: 3 },
+  },
+};
+
 /** Rounds scored 10-9 for the corner in each letter, by our AI judge. */
 const rounds = (winners: string) =>
   [...winners].map((winner, i) => ({
@@ -40,6 +55,7 @@ const rounds = (winners: string) =>
     groundSeconds: 0,
     stats: { a: someStats, b: someStats },
     takedowns: [],
+    positions: POSITIONS,
     ai: {
       winner,
       a: winner === 'a' ? 10 : 9,

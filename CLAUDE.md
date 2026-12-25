@@ -40,7 +40,10 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
   no table for them. A division's page lists one line per spell as No. 1 (`eras.reignStories`), with the title fights
   said by `eras.titleNote`. A fighter's Elo chart shades the title stretches (`eras.titleStretches`): until someone else wins a
   title fight there, never "champion from X to Y". `/compare` says where two fighters differ most (`domain/gap.ts`) with the two
-  numbers only, never what it means for a fight. `/judges` (`domain/judge.ts`) and `/numbers` (`domain/numbers.ts`) are also worked out on read, from lean
+  numbers only, never what it means for a fight. Also on read, with no table: `/closest-fights`, `/rankings/time-machine`,
+  `/compare/path`, and the fighter's map and `/fighters/<slug>/similar` (`domain/style.ts`, from `FightRound.positions`). `/daily` is a
+  game drawn from the date: its answer never reaches the browser before the end (server action, blurred picture from
+  `/api/daily/picture`, `sharp`). `/judges` (`domain/judge.ts`) and `/numbers` (`domain/numbers.ts`) are also worked out on read, from lean
   rows (`listJudgedRounds`, `listOutcomes`) that the pure domain adds up.
 - **i18n**: 8 languages (en, pt, es, it, ru, fr, ja, zh), English is the source. The address never changes: the reader
   picks in the header, the pick is a cookie, `src/proxy.ts` rewrites to `app/[locale]/...` (every page lives there, still

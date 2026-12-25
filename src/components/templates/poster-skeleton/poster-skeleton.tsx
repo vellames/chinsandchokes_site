@@ -176,3 +176,158 @@ export function EraSkeleton() {
     </Skeleton>
   );
 }
+
+const TALL_BAND = 'pt-10 pb-12 sm:pt-12 sm:pb-14';
+
+/** The closest fights: the closest one with its rounds, judge by judge, then the list. */
+export function ClosestSkeleton() {
+  return (
+    <Skeleton>
+      <Band className={TALL_BAND}>
+        <Bone part="title" className={`w-4/5 ${H1_BONE}`} />
+        <Bone className="mt-5 h-7 max-w-2xl" />
+        <div className="mt-9 grid items-center gap-x-12 gap-y-9 lg:grid-cols-2">
+          <div>
+            <div className="grid grid-cols-2 gap-px">
+              <Photo />
+              <Photo />
+            </div>
+            <Bone className="mt-9 h-6 w-4/5" />
+          </div>
+          <div className="grid gap-5 pt-6">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} data-bone="judge">
+                <Bone className="h-6 w-1/2" />
+                <Bone className="mt-2 h-11" />
+              </div>
+            ))}
+            <Bone className="mt-1 h-11 w-52" />
+          </div>
+        </div>
+      </Band>
+      <div className={`${SECTION} pt-14`}>
+        <TitleBones />
+        <ChipBones count={4} className="mt-5 mb-6" />
+        <RowBones rows={8} />
+      </div>
+    </Skeleton>
+  );
+}
+
+/** A ranking of the past: the day, the line of No. 1s and the days around it, then the list. */
+export function TimeMachineSkeleton() {
+  return (
+    <Skeleton>
+      <Band className={TALL_BAND}>
+        <Bone className="h-5 w-52" />
+        <Bone part="title" className={`mt-3 w-4/5 ${H1_BONE}`} />
+        <Bone className="mt-5 h-7 max-w-2xl" />
+        <Bone className="mt-1.5 h-7 w-1/2 max-w-md" />
+        <Bone className="mt-9 h-5 w-64" />
+        <Bone part="bar" className="mt-3 h-14" />
+        <div className="mt-[4.5rem] flex flex-wrap items-end gap-2">
+          <Bone className="h-11 w-36" />
+          <Bone className="h-11 w-36" />
+          <Bone className="h-11 w-44 sm:ml-4" />
+          <Bone className="h-11 w-16" />
+        </div>
+      </Band>
+      <div className={`${SECTION} pt-14`}>
+        <TitleBones />
+        <Bone className="mt-5 mb-14 h-11 w-40 sm:hidden" />
+        <ChipBones count={12} wide className="mt-5 mb-14 max-sm:hidden" />
+        <RowBones rows={15} />
+      </div>
+    </Skeleton>
+  );
+}
+
+/** From one fighter to another: the two boxes, the chain, then other paths. */
+export function PathSkeleton() {
+  return (
+    <Skeleton>
+      <Band className={TALL_BAND}>
+        <Bone className="h-5 w-32" />
+        <Bone part="title" className={`mt-3 w-4/5 ${H1_BONE}`} />
+        <Bone className="mt-5 h-7 max-w-2xl" />
+        <div className="mt-8 grid items-end gap-x-4 gap-y-4 sm:grid-cols-[1fr_1fr_auto]">
+          {[0, 1].map((i) => (
+            <div key={i}>
+              <Bone className="mb-1.5 h-5 w-12" />
+              <Bone part="field" className="h-12" />
+            </div>
+          ))}
+          <Bone className="h-12 sm:w-40" />
+        </div>
+        <div className="mt-9 grid gap-x-4 gap-y-3 md:grid-cols-5">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="flex gap-4 md:block">
+              <Photo className="w-24 shrink-0 md:w-auto" />
+              <div className="grow">
+                <Bone className="h-6 w-3/4 md:mt-3" />
+                <Bone className="mt-2 h-5 w-16" />
+                <Bone className="mt-1.5 h-10 w-4/5" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Band>
+      <div className={`${SECTION} pt-14`}>
+        <TitleBones />
+        <div className="mt-5">
+          <RowBones rows={5} thumb={false} />
+        </div>
+      </div>
+    </Skeleton>
+  );
+}
+
+/** The fighter of the day: the blurred drawing, the box for a guess, then the numbers of the reader. */
+export function DailySkeleton() {
+  return (
+    <Skeleton>
+      <Band className={TALL_BAND}>
+        <Bone className="h-5 w-56" />
+        <Bone part="title" className={`mt-3 w-4/5 sm:w-1/2 ${H1_BONE}`} />
+        <Bone className="mt-5 h-7 max-w-2xl" />
+        <div className="mt-8 grid gap-x-12 gap-y-7 md:grid-cols-[minmax(0,21.25rem)_minmax(0,1fr)]">
+          <Photo className="max-md:max-w-52" />
+          <div>
+            <Bone part="field" className="h-12" />
+            <Bone className="mt-3 h-5 w-28" />
+          </div>
+        </div>
+      </Band>
+      <div className={`${SECTION} pt-14`}>
+        <TitleBones />
+        <div className="mt-5">
+          <RowBones rows={3} thumb={false} />
+        </div>
+      </div>
+    </Skeleton>
+  );
+}
+
+/** Who fights like a fighter: two drawings side by side, the seven lines, then two columns. */
+export function SimilarSkeleton() {
+  return (
+    <Skeleton>
+      <Band className={TALL_BAND}>
+        <Bone className="mx-auto h-5 w-64 max-w-full" />
+        <Bone part="title" className={`mx-auto mt-3 w-full max-w-3xl ${H1_BONE}`} />
+        <div className="mx-auto mt-8 flex max-w-3xl justify-center gap-3 sm:gap-24">
+          {[0, 1].map((i) => (
+            <Photo key={i} className="min-w-0 max-w-xs flex-1" />
+          ))}
+        </div>
+        <Bone className="mx-auto mt-8 h-14 max-w-xl" />
+      </Band>
+      <div className={`${SECTION} pt-14`}>
+        <TitleBones note />
+        <div className="mt-5">
+          <RowBones rows={7} thumb={false} />
+        </div>
+      </div>
+    </Skeleton>
+  );
+}

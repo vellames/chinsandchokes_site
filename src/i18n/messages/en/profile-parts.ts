@@ -146,6 +146,41 @@ export const profileParts = {
     agreement: (same: number, decisions: number) =>
       `Our AI judge picked the same winner as the official judges in <b>${same} of ${decisions}</b> ${decisions === 1 ? 'decision' : 'decisions'}.`,
   },
+  fighterMap: {
+    /** Follows "51% of the time in control of the opponent". */
+    title: 'Where that control happens',
+    more: (name: string) => `${name}'s fights go to the ground more than most.`,
+    less: (name: string) => `${name}'s fights go to the ground less than most.`,
+    same: (name: string) => `${name}'s fights go to the ground about as much as anyone's.`,
+    /** Times are written out: "7:39". */
+    controls: (name: string, time: string, average: string) =>
+      `In a 15-minute fight, ${name} controls ${time}. The average fighter controls ${average}.`,
+    /** What a screen reader calls the three blocks. */
+    places: 'Where the fights take place',
+    percent: (share: number) => `${share}%`,
+    /** One word each, under a percentage. */
+    place: { distance: 'Distance', clinch: 'Clinch', ground: 'Ground' },
+    averagePlaces: (distance: number, clinch: number, ground: number) =>
+      `Average fighter: ${distance}% at distance, ${clinch}% in the clinch, ${ground}% on the ground.`,
+    byPosition: 'Time in control, by position',
+    position: {
+      halfGuard: 'Half guard',
+      back: 'Back',
+      guard: 'Guard',
+      side: 'Side control',
+      mount: 'Mount',
+      ground: 'Elsewhere on the ground',
+      clinch: 'Clinch',
+    },
+    positionNote: 'Minutes per 15 of fighting. The line marks the average fighter.',
+    strikes: 'Where the significant strikes land',
+    target: { head: 'Head', body: 'Body', leg: 'Legs' },
+    /** `value` is a time or a percentage. */
+    average: (value: string) => `Average fighter: ${value}`,
+    alike: (name: string) => `Who fights like ${name}?`,
+    closestStar: (name: string) => `Among the stars, ${name} is the closest`,
+    closest: (name: string) => `${name} is the closest`,
+  },
   matchupHeader: {
     /** Two fighters of different divisions. */
     divisions: (a: string, b: string) => `${a} vs. ${b}`,

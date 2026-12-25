@@ -156,6 +156,36 @@ export const profileParts: Messages['profileParts'] = {
     agreement: (same: number, decisions: number) =>
       `Наш ИИ-судья выбрал того же победителя, что и официальные судьи, в <b>${same} из ${decisions}</b> ${plural('ru', decisions, { one: 'решения', few: 'решений', many: 'решений', other: 'решения' })}.`,
   },
+  fighterMap: {
+    title: 'Где проходит этот контроль',
+    more: (name) => `${name}: бои переходят в партер чаще, чем у большинства.`,
+    less: (name) => `${name}: бои переходят в партер реже, чем у большинства.`,
+    same: (name) => `${name}: бои переходят в партер примерно так же, как у остальных.`,
+    controls: (name, time, average) =>
+      `За 15 минут боя ${name} контролирует соперника ${time}. В среднем у бойцов — ${average}.`,
+    places: 'Где проходят бои',
+    percent: (share) => `${share}%`,
+    place: { distance: 'Дистанция', clinch: 'Клинч', ground: 'Партер' },
+    averagePlaces: (distance, clinch, ground) =>
+      `В среднем: ${distance}% на дистанции, ${clinch}% в клинче, ${ground}% в партере.`,
+    byPosition: 'Время контроля по позициям',
+    position: {
+      halfGuard: 'Полугард',
+      back: 'Спина',
+      guard: 'Гард',
+      side: 'Боковой контроль',
+      mount: 'Маунт',
+      ground: 'Другое в партере',
+      clinch: 'Клинч',
+    },
+    positionNote: 'Минуты на 15 минут боя. Чертой отмечено среднее.',
+    strikes: 'Куда приходятся акцентированные удары',
+    target: { head: 'Голова', body: 'Корпус', leg: 'Ноги' },
+    average: (value) => `В среднем: ${value}`,
+    alike: (name) => `Кто дерётся как ${name}?`,
+    closestStar: (name) => `Ближе всех из звёзд — ${name}`,
+    closest: (name) => `Ближе всех — ${name}`,
+  },
   matchupHeader: {
     /** Two fighters of different divisions. */
     divisions: (a: string, b: string) => `${a} vs ${lower(b)}`,

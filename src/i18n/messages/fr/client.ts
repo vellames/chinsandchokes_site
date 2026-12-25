@@ -66,6 +66,42 @@ export const client: Messages['client'] = {
     /** The tab itself: as short as it gets. */
     tab: (number: number) => `R${number}`,
   },
+  daily: {
+    title: 'Qui est ce combattant\u00a0?',
+    intro:
+      "Six essais. Citron vert\u00a0: c'est juste. La flèche dit si la réponse est plus haute ou plus basse.",
+    solved: (guesses) =>
+      `Trouvé en ${['un', 'deux', 'trois', 'quatre', 'cinq', 'six'][guesses - 1] ?? guesses}`,
+    lost: (name) => `C'était ${name}`,
+    picture: 'Le dessin flou du combattant du jour',
+    sharper: 'Le dessin devient plus net après chaque essai.',
+    field: 'Donnez un nom',
+    submit: 'Essayer',
+    left: (guesses) => (guesses < 2 ? `Il reste ${guesses} essai` : `Il reste ${guesses} essais`),
+    unknown: (name) =>
+      `Aucun combattant du nom de «\u00a0${name}\u00a0». Choisissez dans la liste.`,
+    repeated: (name) => `Vous avez déjà essayé ${name}.`,
+    failed: "L'essai n'est pas parti. Réessayez.",
+    yourGuesses: 'Vos essais',
+    guess: (number) => `Essai ${number}`,
+    higher: 'la réponse est plus haute',
+    lower: 'la réponse est plus basse',
+    right: 'juste',
+    wrong: 'faux',
+    seeFights: 'Voir tous les combats',
+    card: 'Votre carte à partager. Elle ne donne pas le nom.',
+    share: 'Partager la carte',
+    copied: 'Carte copiée',
+    shared: (day, score) => `Combattant du jour, ${day}\u00a0: ${score}/6`,
+    next: (hours, minutes) => `Prochain combattant dans ${hours} h ${minutes} min`,
+    run: 'Votre série',
+    inARow: "Jours d'affilée",
+    solvedOf: 'Trouvés',
+    ofPlayed: (solved, played) => `${solved} sur ${played}`,
+    best: 'Record',
+    guesses: (count) => `${count} ${count < 2 ? 'essai' : 'essais'}`,
+    note: 'Gardé dans ce navigateur seulement. Sans compte. Un nouveau nom chaque jour à minuit, heure de New York.',
+  },
   shareBar: {
     send: 'Envoyer à un ami',
     /** Stands in the button for two seconds after the link is copied. */

@@ -36,6 +36,7 @@ export const rankings: Messages['rankings'] = {
       title: '谁统治过每个级别',
       note: '每年年底我们的第 1 名，旁边是冠军战。',
     },
+    timeMachine: { title: '任意一天的排名', note: '选 1993 年以来的任意一天，看看当时谁在榜首。' },
   },
   elo: {
     text: '赢了数字就涨。击败强手，涨得更多。怎么赢的也算数，离开赛场多久也算数。',

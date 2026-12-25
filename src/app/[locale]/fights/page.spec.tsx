@@ -75,6 +75,15 @@ describe('/fights', () => {
     expect(searchFights).not.toHaveBeenCalled();
   });
 
+  it('sends the reader to the closest fights', async () => {
+    const page = within(await renderServer(<FightsPage {...props()} />));
+
+    expect(page.getByRole('link', { name: 'The closest fights ever judged' })).toHaveAttribute(
+      'href',
+      '/closest-fights',
+    );
+  });
+
   it('shows the fights where our AI judge saw a different winner', async () => {
     const page = within(await renderServer(<FightsPage {...props()} />));
 

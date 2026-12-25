@@ -36,6 +36,11 @@
 // in the nominative (or after a preposition) and avoid past-tense verbs that agree with it. A division's
 // name also arrives in the nominative, so it goes after a comma or in brackets ("№ 3, лёгкий вес").
 import type { Messages } from '..';
+import { similar } from './similar';
+import { daily } from './daily';
+import { path } from './path';
+import { timeMachine } from './time-machine';
+import { closest } from './closest';
 import { aiJudge } from './ai-judge';
 import { chrome } from './chrome';
 import { client } from './client';
@@ -59,6 +64,11 @@ import { rankings } from './rankings';
 import { records } from './records';
 
 export const ru: Messages = {
+  similar,
+  daily,
+  path,
+  timeMachine,
+  closest,
   aiJudge,
   chrome,
   client,

@@ -109,6 +109,36 @@ export const profileParts: Messages['profileParts'] = {
     agreement: (same: number, decisions: number) =>
       `<b>${decisions} 场判定中的 ${same} 场</b>，我们的 AI 裁判选出的胜者和官方裁判相同。`,
   },
+  fighterMap: {
+    title: '控制发生在哪里',
+    more: (name) => `${name} 的比赛进入地面的时间比大多数人多。`,
+    less: (name) => `${name} 的比赛进入地面的时间比大多数人少。`,
+    same: (name) => `${name} 的比赛进入地面的时间和其他人差不多。`,
+    controls: (name, time, average) =>
+      `在 15 分钟的比赛里，${name} 控制对手 ${time}。平均为 ${average}。`,
+    places: '比赛发生在哪里',
+    percent: (share) => `${share}%`,
+    place: { distance: '远距离', clinch: '缠抱', ground: '地面' },
+    averagePlaces: (distance, clinch, ground) =>
+      `平均：远距离 ${distance}%，缠抱 ${clinch}%，地面 ${ground}%。`,
+    byPosition: '各位置的控制时间',
+    position: {
+      halfGuard: '半防守',
+      back: '背后',
+      guard: '防守内',
+      side: '侧控',
+      mount: '骑乘',
+      ground: '其他地面位置',
+      clinch: '缠抱',
+    },
+    positionNote: '每 15 分钟比赛中的分钟数。竖线标出平均值。',
+    strikes: '有效打击落在哪里',
+    target: { head: '头部', body: '躯干', leg: '腿部' },
+    average: (value) => `平均：${value}`,
+    alike: (name) => `谁的打法像 ${name}？`,
+    closestStar: (name) => `明星选手中，${name} 最接近`,
+    closest: (name) => `${name} 最接近`,
+  },
   matchupHeader: {
     divisions: (a: string, b: string) => `${a} vs ${b}`,
     ranked: (division: string, a: number, b: number) =>

@@ -385,4 +385,135 @@ describe('PrismaFightRepository (integration)', () => {
       expect(upsets.map((f) => f.slug)).toEqual(['alves-vs-prochazka']);
     });
   });
+
+  describe('closest fights, paths and past rankings', () => {
+    const idOf = async (event: string, slug: string) =>
+      (await sut.findFight(event, slug))?.id ?? '';
+
+    it('reads who each judge gave each round of a decision to', async () => {
+      const decisions = await sut.listJudgedDecisions();
+
+      expect(decisions).toHaveLength(2);
+      const split = decisions.find((d) => d.division === 'Light Heavyweight');
+      expect(split).toMatchObject({ date: '2026-05-09', isTitle: false });
+      expect(split?.rounds).toEqual([
+        { picks: ['a', 'a', 'a'], confidence: 0.8 },
+        { picks: ['b', 'b', 'b'], confidence: 0.8 },
+        { picks: ['b', 'b', 'a'], confidence: 0.8 },
+      ]);
+    });
+
+    it('lists every win by slug', async () => {
+      const wins = await sut.listWins();
+
+      expect(wins.map((w) => `${w.date} ${w.winner} > ${w.loser}`).sort()).toEqual([
+        '2026-05-09 ana-alves > bia-braga',
+        '2026-05-09 cia-costa > jiri-prochazka',
+        '2026-06-13 ana-alves > jiri-prochazka',
+      ]);
+    });
+
+    it('gets fights by id in the order asked', async () => {
+      const [one, two] = [
+        await idOf('ufc-2', 'alves-vs-prochazka'),
+        await idOf('ufc-1', 'alves-vs-braga'),
+      ];
+
+      const fights = await sut.listFightsById([one, '00000000-0000-4000-8000-000000000000', two]);
+
+      expect(fights.map((f) => f.slug)).toEqual(['alves-vs-prochazka', 'alves-vs-braga']);
+    });
+
+    it('ranks a division on any day, knowing only what had happened by then', async () => {
+      const places = async (day: string, division: string, limit: number | null = null) =>
+        (await sut.listStandingsOn([day], division, limit)).map((s) => [
+          s.day,
+          s.place,
+          s.fighter.slug,
+          s.elo,
+        ]);
+
+      expect(await places('2026-05-08', 'Lightweight')).toEqual([]);
+      expect(await places('2026-05-09', 'Lightweight')).toEqual([
+        ['2026-05-09', 1, 'ana-alves', 1600],
+        ['2026-05-09', 2, 'bia-braga', 1400],
+      ]);
+      expect(await places('2026-06-13', 'Lightweight', 1)).toEqual([
+        ['2026-06-13', 1, 'ana-alves', 1700],
+      ]);
+      // Eighteen months later nobody is active any more.
+      expect(await places('2028-01-01', 'Lightweight')).toEqual([]);
+    });
+
+    it('ranks several days at once', async () => {
+      const days = ['2026-06-13', '2026-05-09'];
+
+      const standings = await sut.listStandingsOn(days, 'Lightweight', 1);
+
+      expect(standings.map((s) => [s.day, s.elo])).toEqual([
+        ['2026-05-09', 1600],
+        ['2026-06-13', 1700],
+      ]);
+    });
+
+    it('says where each fighter is today', async () => {
+      const found = await sut.listWhereabouts(['cia-costa', 'ana-alves']);
+
+      expect(found.sort((x, y) => x.slug.localeCompare(y.slug))).toEqual([
+        {
+          slug: 'ana-alves',
+          division: 'Lightweight',
+          rank: 1,
+          retired: false,
+          lastFight: '2026-06-13',
+        },
+        { slug: 'cia-costa', division: null, rank: null, retired: true, lastFight: '2026-05-09' },
+      ]);
+    });
+
+    it('sums up what a fan could guess a fighter by', async () => {
+      const { promotion, cards } = await sut.listFighterCards();
+
+      expect(promotion).toBe('UFC');
+      expect(cards).toHaveLength(4);
+      expect(cards.find((c) => c.fighter.slug === 'ana-alves')).toMatchObject({
+        division: 'Lightweight',
+        born: 1990,
+        debut: 2026,
+        best: 1700,
+        wins: 2,
+        fights: 2,
+      });
+      expect(cards.find((c) => c.fighter.slug === 'jiri-prochazka')).toMatchObject({
+        best: 1750,
+        wins: 0,
+        fights: 2,
+      });
+    });
+  });
+
+  describe('listStyles', () => {
+    it('adds up the rounds whose positions were timed, from the side of each fighter', async () => {
+      const styles = await sut.listStyles();
+
+      // Six rounds in two fights; the fight without positions doesn't count.
+      const ofJiri = styles.find((s) => s.fighter.slug === 'jiri-prochazka');
+      expect(styles).toHaveLength(3);
+      expect(ofJiri).toMatchObject({
+        women: false,
+        division: 'Lightweight',
+        best: 1750,
+        fights: 2,
+        distance: 1200,
+        clinch: 120,
+        ground: 480,
+        // Corner a in one fight, corner b in the other.
+        control: { clinch: 15, back: 180, ground: 30, mount: 0 },
+        controlled: 225,
+        strikes: { head: 30, body: 3, leg: 12 },
+        significant: { head: 30, body: 0, leg: 0 },
+        taken: 45,
+      });
+    });
+  });
 });

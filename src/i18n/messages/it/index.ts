@@ -40,6 +40,11 @@
 // rated night = serata valida per l'Elo
 // betting advice = consiglio per le scommesse
 import type { Messages } from '..';
+import { similar } from './similar';
+import { daily } from './daily';
+import { path } from './path';
+import { timeMachine } from './time-machine';
+import { closest } from './closest';
 import { aiJudge } from './ai-judge';
 import { chrome } from './chrome';
 import { client } from './client';
@@ -63,6 +68,11 @@ import { rankings } from './rankings';
 import { records } from './records';
 
 export const it: Messages = {
+  similar,
+  daily,
+  path,
+  timeMachine,
+  closest,
   aiJudge,
   chrome,
   client,

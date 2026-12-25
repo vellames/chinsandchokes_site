@@ -161,7 +161,7 @@ const strong = (words: string) => <b className="font-semibold text-ink">{words}<
 
 export default async function FightsPage({ searchParams }: PageProps<'/[locale]/fights'>) {
   const hub = await getFightsHub();
-  const [t, locale] = [(await getT()).fights, await getLocale()];
+  const [{ fights: t, chrome }, locale] = [await getT(), await getLocale()];
   if (!hub.latest) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
@@ -179,6 +179,11 @@ export default async function FightsPage({ searchParams }: PageProps<'/[locale]/
               {t.title(firstYear(hub.events) ?? '')}
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{t.intro}</p>
+            <p className="mt-2">
+              <Link href={paths.closest()} className="link inline-flex min-h-11 items-center">
+                {chrome.footer.links.closest}
+              </Link>
+            </p>
           </div>
           {hub.agreement.decisions > 0 && (
             <div>

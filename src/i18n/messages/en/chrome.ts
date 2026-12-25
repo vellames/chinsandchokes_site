@@ -33,6 +33,10 @@ export const chrome = {
       fights: 'Fights, round by round',
       judge: 'How our AI judge works',
       judges: 'UFC judges by the numbers',
+      closest: 'The closest fights ever judged',
+      timeMachine: 'The ranking on any day',
+      path: 'A path between two fighters',
+      daily: 'Fighter of the day',
       news: 'News and breakdowns',
     },
     /** `<credits>` wraps the words that link to the image credits. */

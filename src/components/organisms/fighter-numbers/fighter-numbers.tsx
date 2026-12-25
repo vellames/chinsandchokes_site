@@ -10,9 +10,12 @@ const percent = (share: number) => Math.round(100 * share);
 /** Averages, how the fights ended and how often our AI judge agreed. `aside` goes next to the endings. */
 export function FighterNumbers({
   fights,
+  map,
   aside,
 }: {
   fights: readonly AnalysedFight[];
+  /** Where the control of the averages took place: goes right under them. */
+  map?: ReactNode;
   aside?: ReactNode;
 }) {
   const { fighterNumbers: t, shared } = useT().profileParts;
@@ -81,6 +84,7 @@ export function FighterNumbers({
           </dl>
         </>
       )}
+      {map}
       <div className="flex flex-wrap gap-x-14 gap-y-12">
         <div className="min-w-0 flex-[999_1_30rem]">
           <h2 className="title text-3xl">{t.endings}</h2>

@@ -26,6 +26,11 @@
 // story (news) = 报道; breakdown = 解析
 // Spacing: one space between Chinese and Latin letters or figures; none before full-width punctuation.
 import type { Messages } from '..';
+import { similar } from './similar';
+import { daily } from './daily';
+import { path } from './path';
+import { timeMachine } from './time-machine';
+import { closest } from './closest';
 import { aiJudge } from './ai-judge';
 import { chrome } from './chrome';
 import { client } from './client';
@@ -49,6 +54,11 @@ import { rankings } from './rankings';
 import { records } from './records';
 
 export const zh: Messages = {
+  similar,
+  daily,
+  path,
+  timeMachine,
+  closest,
   aiJudge,
   chrome,
   client,

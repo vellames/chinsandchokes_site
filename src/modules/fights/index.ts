@@ -1,11 +1,18 @@
 import 'server-only';
 import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 import { db } from '@/infra/database/db';
+import { SystemClock } from '@/infra/system-clock';
+import { GetDailyPhotoUseCase } from './application/get-daily-photo.use-case';
+import { type PlayDailyInput, PlayDailyUseCase } from './application/play-daily.use-case';
+import type { CloseFilter } from './domain/closest';
 import type { FightFilter } from './domain/fight-filter';
 import { type GroupKind, linkTeams as linked } from './domain/group';
 import { namedFighters } from './domain/mentions';
 import { teamsOf } from './domain/team';
 import { FindFighterByNameUseCase } from './application/find-fighter-by-name.use-case';
+import { FindPathUseCase } from './application/find-path.use-case';
+import { GetClosestFightsUseCase } from './application/get-closest-fights.use-case';
+import { GetDayRankingUseCase } from './application/get-day-ranking.use-case';
 import { GetErasUseCase } from './application/get-eras.use-case';
 import { GetTitleStretchesUseCase } from './application/get-title-stretches.use-case';
 import { GetFightEventUseCase } from './application/get-fight-event.use-case';
@@ -18,11 +25,15 @@ import { GetFightsHubUseCase } from './application/get-fights-hub.use-case';
 import { GetGroupTablesUseCase } from './application/get-group-tables.use-case';
 import { GetJudgeUseCase } from './application/get-judge.use-case';
 import { GetJudgesUseCase } from './application/get-judges.use-case';
+import { GetFighterStyleUseCase } from './application/get-fighter-style.use-case';
+import { GetSimilarFightersUseCase } from './application/get-similar-fighters.use-case';
+import { enoughSeen } from './domain/style';
 import { GetGroupUseCase } from './application/get-group.use-case';
 import { GetNumbersUseCase } from './application/get-numbers.use-case';
 import { GetRankingTrailsUseCase } from './application/get-ranking-trails.use-case';
 import { GetRankingsUseCase } from './application/get-rankings.use-case';
 import { GetRecordsUseCase } from './application/get-records.use-case';
+import { GetStrangePathsUseCase } from './application/get-strange-paths.use-case';
 import { GetTeamRecordUseCase } from './application/get-team-record.use-case';
 import { ImportFightEventUseCase } from './application/import-fight-event.use-case';
 import { ImportFighterProfilesUseCase } from './application/import-fighter-profiles.use-case';
@@ -42,6 +53,20 @@ import { PrismaFightRepository } from './infra/prisma-fight-repository';
  */
 export const FIGHTS_CACHE_TAG = 'fights';
 
+/** The same cards serve every guess of every reader: the game itself is never cached, its data is. */
+async function listFighterCards() {
+  'use cache';
+  cached();
+  return new PrismaFightRepository(db()).listFighterCards();
+}
+
+/** Everyone we saw enough of: a fighter's map and the page of who fights alike are both worked out from it. */
+async function listStyles() {
+  'use cache';
+  cached();
+  return (await new PrismaFightRepository(db()).listStyles()).filter(enoughSeen);
+}
+
 function wire() {
   const repository = new PrismaFightRepository(db());
   const importer = new PrismaFightImporter(db());
@@ -58,6 +83,14 @@ function wire() {
     getRankings: new GetRankingsUseCase(repository),
     getRankingTrails: new GetRankingTrailsUseCase(repository),
     getRecords: new GetRecordsUseCase(repository),
+    getClosestFights: new GetClosestFightsUseCase(repository),
+    getDayRanking: new GetDayRankingUseCase(repository),
+    findPath: new FindPathUseCase(repository),
+    getStrangePaths: new GetStrangePathsUseCase(repository),
+    playDaily: new PlayDailyUseCase({ listFighterCards }, new SystemClock()),
+    getDailyPhoto: new GetDailyPhotoUseCase({ listFighterCards }, new SystemClock()),
+    getFighterStyle: new GetFighterStyleUseCase({ listStyles }),
+    getSimilarFighters: new GetSimilarFightersUseCase({ listStyles }),
     getEras: new GetErasUseCase(repository),
     getTitleStretches: new GetTitleStretchesUseCase(repository),
     getNumbers: new GetNumbersUseCase(repository),
@@ -168,6 +201,44 @@ export async function getJudge(slug: string) {
   return fights().getJudge.execute({ slug });
 }
 
+/** The fights that split the judges the most: the closest of all, and at most `limit` of the picked list. */
+export async function getClosestFights(filter: CloseFilter, limit: number) {
+  'use cache';
+  cached();
+  return fights().getClosestFights.execute({ filter, limit });
+}
+
+/** Our ranking of a division on any day of the past; null before the first import. */
+export async function getDayRanking(day: string | null, division: string | null, limit: number) {
+  'use cache';
+  cached();
+  return fights().getDayRanking.execute({ day, division, limit });
+}
+
+/** The fewest wins from one fighter (a slug) to another. */
+export async function findPath(from: string, to: string) {
+  'use cache';
+  cached();
+  return fights().findPath.execute({ from, to });
+}
+
+/** A few picked paths, and pairs to surprise the reader with. */
+export async function getStrangePaths() {
+  'use cache';
+  cached();
+  return fights().getStrangePaths.execute();
+}
+
+/** The fighter of the day after these guesses. Not cached: it depends on what day it is. */
+export function playDaily(input: PlayDailyInput) {
+  return fights().playDaily.execute(input);
+}
+
+/** The drawing of the fighter of a day, for the server to blur: it gives the answer away. */
+export function getDailyPhoto(day: string) {
+  return fights().getDailyPhoto.execute({ day });
+}
+
 /** When a fighter was the last title-fight winner of a division. */
 export async function getTitleStretches(slug: string) {
   'use cache';
@@ -259,6 +330,20 @@ export async function importFighterProfiles(input: unknown) {
   return result;
 }
 
+/** Where a fighter's fights take place, and the star who fights the most alike. Null when we saw too little. */
+export async function getFighterStyle(slug: string) {
+  'use cache';
+  cached();
+  return fights().getFighterStyle.execute(slug);
+}
+
+/** Who fights like a fighter: among the stars (an Elo of 2200 or more, once), or among everyone. */
+export async function getSimilarFighters(slug: string, everyone: boolean, limit: number) {
+  'use cache';
+  cached();
+  return fights().getSimilarFighters.execute({ slug, everyone, limit });
+}
+
 /** Replaces every rating and refreshes the public pages. Throws a ZodError on bad input. */
 export async function importFighterRatings(input: unknown) {
   const result = await fights().importRatings.execute(input);
@@ -266,7 +351,26 @@ export async function importFighterRatings(input: unknown) {
   return result;
 }
 
+export type { FighterStyleOutput as FighterStyle } from './application/get-fighter-style.use-case';
+export type { SimilarFightersOutput as SimilarFighters } from './application/get-similar-fighters.use-case';
+export {
+  CONTROLS,
+  type Habit,
+  type HabitLine,
+  type MainHabit,
+  PLACES,
+  STAR_ELO,
+  type StyleMap,
+  TARGETS,
+} from './domain/style';
 export type { FightFilter } from './domain/fight-filter';
+export { type CloseFilter, parseCloseFilter } from './domain/closest';
+export { GUESSES, type GuessRow, type Mark, type Trait } from './domain/daily';
+export type { PlayDailyOutput } from './application/play-daily.use-case';
+export { parseDay, type SinceThen } from './domain/time-machine';
+export type { ClosestFightsOutput as ClosestFights } from './application/get-closest-fights.use-case';
+export type { DayRankingOutput as DayRanking } from './application/get-day-ranking.use-case';
+export type { StrangePathsOutput as StrangePaths } from './application/get-strange-paths.use-case';
 export { FIGHT_FILTERS } from './domain/fight-filter';
 export { yearsOf } from './domain/fight';
 export { MAX_NAME_LENGTH, parseFilter, parseLetter, parseName } from './application/search-input';

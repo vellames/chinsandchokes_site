@@ -147,6 +147,36 @@ export const profileParts: Messages['profileParts'] = {
     agreement: (same: number, decisions: number) =>
       `Nosso juiz de IA apontou o mesmo vencedor que os juízes oficiais em <b>${same} de ${decisions}</b> ${decisions === 1 ? 'decisão' : 'decisões'}.`,
   },
+  fighterMap: {
+    title: 'Onde esse controle acontece',
+    more: (name) => `As lutas de ${name} vão para o chão mais que a maioria.`,
+    less: (name) => `As lutas de ${name} vão para o chão menos que a maioria.`,
+    same: (name) => `As lutas de ${name} vão para o chão tanto quanto as dos outros.`,
+    controls: (name, time, average) =>
+      `Em uma luta de 15 minutos, ${name} controla ${time}. A média é ${average}.`,
+    places: 'Onde as lutas acontecem',
+    percent: (share) => `${share}%`,
+    place: { distance: 'Distância', clinch: 'Clinch', ground: 'Chão' },
+    averagePlaces: (distance, clinch, ground) =>
+      `Média: ${distance}% à distância, ${clinch}% no clinch, ${ground}% no chão.`,
+    byPosition: 'Tempo de controle, por posição',
+    position: {
+      halfGuard: 'Meia-guarda',
+      back: 'Costas',
+      guard: 'Guarda',
+      side: 'Cem quilos',
+      mount: 'Montada',
+      ground: 'Outras no chão',
+      clinch: 'Clinch',
+    },
+    positionNote: 'Minutos a cada 15 de luta. O traço marca a média.',
+    strikes: 'Onde os golpes significativos acertam',
+    target: { head: 'Cabeça', body: 'Corpo', leg: 'Pernas' },
+    average: (value) => `Média: ${value}`,
+    alike: (name) => `Quem luta como ${name}?`,
+    closestStar: (name) => `Entre as estrelas, ${name} chega mais perto`,
+    closest: (name) => `${name} chega mais perto`,
+  },
   matchupHeader: {
     /** Two fighters of different divisions. */
     divisions: (a: string, b: string) => `${a} x ${b}`,

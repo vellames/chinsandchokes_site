@@ -265,6 +265,21 @@ A fight poster on top, a record book under it. The roles and utilities are in `s
 - A team's record (`domain/team-record.ts`) counts only fights from a year when the fighter was surely there: not the year of a move,
   not teammates against each other. Known teams lean to famous fighters, so say the numbers run a little high and don't rank teams by them.
 - The data spells one gym in several ways. `domain/team.ts` joins the spellings; add a line there only when it's surely the same gym.
+- `/closest-fights` (`domain/closest.ts`) lists the fights the official cards and our AI judge had closest. Close is not wrong:
+  no "robbery" there either.
+- `/rankings/time-machine` (`domain/time-machine.ts`) is our ranking on any past day, worked out on read from the rating history. It shows
+  the Elo each fighter had then, never what the UFC's own list said.
+- `/compare/path` (`domain/path.ts`) is the shortest chain of wins from one fighter to another. It is a game: never say it tells who is better.
+- `/daily` (`domain/daily.ts`) is the fighter of the day, one for everybody, drawn from the date alone (no table). The day is Eastern Time.
+  **The answer never reaches the browser before the game is over**: guesses are checked by a server action (`daily/actions.ts`), and the
+  blurred drawing comes from `/api/daily/picture/<day>/<step>` (made with `sharp`), whose address and headers never name the fighter.
+  The reader's run is kept in `localStorage` only (`lib/daily-record.ts`).
+- `FightRound.positions` (null when the round wasn't timed) has the seconds at distance, in the clinch and on the ground, and for each corner the
+  control by position and where the strikes landed. `../referee_model/src/site_positions.py` writes it. `domain/style.ts` adds it up on read, only
+  for fighters with six fights and 40 minutes timed.
+  The map inside the fighter's page (`FighterMap`) puts it next to the average fighter; `/fighters/<slug>/similar` finds who has the closest
+  habits, men with men and women with women. "Star" means a highest Elo of 2200 or more. The percentage is how many of the others are
+  further away: it is about how they fight, never how good they are, and never call it "X% alike".
 - Pictures for shared links are drawn in `lib/share-image.tsx` (`opengraph-image.tsx` next to each page).
 - The UFC's own ranking (`OfficialRank`, the "C" badge) is there for reference. It never feeds our Elo.
 - The home page headlines (`domain/headlines.ts`) and the "Why +N" texts (`domain/elo-reason.ts`) are written from the data, so

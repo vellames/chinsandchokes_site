@@ -75,6 +75,15 @@ describe('/compare', () => {
     expect(pairs[0]).toHaveTextContent('LightweightAna Alves vs. Bia Braga');
   });
 
+  it('sends the reader to the path between two fighters', async () => {
+    const page = await render();
+
+    expect(page.getByRole('link', { name: 'A path between two fighters' })).toHaveAttribute(
+      'href',
+      '/compare/path',
+    );
+  });
+
   it('has no suggested pairs before the first ratings', async () => {
     const page = await render();
 

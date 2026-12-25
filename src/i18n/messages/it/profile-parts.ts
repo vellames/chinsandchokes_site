@@ -123,6 +123,36 @@ export const profileParts: Messages['profileParts'] = {
     agreement: (same: number, decisions: number) =>
       `Il nostro giudice IA ha indicato lo stesso vincitore dei giudici ufficiali in <b>${same} su ${decisions}</b> ${decisions === 1 ? 'decisione' : 'decisioni'}.`,
   },
+  fighterMap: {
+    title: 'Dove avviene quel controllo',
+    more: (name) => `Gli incontri di ${name} vanno a terra più della maggior parte.`,
+    less: (name) => `Gli incontri di ${name} vanno a terra meno della maggior parte.`,
+    same: (name) => `Gli incontri di ${name} vanno a terra quanto quelli degli altri.`,
+    controls: (name, time, average) =>
+      `In un incontro di 15 minuti, ${name} controlla per ${time}. La media è ${average}.`,
+    places: 'Dove si svolgono gli incontri',
+    percent: (share) => `${share}%`,
+    place: { distance: 'Distanza', clinch: 'Clinch', ground: 'Terra' },
+    averagePlaces: (distance, clinch, ground) =>
+      `Media: ${distance}% a distanza, ${clinch}% in clinch, ${ground}% a terra.`,
+    byPosition: 'Tempo di controllo, per posizione',
+    position: {
+      halfGuard: 'Mezza guardia',
+      back: 'Schiena',
+      guard: 'Guardia',
+      side: 'Controllo laterale',
+      mount: 'Monta',
+      ground: 'Altrove a terra',
+      clinch: 'Clinch',
+    },
+    positionNote: 'Minuti ogni 15 di incontro. La tacca segna la media.',
+    strikes: 'Dove arrivano i colpi significativi',
+    target: { head: 'Testa', body: 'Corpo', leg: 'Gambe' },
+    average: (value) => `Media: ${value}`,
+    alike: (name) => `Chi combatte come ${name}?`,
+    closestStar: (name) => `Tra le stelle, lo stile più vicino è quello di ${name}`,
+    closest: (name) => `Lo stile più vicino è quello di ${name}`,
+  },
   matchupHeader: {
     divisions: (a: string, b: string) => `${a} vs. ${b}`,
     ranked: (division: string, a: number, b: number) =>

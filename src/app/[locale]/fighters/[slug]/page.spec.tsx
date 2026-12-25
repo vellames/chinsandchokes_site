@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type FighterProfile,
   getFighter,
+  getFighterStyle,
   getFightsHub,
   getRankings,
   getTitleStretches,
@@ -19,6 +20,8 @@ import {
   aProfile,
   aRanked,
 } from '@/modules/fights/testing/in-memory-fight-repository';
+import { styleMap } from '@/modules/fights/domain/style';
+import { aStyle } from '@/modules/fights/testing/style-fixtures';
 import { getArticlesMentioning } from '@/modules/news';
 import { aSummary } from '@/modules/news/testing/article-fixtures';
 import { MESSAGES } from '@/i18n/messages';
@@ -29,6 +32,7 @@ import FighterPage, { generateMetadata, generateStaticParams } from './page';
 vi.mock(import('@/modules/fights'), async (importOriginal) => ({
   ...(await importOriginal()),
   getFighter: vi.fn(),
+  getFighterStyle: vi.fn(async () => null),
   getFightsHub: vi.fn(),
   getRankings: vi.fn(),
   getRecords: vi.fn(),
@@ -357,5 +361,16 @@ describe('/fighters/[slug]', () => {
     expect(
       page.getByRole('navigation', { name: 'On this page' }).closest('header'),
     ).toBeInTheDocument();
+  });
+
+  it('shows where the fights take place once we saw enough of the fighter', async () => {
+    vi.mocked(getFighter).mockResolvedValue(RATED);
+    const map = styleMap([aStyle('Bia Braga')], 'bia-braga');
+    if (!map) throw new Error('no map');
+    vi.mocked(getFighterStyle).mockResolvedValueOnce({ map, closest: null });
+
+    const page = within(await renderServer(<FighterPage {...props()} />));
+
+    expect(page.getByRole('heading', { name: 'Where that control happens' })).toBeInTheDocument();
   });
 });

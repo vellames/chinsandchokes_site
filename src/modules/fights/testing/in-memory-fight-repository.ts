@@ -3,10 +3,15 @@ import type {
   FightQuery,
   FightRepository,
 } from '../application/ports/fight.repository';
+import type { JudgedDecision } from '../domain/closest';
+import type { StyleTotals } from '../domain/style';
+import type { FighterCard } from '../domain/daily';
 import type { TitleWin, YearLeader } from '../domain/era';
 import type { FighterProfile } from '../domain/fighter';
 import type { JudgedRound, SplitCard } from '../domain/judge';
 import type { Outcome } from '../domain/numbers';
+import type { Win } from '../domain/path';
+import type { DayStanding, Whereabouts } from '../domain/time-machine';
 import {
   type EloPeak,
   type EloStep,
@@ -33,7 +38,88 @@ export class InMemoryFightRepository implements FightRepository {
     private readonly ranked: readonly RankedFighter[] = [],
     /** Working these out takes the whole history, so a spec hands them over ready. */
     private readonly standings: readonly YearLeader[] = [],
+    private readonly dayStandings: readonly (DayStanding & { readonly division: string })[] = [],
   ) {}
+
+  async listStandingsOn(days: readonly string[], division: string, places: number | null) {
+    return this.dayStandings
+      .filter((s) => days.includes(s.day) && s.division === division)
+      .filter((s) => s.place <= (places ?? Infinity))
+      .sort((x, y) => x.day.localeCompare(y.day) || x.place - y.place);
+  }
+  async listWhereabouts(slugs: readonly string[]): Promise<Whereabouts[]> {
+    return this.fighters
+      .filter((f) => slugs.includes(f.slug))
+      .map(({ slug, rating, fights }) => ({
+        slug,
+        division: rating?.division ?? null,
+        rank: rating?.divisionRank ?? null,
+        retired: rating?.retired ?? false,
+        lastFight: fights[0]?.fight.event.date ?? null,
+      }));
+  }
+  /** Set by the specs: the totals of each round don't come with the fights of this double. */
+  styles: readonly StyleTotals[] = [];
+  async listStyles() {
+    return this.styles;
+  }
+  async listFighterCards() {
+    const cards = this.fighters.flatMap((f): FighterCard[] => {
+      const [last] = f.fights;
+      const first = f.fights.at(-1);
+      if (!last || !first) return [];
+      return [
+        {
+          fighter: f,
+          division: last.fight.weightClass,
+          stance: f.stance,
+          born: f.birthDate ? Number(f.birthDate.slice(0, 4)) : null,
+          debut: Number(first.fight.event.date.slice(0, 4)),
+          best: f.fights.reduce<number | null>(
+            (best, { elo }) => (elo ? Math.max(best ?? 0, elo.after) : best),
+            null,
+          ),
+          wins: f.fights.filter(({ fight, corner }) => fight.winner === corner).length,
+          fights: f.fights.length,
+        },
+      ];
+    });
+    return { promotion: 'UFC', cards };
+  }
+  async listJudgedDecisions(): Promise<JudgedDecision[]> {
+    return this.fights
+      .filter((f) => isDecision(f.method) && f.scorecards.length > 0)
+      .map(({ id, event, weightClass, isTitle, rounds, scorecards, deductions }) => ({
+        fightId: id,
+        date: event.date,
+        division: weightClass,
+        isTitle,
+        rounds: rounds.map(({ number, ai }) => ({
+          picks: scorecards.flatMap(({ rounds: scores }) => {
+            const score = scores[number - 1];
+            return score ? [roundWinner(score, number, deductions)] : [];
+          }),
+          confidence: ai?.confidence ?? null,
+        })),
+      }));
+  }
+  async listWins(): Promise<Win[]> {
+    return this.fights.flatMap(({ id, event, winner, fighters }) =>
+      winner
+        ? [
+            {
+              fightId: id,
+              date: event.date,
+              winner: fighters[winner].slug,
+              loser: fighters[winner === 'a' ? 'b' : 'a'].slug,
+            },
+          ]
+        : [],
+    );
+  }
+  async listFightsById(ids: readonly string[]) {
+    return ids.flatMap((id) => this.fights.find((f) => f.id === id) ?? []);
+  }
 
   async listYearStandings(): Promise<YearLeader[]> {
     return [...this.standings];

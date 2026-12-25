@@ -13,7 +13,11 @@ export function SiteHeader() {
     { href: paths.rankings(), label: t.rankings, also: [paths.countries(), paths.teams()] },
     { href: paths.fighters(), label: t.fighters },
     { href: paths.compare(), label: t.compare },
-    { href: paths.fights(), label: t.aiJudge, also: [paths.judge(), paths.judges()] },
+    {
+      href: paths.fights(),
+      label: t.aiJudge,
+      also: [paths.judge(), paths.judges(), paths.closest()],
+    },
     { href: paths.latest(), label: t.news, also: ['/category', '/tag'] },
     { href: paths.records(), label: t.records, also: [paths.numbers()] },
     { href: paths.eras(), label: t.eras },

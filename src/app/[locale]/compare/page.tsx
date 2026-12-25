@@ -2,20 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { FighterThumb, FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
+import { FightThumbs } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { CompareForm } from '@/components/organisms/compare-form/compare-form';
+import { FighterChoices } from '@/components/organisms/fighter-choices/fighter-choices';
 import { MatchupPickerSkeleton } from '@/components/organisms/search-skeleton/search-skeleton';
-import {
-  career,
-  divisionName,
-  findFighterByName,
-  getRankings,
-  matchups,
-  parseName,
-  rating,
-} from '@/modules/fights';
+import { divisionName, getRankings, matchups, parseName, rating } from '@/modules/fights';
 import { getLocale, getT, useT } from '@/i18n/server';
-import { countryName } from '@/lib/flags';
+import { lookUpFighter } from '@/lib/look-up-fighter';
 import { paths } from '@/lib/site';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,27 +20,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const MOST_CHOICES = 12;
-
-async function lookUp(name: string) {
-  const { fighter, choices } = await findFighterByName(name);
-  // The box keeps the slug of a fighter with a namesake, or submitting it would ask again which one.
-  const shared = fighter?.slug === name && (await findFighterByName(fighter.name)).fighter === null;
-  return {
-    name,
-    fighter,
-    value: fighter && !shared ? fighter.name : name,
-    choices: choices.slice(0, MOST_CHOICES),
-  };
-}
-
 async function Picker({ searchParams }: Pick<PageProps<'/[locale]/compare'>, 'searchParams'>) {
   const params = await searchParams;
   const [a, b] = [parseName(params.a), parseName(params.b)];
   const [rankings, first, second] = await Promise.all([
     getRankings(),
-    a ? lookUp(a) : null,
-    b ? lookUp(b) : null,
+    a ? lookUpFighter(a) : null,
+    b ? lookUpFighter(b) : null,
   ]);
   if (first?.fighter && second?.fighter && first.fighter.slug !== second.fighter.slug) {
     redirect(paths.matchup(matchups.pairSlug(first.fighter.slug, second.fighter.slug)));
@@ -72,37 +51,7 @@ async function Picker({ searchParams }: Pick<PageProps<'/[locale]/compare'>, 'se
           ([side, found]) =>
             found &&
             !found.fighter && (
-              <div key={side} className="mt-8">
-                <p className="text-lg">
-                  {found.choices.length > 0 ? t.which(found.name) : t.none(found.name)}
-                </p>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {found.choices.map((f) => (
-                    <li key={f.slug}>
-                      <Link
-                        href={choose(side, f.slug)}
-                        className="flex items-center gap-3 card py-2 pr-4 pl-2 font-semibold hover:border-edge"
-                      >
-                        <FighterThumb fighter={f} />
-                        <span>
-                          {f.name}
-                          <span className="block text-sm font-normal text-muted">
-                            {[
-                              f.country && countryName(f.country, locale),
-                              career.summaryRecord(f, locale),
-                            ]
-                              .filter(Boolean)
-                              .join(', ')}
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                {found.choices.length === MOST_CHOICES && (
-                  <p className="mt-3 text-sm text-muted">{t.notListed}</p>
-                )}
-              </div>
+              <FighterChoices key={side} found={found} href={(slug) => choose(side, slug)} />
             ),
         )}
       </div>
@@ -136,11 +85,16 @@ async function Picker({ searchParams }: Pick<PageProps<'/[locale]/compare'>, 'se
 }
 
 export default function ComparePage({ searchParams }: PageProps<'/[locale]/compare'>) {
-  const t = useT().compare;
+  const { compare: t, chrome } = useT();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <h1 className="headline text-5xl sm:text-7xl">{t.title}</h1>
-      <p className="mt-5 mb-9 max-w-2xl text-lg leading-relaxed text-muted">{t.intro}</p>
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{t.intro}</p>
+      <p className="mt-2 mb-7">
+        <Link href={paths.path()} className="link inline-flex min-h-11 items-center">
+          {chrome.footer.links.path}
+        </Link>
+      </p>
       <Suspense fallback={<MatchupPickerSkeleton />}>
         <Picker searchParams={searchParams} />
       </Suspense>

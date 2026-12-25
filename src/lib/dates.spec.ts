@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateTime, formatDay } from './dates';
+import { formatDate, formatDateTime, formatDay, formatLongDay, formatMonth } from './dates';
 
 describe('dates', () => {
   it('shows the Eastern Time calendar day, not the UTC one', () => {
@@ -24,5 +24,11 @@ describe('dates', () => {
     expect(formatDate(date, 'ja')).toBe('2026年11月22日');
     expect(formatDay('2026-05-09', 'fr')).toBe('9 mai 2026');
     expect(formatDay('2026-05-09', 'en')).toBe('May 9, 2026');
+  });
+
+  it('writes a whole month for a title, and a month alone', () => {
+    expect(formatLongDay('2020-07-09', 'en')).toBe('July 9, 2020');
+    expect(formatLongDay('2020-07-09', 'pt')).toBe('9 de julho de 2020');
+    expect(formatMonth('2020-10-24', 'en')).toBe('Oct 2020');
   });
 });

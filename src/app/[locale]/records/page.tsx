@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RecordsPage() {
   const { peaks, upsets, years } = await getRecords();
-  const t = (await getT()).records;
+  const { records: t, chrome } = await getT();
   const locale = await getLocale();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
@@ -26,6 +26,11 @@ export default async function RecordsPage() {
             </Link>
           ),
         })}
+      </p>
+      <p className="mt-2">
+        <Link href={paths.closest()} className="link inline-flex min-h-11 items-center">
+          {chrome.footer.links.closest}
+        </Link>
       </p>
       {peaks.length === 0 ? (
         <p className="mt-10 border-t border-line py-8 text-muted">{t.empty}</p>

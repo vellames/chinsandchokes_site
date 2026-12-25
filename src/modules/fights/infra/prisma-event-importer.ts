@@ -70,11 +70,12 @@ export async function importEvent(
           select: { id: true },
         });
         fightIds.push(fightId);
-        for (const { ai, takedowns, ...round } of fightRounds) {
+        for (const { ai, takedowns, positions, ...round } of fightRounds) {
           rounds.push({
             ...round,
             fightId,
             takedowns: takedowns ?? Prisma.DbNull,
+            positions: positions ?? Prisma.DbNull,
             aiWinner: ai?.winner ?? null,
             aiScoreA: ai?.a ?? null,
             aiScoreB: ai?.b ?? null,

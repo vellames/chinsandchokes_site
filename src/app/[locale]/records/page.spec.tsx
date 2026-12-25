@@ -55,6 +55,10 @@ describe('/records', () => {
     const page = within(await renderServer(<RecordsPage />));
 
     expect(page.getByRole('heading', { level: 1 })).toHaveTextContent('Records by Elo');
+    expect(page.getByRole('link', { name: 'The closest fights ever judged' })).toHaveAttribute(
+      'href',
+      '/closest-fights',
+    );
     const peaks = section(page, 'The highest Elo ever reached').getAllByRole('link');
     expect(peaks.map((link) => link.getAttribute('href'))).toEqual([
       '/fighters/ana-alves',
