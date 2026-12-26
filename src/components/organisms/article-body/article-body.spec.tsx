@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { LocaleProvider } from '@/i18n/client';
 import { ArticleBody } from './article-body';
 
 describe('ArticleBody', () => {
@@ -19,6 +20,23 @@ describe('ArticleBody', () => {
     expect(link).toHaveAttribute('href', '/rankings');
     expect(link).not.toHaveAttribute('target');
     expect(link).not.toHaveAttribute('rel');
+  });
+
+  it('keeps the reader in the language of the page, also when the story has our whole address', () => {
+    render(
+      <LocaleProvider locale="pt">
+        <ArticleBody markdown="See [the rankings](/rankings), [Jon](http://localhost:3000/fighters/jon-jones) and [above](#top)." />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole('link', { name: 'the rankings' })).toHaveAttribute(
+      'href',
+      '/pt/rankings',
+    );
+    const jon = screen.getByRole('link', { name: 'Jon' });
+    expect(jon).toHaveAttribute('href', '/pt/fighters/jon-jones');
+    expect(jon).not.toHaveAttribute('target');
+    expect(screen.getByRole('link', { name: 'above' })).toHaveAttribute('href', '#top');
   });
 
   it('turns an image with a title into a lazy figure with a caption, outside any paragraph', () => {

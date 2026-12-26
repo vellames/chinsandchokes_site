@@ -6,6 +6,7 @@ import { getFightersNamed } from '@/modules/fights';
 import { aFighter, aRanked } from '@/modules/fights/testing/in-memory-fight-repository';
 import { type Article, getArticle, getFeed } from '@/modules/news';
 import { anArticle, aSummary } from '@/modules/news/testing/article-fixtures';
+import { testLocale } from '@/testing/locale';
 import { renderServer } from '@/testing/render-server';
 import ArticlePage, { generateMetadata, generateStaticParams } from './page';
 
@@ -67,6 +68,21 @@ describe('/news/[slug]', () => {
       digest: expect.stringContaining('404'),
     });
     expect(getFightersNamed).not.toHaveBeenCalled();
+  });
+
+  it('is shared at the address of the language the reader is in', async () => {
+    testLocale.set('pt');
+
+    const container = await renderServer(<ArticlePage {...props()} />);
+
+    const shared = [...container.querySelectorAll('a[href^="https://wa.me/"]')];
+    expect(shared).toHaveLength(2);
+    for (const link of shared) {
+      expect(decodeURIComponent(link.getAttribute('href') ?? '')).toContain(
+        `${SITE}/pt/news/gane-keeps-belt`,
+      );
+    }
+    expect(structuredData(container)).toMatchObject({ mainEntityOfPage: ADDRESS });
   });
 
   it('asks the reader to send it to the friend they argued with, on WhatsApp', async () => {

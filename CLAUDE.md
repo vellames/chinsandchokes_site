@@ -48,8 +48,7 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
   `/api/daily/picture`, `sharp`). `/judges` (`domain/judge.ts`) and `/numbers` (`domain/numbers.ts`) are also worked out on read, from lean
   rows (`listJudgedRounds`, `listOutcomes`) that the pure domain adds up.
 - **i18n**: 8 languages (en, pt, es, it, ru, fr, ja, zh), English is the source. Each has its address: English the plain one,
-  the others `/pt/...`; at a plain one `src/proxy.ts` sends the reader to the language of the cookie or the browser (crawlers
-  get English). `paths` has no language: `atoms/link`, `atoms/form` and `localePath()` add it. Search engines may list
+  the others `/pt/...`; the address alone decides (`src/proxy.ts`), never a cookie or the browser. `paths` has no language: `atoms/link`, `atoms/form` and `localePath()` add it. Search engines may list
   `SEARCH_LOCALES` (en, pt, es), the rest is `noindex`. Every page lives in `app/[locale]/...`, still
   static. Words come from `src/i18n/messages/<locale>/<namespace>.ts` (`useT()` / `await getT()` on
   the server via `next/root-params`, `@/i18n/client` and its `client` namespace in the browser) and, for the sentences the

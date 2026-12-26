@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Link } from '@/components/atoms/link/link';
 import { CoverImage } from '@/components/atoms/cover-image/cover-image';
+import { DEFAULT_LOCALE } from '@/core/locale';
 import { JsonLd } from '@/components/atoms/json-ld/json-ld';
 import { Kicker } from '@/components/atoms/kicker/kicker';
 import { ArticleMeta } from '@/components/molecules/article-meta/article-meta';
@@ -19,7 +20,7 @@ import { getFightersNamed } from '@/modules/fights';
 import { getLocale, getT, useT } from '@/i18n/server';
 import { storyAlternates } from '@/lib/alternates';
 import { formatDateTime } from '@/lib/dates';
-import { paths, site, siteUrl } from '@/lib/site';
+import { pageUrl, paths, site, siteUrl } from '@/lib/site';
 
 type Props = PageProps<'/[locale]/news/[slug]'>;
 
@@ -66,13 +67,13 @@ async function ArticleView({ params }: Pick<Props, 'params'>) {
     [article.title, article.dek, article.body].join('\n'),
     MOST_FIGHTERS,
   );
-  const url = new URL(paths.article(article.slug), siteUrl()).toString();
   const t = (await getT()).news.article;
   const locale = await getLocale();
+  const shared = pageUrl(locale, paths.article(article.slug));
 
   return (
     <>
-      <JsonLd data={articleData(article, url)} />
+      <JsonLd data={articleData(article, pageUrl(DEFAULT_LOCALE, paths.article(article.slug)))} />
       <article>
         <header className="mx-auto max-w-4xl px-4 pt-12 sm:px-6 sm:pt-16">
           <Kicker href={paths.category(article.category.slug)}>{article.category.name}</Kicker>
@@ -85,7 +86,7 @@ async function ArticleView({ params }: Pick<Props, 'params'>) {
               authorName={article.author?.name}
               className="text-sm"
             />
-            <ShareBar url={url} title={article.title} />
+            <ShareBar url={shared} title={article.title} />
           </div>
         </header>
 
@@ -138,7 +139,7 @@ async function ArticleView({ params }: Pick<Props, 'params'>) {
 
           <div className="mt-12 flex flex-col gap-4 bg-lime px-6 py-6 text-charcoal sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xl font-bold">{t.share}</p>
-            <ShareBarOnLime url={url} title={article.title} />
+            <ShareBarOnLime url={shared} title={article.title} />
           </div>
 
           {article.author?.bio && (

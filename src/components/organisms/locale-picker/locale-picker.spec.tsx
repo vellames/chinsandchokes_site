@@ -12,7 +12,6 @@ const picker = () => screen.getByRole('combobox', { name: 'Language' });
 
 describe('LocalePicker', () => {
   afterEach(() => {
-    document.cookie = 'locale=; path=/; max-age=0';
     window.history.replaceState(null, '', '/');
     vi.clearAllMocks();
   });
@@ -47,13 +46,12 @@ describe('LocalePicker', () => {
     expect(screen.getByText('FR')).toBeInTheDocument();
   });
 
-  it('remembers the pick for the whole site and opens the same page in it', async () => {
+  it('opens the same page in the language picked', async () => {
     window.history.replaceState(null, '', '/news?page=2#top');
     render(<LocalePicker />);
 
     await userEvent.selectOptions(picker(), 'Português');
 
-    expect(document.cookie).toContain('locale=pt');
     expect(goTo).toHaveBeenCalledExactlyOnceWith('/pt/news?page=2#top');
   });
 
@@ -67,7 +65,6 @@ describe('LocalePicker', () => {
 
     await userEvent.selectOptions(screen.getByRole('combobox'), 'English');
 
-    expect(document.cookie).toContain('locale=en');
     expect(goTo).toHaveBeenCalledExactlyOnceWith('/rankings');
   });
 });

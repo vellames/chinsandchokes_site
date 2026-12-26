@@ -11,9 +11,6 @@ export const DEFAULT_LOCALE: Locale = 'en';
  */
 export const SEARCH_LOCALES: readonly Locale[] = ['en', 'pt', 'es'];
 
-/** The cookie with the reader's pick. */
-export const LOCALE_COOKIE = 'locale';
-
 /** Each language in its own words, for the picker. */
 export const LOCALE_NAMES: Readonly<Record<Locale, string>> = {
   en: 'English',
@@ -44,24 +41,6 @@ export function isLocale(value: unknown): value is Locale {
 /** The BCP 47 tag for `Intl` and for the `lang` attribute. */
 export function intlTag(locale: Locale): string {
   return TAGS[locale];
-}
-
-/** The reader's pick, or else the first language of the browser that we have, or else English. */
-export function pickLocale(picked: string | undefined, acceptLanguage: string | null): Locale {
-  if (isLocale(picked)) return picked;
-  const wanted = (acceptLanguage ?? '')
-    .split(',')
-    .map((part) => {
-      const [tag = '', ...params] = part.trim().split(';');
-      const q = params.map((p) => p.trim()).find((p) => p.startsWith('q='));
-      return {
-        language: tag.trim().toLowerCase().split('-')[0],
-        weight: q ? Number(q.slice(2)) : 1,
-      };
-    })
-    .filter(({ weight }) => weight > 0)
-    .sort((a, b) => b.weight - a.weight);
-  return wanted.map(({ language }) => language).find(isLocale) ?? DEFAULT_LOCALE;
 }
 
 /** A page of ours in a language. A file, the API, an anchor or another site has none: it comes back as it was. */

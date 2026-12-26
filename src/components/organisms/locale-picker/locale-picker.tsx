@@ -3,7 +3,6 @@
 import {
   intlTag,
   isLocale,
-  LOCALE_COOKIE,
   LOCALE_NAMES,
   localePath,
   LOCALES,
@@ -12,12 +11,7 @@ import {
 import { useLocale, useT } from '@/i18n/client';
 import { goTo } from '@/lib/go-to';
 
-const YEAR = 60 * 60 * 24 * 365;
-
-/**
- * The language of the site, in the header. The pick goes in a cookie, for the next visit to a plain address
- * (src/proxy.ts reads it), and the same page opens at its address in that language.
- */
+/** The language of the site, in the header: the pick opens the same page at its address in that language. */
 export function LocalePicker() {
   const locale = useLocale();
   const t = useT();
@@ -42,7 +36,6 @@ export function LocalePicker() {
         onChange={(event) => {
           const picked = event.target.value;
           if (!isLocale(picked)) return;
-          document.cookie = `${LOCALE_COOKIE}=${picked}; path=/; max-age=${YEAR}; samesite=lax`;
           const { pathname, search, hash } = window.location;
           goTo(localePath(picked, `${splitLocalePath(pathname).path}${search}${hash}`));
         }}

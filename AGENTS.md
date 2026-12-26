@@ -71,7 +71,7 @@ A single Next.js app (monolith) in Clean Architecture, one folder per feature:
 
 ```
 src/
-  proxy.ts                one address per language: serves English at the plain one, sends other readers to theirs
+  proxy.ts                one address per language: the plain one is English, whatever the browser asks for
   app/                    routes only: read params, call a module, render components
     [locale]/             every page and the root layout; api/, the feed, the sitemap and robots stay outside
   modules/<feature>/      today: news, publishing, fights, leagues
@@ -152,9 +152,9 @@ The site is in English, Portuguese (Brazil), Spanish, Italian, Russian, French, 
 `LOCALES` in `src/core/locale.ts`. English is the source, and the type of every other table.
 
 - **Each language has its address**: English the plain one (`/rankings`), the others with their code in front
-  (`/pt/rankings`). An address with a language shows it, whatever the reader picked. At a plain one, `src/proxy.ts`
-  sends the reader (307) to the language of the `locale` cookie (the pick in the header, `LocalePicker`) or else of the
-  browser; a visitor that says nothing (a crawler) gets English. `/en/...` moves to the plain address (308). Pages stay
+  (`/pt/rankings`). The address alone decides (`src/proxy.ts`): the plain one is always English, with no redirect
+  by cookie or browser. The picker in the header (`LocalePicker`) opens the same page at the address of the other language. Links
+  typed inside a story follow the page's language too (`ArticleBody`). `/en/...` moves to the plain address (308). Pages stay
   static, one copy per language.
 - **`paths` never has a language.** A link is `Link` from `atoms/link` and a search form is `Form` from `atoms/form`: they
   add it (`next/link` and `next/form` fail the lint). Anything else uses `localePath(locale, path)`: a `redirect`, a

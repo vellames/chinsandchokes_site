@@ -43,12 +43,8 @@ staged files. How the code is organized and tested is in [AGENTS.md](AGENTS.md).
 ## Languages
 
 The site is in eight languages (English, Portuguese, Spanish, Italian, Russian, French, Japanese, Chinese). English
-has the plain address (`/rankings`), the others their code in front (`/pt/rankings`). At a plain address, `src/proxy.ts`
-sends the reader to the language picked in the header (the `locale` cookie) or else to the browser's:
-
-```bash
-curl -I -H 'Cookie: locale=pt' http://localhost:3000/rankings   # 307 to /pt/rankings
-```
+has the plain address (`/rankings`), the others their code in front (`/pt/rankings`). The address alone
+decides: the plain one is always English, whatever the browser asks for.
 
 The words are in `src/i18n/messages/<locale>/` (pages and components) and `src/modules/fights/domain/words/` (the
 sentences written from the data). To add a text, add it to the English table and then to the other seven: the

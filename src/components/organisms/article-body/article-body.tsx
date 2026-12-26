@@ -1,8 +1,19 @@
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { Link } from '@/components/atoms/link/link';
+import { siteUrl } from '@/lib/site';
+
+/** A page of ours, typed with or without our domain, so that it opens in the reader's language. Null for the rest. */
+function ownPath(href: string | undefined): string | null {
+  if (!href || !/^(https?:\/\/|\/(?!\/))/.test(href)) return null;
+  const url = new URL(href, siteUrl());
+  return url.origin === siteUrl().origin ? `${url.pathname}${url.search}${url.hash}` : null;
+}
 
 const components: Components = {
   a({ href, children }) {
+    const own = ownPath(href);
+    if (own) return <Link href={own}>{children}</Link>;
     const external = href !== undefined && /^https?:\/\//.test(href);
     return (
       <a

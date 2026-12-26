@@ -10,11 +10,11 @@ const passes = (response: Response) => response.headers.get('x-middleware-next')
 
 describe('proxy', () => {
   it('serves English at the plain address, with no language in it', () => {
-    const response = proxy(request('/rankings?page=2', { cookie: 'locale=en' }));
+    const response = proxy(request('/rankings?page=2'));
 
     expect(rewrittenTo(response)).toBe('https://site.test/en/rankings?page=2');
     expect(response.headers.get('location')).toBeNull();
-    expect(rewrittenTo(proxy(request('/', { cookie: 'locale=en' })))).toBe('https://site.test/en');
+    expect(rewrittenTo(proxy(request('/')))).toBe('https://site.test/en');
   });
 
   it('is English for a visitor that says nothing, like a crawler', () => {
@@ -23,28 +23,18 @@ describe('proxy', () => {
     );
   });
 
-  it('sends a reader who picked another language to its address, just for now', () => {
-    const response = proxy(request('/rankings?page=2', { cookie: 'locale=pt' }));
+  it('is English at a plain address whatever the reader picked before or the browser asks for', () => {
+    const response = proxy(
+      request('/rankings?page=2', { cookie: 'locale=pt', 'accept-language': 'ja,en;q=0.8' }),
+    );
 
-    expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toBe('https://site.test/pt/rankings?page=2');
+    expect(rewrittenTo(response)).toBe('https://site.test/en/rankings?page=2');
+    expect(response.headers.get('location')).toBeNull();
   });
 
-  it('follows the browser when the reader has not picked', () => {
-    const response = proxy(request('/', { 'accept-language': 'ja,en;q=0.8' }));
-
-    expect(response.headers.get('location')).toBe('https://site.test/ja');
-  });
-
-  it('never moves what a page sends, only what it asks for', () => {
-    const response = proxy(request('/daily', { cookie: 'locale=pt' }, 'POST'));
-
-    expect(rewrittenTo(response)).toBe('https://site.test/en/daily');
-  });
-
-  it('serves the language of the address, whatever the reader picked', () => {
-    expect(passes(proxy(request('/pt', { cookie: 'locale=fr' })))).toBe(true);
-    expect(passes(proxy(request('/pt/rankings', { cookie: 'locale=en' })))).toBe(true);
+  it('serves the language of the address, whatever the browser asks for', () => {
+    expect(passes(proxy(request('/pt', { 'accept-language': 'fr' })))).toBe(true);
+    expect(passes(proxy(request('/pt/rankings', { 'accept-language': 'en' })))).toBe(true);
   });
 
   it('has one address for English: the one with "en" moves for good', () => {
