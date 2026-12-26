@@ -34,7 +34,7 @@ export const compare: Messages['compare'] = {
     onThisPage: 'Di halaman ini',
     /** The chips that jump to a part of the page; keep them short. */
     parts: {
-      tape: 'Data banding',
+      tape: 'Perbandingan data',
       /** Also the title of the section when they met once. */
       meetings: 'Mereka sudah pernah bertemu',
       shared: 'Lawan yang sama',

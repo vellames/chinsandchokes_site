@@ -95,7 +95,7 @@ export const fightParts: Messages['fightParts'] = {
     knockdowns: 'Knockdown',
     submissionAttempts: 'Percobaan submission',
     control: 'Waktu kontrol',
-    groundTime: 'Waktu di bawah',
+    groundTime: 'Waktu pertarungan bawah',
   },
   groupIndex: {
     intro: 'Dengan jumlah petarungnya di situs ini.',

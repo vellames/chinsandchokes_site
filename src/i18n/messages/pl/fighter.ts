@@ -32,7 +32,7 @@ export const fighter: Messages['fighter'] = {
     elsewhere:
       'Są tu też walki w innych organizacjach. Liczą się w naszym Elo z wagą 41% walki w UFC i widać je w „Przed następną” oraz w liczbie, z którą debiutant wchodzi do UFC.',
     older: (fights) => `Pokaż starsze walki (${fights})`,
-    note: 'Punkty i Elo po walce biorą pod uwagę tylko to, co wydarzyło się do tamtego wieczoru. Liczą się też wyniki z tego samego wieczoru, więc raz na jakiś czas wygrana kosztuje kilka punktów. Walki nieodbyte i dyskwalifikacje się nie liczą. Dawne turnieje miały po kilka walk jednego wieczoru: zmiana za cały wieczór jest przy ostatniej.',
+    note: 'Punkty i Elo po walce biorą pod uwagę tylko to, co wydarzyło się do tamtego wieczoru. Liczą się też wyniki z tego samego wieczoru, więc raz na jakiś czas wygrana kosztuje kilka punktów. Walki uznane za nieodbyte (no contest) i dyskwalifikacje się nie liczą. Dawne turnieje miały po kilka walk jednego wieczoru: zmiana za cały wieczór jest przy ostatniej.',
   },
   stories: (name) => `Artykuły, w których pojawia się ${name}`,
   /** The links at the end: each has a title and a line under it. */

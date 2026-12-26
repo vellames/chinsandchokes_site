@@ -151,7 +151,7 @@ export const de: Words = {
         const when = `${o.detail ? `${o.detail}, ` : ''}${o.time} in Runde ${o.round}.`;
         if (o.card.kind === 'none') return when;
         if (o.card.kind === 'even')
-          return `${when} Unser KI-Punktrichter hatte den Kampf bis dahin ausgeglichen.`;
+          return `${when} Unser KI-Punktrichter sah den Kampf bis dahin ausgeglichen.`;
         return `${when} Unser KI-Punktrichter hatte ${o.card.name} ${o.card.untilThen ? 'bis dahin ' : ''}nach ${rounds(o.card.rounds)} vorn.`;
       },
       noScores:
@@ -200,7 +200,7 @@ export const de: Words = {
           did.knockdowns > 0 && `erzielte ${count(did.knockdowns, 'Knockdown', 'Knockdowns')}`,
           did.takedowns &&
             `brachte ${did.takedowns.landed} von ${count(did.takedowns.attempted, 'Takedown', 'Takedowns')} durch`,
-          did.control && `hielt ${did.control} lang die Kontrolle`,
+          did.control && `hielt ${did.control} Minuten lang die Kontrolle`,
           did.submissions > 0 && `versuchte ${count(did.submissions, 'Submission', 'Submissions')}`,
         ].filter((part) => typeof part === 'string');
         return `${name} ${list(parts)}.`;
@@ -461,7 +461,7 @@ export const de: Words = {
       menAndWomen:
         'Männer und Frauen treffen in der UFC nie aufeinander, deshalb kann unser Elo sie nicht vergleichen.',
       unrated:
-        'Unser Elo braucht von beiden einen gewerteten Kampf, deshalb gibt es keine Chance zu zeigen.',
+        'Unser Elo braucht von beiden einen gewerteten Kampf, deshalb können wir hier keine Chance zeigen.',
       weights:
         'Sie kämpfen in verschiedenen Gewichtsklassen, und unser Elo weiß nichts über Körpergröße und Gewicht.',
       inactive: (name: string) =>
@@ -485,7 +485,7 @@ export const de: Words = {
     chance: (o: { ahead: string; apart: number; share: number; coinFlip: boolean }) =>
       [
         `${o.ahead} liegt ${o.apart} ${plural('de', o.apart, { one: 'Elo-Punkt', other: 'Elo-Punkte' })} vorn.`,
-        `Von 100 Kämpfen zwischen Kämpfern mit diesem Abstand erwartet unser Elo etwa ${o.share} Siege für die höhere Zahl.`,
+        `Von 100 Kämpfen zwischen Kämpfern mit diesem Abstand erwartet unser Elo etwa ${o.share} Siege für die Seite mit der höheren Zahl.`,
         ...(o.coinFlip ? ['Das ist fast ein Münzwurf.'] : []),
       ].join(' '),
   },
@@ -568,7 +568,7 @@ export const de: Words = {
     defense: (one: string, n: string, two: string, m: string) =>
       `${one} kassiert ${n} signifikante Treffer pro Minute, ${two} ${m}.`,
     accuracy: (one: string, n: string, two: string, m: string) =>
-      `${one} trifft mit ${n} der geschlagenen signifikanten Schläge, ${two} mit ${m}.`,
+      `${one} bringt ${n} der signifikanten Schlagversuche ins Ziel, ${two} ${m}.`,
     takedowns: (one: string, n: string, two: string, m: string) =>
       `${one} bringt ${n} Takedowns pro 15 Minuten durch, ${two} ${m}.`,
     control: (one: string, n: string, two: string, m: string) =>

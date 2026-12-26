@@ -19,7 +19,7 @@ export const fightParts: Messages['fightParts'] = {
     /** A part of a whole: "7 중 3" takedowns, "5:00 중 1:20" on the ground. */
     of: (part, whole) => `${whole} 중 ${part}`,
     /** The link that opens the rest of a list. */
-    showOther: (count) => `나머지 ${count}건 보기`,
+    showOther: (count) => `나머지 모두 보기 (${count})`,
     /** How a fight ended, as a row or column header. */
     methods: {
       ko_tko: 'KO/TKO',
@@ -138,7 +138,7 @@ export const fightParts: Messages['fightParts'] = {
     showTop: (count) => `상위 ${count}명 보기`,
     showAll: (count) => `${count}명 모두 보기`,
     /** Where a fighter reached the highest Elo: the event and its day. */
-    afterEvent: (event, day) => `${event} 이후, ${day}`,
+    afterEvent: (event, day) => `${event} 직후, ${day}`,
   },
   latestFights: {
     /** The title of one fighter's column. */
@@ -219,7 +219,7 @@ export const fightParts: Messages['fightParts'] = {
     byOpponentElo: '그날 밤 상대의 Elo 순이에요.',
     whoWonMost: '여기서 가장 많이 이긴 선수',
     whileHere: (team) => `커리어 전체가 아니라 ${team}에서 훈련하던 동안의 승패예요.`,
-    showMore: (count) => `${count}건 더 보기`,
+    showMore: (count) => `${count}경기 더 보기`,
     /** One fight, by the result of the team's fighter; `<b>` wraps the team's fighter. */
     row: {
       win: (fighter, opponent) => `<b>${fighter}</b>, ${opponent} 상대 승리`,

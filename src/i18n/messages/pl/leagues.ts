@@ -27,7 +27,7 @@ export const leagues: Messages['leagues'] = {
   seeAll: (name) => `Zobacz rankingi ${name}`,
   how: {
     title: 'Kto trafia na listę',
-    who: 'Zawodnik potrzebuje dwóch walk w organizacji, z czego ostatniej w minionych 18 miesiącach, i żadnej znanej nam późniejszej walki gdzie indziej. Kategoria potrzebuje pięciu takich zawodników.',
+    who: 'Zawodnik potrzebuje dwóch walk w organizacji, w tym ostatniej w minionych 18 miesiącach, i nie może mieć żadnej znanej nam późniejszej walki gdzie indziej. Kategoria potrzebuje pięciu takich zawodników.',
     missing:
       'Sprawdziliśmy liczby na dawnych walkach, biorąc tylko to, co wydarzyło się przed każdą z nich. Ktoś, kto dopiero co zakończył karierę albo zmienił organizację, może wciąż być na liście.',
     link: 'Jak działa nasze Elo',
@@ -43,7 +43,7 @@ export const leagues: Messages['leagues'] = {
       `Top 10 każdej kategorii według naszego Elo. Liczy się każda znana nam zawodowa walka, nie tylko te w ${name}. Stan po walkach do: ${day}.`,
     /** `points` is the usual margin of the promotion, in Elo points. */
     margin: (points) =>
-      `Liczba pod każdym Elo to jego margines. W dwóch przypadkach na trzy prawdziwy poziom powinien się w nim mieścić. Tutaj wynosi zwykle około ±${points}, więc sąsiedzi na liście są często zbyt blisko siebie, żeby ich rozstrzygnąć.`,
+      `Liczba pod każdym Elo to jego margines. W dwóch przypadkach na trzy prawdziwy poziom powinien się w nim mieścić. Tutaj wynosi zwykle około ±${points}, więc sąsiedzi na liście są często zbyt blisko siebie, żeby dało się ich rozdzielić.`,
     note: 'Bilans liczy tylko walki w tej organizacji. Strona kogoś, kto walczył w UFC, pokazuje Elo po ostatniej walce w UFC, więc tamta liczba może być inna.',
   },
   table: {

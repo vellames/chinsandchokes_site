@@ -61,7 +61,7 @@ export const rankings: Messages['rankings'] = {
     metaTitle: (name) => `Žebříček UFC podle Elo: ${lower(name)}`,
     /** `names` are the first three of the list; `more` is how many come after them. */
     metaDescription: (names, more) =>
-      `Náš vlastní žebříček, jen z výsledků: ${names.join(', ')} a dalších ${more}.`,
+      `Náš vlastní žebříček, jen z výsledků: ${names.join(', ')} ${plural('cs', more, { one: 'a 1 další', few: `a další ${more}`, other: `a dalších ${more}` })}.`,
     all: 'Všechny žebříčky',
     /** `<link>` goes to the page that explains our Elo. */
     intro: (fighters, day) =>

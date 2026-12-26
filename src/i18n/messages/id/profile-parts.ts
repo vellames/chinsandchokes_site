@@ -32,7 +32,7 @@ export const profileParts: Messages['profileParts'] = {
       submission: 'Submission',
       disqualification: 'Diskualifikasi',
     },
-    averageFight: 'Dalam pertarungan rata-rata',
+    averageFight: 'Rata-rata per pertarungan',
     /** The fighter with the highest Elo of a division. A column header and the name of a row. */
     ourNo1: 'No. 1 kami',
     /** Who had won the most recent title fight. A column header and the name of a row. */
@@ -141,7 +141,7 @@ export const profileParts: Messages['profileParts'] = {
     /** Under a percentage: "45% dari waktu mengontrol lawan". */
     control: 'dari waktu mengontrol lawan',
     intro: (minutes: number) =>
-      `Dari ${minutes} menit pertarungan di situs ini. Serangan signifikan adalah semua serangan dari jarak jauh, ditambah yang keras dari jarak dekat dan di bawah.`,
+      `Dari ${minutes} menit pertarungan di situs ini. Serangan signifikan adalah semua serangan dari jarak jauh, ditambah yang keras dari jarak dekat dan dalam pertarungan bawah.`,
     endings: 'Bagaimana pertarungannya berakhir',
     /** Column headers. */
     method: 'Cara',
@@ -162,14 +162,14 @@ export const profileParts: Messages['profileParts'] = {
       `Pertarungan ${name} berlanjut ke bawah kira-kira sesering petarung lain.`,
     /** Times are written out: "7:39". */
     controls: (name: string, time: string, average: string) =>
-      `Dalam pertarungan 15 menit, ${name} memegang kontrol selama ${time}. Petarung rata-rata memegang kontrol selama ${average}.`,
+      `Dalam pertarungan 15 menit, ${name} memegang kontrol selama ${time}. Rata-rata petarung memegang kontrol selama ${average}.`,
     /** What a screen reader calls the three blocks. */
     places: 'Di mana pertarungannya berlangsung',
     percent: (share: number) => `${share}%`,
     /** One word each, under a percentage. */
     place: { distance: 'Jarak', clinch: 'Clinch', ground: 'Bawah' },
     averagePlaces: (distance: number, clinch: number, ground: number) =>
-      `Petarung rata-rata: ${distance}% di jarak jauh, ${clinch}% di clinch, ${ground}% di bawah.`,
+      `Rata-rata petarung: ${distance}% di jarak jauh, ${clinch}% di clinch, ${ground}% di bawah.`,
     byPosition: 'Waktu kontrol, menurut posisi',
     position: {
       halfGuard: 'Half guard',
@@ -180,11 +180,11 @@ export const profileParts: Messages['profileParts'] = {
       ground: 'Posisi lain di bawah',
       clinch: 'Clinch',
     },
-    positionNote: 'Menit per 15 menit bertarung. Garisnya menandai petarung rata-rata.',
+    positionNote: 'Menit per 15 menit bertarung. Garisnya menandai rata-rata petarung.',
     strikes: 'Di mana serangan signifikannya masuk',
     target: { head: 'Kepala', body: 'Badan', leg: 'Kaki' },
     /** `value` is a time or a percentage. */
-    average: (value: string) => `Petarung rata-rata: ${value}`,
+    average: (value: string) => `Rata-rata petarung: ${value}`,
     alike: (name: string) => `Siapa yang bertarung seperti ${name}?`,
     closestStar: (name: string) => `Di antara para bintang, ${name} yang paling dekat`,
     closest: (name: string) => `${name} yang paling dekat`,
@@ -246,7 +246,7 @@ export const profileParts: Messages['profileParts'] = {
     fighters: 'Memuat petarung',
   },
   sideBySide: {
-    title: 'Data banding',
+    title: 'Perbandingan data',
     intro: (a: string, b: string) =>
       `${a} di kiri, ${b} di kanan. Hijau limau menandai angka yang lebih baik, kalau memang ada yang lebih baik.`,
     /** A fact we don't have. */

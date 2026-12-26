@@ -24,7 +24,7 @@ export const aiJudge: Messages['aiJudge'] = {
       'Controletijd: hoe lang de ene vechter de andere op de grond of tegen het hek hield',
     ],
     striking:
-      'Het staande werk telt het zwaarst. Toen we in een test de slagen en knockdowns verborgen, was het het veel minder vaak eens met de juryleden: bijna 14 punten op de 100 minder. De controletijd verbergen kostte minder dan 2.',
+      'Het slagwerk telt het zwaarst. Toen we in een test de slagen en knockdowns verborgen, was het het veel minder vaak eens met de juryleden: bijna 14 punten op de 100 minder. De controletijd verbergen kostte minder dan 2.',
     blind:
       'Het kent de namen niet, de quoteringen niet, het publiek niet en ook niet wie de vorige ronde won. Wissel de twee vechters om en het antwoord draait precies om.',
   },
@@ -77,7 +77,7 @@ export const aiJudge: Messages['aiJudge'] = {
   },
   scores: {
     title: 'Welke gevechten het scoort',
-    text: 'Alleen volledige rondes van vijf minuten met complete statistieken, vanaf UFC 28 in november 2000. Dat was het eerste UFC-evenement onder de Unified Rules. Trok de scheidsrechter een punt af, dan halen wij dat ook van zijn kaart af. Niets hiervan is een officiële scorekaart.',
+    text: 'Alleen volledige rondes van vijf minuten met complete statistieken, vanaf UFC 28 in november 2000. Dat was het eerste UFC-evenement onder de Unified Rules. Trok de scheidsrechter een punt af, dan halen wij dat ook van de kaart van ons AI-jurylid af. Niets hiervan is een officiële scorekaart.',
   },
   tryIt: {
     title: 'Probeer het bij de volgende krappe ronde',

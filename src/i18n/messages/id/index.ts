@@ -15,7 +15,7 @@
 // knockout = KO
 // finish = finish
 // takedown = takedown; knockdown = knockdown; clinch = clinch
-// on the ground = di bawah
+// on the ground = di bawah; as a label on its own (ground time) = pertarungan bawah
 // significant strikes = serangan signifikan
 // control time = waktu kontrol
 // title fight = perebutan gelar

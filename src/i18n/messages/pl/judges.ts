@@ -4,6 +4,14 @@ import type { Messages } from '..';
 const count = (n: number) => formatNumber(n, 'pl');
 const fights = (n: number) =>
   `${count(n)} ${plural('pl', n, { one: 'walka', few: 'walki', many: 'walk', other: 'walk' })}`;
+/** "1 walka zakończona", "3 walki zakończone", "5 walk zakończonych": the participle agrees with the count. */
+const ended = (n: number) =>
+  plural('pl', n, {
+    one: 'zakończona',
+    few: 'zakończone',
+    many: 'zakończonych',
+    other: 'zakończonych',
+  });
 const rounds = (n: number) =>
   `${count(n)} ${plural('pl', n, { one: 'runda', few: 'rundy', many: 'rund', other: 'rund' })}`;
 
@@ -26,7 +34,7 @@ export const judges: Messages['judges'] = {
   field: {
     title: 'Wszyscy sędziowie razem',
     text: (roundCount, scored, judgeCount) =>
-      `Dane: ${rounds(roundCount)}, ${fights(scored)} zakończonych na kartach punktowych, liczba sędziów: ${count(judgeCount)}. Nasz sędzia AI uczył się na większości tych rund, więc jego liczba jest tu trochę zawyżona: uczciwy test jest na jego własnej stronie.`,
+      `Dane: ${rounds(roundCount)}, ${fights(scored)} ${ended(scored)} na kartach punktowych, liczba sędziów: ${count(judgeCount)}. Nasz sędzia AI uczył się na większości tych rund, więc jego liczba jest tu trochę zawyżona: uczciwy test jest na jego własnej stronie.`,
     /** Each one ends a sentence that starts with a percentage: "86.4% of the time, ...". */
     facts: {
       peers: 'tak często dwóch oficjalnych sędziów daje rundę temu samemu zawodnikowi',
@@ -59,7 +67,7 @@ export const judges: Messages['judges'] = {
     all: 'Wszyscy sędziowie',
     /** `from` and `to` are the first and the last year on the cards we have. */
     intro: (scored, roundCount, from, to) =>
-      `W roli oficjalnego sędziego: ${fights(scored)} UFC zakończonych na kartach punktowych, razem ${rounds(roundCount)}, ${from === to ? `w ${from} roku` : `w latach ${from}–${to}`}.`,
+      `W roli oficjalnego sędziego: ${fights(scored)} UFC ${ended(scored)} na kartach punktowych, razem ${rounds(roundCount)}, ${from === to ? `w ${from} roku` : `w latach ${from}–${to}`}.`,
     /** The label of the three numbers, for screen readers. */
     numbers: (name) => `Liczby sędziego: ${name}`,
     /** Each one ends a sentence that starts with a percentage. */

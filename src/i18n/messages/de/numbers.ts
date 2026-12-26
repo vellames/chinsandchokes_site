@@ -21,7 +21,7 @@ export const numbers: Messages['numbers'] = {
     `${formatNumber(100 * part, 'de', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0%`,
   elo: {
     title: 'Liegt unser Elo richtig?',
-    text: 'Vor jedem Kampf gibt unser Elo der höheren Zahl eine Siegchance. Sagt es 60\u00a0%, sollte dieser Kämpfer etwa 6 von 10 Kämpfen gewinnen. Das ist passiert.',
+    text: 'Vor jedem Kampf gibt unser Elo der höheren Zahl eine Siegchance. Sagt es 60\u00a0%, sollte dieser Kämpfer etwa 6 von 10 Kämpfen gewinnen. So ist es gekommen.',
     /** `share` is a percentage already written out: "64.2%". */
     favored: (share, fights) =>
       `Der Kämpfer, den es vorn sah, gewann ${share} von ${count(fights)} Kämpfen.`,

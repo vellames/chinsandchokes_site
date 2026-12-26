@@ -1,6 +1,22 @@
 import { plural } from '@/core/format';
 import type { Messages } from '..';
 
+/** The number a Czech reader says first: 23 starts with "dvacet", 3 129 with "tři". */
+const head = (n: number): number =>
+  n >= 2000
+    ? head(Math.floor(n / 1000))
+    : n >= 1000
+      ? 0
+      : n >= 100
+        ? Math.floor(n / 100) * 100
+        : n >= 20
+          ? Math.floor(n / 10) * 10
+          : n;
+
+/** "z 5", but "ze 3", "ze 7", "ze 100": "ze" before s-, š- and a cluster (dvou, tří, čtyř, sta). */
+const from = (n: number) =>
+  `${[2, 3, 4, 6, 7, 13, 14, 16, 17, 30, 40, 60, 70, 100, 200, 300, 400, 600, 700].includes(head(n)) ? 'ze' : 'z'} ${n}`;
+
 /** The small parts every page is built from (atoms, molecules, templates), one object per component. */
 export const parts: Messages['parts'] = {
   logo: {
@@ -49,7 +65,7 @@ export const parts: Messages['parts'] = {
     /** The links to the page before and the page after, in a list that has the newest first. */
     newer: 'Novější',
     older: 'Starší',
-    pageOf: (page, pageCount) => `Strana ${page} z ${pageCount}`,
+    pageOf: (page, pageCount) => `Strana ${page} ${from(pageCount)}`,
   },
   pageActions: {
     /** The name of the links to the parts of a long page, for a screen reader. */

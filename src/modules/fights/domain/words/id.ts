@@ -141,7 +141,7 @@ export const id: Words = {
        * translated) or null; `time` is the clock of the last round, "4:32".
        */
       finish: (o: { detail: string | null; time: string; round: number; card: CardAtFinish }) => {
-        const when = `${o.detail ? `${o.detail}, ` : ''}menit ${o.time} ronde ${o.round}.`;
+        const when = `${o.detail ? `${o.detail}, menit` : 'Menit'} ${o.time} ronde ${o.round}.`;
         if (o.card.kind === 'none') return when;
         if (o.card.kind === 'even')
           return `${when} Sampai saat itu, skor juri AI kami masih imbang.`;
@@ -200,7 +200,7 @@ export const id: Words = {
       deduction: (taken: number, name: string) => `Wasit mengurangi ${points(taken)} dari ${name}.`,
       /** Every official judge (`judges` of them, usually three) gave the round to `name`. */
       allJudges: (judges: number, name: string) =>
-        `${judges === 3 ? 'Ketiga juri' : `Semua dari ${judges} juri`} memberikan ronde ini kepada ${name}.`,
+        `${judges === 3 ? 'Ketiga juri' : `Semua ${judges} juri`} memberikan ronde ini kepada ${name}.`,
       /** The judges didn't agree. `sides` has only who got a vote; `even` is how many scored it even. */
       votes: (sides: readonly { name: string; votes: number }[], even: number) =>
         `Juri: ${[...sides.map((s) => `${s.votes} untuk ${s.name}`), ...(even > 0 ? [`${even} imbang`] : [])].join(', ')}.`,
@@ -235,7 +235,7 @@ export const id: Words = {
       'submissions and reversals':
         'Percobaan submission dihitung kalau benar-benar membahayakan lawan, walaupun lawan berhasil lolos.',
       'non-significant strikes':
-        'Pukulan-pukulan kecil di clinch dan di bawah ikut menumpuk kalau tidak ada hal lebih besar yang terjadi di ronde itu.',
+        'Pukulan-pukulan kecil di clinch dan dalam pertarungan bawah ikut menumpuk kalau tidak ada hal lebih besar yang terjadi di ronde itu.',
     },
 
     /** The line above the scorecards, joined with `text.sentences`. */
@@ -315,7 +315,7 @@ export const id: Words = {
      * decision, otherwise a finish. `won`: `me` is the one who moved ahead.
      */
     passed: (o: { decision: boolean; me: string; them: string; won: boolean }) =>
-      `${o.decision ? 'Para juri sepakat bulat, jadi' : 'Kemenangannya jelas, jadi'} ${o.me} juga ${o.won ? 'naik ke atas' : 'turun ke bawah'} ${o.them}.`,
+      `${o.decision ? 'Para juri sepakat bulat, jadi' : 'Kemenangannya jelas, jadi'} ${o.me} juga ${o.won ? 'naik melewati' : 'turun ke bawah'} ${o.them}.`,
     newToRanking: (me: string) =>
       `${me} masih baru di peringkat kami, dan pertarungan-pertarungan awal menggerakkan angka lebih besar.`,
     /** The number moved against the result of the fight. */
@@ -364,7 +364,8 @@ export const id: Words = {
     career: {
       atPeak: (active: boolean): string =>
         active ? 'Di titik tertinggi sepanjang karier' : 'Pergi di titik tertinggi kariernya',
-      belowPeak: (below: number, day: string) => `${points(below)} di bawah puncak pada ${day}`,
+      belowPeak: (below: number, day: string) =>
+        `${points(below)} di bawah puncak yang dicapai pada ${day}`,
       /** For someone who left: the best Elo and its day. */
       peak: (peak: number, day: string) => `Puncaknya: ${peak}, pada ${day}`,
     },

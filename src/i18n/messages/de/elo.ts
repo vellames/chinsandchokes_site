@@ -39,7 +39,7 @@ export const elo: Messages['elo'] = {
     points: (gap) => `${gap} ${plural('de', gap, { one: 'Punkt', other: 'Punkte' })}`,
     percent: (value) => `${value}\u00a0%`,
     coinFlip:
-      '50 Punkte Abstand sind also fast ein Münzwurf. Lies nicht zu viel hinein, wer Nr.\u00a03 und wer Nr.\u00a04 ist, wenn sich ihre Zahlen fast berühren.',
+      '50 Punkte Abstand sind also fast ein Münzwurf. Gib nicht zu viel darauf, wer Nr.\u00a03 und wer Nr.\u00a04 ist, wenn sich ihre Zahlen fast berühren.',
     chess:
       'Im Schach bedeuten 400 Punkte, dass der Favorit zehn Partien pro Niederlage gewinnt. Im MMA gewinnen so große Favoriten viel seltener: Ein einziger Schlag beendet einen Kampf. Wir haben das an UFC-Kämpfen von 2012 bis 2020 gemessen, und hier braucht es 725 Punkte für zehn Siege pro Niederlage. Das hat sich bei den Kämpfen danach bestätigt.',
     /** `<link>` goes to the page that checks our Elo against the results. */
@@ -81,12 +81,12 @@ export const elo: Messages['elo'] = {
     finishes:
       '<strong>Finishes.</strong> Ein K.\u00a0o. oder eine Submission zählt danach, wer bis dahin vorn lag. Um das zu wissen, liest ein Modell, das mit echten Punktzetteln trainiert wurde, die Statistiken jeder Runde, dieselbe Idee wie bei <link>unserem KI-Punktrichter</link>. Die entscheidende Aktion selbst bleibt außen vor: Wir fragen, wer vorn lag, bevor sie kam.',
     comeback:
-      'Warum zählt ein Comeback weniger? Ein Kämpfer, der jede Runde verlor und dann einen Treffer fand, hat weniger gezeigt als einer, der dominierte und dann das Finish holte. Außerdem sagt es besser voraus: Als wir es an späteren Kämpfen testeten, wurden die Chancen, die unser Elo angibt, genauer, wenn Finishes so gezählt werden.',
+      'Warum zählt ein Comeback weniger? Ein Kämpfer, der jede Runde verlor und dann einen Treffer fand, hat weniger gezeigt als einer, der dominierte und dann das Finish holte. Außerdem verbessert es die Vorhersage: Als wir es an späteren Kämpfen testeten, wurden die Chancen, die unser Elo angibt, genauer, wenn Finishes so gezählt werden.',
     same: 'Dieselben zwei Kämpfer, acht Monate auseinander, zeigen den Unterschied.',
     first: {
       title: 'Islam Makhachev vs. Alexander Volkanovski',
       result: 'Makhachev durch einstimmige Entscheidung',
-      text: 'Eine enge Punktentscheidung: Zwei Punktrichter hatten 48-47. Sie zählte 27 von 100.',
+      text: 'Eine enge Punktentscheidung: Zwei Punktrichter werteten 48-47. Sie zählte 27 von 100.',
     },
     second: {
       title: 'Islam Makhachev vs. Alexander Volkanovski 2',
@@ -156,12 +156,12 @@ export const elo: Messages['elo'] = {
     needs: [
       'drei UFC-Kämpfe',
       'einen Kampf in den letzten 18 Monaten',
-      'weder ein Karriereende noch einen Abschied aus der UFC',
+      'kein Karriereende und keinen Abschied aus der UFC',
     ],
     division:
       'Ein Kämpfer steht in der Gewichtsklasse seines letzten Kampfes. Pound for Pound sind einfach die höchsten Zahlen über alle Gewichtsklassen, Männer und Frauen in getrennten Listen.',
     active:
-      'Ein aktiver Kämpfer zeigt die Zahl von heute. Alle anderen zeigen die Zahl nach ihrem letzten UFC-Kampf.',
+      'Bei einem aktiven Kämpfer zeigen wir die Zahl von heute. Bei allen anderen die Zahl nach dem letzten UFC-Kampf.',
     only: 'In den Ranglisten stehen nur UFC-Kämpfer, aber ihre Kämpfe bei anderen Veranstaltern fließen in die Zahl ein. Das ist unsere eigene Rangliste, nicht die der UFC. Die Rangliste der UFC zeigen wir nur daneben, damit du vergleichen kannst. In unsere Zahlen fließt sie nie ein.',
   },
   blind: {

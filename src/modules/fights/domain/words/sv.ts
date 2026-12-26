@@ -237,11 +237,11 @@ export const sv: Words = {
       takedowns:
         'En nedtagning räknas för det den leder till. När den har lyckats, fråga dig vad fightern ovanpå gjorde med positionen.',
       'control time':
-        'Att hålla nere någon väger tyngst när det leder till slag eller submissionhot. Det är det domarna tittar på först.',
+        'Att hålla nere någon väger tyngst när det leder till slag eller submissionshot. Det är det domarna tittar på först.',
       'submissions and reversals':
-        'Ett submissionförsök räknas när det sätter motståndaren i verklig fara, även om den tar sig ur.',
+        'Ett submissionsförsök räknas när det sätter motståndaren i verklig fara, även om den tar sig ur.',
       'non-significant strikes':
-        'Små slag i clinchen och på marken blir till något när inget större händer i ronden.',
+        'Små slag i clinchen och på marken räknas när inget större händer i ronden.',
     },
 
     /** The line above the scorecards, joined with `text.sentences`. */
@@ -391,7 +391,7 @@ export const sv: Words = {
       },
       /** The division had no title fight in the first years of the spell. */
       sameFrom: (year: number) =>
-        `Samma fighter hade vunnit den från ${year}. Ingen titelmatch före det.`,
+        `Samma fighter hade vunnit den från och med ${year}. Ingen titelmatch före det.`,
       /** `years` of the spell, one or more. */
       same: (years: number): string =>
         years === 1 ? 'Samma fighter hade vunnit den.' : 'Samma fighter hade vunnit den, varje år.',
@@ -448,8 +448,8 @@ export const sv: Words = {
     /** What the reader should know before trusting the chance. */
     caveats: {
       menAndWomen: 'Herrar och damer möts aldrig i UFC, så vår Elo kan inte jämföra dem.',
-      unrated: 'Vår Elo behöver en rankad match från båda, så det finns ingen chans att visa.',
-      weights: 'De går match i olika vikter, och vår Elo vet ingenting om storlek.',
+      unrated: 'Vår Elo behöver en rankad match från båda, så det finns ingen vinstchans att visa.',
+      weights: 'De går match i olika viktklasser, och vår Elo vet ingenting om storlek.',
       inactive: (name: string) =>
         `${name} är inte aktiv i UFC, så här används Elo efter den senaste matchen som räknades.`,
       newcomer: (name: string) =>

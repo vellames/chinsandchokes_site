@@ -47,7 +47,7 @@ export const elo: Messages['elo'] = {
   },
   surprise: {
     title: 'Sürpriz, sayıyı daha çok oynatır',
-    text: 'Her dövüşten önce iki sayı kimin kazanması gerektiğini zaten söyler. Sonuç bununla karşılaştırılır. Kazanan bir favori bekleneni yapmıştır ve az kazanır. Kazanan bir favori olmayan taraf ise sayıların yanıldığını göstermiştir ve sayılar çok oynar.',
+    text: 'Her dövüşten önce iki sayı kimin kazanması gerektiğini zaten söyler. Sonuç bununla karşılaştırılır. Favori kazanırsa bekleneni yapmıştır ve az puan alır. Favori olmayan taraf kazanırsa sayıların yanıldığını göstermiştir ve sayılar çok oynar.',
     serra: {
       title: 'Matt Serra vs. Georges St-Pierre',
       result: 'Serra, 1. rauntta nakavtla',
@@ -160,7 +160,7 @@ export const elo: Messages['elo'] = {
     division:
       'Bir dövüşçü, son dövüşünün sıkletinde sıralanır. Pound for pound ise bütün sıkletlerdeki en yüksek sayılardan ibaret; erkekler ve kadınlar ayrı listelerde.',
     active:
-      'Aktif bir dövüşçü bugünkü sayısını gösterir. Diğer herkes son UFC dövüşünden sonraki sayıyı gösterir.',
+      'Aktif bir dövüşçü için bugünkü sayıyı gösteriyoruz. Diğer herkes için son UFC dövüşünden sonraki sayıyı.',
     only: "Sıralamalarda yalnızca UFC dövüşçüleri var, ama başka organizasyonlardaki dövüşleri de sayıya dahil. Bu UFC'nin değil, bizim kendi sıralamamız. UFC'nin sıralamasını bizimkinin yanında yalnızca karşılaştırabilmen için gösteriyoruz. Sayılarımızı asla beslemez.",
   },
   blind: {

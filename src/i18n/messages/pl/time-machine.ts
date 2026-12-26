@@ -9,7 +9,7 @@ export const timeMachine: Messages['timeMachine'] = {
   meta: {
     title: 'Wehikuł czasu rankingu UFC: dowolny dzień od 1993 roku',
     description:
-      'Wybierz dzień i kategorię: kto był na szczycie naszego Elo, znając tylko wyniki do tego dnia, i gdzie jest teraz.',
+      'Wybierz dzień i kategorię: kto był na szczycie naszego Elo liczonego tylko z wyników do tego dnia i gdzie jest teraz.',
   },
   empty: 'Wehikuł czasu ruszy po pierwszym imporcie.',
   kicker: (division) => `Wehikuł czasu · ${division}`,

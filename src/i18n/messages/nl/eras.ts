@@ -24,7 +24,7 @@ export const eras: Messages['eras'] = {
     era: {
       term: 'Een tijdperk',
       text: (years: number) =>
-        `Dezelfde nr. 1 gedurende ${years} jaar op rij of langer. Limoen op de tijdlijn.`,
+        `Dezelfde nr. 1 gedurende ${years} jaar op rij of langer. Limoengroen op de tijdlijn.`,
     },
     none: {
       term: 'Geen tijdperk',
@@ -55,7 +55,7 @@ export const eras: Messages['eras'] = {
       `UFC-tijdperken ${inDivision(division)}: de nr. 1 van onze Elo, jaar voor jaar`,
     /** `longest` is who stayed on top the longest, with the years already written out ("3 years in a row, 2018 to 2020"). */
     metaDescription: (division: string, longest: { name: string; reign: string } | null) =>
-      `Wie aan het eind van elk jaar de divisie ${inDivision(division)} aanvoerde, naast wie het laatste titelgevecht had gewonnen.${longest ? ` ${longest.name} stond het langst bovenaan: ${longest.reign}.` : ''}`,
+      `Wie aan het eind van elk jaar ${inDivision(division)} bovenaan stond, naast wie het laatste titelgevecht had gewonnen.${longest ? ` ${longest.name} stond het langst bovenaan: ${longest.reign}.` : ''}`,
     /** `<eras>` links back to the list of divisions. */
     kicker: (division: string) => `<eras>Tijdperken</eras> · ${division}`,
     /** The label of the menu that goes to another division. */

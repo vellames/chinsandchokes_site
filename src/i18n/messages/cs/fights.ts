@@ -76,6 +76,6 @@ export const fights: Messages['fights'] = {
     /** Over the title: `<link>` goes back to `/fights`, then the day and, when known, the venue and the city. */
     where: (day, place) => `<link>Všechny zápasy</link> · ${day}${place ? ` · ${place}` : ''}`,
     /** `matchups` is a list from the domain: "Adesanya vs. Strickland and Yan vs. O'Malley". */
-    disagreed: (matchups) => `Náš AI rozhodčí viděl jiného vítěze v zápasech: ${matchups}.`,
+    disagreed: (matchups) => `Náš AI rozhodčí viděl jiného vítěze: ${matchups}.`,
   },
 };

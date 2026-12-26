@@ -19,8 +19,8 @@ export const aiJudge: Messages['aiJudge'] = {
     items: [
       'Slag som träffat och missat, uppdelat på huvud, kropp och ben, och på distans, clinch och mark',
       'Knockdowns',
-      'Nedtagningar som lyckats och försök',
-      'Submissionförsök och reversals',
+      'Lyckade nedtagningar och nedtagningsförsök',
+      'Submissionsförsök och reversals',
       'Kontrolltid: hur länge en fighter höll kvar den andra på marken eller mot buren',
     ],
     striking:

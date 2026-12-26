@@ -36,7 +36,7 @@ export const similar: Messages['similar'] = {
     takedowns: 'Pokusy o takedown',
     submissions: 'Pokusy o submisi',
     head: 'Podíl úderů na hlavu',
-    landed: 'Zasažené údery',
+    landed: 'Zasazené údery',
   },
   list: {
     stars: 'Další nejbližší',
@@ -49,7 +49,7 @@ export const similar: Messages['similar'] = {
   },
   /** Under a name in the list: what sets that fighter apart the most. */
   more: {
-    distance: 'Víc času na dálku',
+    distance: 'Víc času v boji na dálku',
     clinch: 'Víc času v klinči',
     ground: 'Víc času na zemi',
     head: 'Větší podíl úderů na hlavu',
@@ -57,14 +57,14 @@ export const similar: Messages['similar'] = {
     leg: 'Větší podíl úderů na nohy',
     control: 'Víc času v kontrole',
     controlled: 'Víc času pod kontrolou',
-    landed: 'Zasahuje víc úderů',
+    landed: 'Zasazuje víc úderů',
     taken: 'Inkasuje víc úderů',
     takedowns: 'Víc pokusů o takedown',
     submissions: 'Víc pokusů o submisi',
     knockdowns: 'Víc knockdownů',
   },
   less: {
-    distance: 'Míň času na dálku',
+    distance: 'Míň času v boji na dálku',
     clinch: 'Míň času v klinči',
     ground: 'Míň času na zemi',
     head: 'Menší podíl úderů na hlavu',
@@ -72,7 +72,7 @@ export const similar: Messages['similar'] = {
     leg: 'Menší podíl úderů na nohy',
     control: 'Míň času v kontrole',
     controlled: 'Míň času pod kontrolou',
-    landed: 'Zasahuje míň úderů',
+    landed: 'Zasazuje míň úderů',
     taken: 'Inkasuje míň úderů',
     takedowns: 'Míň pokusů o takedown',
     submissions: 'Míň pokusů o submisi',

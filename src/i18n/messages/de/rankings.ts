@@ -69,7 +69,7 @@ export const rankings: Messages['rankings'] = {
     metaTitle: (name) => `UFC-Rangliste nach Elo: ${name}`,
     /** `names` are the first three of the list; `more` is how many come after them. */
     metaDescription: (names, more) =>
-      `Unsere eigene Rangliste, allein aus Ergebnissen: ${names.join(', ')} und ${more} mehr.`,
+      `Unsere eigene Rangliste, allein aus Ergebnissen: ${names.join(', ')} und ${more} weitere.`,
     all: 'Alle Ranglisten',
     /** `<link>` goes to the page that explains our Elo. */
     intro: (fighters, day) =>

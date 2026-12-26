@@ -103,7 +103,7 @@ export const client: Messages['client'] = {
     ofPlayed: (solved: number, played: number) => `${solved} / ${played}`,
     best: 'En iyi',
     guesses: (count: number) => `${count} tahmin`,
-    note: 'Yalnızca bu tarayıcıda saklanır. Hesap yok. Her gün ET ile gece yarısı yeni bir dövüşçü.',
+    note: 'Yalnızca bu tarayıcıda saklanır. Hesap yok. Her gün ABD Doğu saatiyle (ET) gece yarısı yeni bir dövüşçü.',
   },
   shareBar: {
     send: 'Bir arkadaşına gönder',

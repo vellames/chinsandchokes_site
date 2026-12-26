@@ -61,6 +61,6 @@ export const compare: Messages['compare'] = {
       chart: (a: string, b: string) => `Elo van ${a} en ${b} na elk gevecht`,
     },
     chanceNote:
-      'De kans komt alleen uit onze Elo: wie van wie won, en hoe. Die weet niets van stijlen, blessures, leeftijd of een gevecht op korte termijn. In een test op gevechten sinds 2021 wonnen favorieten die we 60% tot 70% gaven 66% van de keren. Het is geen wedadvies.',
+      'De kans komt alleen uit onze Elo: wie van wie won, en hoe. Die weet niets van stijlen, blessures, leeftijd of een late invalbeurt. In een test op gevechten sinds 2021 wonnen favorieten die we 60% tot 70% gaven 66% van de keren. Het is geen wedadvies.',
   },
 };

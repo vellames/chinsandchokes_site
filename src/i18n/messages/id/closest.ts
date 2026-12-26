@@ -12,7 +12,7 @@ export const closest: Messages['closest'] = {
   title: 'Pertarungan paling ketat yang pernah dinilai juri',
   /** `alike` fights had `split` of their `rounds` rounds split. `split` equals `rounds` when it was all of them. */
   intro: (alike: number, split: number, rounds: number) => {
-    const which = split === rounds ? `semua dari ${rounds} ronde` : `${split} dari ${rounds} ronde`;
+    const which = split === rounds ? `semua ${rounds} ronde` : `${split} dari ${rounds} ronde`;
     return alike === 1
       ? `Hanya satu pertarungan di data kami yang membelah para juri di ${which}.`
       : `${alike} pertarungan di data kami membelah para juri di ${which}. Inilah yang membuat juri AI kami paling tidak yakin.`;

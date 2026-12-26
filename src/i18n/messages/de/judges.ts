@@ -38,7 +38,7 @@ export const judges: Messages['judges'] = {
     title: 'Punktrichter für Punktrichter',
     /** `enough` is the fewest fights a judge needs to be in the table. */
     text: (enough) =>
-      `Die Punktrichter mit ${enough} Kämpfen oder mehr, die mit den meisten Einsätzen zuerst. Das ist keine Rangliste, wer am besten punktet: Mit den anderen übereinzustimmen heißt nicht, recht zu haben, und wer mehr enge Kämpfe bekommt, weicht öfter ab. Ein oder zwei Punkte Unterschied sind Rauschen.`,
+      `Die Punktrichter mit ${enough} Kämpfen oder mehr, die mit den meisten Einsätzen zuerst. Das ist keine Rangliste, wer am besten wertet: Mit den anderen übereinzustimmen heißt nicht, recht zu haben, und wer mehr enge Kämpfe bekommt, weicht öfter ab. Ein oder zwei Prozentpunkte Unterschied sind Rauschen.`,
     /** Column headers. */
     columns: {
       judge: 'Punktrichter',
@@ -72,7 +72,7 @@ export const judges: Messages['judges'] = {
     allJudges: (share) => `Alle Punktrichter: ${share}`,
     /** `<link>` goes to the page that explains our AI judge. */
     caveat: {
-      few: 'Bei so wenigen Kämpfen schwanken diese Zahlen durch Zufall: Eine einzige Runde verschiebt sie um mehrere Punkte. <link>So funktioniert unser KI-Punktrichter</link>',
+      few: 'Bei so wenigen Kämpfen schwanken diese Zahlen durch Zufall: Eine einzige Runde verschiebt sie um mehrere Prozentpunkte. <link>So funktioniert unser KI-Punktrichter</link>',
       enough:
         'Mit den anderen übereinzustimmen heißt nicht, recht zu haben, und ein Punktrichter, der mehr enge Kämpfe bekommt, weicht öfter ab. <link>So funktioniert unser KI-Punktrichter</link>',
     },

@@ -70,7 +70,7 @@ export const client: Messages['client'] = {
     field: '선수 이름 입력',
     submit: '추측하기',
     left: (guesses) => `${guesses}번 남음`,
-    unknown: (name) => `“${name}”라는 이름의 선수는 없어요. 목록에서 골라 주세요.`,
+    unknown: (name) => `“${name}”(이)라는 이름의 선수는 없어요. 목록에서 골라 주세요.`,
     repeated: (name) => `${name}: 이미 시도한 선수예요.`,
     failed: '전송되지 않았어요. 다시 시도해 주세요.',
     /** The name of the list, for screen readers. */

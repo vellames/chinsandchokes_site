@@ -37,7 +37,7 @@ export const timeMachine: Messages['timeMachine'] = {
     before: 'Maand eerder',
     after: 'Maand later',
     any: 'Je verjaardag, of welke dag ook',
-    go: 'Ga',
+    go: 'Toon',
   },
   divisions: 'Divisies',
   list: {

@@ -24,7 +24,7 @@ export const parts: Messages['parts'] = {
     win: { letter: 'W', label: 'Wygrana' },
     loss: { letter: 'P', label: 'Porażka' },
     draw: { letter: 'R', label: 'Remis' },
-    no_contest: { letter: 'NC', label: 'Walka nieodbyta' },
+    no_contest: { letter: 'NC', label: 'Walka uznana za nieodbytą' },
   },
   recentForm: {
     /** A short label before the squares of the latest fights. */
@@ -36,7 +36,7 @@ export const parts: Messages['parts'] = {
       win: (opponent) => `Wygrana, rywal: ${opponent}`,
       loss: (opponent) => `Porażka, rywal: ${opponent}`,
       draw: (opponent) => `Remis, rywal: ${opponent}`,
-      no_contest: (opponent) => `Walka nieodbyta, rywal: ${opponent}`,
+      no_contest: (opponent) => `Walka uznana za nieodbytą, rywal: ${opponent}`,
     },
   },
   articleMeta: {
@@ -110,13 +110,13 @@ export const parts: Messages['parts'] = {
      */
     label: (division, from, to, titles) =>
       `${division}, ${from}–${to}: nasz nr 1 w każdym roku, z zaznaczonymi erami${
-        titles ? ', oraz to, czy ta sama osoba miała na koncie ostatnią walkę o pas' : ''
+        titles ? ', oraz to, czy ta sama osoba miała na koncie ostatnią wygraną w walce o pas' : ''
       }`,
     /** The legend of the squares. `years` is how many years in a row make an era. */
     legend: {
       era: (count) => `Era: nasz nr 1 przez ${years(count)} z rzędu lub dłużej`,
       other: 'Nasz nr 1 przez 1 rok lub 2 lata',
-      sameTitle: 'Ta sama osoba miała na koncie ostatnią walkę o pas',
+      sameTitle: 'Ta sama osoba miała na koncie ostatnią wygraną w walce o pas',
       /** Follows `sameTitle` in the legend: someone else had won the last title fight. */
       otherTitle: 'Miał ją na koncie ktoś inny',
       noTitle: 'Jeszcze bez walki o pas',

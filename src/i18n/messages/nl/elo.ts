@@ -75,7 +75,7 @@ export const elo: Messages['elo'] = {
       draw: 'Gelijkspel',
     },
     decisions:
-      '<strong>Beslissingen.</strong> We lezen de drie scorekaarten. Hoe ruimer de juryleden het hadden, hoe zwaarder de zege telt. Bij een verdeelde beslissing waren de juryleden het zelf oneens, dus die verschuift het getal nauwelijks. Een no contest telt helemaal niet.',
+      '<strong>Beslissingen.</strong> We lezen de drie scorekaarten. Hoe groter het verschil op de kaarten, hoe zwaarder de zege telt. Bij een verdeelde beslissing waren de juryleden het zelf oneens, dus die verschuift het getal nauwelijks. Een no contest telt helemaal niet.',
     /** `<link>` goes to the page that explains our AI judge. */
     finishes:
       '<strong>Finishes.</strong> Een knock-out of een submission telt naar wie er tot dan toe voorstond. Om dat te weten leest een model dat op echte scorekaarten is getraind de statistieken van elke ronde, hetzelfde idee als <link>ons AI-jurylid</link>. De beslissende klap zelf blijft buiten beschouwing: we vragen wie er voorstond voordat die aankwam.',
@@ -85,7 +85,7 @@ export const elo: Messages['elo'] = {
     first: {
       title: 'Islam Makhachev vs. Alexander Volkanovski',
       result: 'Makhachev via unanieme beslissing',
-      text: 'Een krappe beslissing: twee juryleden hadden 48-47. Ze telde voor 27 van de 100.',
+      text: 'Een krappe beslissing: bij twee juryleden was het 48-47. Ze telde voor 27 van de 100.',
     },
     second: {
       title: 'Islam Makhachev vs. Alexander Volkanovski 2',
@@ -99,7 +99,7 @@ export const elo: Messages['elo'] = {
     },
   },
   clear: {
-    title: 'Een duidelijke zege houdt je voor',
+    title: 'Na een duidelijke zege blijf je voor',
     rule: 'Een ranglijst die een vechter onder iemand zet die hij net duidelijk versloeg, ziet er verkeerd uit. Daarom hoort bij een duidelijke zege een regel: het getal van de winnaar moet boven dat van de verliezer blijven.',
     means: 'Duidelijk betekent een unanieme beslissing, of een finish terwijl je niet achterstond.',
     ends: 'De regel vervalt zodra een van deze dingen gebeurt:',
@@ -114,13 +114,13 @@ export const elo: Messages['elo'] = {
     yan: {
       title: 'Petr Yan vs. Merab Dvalishvili 3',
       result: 'Yan via unanieme beslissing',
-      text: 'De kaarten waren krap, dus de zege telde maar voor 16 van de 100. Maar alle drie de juryleden hadden Yan, en dat maakt het duidelijk. Yan begon 53 punten achter Dvalishvili en kwam er 8 voor uit.',
+      text: 'De kaarten waren krap, dus de zege telde maar voor 16 van de 100. Maar alle drie de juryleden gaven de zege aan Yan, en dat maakt de zege duidelijk. Yan begon 53 punten achter Dvalishvili en stond daarna 8 punten voor.',
     },
   },
   old: {
     title: 'Oude gevechten blijven ons iets leren',
     again:
-      'De klassieke Elo werkt bij na een gevecht en kijkt nooit meer om. De onze kijkt wel om. Elke keer dat er nieuwe resultaten binnenkomen, beoordelen we alle gevechten opnieuw, allemaal samen.',
+      'De klassieke Elo wordt na een gevecht bijgewerkt en kijkt nooit meer om. De onze kijkt wel om. Elke keer dat er nieuwe resultaten binnenkomen, beoordelen we alle gevechten opnieuw, allemaal tegelijk.',
     between:
       'Daarom kan een getal tussen twee gevechten bewegen. Als de vechter die je versloeg aan een reeks begint, was je zege beter dan ze leek, en je getal stijgt terwijl je thuis zit.',
     khabib: {
@@ -160,7 +160,7 @@ export const elo: Messages['elo'] = {
       'Een vechter staat in de divisie van zijn of haar laatste gevecht. Pound for pound zijn gewoon de hoogste getallen over alle divisies heen, met mannen en vrouwen in aparte lijsten.',
     active:
       'Een actieve vechter toont het getal van vandaag. Alle anderen tonen het getal na hun laatste UFC-gevecht.',
-    only: 'Alleen UFC-vechters staan op de ranglijsten, maar hun gevechten in andere organisaties tellen mee in het getal. Dit is onze eigen ranglijst, niet die van de UFC. We tonen de ranglijst van de UFC alleen naast de onze zodat je kunt vergelijken. Ze voedt onze getallen nooit.',
+    only: 'Alleen UFC-vechters staan op de ranglijsten, maar hun gevechten in andere organisaties tellen mee in het getal. Dit is onze eigen ranglijst, niet die van de UFC. We tonen de ranglijst van de UFC alleen naast de onze zodat je kunt vergelijken. Ze telt nooit mee in onze getallen.',
   },
   blind: {
     title: 'Wat het niet kan zien',
@@ -169,7 +169,7 @@ export const elo: Messages['elo'] = {
       '<strong>Alles wat geen resultaat is.</strong> Blessures, leeftijd, een zware weight cut, een gevecht dat een week van tevoren werd aangenomen: het getal weet het niet.',
       '<strong>Stijlen.</strong> Het heeft één getal per vechter. Het kan niet zeggen dat een worstelaar een lastige tegenstander is voor een bepaalde striker.',
       '<strong>Een nieuwe divisie.</strong> Het getal verhuist mee met de vechter. Het weet niet wat 15 pond extra gaat doen.',
-      '<strong>Vechters met weinig gevechten.</strong> Na twee of drie gevechten is een getal een ruwe schatting. Het wordt met elk gevecht vaster.',
+      '<strong>Vechters met weinig gevechten.</strong> Na twee of drie gevechten is een getal een ruwe schatting. Het wordt met elk gevecht stabieler.',
     ],
   },
   chess: {
@@ -188,7 +188,7 @@ export const elo: Messages['elo'] = {
     ceiling: (day: string) =>
       `<strong>${day}.</strong> Tijd weg van de kooi maakt een getal nu hooguit drie jaar lang losser. Daarvoor was er geen plafond.`,
     finishes: (day: string) =>
-      `<strong>${day}.</strong> Een finish ging tellen naar wie er voorstond, en een duidelijke zege ging de winnaar voor houden.`,
+      `<strong>${day}.</strong> Een finish ging tellen naar wie er voorstond, en na een duidelijke zege blijft de winnaar voortaan voor.`,
   },
   /** `<link>` goes to the page each line talks about. */
   see: {

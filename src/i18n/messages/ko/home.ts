@@ -65,7 +65,7 @@ export const home: Messages['home'] = {
     kicker: '맞혀 보세요',
     title: '누구의 최고 Elo가 더 높았을까?',
     /** When a fighter reached the best number. It follows the number. */
-    when: (event, day) => `${event} 이후, ${day}`,
+    when: (event, day) => `${event} 직후, ${day}`,
   },
   upset: {
     kicker: '기록상 가장 큰 이변',
@@ -96,7 +96,7 @@ export const home: Messages['home'] = {
   peaks: {
     title: '역대 가장 높았던 Elo',
     text: '선수마다 가장 좋았던 숫자예요.',
-    when: (event, day) => `${event} 이후, ${day}`,
+    when: (event, day) => `${event} 직후, ${day}`,
     more: '모든 기록과 가장 큰 이변',
   },
   news: {

@@ -88,7 +88,7 @@ export const home: Messages['home'] = {
   },
   judge: {
     title: 'Waar ons AI-jurylid het oneens was',
-    text: 'Recente beslissingen waarin het een andere winnaar had dan de officiële juryleden.',
+    text: 'Recente beslissingen waarin het een andere winnaar zag dan de officiële juryleden.',
     eventDay: (event: string, day: string) => `${event}, ${day}`,
     roundByRound: 'Bekijk dit gevecht ronde voor ronde',
     also: 'Hier was het het ook oneens',

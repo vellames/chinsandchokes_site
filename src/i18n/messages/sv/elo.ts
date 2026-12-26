@@ -122,7 +122,7 @@ export const elo: Messages['elo'] = {
     again:
       'Klassisk Elo uppdateras efter en match och ser sig aldrig om. Vår ser sig om. Varje gång nya resultat kommer in räknar vi om alla matcher, alla på en gång.',
     between:
-      'Därför kan en siffra röra sig mellan matcher. Om fightern du slog får upp en vinstsvit var din vinst bättre än den såg ut, och din siffra går upp medan du sitter hemma.',
+      'Därför kan en siffra röra sig mellan matcher. Om fightern du slog radar upp vinster var din vinst bättre än den såg ut, och din siffra går upp medan du sitter hemma.',
     khabib: {
       title: 'Khabib Nurmagomedov, två år utan match',
       result: 'April 2014 till april 2016',
@@ -139,7 +139,7 @@ export const elo: Messages['elo'] = {
   },
   outside: {
     title: 'Matcher utanför UFC räknas också',
-    text: 'Få karriärer börjar i UFC. Därför räknar vi också proffsmatcher i andra organisationer, från de stora ligorna till små lokala galor. Samma vinst räknas 41\u00a0% så mycket där som i UFC. Vi testade vikter från noll upp till samma som UFC, och den förutsade UFC-matcher bäst.',
+    text: 'Få karriärer börjar i UFC. Därför räknar vi också proffsmatcher i andra organisationer, från de stora ligorna till små lokala galor. Samma vinst räknas 41\u00a0% så mycket där som i UFC. Vi testade vikter från noll upp till samma som UFC, och just den vikten förutsade UFC-matcher bäst.',
     arrive:
       'En nykomling tar med sig den karriären. Slå bra fighters på annat håll och du kliver in i UFC med en hög siffra. Störst skillnad gjorde det i matcher med en nykomling: sedan 2021 har fightern som vår Elo höll som favorit vunnit 63\u00a0% av dem, mot 56\u00a0% utan de karriärerna.',
     gaethje: {

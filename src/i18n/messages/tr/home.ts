@@ -102,7 +102,7 @@ export const home: Messages['home'] = {
     title: 'Her sıklette en iyi kim',
     /** `officialDay` is the day of the UFC's ranking we show, when we know it. */
     text: (officialDay: string | null) =>
-      `Bizim sıramız; referans olarak her dövüşçünün UFC'nin kendi${officialDay ? `, ${officialDay} tarihli` : ''} sıralamasındaki yeriyle birlikte.`,
+      `Bizim sıralamamız; referans olarak her dövüşçünün UFC'nin kendi${officialDay ? `, ${officialDay} tarihli` : ''} sıralamasındaki yeriyle birlikte.`,
     /** The name of the control that picks a division. */
     label: 'Sıklet',
     full: (division: string) => `${division} sıralamasının tamamı`,

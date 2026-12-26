@@ -12,12 +12,12 @@ export const aiJudge: Messages['aiJudge'] = {
   /** `day` is a date, already written out. */
   updated: (day: string) => `Diperbarui ${day}`,
   intro:
-    'Juri di tepi oktagon menonton satu ronde lalu memilih pemenangnya. Juri AI kami tidak pernah menonton pertarungannya. Ia menerima angka-angka ronde itu, membandingkan kedua petarung, dan menjawab satu pertanyaan: kepada siapa para juri akan memberikan ronde ini, dan seberapa yakin kita bisa?',
+    'Juri di tepi oktagon menonton satu ronde lalu memilih pemenangnya. Juri AI kami tidak pernah menonton pertarungannya. Ia menerima angka-angka ronde itu, membandingkan kedua petarung, dan menjawab satu pertanyaan: kepada siapa para juri akan memberikan ronde ini, dan seberapa yakin kita akan jawaban itu?',
   looks: {
     title: 'Apa yang dilihatnya',
     intro: 'Untuk setiap petarung, di setiap ronde, ia membaca:',
     items: [
-      'Serangan yang masuk dan yang meleset, dipisah menurut kepala, badan, dan kaki, serta menurut jarak, clinch, dan bawah',
+      'Serangan yang masuk dan yang meleset, dipisah menurut kepala, badan, dan kaki, serta menurut jarak, clinch, dan pertarungan bawah',
       'Knockdown',
       'Takedown yang berhasil dan yang dicoba',
       'Percobaan submission dan reversal',

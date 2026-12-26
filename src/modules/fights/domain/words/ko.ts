@@ -140,7 +140,7 @@ export const ko: Words = {
         if (o.card.kind === 'none') return when;
         if (o.card.kind === 'even')
           return `${when} 우리 AI 저지는 그때까지 동점으로 채점하고 있었어요.`;
-        return `${when} 우리 AI 저지는 ${o.card.rounds}라운드를 마친 ${o.card.untilThen ? '그때까지는' : '시점에'} ${o.card.name}의 우세로 채점하고 있었어요.`;
+        return `${when} 우리 AI 저지는 ${o.card.untilThen ? `그때까지 채점한 ${o.card.rounds}개 라운드에서는` : `${o.card.rounds}개 라운드를 채점한 시점에`} ${o.card.name}의 우세로 채점하고 있었어요.`;
       },
       noScores: '이 경기는 라운드별 채점 기록이 없어서 결과와 스탯만 보여드려요.',
       unconfirmed: '저지들의 라운드별 채점을 확인하지 못해서 결과만 보여드려요.',
@@ -430,8 +430,8 @@ export const ko: Words = {
       /** No chance to show. */
       sideBySide: (a, b) => `${a} vs. ${b}, 나란히 비교`,
       tooClose: '우리 Elo로는 우열을 가릴 수 없다',
-      clearFavorite: (name) => `우리 Elo는 ${name}의 뚜렷한 우세`,
-      edge: (name) => `우리 Elo는 ${name}의 근소한 우세`,
+      clearFavorite: (name) => `우리 Elo로는 ${name}의 뚜렷한 우세`,
+      edge: (name) => `우리 Elo로는 ${name}의 근소한 우세`,
     },
     sameElo: '두 선수의 Elo가 같아서, 확률은 정확히 반반이에요.',
     /**

@@ -4,6 +4,22 @@ import type { Messages } from '..';
 const points = (n: number) => `${n} ${plural('cs', n, { one: 'bod', few: 'body', other: 'bodů' })}`;
 const years = (n: number) => `${n} ${plural('cs', n, { one: 'rok', few: 'roky', other: 'let' })}`;
 
+/** The number a Czech reader says first: 23 starts with "dvacet", 3 129 with "tři". */
+const head = (n: number): number =>
+  n >= 2000
+    ? head(Math.floor(n / 1000))
+    : n >= 1000
+      ? 0
+      : n >= 100
+        ? Math.floor(n / 100) * 100
+        : n >= 20
+          ? Math.floor(n / 10) * 10
+          : n;
+
+/** "z 5", but "ze 3", "ze 7", "ze 100": "ze" before s-, š- and a cluster (dvou, tří, čtyř, sta). */
+const from = (n: number) =>
+  `${[2, 3, 4, 6, 7, 13, 14, 16, 17, 30, 40, 60, 70, 100, 200, 300, 400, 600, 700].includes(head(n)) ? 'ze' : 'z'} ${n}`;
+
 /** A division inside a sentence: "lehká váha", but "P4P, muži" stays as it is. */
 const lower = (text: string) =>
   /^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
@@ -55,7 +71,7 @@ export const eras: Messages['eras'] = {
     metaTitle: (division) => `Éry UFC, ${lower(division)}: jednička našeho Elo rok po roce`,
     /** `longest` is who stayed on top the longest, with the years already written out ("3 years in a row, 2018 to 2020"). */
     metaDescription: (division, longest) =>
-      `${division}: kdo vedl divizi na konci každého roku a kdo vyhrál poslední titulový zápas.${longest ? ` Nejdéle se nahoře drží ${longest.name}: ${longest.reign}.` : ''}`,
+      `${division}: kdo vedl divizi na konci každého roku a kdo vyhrál poslední titulový zápas.${longest ? ` Nejdéle nahoře: ${longest.name}, ${longest.reign}.` : ''}`,
     /** `<eras>` links back to the list of divisions. */
     kicker: (division) => `<eras>Éry</eras> · ${division}`,
     /** The label of the menu that goes to another division. */
@@ -80,7 +96,7 @@ export const eras: Messages['eras'] = {
     /** Three big numbers, each followed by the end of its sentence. */
     facts: {
       agreed: {
-        figure: (agreed, compared) => `${agreed} z ${compared}`,
+        figure: (agreed, compared) => `${agreed} ${from(compared)}`,
         text: 'let se zaznamenaným titulovým zápasem, kdy naše jednička vyhrála i ten poslední.',
       },
       lead: {

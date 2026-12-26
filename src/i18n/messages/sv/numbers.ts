@@ -35,7 +35,7 @@ export const numbers: Messages['numbers'] = {
       to === 100 ? `${from}\u00a0% eller mer` : `${from}\u00a0% till ${to}\u00a0%`,
     /** `<link>` goes to the page that explains our Elo. */
     note: (nights) =>
-      `Bara matcher med en vinnare där båda fightrarna hade fler än ${nights} rankade kvällar bakom sig: före det säger en siffra inte mycket. Varje chans använder bara det som hade hänt fram till den kvällen. Med få matcher på en rad är några procentenheters skillnad tur. Den säger vem vår Elo håller som favorit, inte vem som kommer att vinna, och den är inget speltips. <link>Så funkar vår Elo</link>`,
+      `Bara matcher med en vinnare där båda fightrarna hade fler än ${nights} rankade kvällar bakom sig: före det säger en siffra inte mycket. Varje chans använder bara det som hade hänt fram till den kvällen. Med få matcher på en rad är några procentenheters skillnad slump. Den säger vem vår Elo håller som favorit, inte vem som kommer att vinna, och den är inget speltips. <link>Så funkar vår Elo</link>`,
   },
   divisions: {
     title: 'Hur matcher slutar i varje viktklass',

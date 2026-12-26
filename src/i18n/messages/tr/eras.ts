@@ -60,7 +60,7 @@ export const eras: Messages['eras'] = {
     kicker: (division: string) => `<eras>Dönemler</eras> · ${division}`,
     /** The label of the menu that goes to another division. */
     menu: 'Sıklet',
-    title: (division: string) => `${inDivision(division)} kim hükmetti?`,
+    title: (division: string) => `${inDivision(division)} kim hüküm sürdü?`,
     /** The label of the list of eras, for screen readers. */
     eras: 'Dönemler',
     /** The years of an era. Must stay short. */

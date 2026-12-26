@@ -73,7 +73,7 @@ export const client: Messages['client'] = {
   daily: {
     title: 'Wie is de vechter?',
     intro:
-      'Zes pogingen. Limoen betekent dat het klopt. Een pijl zegt of het antwoord hoger of lager is.',
+      'Zes pogingen. Limoengroen betekent dat het klopt. Een pijl zegt of het antwoord hoger of lager is.',
     /** The title once it is over. */
     solved: (guesses: number) =>
       `Geraden in ${['één keer', 'twee keer', 'drie keer', 'vier keer', 'vijf keer', 'zes keer'][guesses - 1] ?? `${guesses} keer`}`,
@@ -86,7 +86,7 @@ export const client: Messages['client'] = {
     left: (guesses: number) => `Nog ${count(guesses, 'poging', 'pogingen')}`,
     unknown: (name: string) => `Geen vechter die “${name}” heet. Kies er een uit de lijst.`,
     repeated: (name: string) => `${name} heb je al geprobeerd.`,
-    failed: 'Dat kwam niet door. Probeer het opnieuw.',
+    failed: 'Dat is niet gelukt. Probeer het opnieuw.',
     /** The name of the list, for screen readers. */
     yourGuesses: 'Jouw pogingen',
     guess: (number: number) => `Poging ${number}`,

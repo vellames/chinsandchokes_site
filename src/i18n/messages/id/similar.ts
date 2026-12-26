@@ -5,7 +5,7 @@ export const similar: Messages['similar'] = {
   meta: {
     title: (name: string) => `Siapa yang bertarung seperti ${name}?`,
     description: (name: string, other: string) =>
-      `${other} adalah yang paling dekat dengan ${name}, dari semua yang kami bandingkan: waktu di bawah, kontrol, serangan, dan takedown berdampingan.`,
+      `${other} adalah yang paling dekat dengan ${name}, dari semua yang kami bandingkan: waktu pertarungan bawah, kontrol, serangan, dan takedown berdampingan.`,
   },
   kicker: (name: string) => `Siapa yang bertarung seperti ${name}?`,
   title: {
@@ -31,7 +31,7 @@ export const similar: Messages['similar'] = {
     both: (a: string, one: string, b: string, other: string) => `${a}: ${one}. ${b}: ${other}.`,
   },
   habit: {
-    ground: 'Waktu di bawah',
+    ground: 'Waktu pertarungan bawah',
     control: 'Waktu kontrol',
     taken: 'Serangan yang diterima',
     takedowns: 'Percobaan takedown',
@@ -52,7 +52,7 @@ export const similar: Messages['similar'] = {
   more: {
     distance: 'Lebih lama di jarak jauh',
     clinch: 'Lebih lama di clinch',
-    ground: 'Lebih lama di bawah',
+    ground: 'Lebih lama di pertarungan bawah',
     head: 'Lebih banyak serangan ke kepala',
     body: 'Lebih banyak serangan ke badan',
     leg: 'Lebih banyak serangan ke kaki',
@@ -67,7 +67,7 @@ export const similar: Messages['similar'] = {
   less: {
     distance: 'Lebih sebentar di jarak jauh',
     clinch: 'Lebih sebentar di clinch',
-    ground: 'Lebih sebentar di bawah',
+    ground: 'Lebih sebentar di pertarungan bawah',
     head: 'Lebih sedikit serangan ke kepala',
     body: 'Lebih sedikit serangan ke badan',
     leg: 'Lebih sedikit serangan ke kaki',

@@ -71,6 +71,6 @@ export const rankings: Messages['rankings'] = {
     /** The label of the links to every other list. */
     lists: 'Ranglijsten',
     official: (day: string) =>
-      `De UFC-ranglijst is die welke de UFC op ${day} publiceerde. We tonen haar ter vergelijking; ze verandert onze getallen niet.`,
+      `De UFC-ranglijst is de lijst die de UFC op ${day} publiceerde. We tonen haar ter vergelijking; ze verandert onze getallen niet.`,
   },
 };

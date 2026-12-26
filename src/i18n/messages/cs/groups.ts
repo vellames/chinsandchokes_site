@@ -1,8 +1,25 @@
+import { plural } from '@/core/format';
 import type { Messages } from '..';
 
 /** A division inside a sentence: "lehká váha", but "P4P, muži" stays as it is. */
 const lower = (text: string) =>
   /^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
+
+/** The number a Czech reader says first: 23 starts with "dvacet", 3 129 with "tři". */
+const head = (n: number): number =>
+  n >= 2000
+    ? head(Math.floor(n / 1000))
+    : n >= 1000
+      ? 0
+      : n >= 100
+        ? Math.floor(n / 100) * 100
+        : n >= 20
+          ? Math.floor(n / 10) * 10
+          : n;
+
+/** "z 5", but "ze 3", "ze 7", "ze 100": "ze" before s-, š- and a cluster (dvou, tří, čtyř, sta). */
+const from = (n: number) =>
+  `${[2, 3, 4, 6, 7, 13, 14, 16, 17, 30, 40, 60, 70, 100, 200, 300, 400, 600, 700].includes(head(n)) ? 'ze' : 'z'} ${n}`;
 
 /** How the top of a division earns points: the same sentence on both tables. */
 const earns = (top: number, first: number, second: number) =>
@@ -23,7 +40,7 @@ export const groups: Messages['groups'] = {
   },
   today: 'Dnes',
   /** After the number of a row. Must stay short. */
-  points: 'bodů',
+  points: 'b.',
   /** A few names in a row. */
   names: (names) => names.join(', '),
   countries: {
@@ -43,7 +60,7 @@ export const groups: Messages['groups'] = {
     ever: {
       title: 'V historii',
       text: (men, women) =>
-        `Kolik z ${men} nejlepších mužů a ${women} nejlepších žen historie UFC má která země, podle nejvyššího Elo, kterého dosáhli.`,
+        `Kolik ${from(men)} nejlepších mužů a ${women} nejlepších žen historie UFC má která země, podle nejvyššího Elo, kterého dosáhli.`,
       /** After the number of a row. Must stay short. */
       unit: 'z nejlepších',
     },
@@ -71,7 +88,7 @@ export const groups: Messages['groups'] = {
       `${earns(top, first, second)} Aby tu tým byl, potřebuje jich aspoň ${least}.`,
     /** Under a team: how many of its fighters are in a top `top`, the first of them and how many are left. */
     best: (count, top, names, more) =>
-      `${count} v top ${top}: ${names.join(', ')}${more > 0 ? ` a dalších ${more}` : ''}`,
+      `${count} v top ${top}: ${names.join(', ')}${more > 0 ? plural('cs', more, { one: ' a 1 další', few: ` a další ${more}`, other: ` a dalších ${more}` }) : ''}`,
     noAllTime:
       'Historická tabulka tu není: u mnoha starých zápasů nevíme, kde bojovník trénoval, takže by nebyla férová. Otevřete tým a uvidíte jeho bilanci v zápasech, které známe.',
     all: 'Všechny týmy se třemi a více bojovníky',

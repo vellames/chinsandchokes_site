@@ -32,7 +32,7 @@ export const compare: Messages['compare'] = {
     onThisPage: '이 페이지에서',
     /** The chips that jump to a part of the page; keep them short. */
     parts: {
-      tape: '신체 조건 비교',
+      tape: '신체·기록 비교',
       /** Also the title of the section when they met once. */
       meetings: '이미 맞붙은 적 있음',
       shared: '공통 상대',

@@ -5,7 +5,7 @@ export const closest: Messages['closest'] = {
   meta: {
     title: 'De krapste UFC-gevechten ooit gejureerd',
     description:
-      'De beslissingen waarbij de juryleden in de meeste rondes verdeeld waren, met wie elk jurylid ronde voor ronde voor had.',
+      'De beslissingen waarbij de juryleden in de meeste rondes verdeeld waren, met per ronde wie elk jurylid zag winnen.',
   },
   title: 'De krapste gevechten ooit gejureerd',
   /** `alike` fights had `split` of their `rounds` rounds split. `split` equals `rounds` when it was all of them. */
@@ -38,7 +38,7 @@ export const closest: Messages['closest'] = {
     sure: (percent: number) => `${percent}%`,
     /** Under the number above. */
     sureNote: 'ons AI-jurylid, hoe zeker',
-    none: 'Geen gevecht zoals dit met alle kaarten in onze data.',
+    none: 'Geen dergelijk gevecht met alle kaarten in onze data.',
   },
   note: (total: number) =>
     `Uit ${total.toLocaleString('nl')} beslissingen met de rondescores van elk jurylid en die van ons AI-jurylid. Gesorteerd op het aantal rondes waarin de juryleden verschillende winnaars kozen, en daarna op hoe onzeker ons AI-jurylid was. Krap betekent niet fout.`,

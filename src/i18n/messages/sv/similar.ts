@@ -37,7 +37,7 @@ export const similar: Messages['similar'] = {
     control: 'Tid i kontroll',
     taken: 'Mottagna slag',
     takedowns: 'Nedtagningsförsök',
-    submissions: 'Submissionförsök',
+    submissions: 'Submissionsförsök',
     head: 'Andel slag mot huvudet',
     landed: 'Slag som träffat',
   },
@@ -63,7 +63,7 @@ export const similar: Messages['similar'] = {
     landed: 'Träffar med fler slag',
     taken: 'Tar emot fler slag',
     takedowns: 'Fler nedtagningsförsök',
-    submissions: 'Fler submissionförsök',
+    submissions: 'Fler submissionsförsök',
     knockdowns: 'Fler knockdowns',
   },
   less: {
@@ -78,7 +78,7 @@ export const similar: Messages['similar'] = {
     landed: 'Träffar med färre slag',
     taken: 'Tar emot färre slag',
     takedowns: 'Färre nedtagningsförsök',
-    submissions: 'Färre submissionförsök',
+    submissions: 'Färre submissionsförsök',
     knockdowns: 'Färre knockdowns',
   },
   about: {

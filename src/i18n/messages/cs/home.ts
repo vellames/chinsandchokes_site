@@ -98,7 +98,7 @@ export const home: Messages['home'] = {
     title: 'Kdo je nejlepší v které váze',
     /** `officialDay` is the day of the UFC's ranking we show, when we know it. */
     text: (officialDay) =>
-      `Naše pořadí, pro srovnání s místem každého bojovníka ve vlastním žebříčku UFC${officialDay ? ` (${officialDay})` : ''}.`,
+      `Naše pořadí a pro srovnání místo každého bojovníka ve vlastním žebříčku UFC${officialDay ? ` (${officialDay})` : ''}.`,
     /** The name of the control that picks a division. */
     label: 'Divize',
     full: (division) => `Celý žebříček: ${lower(division)}`,

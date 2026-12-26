@@ -33,7 +33,7 @@ export const aiJudge: Messages['aiJudge'] = {
     rounds:
       'Wir haben ihm 9.883 Runden aus 3.129 UFC-Kämpfen gezeigt, die über die Punktzettel entschieden wurden, von Februar 2013 bis Juni 2026. Zu jeder Runde gab es die Wertungen der offiziellen Punktrichter, insgesamt 29.361. So hat er gelernt, welche Zahlen meistens eine Runde gewinnen und wie viel jede davon zählt.',
     recent:
-      'Neuere Runden zählen mehr, weil sich das Punkten verändert: Alle acht Jahre verliert eine Runde die Hälfte ihres Gewichts. Im Inneren sind es drei Modelle, die die Runde getrennt werten, und wir nehmen ihren Durchschnitt.',
+      'Neuere Runden zählen mehr, weil sich die Wertungspraxis verändert: Alle acht Jahre verliert eine Runde die Hälfte ihres Gewichts. Im Inneren sind es drei Modelle, die die Runde getrennt werten, und wir nehmen ihren Durchschnitt.',
     disagreed:
       'Waren sich die Punktrichter bei einer Runde uneinig, hat er auch das gelernt. Deshalb kann er sagen, dass eine Runde eng war, statt nur einen Sieger zu nennen.',
   },
@@ -49,7 +49,7 @@ export const aiJudge: Messages['aiJudge'] = {
     },
     percent: (share) => `${share}\u00a0%`,
     close:
-      'Er liegt also nah an dem Wert, mit dem zwei menschliche Punktrichter übereinstimmen, aber noch darunter. Bei 112 Kämpfen kann der wahre Wert irgendwo zwischen etwa 80\u00a0% und 86\u00a0% liegen.',
+      'Er kommt also nah daran heran, wie oft zwei menschliche Punktrichter miteinander übereinstimmen, liegt aber noch darunter. Bei 112 Kämpfen kann der wahre Wert irgendwo zwischen etwa 80\u00a0% und 86\u00a0% liegen.',
     /** `<link>` goes to the list of fights. */
     everyFight:
       'Auf <link>der Seite mit allen Kämpfen</link> sieht die Übereinstimmung höher aus. Die meisten dieser Kämpfe waren in seinem Training, er kannte die Antworten also schon. Der Test oben ist der faire.',
@@ -61,7 +61,7 @@ export const aiJudge: Messages['aiJudge'] = {
     title: 'Was die Prozentzahl bedeutet',
     /** `<link>` goes to the page of that fight. */
     example:
-      'Nimm <link>Runde 3 von Petr Yan vs. Merab Dvalishvili</link> bei UFC 333. Dvalishvili landete 31 signifikante Treffer, Yan 24, aber von 13 Takedown-Versuchen gelang ihm keiner. Unser KI-Punktrichter gab die Runde Dvalishvili und war sich nur zu 57\u00a0% sicher. Alle drei Punktrichter gaben sie Yan, und diese Runde entschied den Kampf.',
+      'Nimm <link>Runde 3 von Petr Yan vs. Merab Dvalishvili</link> bei UFC 333. Dvalishvili landete 31 signifikante Treffer, Yan 24, doch von Dvalishvilis 13 Takedown-Versuchen gelang keiner. Unser KI-Punktrichter gab die Runde Dvalishvili und war sich nur zu 57\u00a0% sicher. Alle drei Punktrichter gaben sie Yan, und diese Runde entschied den Kampf.',
     near: 'Ein Wert nahe 50\u00a0% heißt: Die Statistiken entscheiden es nicht. Dort sind sich die Punktrichter uneinig, und dort liegt er am häufigsten daneben. Geprüft haben wir das an 441 Punktentscheidungen mit einer früheren Version, die fast jede Runde gleich wertet. Waren sich alle drei Punktrichter bei einer Runde einig, lag er in 91\u00a0% der Fälle bei ihnen. Stand es zwei zu eins, war er nur in 65\u00a0% der Fälle auf der Seite der zwei.',
   },
   blind: {

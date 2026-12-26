@@ -28,7 +28,7 @@ export const path: Messages['path'] = {
   },
   form: { from: 'Kimden', to: 'Kime', submit: 'Yolu bul' },
   /** Between two fighters of the chain. */
-  beat: 'şunu yendi:',
+  beat: 'şunu yendi',
   where: (event: string, day: string) => `${event}, ${day}`,
   more: {
     title: 'Başka tuhaf yollar',

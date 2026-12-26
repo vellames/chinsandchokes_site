@@ -51,7 +51,7 @@ export const elo: Messages['elo'] = {
     serra: {
       title: 'Matt Serra vs. Georges St-Pierre',
       result: 'Serra, 1라운드 KO',
-      text: '우리 Elo가 Serra에게 준 확률은 16%였어요. 그는 1라운드에 챔피언을 끝냈고, 그 하룻밤이 315점의 값어치를 했어요.',
+      text: '우리 Elo가 Serra에게 준 확률은 16%였어요. 1라운드에 챔피언을 KO시켰고, 그 하룻밤이 315점의 값어치를 했어요.',
     },
     jones: {
       title: 'Jon Jones vs. Dominick Reyes',

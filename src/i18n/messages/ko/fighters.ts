@@ -16,7 +16,7 @@ export const fighters: Messages['fighters'] = {
   letters: '이름의 첫 글자',
   /** `name` is what the reader typed and `letter` the letter picked: one of them at most. */
   results: (total, name, letter) =>
-    `${name ? `“${name}” 검색 결과: ` : ''}${letter ? `${letter.toUpperCase()}로 시작하는 선수: ` : ''}${total.toLocaleString('ko')}명`,
+    `${name ? `“${name}” 검색 결과: ` : ''}${letter ? `첫 글자 ${letter.toUpperCase()}: ` : ''}${total.toLocaleString('ko')}명`,
   none: '맞는 선수가 없어요. 철자를 확인하거나 성만 입력해 보세요.',
   /** The links to the page before and the page after. */
   previous: '이전',

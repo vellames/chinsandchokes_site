@@ -17,9 +17,9 @@ export const similar: Messages['similar'] = {
   closerThan: 'Daha yakın olduğu oran',
   /** `share` is written out ("99.3%"). */
   men: (other: string, name: string, share: string) =>
-    `Karşılaştırdığımız erkeklerin ${share} kadarı, tarz olarak ${name} ile ${other} kadar yakın değil.`,
+    `Karşılaştırdığımız erkeklerin ${share} kadarı, ${name} tarzına ${other} kadar yakın değil.`,
   women: (other: string, name: string, share: string) =>
-    `Karşılaştırdığımız kadınların ${share} kadarı, tarz olarak ${name} ile ${other} kadar yakın değil.`,
+    `Karşılaştırdığımız kadınların ${share} kadarı, ${name} tarzına ${other} kadar yakın değil.`,
   notQuality: 'Bu, ne kadar iyi olduklarıyla değil, nasıl dövüştükleriyle ilgili.',
   percent: (share: number | string) => `%${String(share).replace('.', ',')}`,
   habits: {
@@ -81,7 +81,7 @@ export const similar: Messages['similar'] = {
   about: {
     title: (name: string) => `Peki ya ${name}?`,
     text: (name: string, share: string) =>
-      `${share} oranından daha yakın. ${name} için en büyük fark şurada:`,
+      `Diğerlerinin ${share} kadarından daha yakın. ${name} için en büyük fark şurada:`,
   },
   note: 'Bu sitede pozisyonları süre tutularak ölçülmüş dövüş rauntlarından; altı dövüşü ve 40 dakika ya da daha fazlası olan herkes için. Vuruşlar, takedownlar ve submissionlar 15 dakika başınadır.',
 };

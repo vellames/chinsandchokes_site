@@ -67,7 +67,7 @@ export const groups: Messages['groups'] = {
       `${earns(top, first, second)} Ein Team braucht mindestens ${least} davon, um hier zu stehen.`,
     /** Under a team: how many of its fighters are in a top `top`, the first of them and how many are left. */
     best: (count, top, names, more) =>
-      `${count} in den Top ${top}: ${names.join(', ')}${more > 0 ? ` und ${more} mehr` : ''}`,
+      `${count} in den Top ${top}: ${names.join(', ')}${more > 0 ? ` und ${more} weitere` : ''}`,
     noAllTime:
       'Eine Tabelle aller Zeiten gibt es nicht: Bei vielen alten Kämpfen wissen wir nicht, wo der Kämpfer trainiert hat, das wäre also nicht fair. Öffne ein Team, um seine Bilanz in den Kämpfen zu sehen, die wir kennen.',
     all: 'Alle Teams mit drei oder mehr Kämpfern',

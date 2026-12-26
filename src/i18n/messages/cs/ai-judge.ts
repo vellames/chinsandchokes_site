@@ -17,7 +17,7 @@ export const aiJudge: Messages['aiJudge'] = {
     title: 'Na co se dívá',
     intro: 'U každého bojovníka v každém kole čte:',
     items: [
-      'Zasažené a minuté údery, rozdělené na hlavu, tělo a nohy a podle toho, jestli padly z dálky, v klinči, nebo na zemi',
+      'Zasazené a minuté údery, rozdělené na hlavu, tělo a nohy a podle toho, jestli padly z dálky, v klinči, nebo na zemi',
       'Knockdowny',
       'Úspěšné takedowny a pokusy o ně',
       'Pokusy o submisi a přetočení',
@@ -45,7 +45,7 @@ export const aiJudge: Messages['aiJudge'] = {
     who: {
       judge: 'Jiný oficiální rozhodčí',
       ai: 'Náš AI rozhodčí',
-      strikes: 'Dát kolo tomu, kdo zasáhl víc významných úderů',
+      strikes: 'Dát kolo tomu, kdo zasadil víc významných úderů',
     },
     percent: (share) => `${share}\u00a0%`,
     close:
@@ -61,7 +61,7 @@ export const aiJudge: Messages['aiJudge'] = {
     title: 'Co znamenají ta procenta',
     /** `<link>` goes to the page of that fight. */
     example:
-      'Vezměte si <link>3. kolo zápasu Petr Yan vs. Merab Dvalishvili</link> na UFC 333. Dvalishvili zasáhl 31 významných úderů, Yan 24, ale z 13 pokusů o takedown mu nevyšel ani jeden. Náš AI rozhodčí dal kolo Dvalishvilimu a byl si jistý jen na 57 %. Všichni tři rozhodčí ho dali Yanovi a právě tohle kolo zápas rozhodlo.',
+      'Vezměte si <link>3. kolo zápasu Petr Yan vs. Merab Dvalishvili</link> na UFC 333. Dvalishvili zasadil 31 významných úderů, Yan 24, ale z 13 pokusů o takedown mu nevyšel ani jeden. Náš AI rozhodčí dal kolo Dvalishvilimu a byl si jistý jen na 57 %. Všichni tři rozhodčí ho dali Yanovi a právě tohle kolo zápas rozhodlo.',
     near: 'Číslo kolem 50 % znamená, že statistiky kolo nerozhodnou. Právě tam se rozhodčí rozcházejí a tam se nejčastěji plete i on. Ověřili jsme to na 441 rozhodnutích se starší verzí, která boduje skoro každé kolo stejně. Když se na kole shodli všichni tři rozhodčí, trefil se s nimi v 91 % případů. Když se rozdělili dva na jednoho, přidal se k těm dvěma jen v 65 % případů.',
   },
   blind: {
@@ -81,7 +81,7 @@ export const aiJudge: Messages['aiJudge'] = {
   },
   tryIt: {
     title: 'Zkuste si to u příštího těsného kola',
-    text: 'Než zazní bodování, zeptejte se, co by statistikám uniklo. Kdo byl otřesen? Kdo zasáhl údery, které kolo otočily? Pokud vám nevyjde bojovník s více údery, je to kolo, ve kterém se náš AI rozhodčí může splést.',
+    text: 'Než zazní bodování, zeptejte se, co by statistikám uniklo. Kdo byl otřesen? Kdo zasadil údery, které kolo otočily? Pokud vám nevyjde bojovník s více údery, je to kolo, ve kterém se náš AI rozhodčí může splést.',
   },
   /** `<data>` links to the data set and `<license>` to its license: keep both names as they are. */
   credits:

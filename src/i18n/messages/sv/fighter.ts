@@ -25,7 +25,7 @@ export const fighter: Messages['fighter'] = {
   keepExploring: 'Utforska vidare',
   fights: {
     /** For a fighter with an Elo. "Why" and "Before the next" are labels of the list under it. */
-    elo: 'Vad varje kväll var värd i vår Elo. Öppna ”Varför” för att se var poängen kom ifrån. ”Före nästa” är hur siffran rörde sig mellan matcherna: när en tidigare motståndare vinner räknas matchen mot den mer, och när den förlorar räknas den mindre.',
+    elo: 'Vad varje kväll var värd i vår Elo. Öppna ”Varför” för att se var poängen kom ifrån. ”Före nästa” är hur siffran rörde sig mellan matcherna: när en tidigare motståndare vinner väger den matchen tyngre, och efter en förlust väger den lättare.',
     /** For a fighter who also fought outside the UFC. */
     elsewhere:
       'Matcher i andra organisationer finns också här. De räknas i vår Elo med 41\u00a0% av vikten för en UFC-match, och de syns i ”Före nästa” och i siffran som en nykomling kommer in med.',

@@ -133,7 +133,7 @@ export const profileParts: Messages['profileParts'] = {
   fighterNumbers: {
     /** Each of these goes under a big number. */
     landed: 'signifikante Treffer pro Minute gelandet',
-    ofThrown: (percent) => `${percent}\u00a0% der geschlagenen`,
+    ofThrown: (percent) => `${percent}\u00a0% der Schlagversuche`,
     absorbed: 'signifikante Treffer pro Minute kassiert',
     takedowns: 'Takedowns pro 15 Minuten',
     ofTried: (percent) => `${percent}\u00a0% der versuchten`,
@@ -158,7 +158,7 @@ export const profileParts: Messages['profileParts'] = {
     same: (name) => `Die Kämpfe von ${name} gehen etwa so oft zu Boden wie die aller anderen.`,
     /** Times are written out: "7:39". */
     controls: (name, time, average) =>
-      `In einem 15-Minuten-Kampf kontrolliert ${name} ${time}. Der durchschnittliche Kämpfer kontrolliert ${average}.`,
+      `In einem 15-Minuten-Kampf hat ${name} ${time} Minuten die Kontrolle. Der durchschnittliche Kämpfer hat sie ${average} Minuten.`,
     /** What a screen reader calls the three blocks. */
     places: 'Wo die Kämpfe stattfinden',
     percent: (share) => `${share}\u00a0%`,
@@ -263,7 +263,7 @@ export const profileParts: Messages['profileParts'] = {
     absorbed: 'Signifikante Treffer pro Minute kassiert',
     fewerIsBetter: 'Weniger ist besser',
     accuracy: 'Signifikante Treffer, die ankommen',
-    ofThrown: 'Von den geschlagenen',
+    ofThrown: 'Von allen Schlagversuchen',
     takedowns: 'Takedowns pro 15 Minuten',
     control: 'Zeit in Kontrolle',
     ofFight: 'Vom Kampf',

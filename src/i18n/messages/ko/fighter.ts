@@ -38,7 +38,7 @@ export const fighter: Messages['fighter'] = {
     /** For a fighter who also fought outside the UFC. */
     elsewhere:
       '다른 단체에서 치른 경기도 여기 있어요. 우리 Elo에서는 UFC 경기의 41% 비중으로 반영되고, “다음 경기 전까지”와 신인이 들어올 때 가지고 오는 숫자에 나타나요.',
-    older: (fights) => `이전 경기 ${fights}개 더 보기`,
+    older: (fights) => `이전 ${fights}경기 더 보기`,
     note: '점수와 경기 후 Elo는 그날 밤까지 일어난 일만 써요. 같은 날의 다른 결과도 반영되기 때문에, 가끔은 이기고도 몇 점을 잃어요. 노 콘테스트와 실격은 반영되지 않아요. 옛 토너먼트는 하룻밤에 여러 경기를 치렀는데, 그날 전체의 변화는 마지막 경기에 적혀 있어요.',
   },
   stories: (name) => `${name} 관련 기사`,

@@ -20,7 +20,7 @@ export const leagues: Messages['leagues'] = {
   promotions: 'Organizace',
   /** The test of the ranking on the promotion's own fights. */
   tested: (percent, fights, since) =>
-    `Od roku ${since} vyhrál bojovník, kterého naše Elo favorizovalo, ${percent}\u00a0% z ${number(fights)} zápasů.`,
+    `Od roku ${since} vyhrál bojovník, kterého naše Elo favorizovalo, ${percent}\u00a0% zápasů (z celkem ${number(fights)}).`,
   /** The title of the list of leaders. */
   leaders: (name) => `${name}: jednička každé divize`,
   seeAll: (name) => `Zobrazit žebříčky ${name}`,
@@ -35,7 +35,7 @@ export const leagues: Messages['leagues'] = {
   league: {
     metaTitle: (name) => `Žebříčky ${name} podle Elo`,
     metaDescription: (name, divisions) =>
-      `Nejlepší z ${name} v ${divisions} divizích podle našeho Elo: jen z výsledků, s odchylkou u každého čísla.`,
+      `Nejlepší bojovníci ${name} ${[2, 3, 4, 12, 13, 14].includes(divisions) ? 've' : 'v'} ${divisions} divizích podle našeho Elo: jen z výsledků, s odchylkou u každého čísla.`,
     all: 'Všechny organizace',
     title: (name) => `Žebříčky ${name}`,
     intro: (name, day) =>

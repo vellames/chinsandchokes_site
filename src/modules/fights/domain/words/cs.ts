@@ -26,6 +26,26 @@ const lower = (text: string) =>
 /** "v 1. kole", "ve 2. kole": "ve" before druhém, třetím and čtvrtém. */
 const inRound = (round: number) => `${round >= 2 && round <= 4 ? 've' : 'v'} ${round}. kole`;
 
+/** The number a Czech reader says first: 23 starts with "dvacet", 3 129 with "tři". */
+const head = (n: number): number =>
+  n >= 2000
+    ? head(Math.floor(n / 1000))
+    : n >= 1000
+      ? 0
+      : n >= 100
+        ? Math.floor(n / 100) * 100
+        : n >= 20
+          ? Math.floor(n / 10) * 10
+          : n;
+
+/** "z 5", but "ze 3", "ze 7", "ze 100": "ze" before s-, š- and a cluster (dvou, tří, čtyř, sta). */
+const from = (n: number) =>
+  `${[2, 3, 4, 6, 7, 13, 14, 16, 17, 30, 40, 60, 70, 100, 200, 300, 400, 600, 700].includes(head(n)) ? 'ze' : 'z'} ${n}`;
+
+/** "v 5", but "ve 2", "ve 3", "ve 12": "ve" before a cluster (dvou, třech, čtyřech, sto). */
+const inside = (n: number) =>
+  `${[2, 3, 4, 12, 13, 14, 20, 30, 40, 100, 200, 300, 400].includes(head(n)) ? 've' : 'v'} ${n}`;
+
 /** "1", "1 a 2", "1, 2 a 3". */
 const list = (items: readonly string[]) =>
   items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} a ${items.at(-1)}`;
@@ -183,7 +203,7 @@ export const cs: Words = {
 
     /** Why a fight has no card from our AI judge. A short label, no full stop. */
     noAi: {
-      endedEarly: 'Skončil dřív než první celé kolo',
+      endedEarly: 'Skončil před koncem prvního kola',
       notScored: 'Náš AI rozhodčí zápas nebodoval',
     },
 
@@ -271,7 +291,7 @@ export const cs: Words = {
   eloReason: {
     /** How surprising a draw was: our Elo had `me` as the favorite, as the underdog, or neither. */
     draw: {
-      favorite: (me) => `Naše Elo čekalo, že ${me} vyhraje, takže remíza trochu stojí.`,
+      favorite: (me) => `Naše Elo čekalo, že ${me} vyhraje, takže remíza něco málo stojí.`,
       underdog: (me) => `Naše Elo čekalo, že ${me} prohraje, takže remíza trochu pomáhá.`,
       even: 'Naše Elo vidělo tenhle zápas jako vyrovnaný, takže remíza mění málo.',
     },
@@ -317,7 +337,8 @@ export const cs: Words = {
      */
     passed: (o) =>
       `${o.decision ? 'Rozhodčí byli jednomyslní, takže' : 'Výhra byla jasná, takže'} ${o.me} se navíc ${o.won ? 'dostává před' : 'propadá za'} ${o.them}.`,
-    newToRanking: (me) => `${me} je v našem žebříčku krátce a první zápasy hýbou číslem víc.`,
+    newToRanking: (me) =>
+      `Pro ${me} to byl jeden z prvních zápasů v našem žebříčku a první zápasy hýbou číslem víc.`,
     /** The number moved against the result of the fight. */
     otherResults:
       'Číslo reaguje i na další výsledky z toho večera a tentokrát převážily nad samotným zápasem.',
@@ -357,7 +378,7 @@ export const cs: Words = {
     /** Over the chart of a fighter's Elo. `active`: still fighting in the UFC. `day` is "Oct 24, 2026". */
     career: {
       atPeak: (active): string => (active ? 'Na vrcholu kariéry' : 'Odchod na vrcholu kariéry'),
-      belowPeak: (below, day) => `${points(below)} pod vrcholem, kterým byl ${day}`,
+      belowPeak: (below, day) => `${points(below)} pod vrcholem z ${day}`,
       /** For someone who left: the best Elo and its day. */
       peak: (peak, day) => `Vrchol: ${peak}, ${day}`,
     },
@@ -374,11 +395,12 @@ export const cs: Words = {
     title: {
       none: 'V divizi zatím žádný titulový zápas.',
       /** A spell of one year, and `name` was the last to win a title fight. */
-      otherOnce: (name) => `Naposledy ho vyhrává ${name}.`,
+      otherOnce: (name) => `Naposledy ho vyhrál někdo jiný: ${name}.`,
       /** `differed` of the `years` of the spell, someone else had: who, each with the years. */
       others: (o) => {
         const who = o.who.map((w) => `${w.name} (${w.years.join(', ')})`).join(', ');
-        const when = o.differed === o.years ? 'každý rok' : `v ${o.differed} z ${o.years} let`;
+        const when =
+          o.differed === o.years ? 'každý rok' : `${inside(o.differed)} ${from(o.years)} let`;
         return `Naposledy ho vyhrál někdo jiný, ${when}: ${who}.`;
       },
       /** The division had no title fight in the first years of the spell. */
@@ -474,8 +496,8 @@ export const cs: Words = {
   rating: {
     /** A fact in two parts: a big value and a small label under it. */
     official: {
-      notRanked: 'Mimo žebříček',
-      notRankedLabel: 've vlastní top 15 UFC',
+      notRanked: 'Mimo top 15',
+      notRankedLabel: 've vlastním žebříčku UFC',
       champion: 'Pás',
       /** A place from 1 to 15. */
       place: (rank) => `Č. ${rank}`,
@@ -509,7 +531,7 @@ export const cs: Words = {
       joined: (year) => `Příchod v roce ${year}`,
       until: (year) => `Do roku ${year}`,
       /** One report has the fighter there that year, nothing more. */
-      seen: (year) => `Tam v roce ${year}`,
+      seen: (year) => `V roce ${year}`,
     },
   },
 
@@ -539,9 +561,9 @@ export const cs: Words = {
      * `one` is the fighter the sentence is about, with the number `n`; `two` and `m` are the other. The
      * numbers come written with `rate` or `share`.
      */
-    volume: (one, n, two, m) => `Zasažené významné údery za minutu: ${one} ${n}, ${two} ${m}.`,
+    volume: (one, n, two, m) => `Zasazené významné údery za minutu: ${one} ${n}, ${two} ${m}.`,
     defense: (one, n, two, m) => `Inkasované významné údery za minutu: ${one} ${n}, ${two} ${m}.`,
-    accuracy: (one, n, two, m) => `${one} zasahuje ${n} vyslaných významných úderů, ${two} ${m}.`,
+    accuracy: (one, n, two, m) => `Přesnost významných úderů: ${one} ${n}, ${two} ${m}.`,
     takedowns: (one, n, two, m) => `Takedowny za 15 minut: ${one} ${n}, ${two} ${m}.`,
     control: (one, n, two, m) => `${one} tráví v kontrole ${n} zápasu, ${two} ${m}.`,
     /** Years of birth, as "1990". */

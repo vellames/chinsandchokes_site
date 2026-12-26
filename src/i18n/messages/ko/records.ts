@@ -24,7 +24,7 @@ export const records: Messages['records'] = {
   peaks: {
     title: '역대 가장 높았던 Elo',
     text: '선수마다 경기 직후에 찍은 가장 좋은 숫자예요. 그날 밤까지 일어난 일만 썼어요.',
-    after: (event, day) => `${event} 이후, ${day}`,
+    after: (event, day) => `${event} 직후, ${day}`,
   },
   years: {
     title: '연도별 최고 Elo',

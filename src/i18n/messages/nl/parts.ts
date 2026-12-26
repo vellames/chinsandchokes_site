@@ -84,7 +84,7 @@ export const parts: Messages['parts'] = {
     dashed: 'Gestreept: meer dan twee jaar zonder een gevecht dat meetelt voor onze Elo.',
   },
   fightTeams: {
-    unknown: 'We weten niet bij welk team toen',
+    unknown: 'We kennen het team van toen niet',
     /**
      * The gyms a fighter trained at when the fight happened. Each one goes in its own `<teamN>` mark (N is its
      * place in the list, from 0), which becomes a link. `move` says the fighter joined or left it that year.

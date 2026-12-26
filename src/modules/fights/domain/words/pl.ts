@@ -137,7 +137,7 @@ export const pl: Words = {
     result: (winner, method, round) => `${winner}, ${ending(method, round)}`,
     /** The whole result of a fight nobody won. */
     draw: 'Remis',
-    noContest: 'Walka nieodbyta',
+    noContest: 'Walka uznana za nieodbytą',
     /** Our AI judge's total, the fighter it had ahead first: "Chimaev 48–47". */
     aiAhead: (name, score, otherScore) => `${name} ${score}–${otherScore}`,
     /** Our AI judge had nobody ahead. */
@@ -382,21 +382,21 @@ export const pl: Words = {
     title: {
       none: 'W tej kategorii nie było jeszcze walki o pas.',
       /** A spell of one year, and `name` was the last to win a title fight. */
-      otherOnce: (name) => `Ostatnią walkę o pas ma wtedy na koncie ${name}.`,
+      otherOnce: (name) => `Ostatnią wygraną w walce o pas ma wtedy na koncie ${name}.`,
       /** `differed` of the `years` of the spell, someone else had: who, each with the years. */
       others: (o) => {
         const who = o.who.map((w) => `${w.name} (${w.years.join(', ')})`).join(', ');
         const when = o.differed === o.years ? 'w każdym roku' : `w ${o.differed} z ${o.years} lat`;
-        return `Ostatnią walkę o pas ma wtedy na koncie ktoś inny ${when}: ${who}.`;
+        return `Ostatnią wygraną w walce o pas ma wtedy na koncie ktoś inny ${when}: ${who}.`;
       },
       /** The division had no title fight in the first years of the spell. */
       sameFrom: (year) =>
-        `Od ${year} r. ostatnią walkę o pas ma na koncie ta sama osoba. Wcześniej walk o pas nie było.`,
+        `Od ${year} r. ostatnią wygraną w walce o pas ma na koncie ta sama osoba. Wcześniej walk o pas nie było.`,
       /** `years` of the spell, one or more. */
       same: (years) =>
         years === 1
-          ? 'Ostatnią walkę o pas ma wtedy na koncie ta sama osoba.'
-          : 'Ostatnią walkę o pas ma wtedy na koncie ta sama osoba, w każdym roku.',
+          ? 'Ostatnią wygraną w walce o pas ma wtedy na koncie ta sama osoba.'
+          : 'Ostatnią wygraną w walce o pas ma wtedy na koncie ta sama osoba, w każdym roku.',
     },
     /**
      * The opening line of a division's page: how many fighters had an era (three years in a row or more as
@@ -415,9 +415,8 @@ export const pl: Words = {
   },
 
   career: {
-    /** A record with fights that ended with no result: "12–3 (1 walka nieodbyta)". */
-    recordWithNoContests: (record, noContests) =>
-      `${record} (${count(noContests, 'walka nieodbyta', 'walki nieodbyte', 'walk nieodbytych')})`,
+    /** A record with fights that ended with no result: "12–3 (1 NC)", as Polish fans write a no contest in a record. */
+    recordWithNoContests: (record, noContests) => `${record} (${noContests} NC)`,
     /** The cuts of a fighter's list of fights. Short: they are chips. */
     views: {
       all: 'Wszystkie',

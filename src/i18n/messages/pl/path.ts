@@ -19,7 +19,7 @@ export const path: Messages['path'] = {
     text: (steps, met) =>
       steps === 1
         ? 'Bez objazdu: ta walka naprawdę się odbyła.'
-        : `Łańcuch wygranych jedna po drugiej, razem ${steps}.${met ? '' : ' Ci dwoje nigdy nie walczyli ze sobą w walkach z tego serwisu.'}`,
+        : `Łańcuch wygranych jedna po drugiej, razem ${steps}.${met ? '' : ' W tym serwisie nie ma ich bezpośredniej walki.'}`,
   },
   none: {
     title: (from, to) => `Brak ścieżki: ${from} → ${to}`,

@@ -195,20 +195,20 @@ export const fightParts: Messages['fightParts'] = {
   takedownTimeline: {
     title: 'Takedown denemeleri, dakika dakika',
     /** The key of the chart: a takedown that worked and one that didn't. */
-    landed: 'İsabetli',
+    landed: 'Başarılı',
     stopped: 'Savunuldu',
     /** Under a fighter's name: how many of their attempts worked. */
-    tally: (landed: number, tried: number) => `${tried} denemede ${landed} isabet`,
+    tally: (landed: number, tried: number) => `${tried} denemede ${landed} başarılı`,
     /** Under the name of a fighter who never tried one. */
     noAttempts: 'Deneme yok',
     /** The key of the part of the round that was never fought. `time` is a clock: "2:30". */
     endedAt: (time: string) => `Dövüş ${time} anında bitti`,
     /** The tooltip of one takedown attempt: the time in the round, who tried, and if it worked. */
     attemptTitle: (time: string, name: string, landed: boolean) =>
-      `${time} ${name}, ${landed ? 'isabetli' : 'savunuldu'}`,
+      `${time} ${name}, ${landed ? 'başarılı' : 'savunuldu'}`,
     /** The same for screen readers. */
     attempt: (time: string, name: string, landed: boolean) =>
-      `${time}: ${name}, ${landed ? 'isabetli' : 'savunuldu'}`,
+      `${time}: ${name}, ${landed ? 'başarılı' : 'savunuldu'}`,
   },
   scorecards: {
     /** A round or a card that no fighter won. */

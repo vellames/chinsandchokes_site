@@ -96,7 +96,7 @@ export const fightParts: Messages['fightParts'] = {
     stat: 'Statistik',
     significant: 'Signifikanta slag',
     knockdowns: 'Knockdowns',
-    submissionAttempts: 'Submissionförsök',
+    submissionAttempts: 'Submissionsförsök',
     control: 'Kontrolltid',
     groundTime: 'Tid på marken',
   },

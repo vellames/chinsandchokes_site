@@ -24,7 +24,7 @@ export const judges: Messages['judges'] = {
   field: {
     title: 'Všichni rozhodčí dohromady',
     text: (rounds, scored, judges) =>
-      `Z ${count(rounds)} kol v ${count(scored)} zápasech, které došly na body; počet rozhodčích, kteří je bodovali: ${count(judges)}. Náš AI rozhodčí se z většiny těchto kol učil, takže jeho číslo je tu trochu nadsazené: férový test je na jeho vlastní stránce.`,
+      `Celkem ${count(rounds)} kol z celkem ${count(scored)} zápasů, které došly na body; počet rozhodčích, kteří je bodovali: ${count(judges)}. Náš AI rozhodčí se z většiny těchto kol učil, takže jeho číslo je tu trochu nadsazené: férový test je na jeho vlastní stránce.`,
     /** Each one ends a sentence that starts with a percentage: "86.4% of the time, ...". */
     facts: {
       peers: 'kol dají dva oficiální rozhodčí stejnému bojovníkovi',
@@ -42,7 +42,7 @@ export const judges: Messages['judges'] = {
       judge: 'Rozhodčí',
       peers: 'Stejně jako ostatní rozhodčí',
       ai: 'Stejně jako náš AI rozhodčí',
-      alone: 'Sám',
+      alone: 'Osamoceně',
     },
     /** Under a judge's name: how many fights, and the first and last year. */
     career: (scored, from, to) => `${fights(scored)}, ${from === to ? from : `${from}–${to}`}`,
@@ -57,14 +57,14 @@ export const judges: Messages['judges'] = {
     all: 'Všichni rozhodčí',
     /** `from` and `to` are the first and the last year on the cards we have. */
     intro: (scored, rounds, from, to) =>
-      `Oficiální rozhodčí: ${fights(scored)} UFC, které došly na body, celkem ${count(rounds)} kol, ${from === to ? `v roce ${from}` : `v letech ${from}–${to}`}.`,
+      `Oficiální rozhodčí: ${fights(scored)} UFC s rozhodnutím na body, celkem ${count(rounds)} kol, ${from === to ? `v roce ${from}` : `v letech ${from}–${to}`}.`,
     /** The label of the three numbers, for screen readers. */
     numbers: (name) => `${name} v číslech`,
     /** Each one ends a sentence that starts with a percentage. */
     facts: {
       peers: 'kol dává stejnému bojovníkovi jako jiný oficiální rozhodčí',
       ai: 'kol dává stejnému bojovníkovi jako náš AI rozhodčí',
-      alone: 'kol boduje sám proti dalším dvěma rozhodčím',
+      alone: 'kol boduje jinak než oba další rozhodčí',
     },
     /** The same percentage for every judge together. */
     allJudges: (share) => `Všichni rozhodčí: ${share}`,
@@ -94,7 +94,7 @@ export const judges: Messages['judges'] = {
       /** `how` is how the fight ended, a sentence without its full stop; `day` is the date written out. */
       where: (how, event, day) => `${how}. ${event}, ${day}`,
       /** Who this judge's card had ahead. */
-      side: { winner: 'Měl vítěze', loser: 'Měl poraženého', draw: 'Měl remízu' },
+      side: { winner: 'Vítěz vepředu', loser: 'Poražený vepředu', draw: 'Remíza' },
     },
   },
 };

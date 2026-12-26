@@ -19,7 +19,7 @@ export const aiJudge: Messages['aiJudge'] = {
     items: [
       'İsabet eden ve boşa giden vuruşlar: kafa, gövde ve bacak olarak; mesafede, klinçte ve yerde ayrı ayrı',
       'Knockdownlar',
-      'İsabetli ve denenen takedownlar',
+      'Başarılı ve denenen takedownlar',
       'Submission denemeleri ve pozisyon çevirmeler',
       'Kontrol süresi: bir dövüşçünün rakibini yerde ya da kafes dibinde ne kadar tuttuğu',
     ],
@@ -31,7 +31,7 @@ export const aiJudge: Messages['aiJudge'] = {
   trained: {
     title: 'Onu nasıl eğittik',
     rounds:
-      'Ona Şubat 2013 ile Haziran 2026 arasında puan kartlarına giden 3.129 UFC dövüşünden 9.883 raunt gösterdik. Her raundun yanında resmî hakemlerin verdiği puanlar vardı: toplam 29.361. Hangi sayıların raunt kazandırdığını ve her birinin ne kadar ağır bastığını öğrendi.',
+      'Ona Şubat 2013 ile Haziran 2026 arasında hakem kararına giden 3.129 UFC dövüşünden 9.883 raunt gösterdik. Her raundun yanında resmî hakemlerin verdiği puanlar vardı: toplam 29.361. Hangi sayıların raunt kazandırdığını ve her birinin ne kadar ağır bastığını öğrendi.',
     recent:
       'Yakın tarihli rauntlar daha çok sayılıyor, çünkü hakemlik değişiyor: bir raunt her sekiz yılda ağırlığının yarısını kaybediyor. İçeride, raundu ayrı ayrı puanlayan üç model var ve biz ortalamalarını kullanıyoruz.',
     disagreed:
@@ -61,7 +61,7 @@ export const aiJudge: Messages['aiJudge'] = {
     title: 'Yüzde ne anlama geliyor',
     /** `<link>` goes to the page of that fight. */
     example:
-      "UFC 333'teki <link>Petr Yan vs. Merab Dvalishvili maçının 3. raundunu</link> ele alalım. Dvalishvili 31 önemli vuruş isabet ettirdi, Yan 24; ama takedownlarda 13 denemede 0 isabet. Yapay zekâ hakemimiz raundu Dvalishvili'ye verdi ve yalnızca %57 emindi. Üç hakem de raundu Yan'a verdi ve dövüşü o raunt belirledi.",
+      "UFC 333'teki <link>Petr Yan vs. Merab Dvalishvili maçının 3. raundunu</link> ele alalım. Dvalishvili 31 önemli vuruş isabet ettirdi, Yan 24; ama 13 takedown denemesinin hiçbiri başarılı olmadı. Yapay zekâ hakemimiz raundu Dvalishvili'ye verdi ve yalnızca %57 emindi. Üç hakem de raundu Yan'a verdi ve dövüşü o raunt belirledi.",
     near: "%50'ye yakın bir sayı, istatistiklerin işi çözmediği anlamına gelir. Hakemlerin bölündüğü ve onun en çok yanıldığı yer orası. Bunu, neredeyse her raundu aynı şekilde puanlayan önceki bir sürümle 441 kararda kontrol ettik. Üç hakem bir rauntta aynı fikirdeyken %91 oranında onlarla aynı sonuca vardı. Hakemler ikiye bir bölündüğünde ise yalnızca %65 oranında çoğunluğun yanında yer aldı.",
   },
   blind: {
@@ -71,13 +71,13 @@ export const aiJudge: Messages['aiJudge'] = {
       '<strong>Hasar.</strong> <link>Birleşik Kurallar</link> hakemlere önce vuruşların ve güreşin etkisine bakmalarını söyler. Bir direkt ile rakibi sersemleten bir yumruk, istatistiklerde ikisi de tek vuruştur.',
     when: '<strong>Ne zaman olduğu.</strong> Sırayı değil, raundun toplamlarını alıyor. Sondaki bir vuruş serisi, baştaki ile aynı sayılır.',
     tenEight:
-      "<strong>10-8'lik rauntlar.</strong> Nadir görülürler ve bu konuda kötü. Önceki sürümle yapılan aynı testte, 10-8 dediği rauntların yalnızca yarısı kadarı bir hakeminkiyle örtüştü.",
+      "<strong>10-8'lik rauntlar.</strong> Nadir görülürler ve yapay zekâ hakemimiz onlarda kötü. Önceki sürümle yapılan aynı testte, 10-8 dediği rauntların yalnızca yarısı kadarı bir hakeminkiyle örtüştü.",
     deserved:
       '<strong>Kimin hak ettiği.</strong> Gerçek hakemlerden öğrendi, yani onların hatalarını da kopyalıyor. Bir puan kartıyla aynı fikirde olmaması, hakemlerin yanıldığının kanıtı değildir.',
   },
   scores: {
     title: 'Hangi dövüşleri puanlıyor',
-    text: "Yalnızca istatistikleri eksiksiz, beş dakikalık tam rauntları; Kasım 2000'deki UFC 28'den itibaren. O gece, UFC'nin Birleşik Kurallar altındaki ilk etkinliğiydi. Orta hakem bir puan sildiyse biz de onun kartından düşüyoruz. Bunların hiçbiri resmî puan kartı değildir.",
+    text: "Yalnızca istatistikleri eksiksiz, beş dakikalık tam rauntları; Kasım 2000'deki UFC 28'den itibaren. O gece, UFC'nin Birleşik Kurallar altındaki ilk etkinliğiydi. Orta hakem bir puan sildiyse biz de yapay zekâ hakemimizin kartından düşüyoruz. Bunların hiçbiri resmî puan kartı değildir.",
   },
   tryIt: {
     title: 'Bir sonraki yakın rauntta dene',

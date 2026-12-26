@@ -148,7 +148,7 @@ export const fightParts: Messages['fightParts'] = {
     everyone: 'Wszyscy wymienieni tutaj',
     /** `team` adds that the best night may not have been at this gym. */
     byPeak: (team) =>
-      `Według najwyższego Elo, jakie każdy zawodnik osiągnął tuż po walce. Liczą się wszyscy, aktywni i nieaktywni${team ? ', nawet jeśli ten wieczór wypadł przed czasem w tym klubie albo po nim' : ''}.`,
+      `Według najwyższego Elo, jakie każdy zawodnik osiągnął tuż po walce. Liczą się wszyscy, aktywni i nieaktywni${team ? ', nawet jeśli ten wieczór wypadł przed przyjściem do tego klubu albo po odejściu z niego' : ''}.`,
     /** The title of a list; `<count>` wraps how many fighters it has. */
     men: (count) => `Mężczyźni <count>(${number(count)})</count>`,
     women: (count) => `Kobiety <count>(${number(count)})</count>`,
@@ -166,7 +166,7 @@ export const fightParts: Messages['fightParts'] = {
       win: (name) => `Wygrana, rywal: ${name}`,
       loss: (name) => `Porażka, rywal: ${name}`,
       draw: (name) => `Remis, rywal: ${name}`,
-      no_contest: (name) => `Walka nieodbyta, rywal: ${name}`,
+      no_contest: (name) => `Walka uznana za nieodbytą, rywal: ${name}`,
     },
     /** A badge on a title fight. */
     title: 'O pas',

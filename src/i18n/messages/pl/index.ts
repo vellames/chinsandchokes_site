@@ -25,7 +25,7 @@
 // title fight = walka o pas
 // pound for pound = P4P
 // round = runda; round by round = runda po rundzie
-// draw = remis; no contest = walka nieodbyta
+// draw = remis; no contest = walka uznana za nieodbytą ("NC" in a record); never "walka nieodbyta", which reads as a cancelled fight
 // record = bilans (12–3); records (the page) = rekordy
 // team, gym = klub
 // story (news) = artykuł

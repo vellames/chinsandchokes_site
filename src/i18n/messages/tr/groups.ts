@@ -8,7 +8,7 @@ const inDivision = (division: string) => {
 
 /** How the top of a division earns points: the same sentence on both tables. */
 const earns = (top: number, first: number, second: number) =>
-  `Bir sıklette ilk ${top} sıramızdaki her dövüşçü puan kazandırır: 1 numara ${first}, 2 numara ${second} ve böyle azalarak ${top} numara 1 puan.`;
+  `Sıralamamızda bir sıkletin ilk ${top} ismi arasındaki her dövüşçü puan kazandırır: 1 numara ${first}, 2 numara ${second} ve böyle azalarak ${top} numara 1 puan.`;
 
 const through = (day: string | null) => (day ? ` ${day} tarihine kadarki dövüşler.` : '');
 

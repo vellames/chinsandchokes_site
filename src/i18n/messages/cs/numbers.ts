@@ -13,7 +13,7 @@ export const numbers: Messages['numbers'] = {
   title: 'UFC v číslech',
   /** `since` is the year of the first fight we have, when there is one. */
   intro: (fights, since) =>
-    `Jak končí zápasy a jak často bojovník, kterého naše Elo favorizovalo, opravdu vyhrál.${since ? ` Z ${count(fights)} zápasů od roku ${since}.` : ''}`,
+    `Jak končí zápasy a jak často bojovník, kterého naše Elo favorizovalo, opravdu vyhrál.${since ? ` Z celkem ${count(fights)} zápasů od roku ${since}.` : ''}`,
   empty: 'Čísla se tu objeví po prvním importu zápasů.',
   count,
   /** `part` goes from 0 to 1. */
@@ -23,7 +23,7 @@ export const numbers: Messages['numbers'] = {
     text: 'Před každým zápasem dává naše Elo vyššímu číslu šanci na výhru. Když řekne 60 %, měl by ten bojovník vyhrát zhruba 6 zápasů z 10. Tohle se stalo doopravdy.',
     /** `share` is a percentage already written out: "64.2%". */
     favored: (share, fights) =>
-      `Bojovník, kterého favorizovalo, vyhrál ${share} z ${count(fights)} zápasů.`,
+      `Bojovník, kterého favorizovalo, vyhrál ${share} zápasů (z celkem ${count(fights)}).`,
     /** Column headers. */
     columns: {
       chance: 'Šance, kterou dalo',

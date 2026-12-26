@@ -10,10 +10,10 @@ export const closest: Messages['closest'] = {
   title: '역대 가장 팽팽했던 판정',
   /** `alike` fights had `split` of their `rounds` rounds split. `split` equals `rounds` when it was all of them. */
   intro: (alike, split, rounds) => {
-    const which = split === rounds ? `${rounds}라운드 전부` : `${rounds}라운드 중 ${split}라운드`;
+    const which = split === rounds ? `${rounds}개 라운드 전부` : `${rounds}개 라운드 중 ${split}개`;
     return alike === 1
       ? `우리 데이터에서 ${which}에 걸쳐 저지들의 채점이 갈린 경기는 단 하나예요.`
-      : `우리 데이터에서 ${which}에 걸쳐 저지들의 채점이 갈린 경기는 ${alike}개예요. 그중 우리 AI 저지가 가장 확신하지 못한 경기가 이 경기예요.`;
+      : `우리 데이터에서 ${which}에 걸쳐 저지들의 채점이 갈린 경기는 ${alike}경기예요. 그중 우리 AI 저지가 가장 확신하지 못한 경기가 이 경기예요.`;
   },
   empty: '첫 데이터를 불러온 뒤에 가장 팽팽했던 판정이 여기에 나와요.',
   /** `result` is a phrase from the domain with no period: "Cannonier, 스플릿 판정". */
@@ -32,7 +32,7 @@ export const closest: Messages['closest'] = {
     titleFights: '타이틀전',
     byDivision: '체급별',
     byYear: '연도별',
-    split: (split, rounds) => `${rounds}라운드 중 ${split}`,
+    split: (split, rounds) => `${rounds}개 중 ${split}개`,
     /** Under the number above. */
     splitNote: '저지 채점이 갈린 라운드',
     sure: (percent) => `${percent}%`,

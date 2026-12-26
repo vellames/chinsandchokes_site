@@ -143,7 +143,7 @@ export const profileParts: Messages['profileParts'] = {
     takedowns: 'takedowns per 15 minuten',
     ofTried: (percent: number) => `${percent}% van de pogingen gelukt`,
     /** Under a percentage: "45% of the time in control of the opponent". */
-    control: 'van de tijd in controle over de tegenstander',
+    control: 'van de tijd de controle over de tegenstander',
     intro: (minutes: number) =>
       `Uit ${minutes} minuten aan gevechten op deze site. Een significante treffer is elke treffer van afstand, plus de harde van dichtbij en op de grond.`,
     endings: 'Hoe de gevechten eindigden',
@@ -151,7 +151,7 @@ export const profileParts: Messages['profileParts'] = {
     method: 'Manier',
     won: 'Gewonnen',
     lost: 'Verloren',
-    legend: 'Limoen: gewonnen. Omlijnd: verloren. Alleen de gevechten op deze site.',
+    legend: 'Limoengroen: gewonnen. Omlijnd: verloren. Alleen de gevechten op deze site.',
     agreement: (same: number, decisions: number) =>
       `Ons AI-jurylid koos in <b>${same} van de ${decisions}</b> ${plural('nl', decisions, { one: 'beslissing', other: 'beslissingen' })} dezelfde winnaar als de officiële juryleden.`,
   },
@@ -174,7 +174,7 @@ export const profileParts: Messages['profileParts'] = {
     place: { distance: 'Afstand', clinch: 'Clinch', ground: 'Grond' },
     averagePlaces: (distance: number, clinch: number, ground: number) =>
       `Gemiddelde vechter: ${distance}% op afstand, ${clinch}% in de clinch, ${ground}% op de grond.`,
-    byPosition: 'Tijd in controle, per positie',
+    byPosition: 'Controletijd per positie',
     position: {
       halfGuard: 'Half guard',
       back: 'Rug',
@@ -256,13 +256,13 @@ export const profileParts: Messages['profileParts'] = {
   sideBySide: {
     title: 'Cijfers op een rij',
     intro: (a: string, b: string) =>
-      `${a} links, ${b} rechts. Limoen markeert het betere getal, waar er een beter is.`,
+      `${a} links, ${b} rechts. Limoengroen markeert het betere getal, waar er een beter is.`,
     /** A fact we don't have. */
     unknown: 'Onbekend',
     /** The name of a group of rows, and of its first row. */
     ourElo: 'Onze Elo',
     ufcRanking: 'UFC-ranglijst',
-    ufcRankingHint: 'Ter vergelijking. Ze voedt onze Elo nooit.',
+    ufcRankingHint: 'Ter vergelijking. Ze telt nooit mee in onze Elo.',
     /** The value of the "UFC ranking" row for a fighter outside the UFC's top 15. */
     notRankedByUfc: 'Niet op de ranglijst',
     record: 'Record',
@@ -277,7 +277,7 @@ export const profileParts: Messages['profileParts'] = {
     accuracy: 'Significante slagen die raak zijn',
     ofThrown: 'Van de pogingen',
     takedowns: 'Takedowns per 15 minuten',
-    control: 'Tijd in controle',
+    control: 'Controletijd',
     ofFight: 'Van het gevecht',
   },
   sourcesBox: {

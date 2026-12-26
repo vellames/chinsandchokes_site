@@ -31,7 +31,7 @@ export const rankings: Messages['rankings'] = {
     women: '여성 체급',
     /** `top` is how many fighters each division shows; `day` is the date of the UFC's ranking. */
     official: (top, day) =>
-      `체급마다 톱 ${top}이에요. 이름 아래에는 ${day} 기준 UFC 공식 랭킹에서의 순위가 있어요. 참고용일 뿐이에요.`,
+      `체급마다 톱 ${top}까지 보여드려요. 이름 아래에는 ${day} 기준 UFC 공식 랭킹에서의 순위가 있어요. 참고용일 뿐이에요.`,
   },
   more: {
     /** Must stay short: it is a chip. */

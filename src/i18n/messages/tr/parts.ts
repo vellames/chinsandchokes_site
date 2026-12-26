@@ -105,7 +105,7 @@ export const parts: Messages['parts'] = {
      * second row says whether our No. 1 had also won the last title fight.
      */
     label: (division: string, from: number, to: number, titles: boolean) =>
-      `${division}, ${from}–${to}: her yılın 1 numarası, dönemler işaretli${
+      `${division}, ${from}–${to}: yıl yıl 1 numaramız, dönemler işaretli${
         titles ? '; aynı dövüşçünün son kemer maçını kazanmış olup olmadığıyla birlikte' : ''
       }`,
     /** The legend of the squares. `years` is how many years in a row make an era. */

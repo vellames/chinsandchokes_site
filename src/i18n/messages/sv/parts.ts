@@ -123,7 +123,7 @@ export const parts: Messages['parts'] = {
       other: 'Vår etta i 1 eller 2 år',
       sameTitle: 'Samma fighter hade vunnit den senaste titelmatchen',
       /** Follows `sameTitle` in the legend: someone else had won the last title fight. */
-      otherTitle: 'Någon annan hade det',
+      otherTitle: 'Någon annan hade gjort det',
       noTitle: 'Ingen titelmatch än',
     },
   },

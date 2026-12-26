@@ -1,4 +1,4 @@
-import { formatNumber } from '@/core/format';
+import { formatNumber, plural } from '@/core/format';
 import type { Messages } from '..';
 
 const count = (n: number) => formatNumber(n, 'pl');
@@ -34,7 +34,7 @@ export const numbers: Messages['numbers'] = {
     band: (from, to) => (to === 100 ? `${from}% lub więcej` : `${from}%–${to}%`),
     /** `<link>` goes to the page that explains our Elo. */
     note: (nights) =>
-      `Tylko walki ze zwycięzcą, w których obie strony miały za sobą więcej niż ${nights} ocenione wieczory: wcześniej liczba mówi niewiele. Każda szansa bierze tylko to, co wydarzyło się do tamtego wieczoru. Gdy w wierszu jest mało walk, kilka punktów różnicy to przypadek. To mówi, kto jest faworytem według naszego Elo, a nie kto wygra, i nie jest poradą bukmacherską. <link>Jak działa nasze Elo</link>`,
+      `Tylko walki ze zwycięzcą, w których obie strony miały za sobą więcej niż ${nights} ${plural('pl', nights, { one: 'oceniony wieczór', few: 'ocenione wieczory', many: 'ocenionych wieczorów', other: 'ocenionych wieczorów' })}: wcześniej liczba mówi niewiele. Każda szansa bierze tylko to, co wydarzyło się do tamtego wieczoru. Gdy w wierszu jest mało walk, kilka punktów różnicy to przypadek. To mówi, kto jest faworytem według naszego Elo, a nie kto wygra, i nie jest poradą bukmacherską. <link>Jak działa nasze Elo</link>`,
   },
   divisions: {
     title: 'Jak kończą się walki w każdej kategorii',

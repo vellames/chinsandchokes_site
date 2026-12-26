@@ -92,7 +92,7 @@ export const fightParts: Messages['fightParts'] = {
   fightStrip: {
     /** Who our AI judge gave the round to and how sure it was; `judgesHad` is the other fighter when most judges picked them. */
     lean: (name: string, percent: number, judgesHad: string | null) =>
-      `${name}, ${percent}% zeker${judgesHad ? `. De meeste juryleden hadden ${judgesHad}` : ''}`,
+      `${name}, ${percent}% zeker${judgesHad ? `. De meeste juryleden gaven de ronde aan ${judgesHad}` : ''}`,
   },
   fightTotals: {
     /** For screen readers: the header of the column with the names of the stats. */
@@ -194,7 +194,7 @@ export const fightParts: Messages['fightParts'] = {
     title: 'Takedownpogingen, minuut voor minuut',
     /** The key of the chart: a takedown that worked and one that didn't. */
     landed: 'Gelukt',
-    stopped: 'Gestopt',
+    stopped: 'Afgeweerd',
     /** Under a fighter's name: how many of their attempts worked. */
     tally: (landed: number, tried: number) => `${landed} van ${tried} gelukt`,
     /** Under the name of a fighter who never tried one. */
@@ -203,10 +203,10 @@ export const fightParts: Messages['fightParts'] = {
     endedAt: (time: string) => `Het gevecht eindigde op ${time}`,
     /** The tooltip of one takedown attempt: the time in the round, who tried, and if it worked. */
     attemptTitle: (time: string, name: string, landed: boolean) =>
-      `${time} ${name}, ${landed ? 'gelukt' : 'gestopt'}`,
+      `${time} ${name}, ${landed ? 'gelukt' : 'afgeweerd'}`,
     /** The same for screen readers. */
     attempt: (time: string, name: string, landed: boolean) =>
-      `${time}: ${name}, ${landed ? 'gelukt' : 'gestopt'}`,
+      `${time}: ${name}, ${landed ? 'gelukt' : 'afgeweerd'}`,
   },
   scorecards: {
     /** A round or a card that no fighter won. */
@@ -240,7 +240,7 @@ export const fightParts: Messages['fightParts'] = {
       win: (fighter: string, opponent: string) => `<b>${fighter}</b> won van ${opponent}`,
       loss: (fighter: string, opponent: string) => `<b>${fighter}</b> verloor van ${opponent}`,
       draw: (fighter: string, opponent: string) =>
-        `<b>${fighter}</b> speelde gelijk tegen ${opponent}`,
+        `<b>${fighter}</b> kwam tot een gelijkspel tegen ${opponent}`,
       no_contest: (fighter: string, opponent: string) => `<b>${fighter}</b> vs. ${opponent}`,
     },
     /** Under it: how the fight ended, the event and its day. */

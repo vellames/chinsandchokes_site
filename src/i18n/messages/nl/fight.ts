@@ -62,7 +62,7 @@ export const fight: Messages['fight'] = {
     },
     disagreed: {
       title: 'Meer beslissingen zoals deze',
-      note: 'Elk gevecht waarin ons AI-jurylid een andere winnaar had.',
+      note: 'Elk gevecht waarin ons AI-jurylid een andere winnaar zag.',
     },
     upset: {
       /** `place` is where this fight stands in our list of upsets. */

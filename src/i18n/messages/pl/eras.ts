@@ -17,7 +17,7 @@ export const eras: Messages['eras'] = {
   meta: {
     title: 'Ery UFC według Elo: kto rządził w każdej kategorii, rok po roku',
     description:
-      'Nr 1 naszego Elo na koniec każdego roku, a obok ten, kto miał wtedy na koncie ostatnią walkę o pas. Zobacz, kto najdłużej utrzymał się na szczycie w każdej kategorii UFC.',
+      'Nr 1 naszego Elo na koniec każdego roku, a obok ten, kto miał wtedy na koncie ostatnią wygraną w walce o pas. Zobacz, kto najdłużej utrzymał się na szczycie w każdej kategorii UFC.',
   },
   kicker: 'Ery · nr 1 naszego Elo, rok po roku',
   title: 'Kto rządził w każdej kategorii?',
@@ -53,13 +53,13 @@ export const eras: Messages['eras'] = {
     title: 'Jeszcze bez ery',
     text: (count) => `Nikt nie utrzymał pierwszego miejsca przez ${years(count)}`,
   },
-  note: 'Oś czasu zaczyna się w pierwszym roku, z którego mamy w danych walki tej kategorii. Wybierz kategorię, żeby zobaczyć każdy rok, Elo naszego nr 1 i to, kto miał na koncie ostatnią walkę o pas.',
+  note: 'Oś czasu zaczyna się w pierwszym roku, z którego mamy w danych walki tej kategorii. Wybierz kategorię, żeby zobaczyć każdy rok, Elo naszego nr 1 i to, kto miał na koncie ostatnią wygraną w walce o pas.',
   division: {
     /** `division` is the weight class: "Lightweight". */
     metaTitle: (division) => `Ery UFC, ${lower(division)}: nr 1 naszego Elo rok po roku`,
     /** `longest` is who stayed on top the longest, with the years already written out ("3 years in a row, 2018 to 2020"). */
     metaDescription: (division, longest) =>
-      `${division}: kto prowadził na koniec każdego roku i kto miał wtedy na koncie ostatnią walkę o pas.${longest ? ` Najdłużej na szczycie: ${longest.name} (${longest.reign}).` : ''}`,
+      `${division}: kto prowadził na koniec każdego roku i kto miał wtedy na koncie ostatnią wygraną w walce o pas.${longest ? ` Najdłużej na szczycie: ${longest.name} (${longest.reign}).` : ''}`,
     /** `<eras>` links back to the list of divisions. */
     kicker: (division) => `<eras>Ery</eras> · ${division}`,
     /** The label of the menu that goes to another division. */
@@ -75,7 +75,7 @@ export const eras: Messages['eras'] = {
       `Najlepsze Elo na koniec roku: ${elo}${lead === null ? '' : ` · największa przewaga: ${points(lead)}`}`,
     line: {
       title: 'Cała historia na jednej linii',
-      text: 'Jeden kwadrat na rok. Górny rząd to nasz nr 1. Dolny mówi, czy ten sam zawodnik miał też na koncie ostatnią walkę o pas w tej kategorii.',
+      text: 'Jeden kwadrat na rok. Górny rząd to nasz nr 1. Dolny mówi, czy ten sam zawodnik miał też na koncie ostatnią wygraną w walce o pas w tej kategorii.',
     },
     reigns: {
       title: 'Każdy nr 1, od najnowszego',
@@ -85,7 +85,7 @@ export const eras: Messages['eras'] = {
     facts: {
       agreed: {
         figure: (agreed, compared) => `${agreed} z ${compared}`,
-        text: 'lat z walką o pas w danych, w których nasz nr 1 miał też na koncie ostatnią taką walkę.',
+        text: 'lat z walką o pas w danych, w których nasz nr 1 miał też na koncie ostatnią wygraną w takiej walce.',
       },
       lead: {
         figure: points,

@@ -7,6 +7,22 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 const lower = (text: string) =>
   /^\p{Lu}\p{Ll}/u.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 
+/** The number a Czech reader says first: 23 starts with "dvacet", 3 129 with "tři". */
+const head = (n: number): number =>
+  n >= 2000
+    ? head(Math.floor(n / 1000))
+    : n >= 1000
+      ? 0
+      : n >= 100
+        ? Math.floor(n / 100) * 100
+        : n >= 20
+          ? Math.floor(n / 10) * 10
+          : n;
+
+/** "z 5", but "ze 3", "ze 7", "ze 100": "ze" before s-, š- and a cluster (dvou, tří, čtyř, sta). */
+const from = (n: number) =>
+  `${[2, 3, 4, 6, 7, 13, 14, 16, 17, 30, 40, 60, 70, 100, 200, 300, 400, 600, 700].includes(head(n)) ? 'ze' : 'z'} ${n}`;
+
 const points = (n: number) => `${n} ${plural('cs', n, { one: 'bod', few: 'body', other: 'bodů' })}`;
 
 /** The parts of a fighter's page, of a comparison, of a division's eras and of a story. */
@@ -135,7 +151,7 @@ export const profileParts: Messages['profileParts'] = {
   },
   fighterNumbers: {
     /** Each of these goes under a big number. */
-    landed: 'zasažených významných úderů za minutu',
+    landed: 'zasazených významných úderů za minutu',
     ofThrown: (percent: number) => `${percent}\u00a0% z vyslaných`,
     absorbed: 'inkasovaných významných úderů za minutu',
     takedowns: 'takedownů za 15 minut',
@@ -143,7 +159,7 @@ export const profileParts: Messages['profileParts'] = {
     /** Under a percentage: "45% of the time in control of the opponent". */
     control: 'času v kontrole nad soupeřem',
     intro: (minutes: number) =>
-      `Z ${minutes} minut zápasů na tomto webu. Významný úder je každý úder z dálky a k tomu ty tvrdé zblízka a na zemi.`,
+      `${from(minutes).replace(/^z/, 'Z')} minut zápasů na tomto webu. Významný úder je každý úder z dálky a k tomu ty tvrdé zblízka a na zemi.`,
     endings: 'Jak zápasy skončily',
     /** Column headers. */
     method: 'Způsob',
@@ -151,7 +167,7 @@ export const profileParts: Messages['profileParts'] = {
     lost: 'Prohry',
     legend: 'Limetková: výhry. Obrys: prohry. Jen zápasy na tomto webu.',
     agreement: (same: number, decisions: number) =>
-      `Náš AI rozhodčí vybral stejného vítěze jako oficiální rozhodčí u <b>${same} z ${decisions}</b> rozhodnutí.`,
+      `Náš AI rozhodčí vybral stejného vítěze jako oficiální rozhodčí u <b>${same} ${from(decisions)}</b> rozhodnutí.`,
   },
   fighterMap: {
     /** Follows "51% of the time in control of the opponent". */
@@ -262,7 +278,7 @@ export const profileParts: Messages['profileParts'] = {
     body: 'Tělo',
     bodyNote: 'Tady není lepší ani horší',
     averageNote: 'Zápasy UFC, Contender Series a Road to UFC na tomto webu',
-    landed: 'Zasažené významné údery za minutu',
+    landed: 'Zasazené významné údery za minutu',
     moreIsBetter: 'Víc je líp',
     absorbed: 'Inkasované významné údery za minutu',
     fewerIsBetter: 'Míň je líp',

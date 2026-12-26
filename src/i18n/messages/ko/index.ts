@@ -31,7 +31,7 @@
 // story (news) = 기사; breakdown = 분석
 // Tone: 해요체 in sentences, plain nouns in labels and headlines. "Our" is 우리.
 // Korean has no plural forms, so no entry needs `plural`. Names stay in Latin letters: the particle after
-// one is picked from its spelling (a small helper at the top of the file), or the sentence avoids it.
+// one is written both ways, "Jones은(는)" (a small helper at the top of the file), or the sentence avoids it.
 import type { Messages } from '..';
 import { similar } from './similar';
 import { daily } from './daily';

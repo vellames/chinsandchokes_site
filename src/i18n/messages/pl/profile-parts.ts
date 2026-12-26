@@ -101,7 +101,12 @@ export const profileParts: Messages['profileParts'] = {
   },
   fighterCareer: {
     /** The result of a night, in the panel of the chart. */
-    results: { win: 'Wygrana', loss: 'Porażka', draw: 'Remis', noContest: 'Walka nieodbyta' },
+    results: {
+      win: 'Wygrana',
+      loss: 'Porażka',
+      draw: 'Remis',
+      noContest: 'Walka uznana za nieodbytą',
+    },
     /**
      * A shaded stretch of the chart: "Pas, waga lekka: 1 cze 2024 – 28 cze 2025", or "..., od 9 maj 2026"
      * while nobody else has won a title fight there. Never "champion from X to Y".

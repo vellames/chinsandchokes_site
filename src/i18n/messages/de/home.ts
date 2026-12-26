@@ -26,7 +26,7 @@ export const home: Messages['home'] = {
     text: 'Jeder Kämpfer bekommt eine Zahl, unser Elo. Bei einem Sieg steigt sie. Bei einem Sieg gegen jemand Starken steigt sie stärker.',
     howItWorks: 'So funktioniert die Zahl',
     compare: 'Zwei Kämpfer vergleichen',
-    leaders: 'Die Besten im Moment, in jeder Gewichtsklasse',
+    leaders: 'Die Besten im Moment, über alle Gewichtsklassen',
     /**
      * Under a leader's name: the division, with "champion" when the UFC's belt is theirs, then how far the
      * fighter is from the career best (`form`, a line from the domain), when we know it.
@@ -57,7 +57,7 @@ export const home: Messages['home'] = {
     title: 'Wer hat welche Gewichtsklasse beherrscht?',
     /** `reign` is how long, from the domain: "3 years in a row, 2018 to 2020". */
     text: (fighter, division, reign) =>
-      `Die Nr.\u00a01 unseres Elo am Ende jedes Jahres, daneben der Sieger des letzten Titelkampfs. Unsere Nr.\u00a01 im ${division}: ${fighter}, ${reign}.`,
+      `Die Nr.\u00a01 unseres Elo am Ende jedes Jahres, daneben der Sieger des letzten Titelkampfs. ${fighter} war unsere Nr.\u00a01 im ${division}: ${reign}.`,
     /** The tooltip of one block of the strip. */
     reign: (fighter, reign) => `${fighter}, ${reign}`,
     more: 'Die Ären ansehen',

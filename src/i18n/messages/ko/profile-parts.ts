@@ -245,7 +245,7 @@ export const profileParts: Messages['profileParts'] = {
   sideBySide: {
     title: '신체 조건과 기록 비교',
     intro: (a, b) =>
-      `왼쪽이 ${a}, 오른쪽이 ${b}예요. 어느 한쪽이 더 나은 항목에서는 더 나은 숫자가 라임색이에요.`,
+      `왼쪽: ${a}, 오른쪽: ${b}. 어느 한쪽이 더 나은 항목에서는 더 나은 숫자가 라임색이에요.`,
     /** A fact we don't have. */
     unknown: '알 수 없음',
     /** The name of a group of rows, and of its first row. */

@@ -153,7 +153,7 @@ export const nl: Words = {
         const when = `${o.detail ? `${o.detail}, ` : ''}${o.time} in ronde ${o.round}.`;
         if (o.card.kind === 'none') return when;
         if (o.card.kind === 'even') return `${when} Ons AI-jurylid had het tot dan toe gelijk.`;
-        return `${when} Ons AI-jurylid had ${o.card.name} ${o.card.untilThen ? 'tot dan toe ' : ''}voor na ${count(o.card.rounds, 'ronde', 'rondes')}.`;
+        return `${when} Bij ons AI-jurylid stond ${o.card.name} ${o.card.untilThen ? 'tot dan toe ' : ''}voor na ${count(o.card.rounds, 'ronde', 'rondes')}.`;
       },
       noScores:
         'Van dit gevecht zijn geen rondescores bekend, dus we tonen de uitslag en de statistieken.',
@@ -201,7 +201,7 @@ export const nl: Words = {
           did.knockdowns > 0 && `scoorde ${count(did.knockdowns, 'knockdown', 'knockdowns')}`,
           did.takedowns &&
             `voltooide ${did.takedowns.landed} van ${count(did.takedowns.attempted, 'takedown', 'takedowns')}`,
-          did.control && `had ${did.control} de controle`,
+          did.control && `had ${did.control} lang de controle`,
           did.submissions > 0 && `probeerde ${count(did.submissions, 'submission', 'submissions')}`,
         ].filter((part) => typeof part === 'string');
         return `${name} ${list(parts)}.`;
@@ -235,7 +235,7 @@ export const nl: Words = {
       'body strikes':
         'Treffers op het lichaam krijgen minder reactie van het publiek, maar ze tellen net zo goed als effectief slagwerk.',
       'leg strikes':
-        'Trappen op de benen scoren het meest als ze veranderen hoe de andere vechter beweegt. Let op de stand, niet alleen op de trap.',
+        'Trappen op de benen scoren het meest als ze veranderen hoe de andere vechter beweegt. Let op de houding, niet alleen op de trap.',
       knockdowns:
         'Een knockdown is het duidelijkste teken van schade in een ronde. Juryleden wegen schade zwaarder dan activiteit.',
       takedowns:
@@ -347,11 +347,11 @@ export const nl: Words = {
     disagreement: (o: { votes: number; cards: number; winner: string; ours: string }) => {
       const judges =
         o.votes === 0
-          ? 'De juryleden hadden'
+          ? 'De juryleden zagen'
           : o.votes === o.cards && o.cards === 3
-            ? 'Alle drie de juryleden hadden'
-            : `${(o.votes <= 3 && COUNT[o.votes]) || o.votes} ${plural('nl', o.votes, { one: 'jurylid had', other: 'juryleden hadden' })}`;
-      return `${judges} ${o.winner}. Ons AI-jurylid had ${o.ours}.`;
+            ? 'Alle drie de juryleden zagen'
+            : `${(o.votes <= 3 && COUNT[o.votes]) || o.votes} ${plural('nl', o.votes, { one: 'jurylid zag', other: 'juryleden zagen' })}`;
+      return `${judges} ${o.winner} winnen. Ons AI-jurylid zag ${o.ours} winnen.`;
     },
     /** "It" is our AI judge, named in the headline right above. `rounds` are two or more round numbers. */
     differentRounds: (rounds: readonly number[]) =>
@@ -465,7 +465,8 @@ export const nl: Words = {
         'Mannen en vrouwen treffen elkaar nooit in de UFC, dus onze Elo kan ze niet vergelijken.',
       unrated:
         'Onze Elo heeft van beiden een meegeteld gevecht nodig, dus er is geen kans om te tonen.',
-      weights: 'Ze vechten in verschillende gewichten, en onze Elo weet niets van formaat.',
+      weights:
+        'Ze vechten in verschillende gewichten, en onze Elo weet niets van lengte of gewicht.',
       inactive: (name: string) =>
         `${name} is niet actief in de UFC, dus dit gebruikt de Elo na het laatste gevecht dat meetelde.`,
       newcomer: (name: string) =>

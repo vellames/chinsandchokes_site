@@ -22,7 +22,7 @@ export const judges: Messages['judges'] = {
   field: {
     title: 'Bütün hakemler birlikte',
     text: (rounds: number, scored: number, judges: number) =>
-      `Kartlara giden ${count(scored)} dövüşün ${count(rounds)} raundundan; ${count(judges)} hakem puanladı. Yapay zekâ hakemimiz bu rauntların çoğundan öğrendi, bu yüzden buradaki sayısı biraz yüksek çıkıyor: adil test kendi sayfasında.`,
+      `Hakem kararına giden ${count(scored)} dövüşün ${count(rounds)} raundundan; ${count(judges)} hakem puanladı. Yapay zekâ hakemimiz bu rauntların çoğundan öğrendi, bu yüzden buradaki sayısı biraz yüksek çıkıyor: adil test kendi sayfasında.`,
     /** Each one ends a sentence that starts with a percentage: "86.4% of the time, ...". */
     facts: {
       peers: 'oranında iki resmî hakem raundu aynı dövüşçüye veriyor',
@@ -56,7 +56,7 @@ export const judges: Messages['judges'] = {
     all: 'Bütün hakemler',
     /** `from` and `to` are the first and the last year on the cards we have. */
     intro: (scored: number, rounds: number, from: string, to: string) =>
-      `Kartlara giden ${count(scored)} UFC dövüşünde resmî hakem; toplam ${count(rounds)} raunt, ${from === to ? `${from} yılında` : `${from}–${to} arasında`}.`,
+      `Hakem kararına giden ${count(scored)} UFC dövüşünde resmî hakem; toplam ${count(rounds)} raunt, ${from === to ? `${from} yılında` : `${from}–${to} arasında`}.`,
     /** The label of the three numbers, for screen readers. */
     numbers: (name: string) => `${name}: sayılar`,
     /** Each one ends a sentence that starts with a percentage. */

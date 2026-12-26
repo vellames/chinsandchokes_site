@@ -36,7 +36,7 @@ export const judges: Messages['judges'] = {
     title: 'Jurylid voor jurylid',
     /** `enough` is the fewest fights a judge needs to be in the table. */
     text: (enough: number) =>
-      `De juryleden met ${enough} gevechten of meer, de drukste eerst. Dit is geen ranglijst van wie het best jureert: het eens zijn met de anderen is niet hetzelfde als gelijk hebben, en juryleden die meer krappe gevechten krijgen, zijn het vaker oneens. Een punt of twee verschil is ruis.`,
+      `De juryleden met ${enough} gevechten of meer, die met de meeste gevechten eerst. Dit is geen ranglijst van wie het best jureert: het eens zijn met de anderen is niet hetzelfde als gelijk hebben, en juryleden die meer krappe gevechten krijgen, zijn het vaker oneens. Een punt of twee verschil is ruis.`,
     /** Column headers. */
     columns: {
       judge: 'Jurylid',
@@ -84,11 +84,11 @@ export const judges: Messages['judges'] = {
         scored: number,
         had: { readonly winner: number; readonly loser: number; readonly draw: number },
       ) =>
-        `${fights(scored)}. Had ${list(
+        `${fights(scored)}. Scoorde ${list(
           [
-            had.winner > 0 && `de winnaar voor in ${had.winner}`,
-            had.loser > 0 && `de verliezer in ${had.loser}`,
-            had.draw > 0 && `een gelijkspel in ${had.draw}`,
+            had.winner > 0 && `voor de winnaar in ${had.winner}`,
+            had.loser > 0 && `voor de verliezer in ${had.loser}`,
+            had.draw > 0 && `gelijk in ${had.draw}`,
           ].filter((part) => part !== false),
         )}.`,
       /** The label of the list, for screen readers. */
@@ -98,7 +98,11 @@ export const judges: Messages['judges'] = {
       /** `how` is how the fight ended, a sentence without its full stop; `day` is the date written out. */
       where: (how: string, event: string, day: string) => `${how}. ${event}, ${day}`,
       /** Who this judge's card had ahead. */
-      side: { winner: 'Had de winnaar', loser: 'Had de verliezer', draw: 'Had een gelijkspel' },
+      side: {
+        winner: 'Scoorde voor de winnaar',
+        loser: 'Scoorde voor de verliezer',
+        draw: 'Scoorde gelijk',
+      },
     },
   },
 };

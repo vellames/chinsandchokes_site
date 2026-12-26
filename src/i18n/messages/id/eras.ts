@@ -75,7 +75,7 @@ export const eras: Messages['eras'] = {
     facts: {
       agreed: {
         figure: (agreed: number, compared: number) => `${agreed} dari ${compared}`,
-        text: 'tahun dengan perebutan gelar yang tercatat, No. 1 kami juga pemenang perebutan gelar terakhir.',
+        text: 'tahun dengan perebutan gelar yang tercatat ketika No. 1 kami juga pemenang perebutan gelar terakhir.',
       },
       lead: {
         figure: points,

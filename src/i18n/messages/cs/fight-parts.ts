@@ -4,8 +4,25 @@ import type { Messages } from '..';
 const number = (value: number) => value.toLocaleString('cs');
 const list = (items: readonly string[]) => items.join(', ');
 
-/** After "s" (instrumental): "s 1 bodem", "s 40 body". */
-const withPoints = (n: number) => `${n} ${n === 1 ? 'bodem' : 'body'}`;
+/** The number a Czech reader says first: 23 starts with "dvacet", 3 129 with "tři". */
+const head = (n: number): number =>
+  n >= 2000
+    ? head(Math.floor(n / 1000))
+    : n >= 1000
+      ? 0
+      : n >= 100
+        ? Math.floor(n / 100) * 100
+        : n >= 20
+          ? Math.floor(n / 10) * 10
+          : n;
+
+/** "z 5", but "ze 3", "ze 7", "ze 100": "ze" before s-, š- and a cluster (dvou, tří, čtyř, sta). */
+const from = (whole: number | string) =>
+  `${[2, 3, 4, 6, 7, 13, 14, 16, 17, 30, 40, 60, 70, 100, 200, 300, 400, 600, 700].includes(head(Number.parseInt(String(whole), 10))) ? 'ze' : 'z'} ${whole}`;
+
+/** After "s" (instrumental): "s 1 bodem", "s 40 body", "se 3 body". */
+const withPoints = (n: number) =>
+  `${[2, 3, 4, 6, 7, 13, 14, 16, 17, 30, 40, 60, 70, 100, 200, 300, 400, 600, 700].includes(head(n)) ? 'se' : 's'} ${n} ${n === 1 ? 'bodem' : 'body'}`;
 
 /** A division inside a sentence: "lehká váha", but "P4P, muži" stays as it is. */
 const lower = (text: string) =>
@@ -25,9 +42,14 @@ export const fightParts: Messages['fightParts'] = {
     /** A fighter's place in our ranking of a division: "No. 3 at Lightweight". */
     rankAt: (rank: number, division: string) => `Č. ${rank}, ${lower(division)}`,
     /** A part of a whole: "3 of 7" takedowns, "1:20 of 5:00" on the ground. */
-    of: (part: number | string, whole: number | string) => `${part} z ${whole}`,
+    of: (part: number | string, whole: number | string) => `${part} ${from(whole)}`,
     /** The link that opens the rest of a list. */
-    showOther: (count: number) => `Zobrazit dalších ${count}`,
+    showOther: (count: number) =>
+      plural('cs', count, {
+        one: 'Zobrazit 1 další',
+        few: `Zobrazit další ${count}`,
+        other: `Zobrazit dalších ${count}`,
+      }),
     /** How a fight ended, as a row or column header. */
     methods: {
       ko_tko: 'KO/TKO',
@@ -113,8 +135,8 @@ export const fightParts: Messages['fightParts'] = {
     /** A big value: the place in our table of countries or teams. */
     place: (place: number) => `Č. ${place}`,
     /** The label under the place: "No. 3" + "country today, with 40 points". */
-    countryToday: (total: number) => `mezi zeměmi dnes, s ${withPoints(total)}`,
-    teamToday: (total: number) => `mezi týmy dnes, s ${withPoints(total)}`,
+    countryToday: (total: number) => `mezi zeměmi dnes, ${withPoints(total)}`,
+    teamToday: (total: number) => `mezi týmy dnes, ${withPoints(total)}`,
     /** The label under a percentage. */
     fightsWon: 'vyhraných zápasů',
     /** The label under a record such as "120–80–2". */
@@ -151,7 +173,12 @@ export const fightParts: Messages['fightParts'] = {
     men: (count: number) => `Muži <count>(${number(count)})</count>`,
     women: (count: number) => `Ženy <count>(${number(count)})</count>`,
     showTop: (count: number) => `Zobrazit top ${count}`,
-    showAll: (count: number) => `Zobrazit všech ${count}`,
+    showAll: (count: number) =>
+      plural('cs', count, {
+        one: `Zobrazit ${count}`,
+        few: `Zobrazit všechny ${count}`,
+        other: `Zobrazit všech ${count}`,
+      }),
     /** Where a fighter reached the highest Elo: the event and its day. */
     afterEvent: (event: string, day: string) => `Po ${event}, ${day}`,
   },
@@ -199,7 +226,7 @@ export const fightParts: Messages['fightParts'] = {
     landed: 'Úspěšný',
     stopped: 'Ubráněný',
     /** Under a fighter's name: how many of their attempts worked. */
-    tally: (landed: number, tried: number) => `Úspěšných ${landed} z ${tried}`,
+    tally: (landed: number, tried: number) => `Úspěšných ${landed} ${from(tried)}`,
     /** Under the name of a fighter who never tried one. */
     noAttempts: 'Žádný pokus',
     /** The key of the part of the round that was never fought. `time` is a clock: "2:30". */
@@ -236,7 +263,12 @@ export const fightParts: Messages['fightParts'] = {
     byOpponentElo: 'Podle Elo soupeře ten večer.',
     whoWonMost: 'Kdo tu vyhrál nejvíckrát',
     whileHere: (team: string) => `Výhry a prohry během tréninku v týmu ${team}, ne celá kariéra.`,
-    showMore: (count: number) => `Zobrazit dalších ${count}`,
+    showMore: (count: number) =>
+      plural('cs', count, {
+        one: 'Zobrazit 1 další',
+        few: `Zobrazit další ${count}`,
+        other: `Zobrazit dalších ${count}`,
+      }),
     /** One fight, by the result of the team's fighter; `<b>` wraps the team's fighter. */
     row: {
       win: (fighter: string, opponent: string) => `<b>${fighter}</b> poráží ${opponent}`,

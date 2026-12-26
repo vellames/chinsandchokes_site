@@ -8,7 +8,7 @@ export const imageCredits: Messages['imageCredits'] = {
   },
   title: 'Kredit gambar',
   intro:
-    'Potret petarung di situs ini adalah gambar, bukan foto. Kami membuatnya dengan AI dari foto, mengganti pakaian dan latar belakangnya, serta menghilangkan topi dan kacamata. Para fotografer dan para petarung tidak mendukung atau berafiliasi dengan kami. Halaman ini memuat setiap foto yang kreditnya kami punya.',
+    'Potret petarung di situs ini adalah gambar, bukan foto. Kami membuatnya dengan AI dari foto, mengganti pakaian dan latar belakangnya, serta menghilangkan topi dan kacamata. Para fotografer dan para petarung tidak memberi dukungan resmi kepada kami. Halaman ini memuat setiap foto yang kreditnya kami punya.',
   shareAlike:
     'Kalau fotonya berlisensi Share Alike (CC BY-SA), gambar kami dibagikan dengan lisensi yang sama.',
   /** `<source></source>` is where the author, the license and the link of the photo go. */

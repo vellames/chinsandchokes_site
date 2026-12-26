@@ -137,7 +137,7 @@ export const profileParts: Messages['profileParts'] = {
   fighterNumbers: {
     /** Each of these goes under a big number. */
     landed: 'signifikanta slag som träffat per minut',
-    ofThrown: (percent) => `${percent}\u00a0% av de som slagits`,
+    ofThrown: (percent) => `${percent}\u00a0% av slagförsöken`,
     absorbed: 'signifikanta slag som tagits emot per minut',
     takedowns: 'nedtagningar per 15 minuter',
     ofTried: (percent) => `${percent}\u00a0% av försöken`,
@@ -271,7 +271,7 @@ export const profileParts: Messages['profileParts'] = {
     absorbed: 'Signifikanta slag som tagits emot per minut',
     fewerIsBetter: 'Färre är bättre',
     accuracy: 'Signifikanta slag som träffar',
-    ofThrown: 'Av de som slagits',
+    ofThrown: 'Av slagförsöken',
     takedowns: 'Nedtagningar per 15 minuter',
     control: 'Tid i kontroll',
     ofFight: 'Av matchen',

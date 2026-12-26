@@ -24,7 +24,7 @@ export const timeMachine: Messages['timeMachine'] = {
       : `Dahinter lagen ${names}, später alle selbst die Nr.\u00a01.`,
   /** The day asked is outside the ones we have. */
   moved: (first, last) =>
-    `Unsere Kämpfe reichen von ${first} bis ${last}. Das ist der nächste Tag, den wir haben.`,
+    `Unsere Kämpfe reichen von ${first} bis ${last}. Das ist der nächstgelegene Tag, den wir haben.`,
   bar: {
     title: 'Unsere Nr.\u00a01 an diesem Datum, Jahr für Jahr',
     run: (name, from, to) => (from === to ? `${name}, ${from}` : `${name}, ${from} bis ${to}`),

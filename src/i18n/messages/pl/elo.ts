@@ -81,7 +81,7 @@ export const elo: Messages['elo'] = {
       '<strong>Decyzje.</strong> Czytamy trzy karty punktowe. Im wyraźniej sędziowie widzieli wygraną, tym więcej ona znaczy. Przy niejednogłośnej decyzji sami sędziowie się nie zgadzali, więc liczba ledwie się rusza. Walka uznana za nieodbytą nie liczy się wcale.',
     /** `<link>` goes to the page that explains our AI judge. */
     finishes:
-      '<strong>Wygrane przed czasem.</strong> Nokaut albo poddanie liczy się według tego, kto prowadził do tego momentu. Żeby to wiedzieć, model wytrenowany na prawdziwych kartach punktowych czyta statystyki każdej rundy, na tej samej zasadzie co <link>nasz sędzia AI</link>. Sam kończący cios pomijamy: pytamy, kto prowadził, zanim on doszedł.',
+      '<strong>Wygrane przed czasem.</strong> Nokaut albo poddanie liczy się według tego, kto prowadził do tego momentu. Żeby to wiedzieć, model wytrenowany na prawdziwych kartach punktowych czyta statystyki każdej rundy, na tej samej zasadzie co <link>nasz sędzia AI</link>. Sam kończący cios pomijamy: pytamy, kto prowadził, zanim on padł.',
     comeback:
       'Dlaczego odwrócenie losów walki liczy się mniej? Zawodnik, który przegrywał każdą rundę i znalazł jeden cios, pokazał mniej niż ten, który dominował, a potem skończył. Poza tym tak przewiduje się lepiej: gdy sprawdziliśmy to na późniejszych walkach, takie liczenie wygranych przed czasem poprawiło trafność szans, które daje nasze Elo.',
     same: 'Ci sami dwaj zawodnicy, osiem miesięcy odstępu, i widać różnicę.',
@@ -154,16 +154,16 @@ export const elo: Messages['elo'] = {
   },
   ranked: {
     title: 'Kto trafia do rankingu',
-    intro: 'Każdy zawodnik ma liczbę. Żeby być w rankingu, zawodnik potrzebuje:',
+    intro: 'Każdy zawodnik ma liczbę. Żeby być w rankingu, trzeba:',
     needs: [
-      'trzech walk w UFC',
-      'walki w ostatnich 18 miesiącach',
+      'mieć trzy walki w UFC',
+      'mieć walkę w ostatnich 18 miesiącach',
       'nie zakończyć kariery ani nie odejść z UFC',
     ],
     division:
       'Zawodnik jest w rankingu kategorii, w której stoczył ostatnią walkę. P4P to po prostu najwyższe liczby ze wszystkich kategorii, osobno mężczyźni i osobno kobiety.',
     active:
-      'Aktywny zawodnik pokazuje dzisiejszą liczbę. Wszyscy pozostali pokazują liczbę po swojej ostatniej walce w UFC.',
+      'U aktywnego zawodnika pokazujemy dzisiejszą liczbę. U wszystkich pozostałych liczbę po ostatniej walce w UFC.',
     only: 'W rankingach są tylko zawodnicy UFC, ale ich walki w innych organizacjach wliczają się do liczby. To nasz własny ranking, nie ranking UFC. Ranking UFC pokazujemy obok naszego tylko po to, żeby można je było porównać. Nigdy nie wpływa na nasze liczby.',
   },
   blind: {

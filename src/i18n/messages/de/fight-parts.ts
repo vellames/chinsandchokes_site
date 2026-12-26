@@ -88,7 +88,7 @@ export const fightParts: Messages['fightParts'] = {
   fightStrip: {
     /** Who our AI judge gave the round to and how sure it was; `judgesHad` is the other fighter when most judges picked them. */
     lean: (name, percent, judgesHad) =>
-      `${name}, zu ${percent}\u00a0% sicher${judgesHad ? `. Die meisten Punktrichter hatten ${judgesHad}` : ''}`,
+      `${name}, zu ${percent}\u00a0% sicher${judgesHad ? `. Die meisten Punktrichter hatten ${judgesHad} vorn` : ''}`,
   },
   fightTotals: {
     /** For screen readers: the header of the column with the names of the stats. */
@@ -213,7 +213,7 @@ export const fightParts: Messages['fightParts'] = {
     title: 'Wie die Kämpfe des Teams liefen',
     /** `first` and `last` are years; `team` is the name of the gym. */
     intro: (total, first, last, team) =>
-      `${number(total)} ${plural('de', total, { one: 'Kampf', other: 'Kämpfe' })} von ${first} bis ${last}, nur die, bei denen wir wissen, dass der Kämpfer hier trainiert hat: ${team}.`,
+      `${number(total)} ${plural('de', total, { one: 'Kampf', other: 'Kämpfe' })} von ${first} bis ${last}, nur die, bei denen wir wissen, dass der Kämpfer bei ${team} trainiert hat.`,
     howTheyEnded: 'Wie sie endeten',
     /** For screen readers: the header of the column with the ways a fight ends. */
     method: 'Art',
@@ -225,7 +225,7 @@ export const fightParts: Messages['fightParts'] = {
     byOpponentElo: 'Nach dem Elo des Gegners an dem Abend.',
     whoWonMost: 'Wer hier am meisten gewonnen hat',
     whileHere: (team) =>
-      `Siege und Niederlagen während der Zeit hier (${team}), nicht die ganze Karriere.`,
+      `Siege und Niederlagen während der Zeit bei ${team}, nicht die ganze Karriere.`,
     showMore: (count) => `${count} weitere anzeigen`,
     /** One fight, by the result of the team's fighter; `<b>` wraps the team's fighter. */
     row: {

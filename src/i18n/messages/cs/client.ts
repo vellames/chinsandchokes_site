@@ -111,7 +111,8 @@ export const client: Messages['client'] = {
     run: 'Vaše série',
     inARow: 'Dní v řadě',
     solvedOf: 'Uhodnuto',
-    ofPlayed: (solved: number, played: number) => `${solved} z ${played}`,
+    ofPlayed: (solved: number, played: number) =>
+      `${solved} ${[2, 3, 4, 6, 7, 13, 14, 16, 17].includes(played) || /^([3467]\d|[1-467]\d\d)$/.test(String(played)) ? 'ze' : 'z'} ${played}`,
     best: 'Nejlepší',
     guesses,
     note: 'Ukládá se jen v tomto prohlížeči. Bez účtu. Nový bojovník každý den o půlnoci východního času USA (ET).',
