@@ -3,11 +3,11 @@ import type { Messages } from '..';
 /** `/records`: the best numbers and the biggest upsets. */
 export const records: Messages['records'] = {
   meta: {
-    title: 'Record UFC secondo Elo: i numeri migliori e le sorprese più grandi',
+    title: "Record UFC secondo l'Elo: i numeri migliori e le sorprese più grandi",
     description:
       "L'Elo più alto mai raggiunto in UFC, e le vittorie che il nostro Elo si aspettava di meno.",
   },
-  title: 'Record secondo Elo',
+  title: "Record secondo l'Elo",
   intro:
     'I numeri migliori mai raggiunti in UFC, e le vittorie che il nostro Elo si aspettava di meno. <link>Come funziona il nostro Elo</link>',
   empty: 'I record compaiono qui dopo il primo aggiornamento dei rating.',

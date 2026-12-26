@@ -136,7 +136,7 @@ export const profileParts: Messages['profileParts'] = {
   },
   fighterNumbers: {
     /** Each of these goes under a big number. */
-    landed: 'frappes significatives touchées par minute',
+    landed: 'frappes significatives réussies par minute',
     ofThrown: (percent: number) => `${percent}\u00a0% de celles tentées`,
     absorbed: 'frappes significatives encaissées par minute',
     takedowns: 'takedowns par 15 minutes',
@@ -257,7 +257,7 @@ export const profileParts: Messages['profileParts'] = {
     body: 'Physique',
     bodyNote: 'Ni mieux ni moins bien ici',
     averageNote: 'Combats UFC, Contender Series et Road to UFC sur ce site',
-    landed: 'Frappes significatives touchées par minute',
+    landed: 'Frappes significatives réussies par minute',
     moreIsBetter: "Plus, c'est mieux",
     absorbed: 'Frappes significatives encaissées par minute',
     fewerIsBetter: "Moins, c'est mieux",

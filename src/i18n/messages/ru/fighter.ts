@@ -27,7 +27,7 @@ export const fighter: Messages['fighter'] = {
   keepExploring: 'Что ещё посмотреть',
   fights: {
     /** For a fighter with an Elo. "Why" and "Before the next" are labels of the list under it. */
-    elo: 'Сколько стоил каждый вечер в нашем Elo. Откройте «Почему», чтобы увидеть, откуда взялись очки. «До следующего боя» — это то, как число менялось между боями: когда прошлый соперник побеждает, бой с ним весит больше, а когда проигрывает — меньше.',
+    elo: 'Сколько очков нашего Elo принёс или отнял каждый вечер. Откройте «Почему», чтобы увидеть, откуда взялись очки. «До следующего боя» — это то, как число менялось между боями: когда прошлый соперник побеждает, бой с ним весит больше, а когда проигрывает — меньше.',
     /** For a fighter who also fought outside the UFC. */
     elsewhere:
       'Бои в других лигах здесь тоже есть. В нашем Elo они весят 41% от боя в UFC и видны в строке «До следующего боя» и в числе, с которым приходит новичок.',
@@ -46,6 +46,10 @@ export const fighter: Messages['fighter'] = {
     ranking: {
       title: (division: string) => `Рейтинг: ${lower(division)}`,
       note: (fighters: number) => `Все бойцы (${fighters}), по нашему Elo.`,
+    },
+    eras: {
+      title: (division: string) => `Эры: ${lower(division)}`,
+      note: 'Наш № 1 на конец каждого года, рядом с титульными боями.',
     },
     peak: {
       /** `place` is where the fighter stands in our list of the highest Elo ever. */

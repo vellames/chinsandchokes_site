@@ -21,9 +21,9 @@ export const home: Messages['home'] = {
   percent: (value: number) => `${value}\u00a0%`,
   /** For search engines and shared links. */
   meta: {
-    title: "Classements UFC à l'Elo et tous les combats, round par round",
+    title: "Classements UFC selon l'Elo et tous les combats, round par round",
     description:
-      "Qui est le meilleur combattant de l'UFC\u00a0? Nos propres classements à l'Elo, catégorie par catégorie, et tous les combats round par round, avec les cartes officielles à côté de notre juge IA.",
+      "Qui est le meilleur combattant de l'UFC\u00a0? Nos propres classements selon l'Elo, catégorie par catégorie, et tous les combats round par round, avec les cartes officielles à côté de notre juge IA.",
   },
   hero: {
     /** `<best>` marks the word painted in lime. */

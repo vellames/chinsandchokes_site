@@ -35,6 +35,10 @@ export const fighter: Messages['fighter'] = {
       title: (division: string) => `${division}排名`,
       note: (fighters: number) => `全部 ${fighters} 位选手，按我们的 Elo 排列。`,
     },
+    eras: {
+      title: (division: string) => `${division}的时代`,
+      note: '每年年底我们的第 1 名，旁边是冠军战。',
+    },
     peak: {
       title: (place: number) => `历史最高 Elo 榜第 ${place} 名`,
       note: '看看最高的数字和最大的冷门。',

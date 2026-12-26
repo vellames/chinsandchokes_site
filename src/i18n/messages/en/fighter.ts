@@ -40,6 +40,11 @@ export const fighter = {
       title: (division: string) => `${division} ranking`,
       note: (fighters: number) => `All ${fighters} fighters, by our Elo.`,
     },
+    /** The page of who was our No. 1 of the division, year by year. */
+    eras: {
+      title: (division: string) => `${division} eras`,
+      note: 'Our No. 1 at the end of every year, next to the title fights.',
+    },
     peak: {
       /** `place` is where the fighter stands in our list of the highest Elo ever. */
       title: (place: number) => `No. ${place} on the highest Elo ever`,

@@ -83,7 +83,7 @@ export const client: Messages['client'] = {
     right: '正解',
     wrong: '不正解',
     seeFights: '全試合を見る',
-    card: 'シェア用のカード。名前はわかりません。',
+    card: 'シェア用のカード。名前は伏せてあります。',
     share: 'カードをシェア',
     copied: 'コピーしました',
     shared: (day, score) => `今日のファイター、${day}：${score}/6`,

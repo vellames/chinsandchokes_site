@@ -46,6 +46,10 @@ export const fight: Messages['fight'] = {
       title: (division: string) => `Ranking ${division.toLowerCase()}`,
       note: (fighters: number) => `${fighters} fighter in tutto, secondo il nostro Elo.`,
     },
+    eras: {
+      title: (division: string) => `Ere: ${division.toLowerCase()}`,
+      note: 'Il nostro n. 1 alla fine di ogni anno, accanto agli incontri per il titolo.',
+    },
     disagreed: {
       title: 'Altre decisioni come questa',
       note: 'Tutti gli incontri in cui il nostro giudice IA ha visto un esito diverso.',

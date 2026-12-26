@@ -29,7 +29,7 @@ export const chrome: Messages['chrome'] = {
       countries: '国別ランキング',
       teams: 'チーム別ランキング',
       records: '最高Eloと最大の番狂わせ',
-      numbers: '試合の決着と、Eloの答え合わせ',
+      numbers: '試合の決着と、当サイトのEloの答え合わせ',
       eras: '各階級を支配したのは誰か',
       fighters: '全選手',
       compare: '2人の選手を比較',

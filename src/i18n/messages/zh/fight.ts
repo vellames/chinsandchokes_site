@@ -42,6 +42,10 @@ export const fight: Messages['fight'] = {
       title: (division: string) => `${division}排名`,
       note: (fighters: number) => `全部 ${fighters} 位选手，按我们的 Elo 排列。`,
     },
+    eras: {
+      title: (division: string) => `${division}的时代`,
+      note: '每年年底我们的第 1 名，旁边是冠军战。',
+    },
     disagreed: {
       title: '更多这样的判定',
       note: '我们的 AI 裁判判出不同胜者的每一场比赛。',

@@ -6,6 +6,11 @@ const LANGUAGES = {
   en: '/rankings',
   pt: '/pt/rankings',
   es: '/es/rankings',
+  it: '/it/rankings',
+  ru: '/ru/rankings',
+  fr: '/fr/rankings',
+  ja: '/ja/rankings',
+  zh: '/zh/rankings',
   'x-default': '/rankings',
 };
 
@@ -27,11 +32,11 @@ describe('pageAlternates', () => {
   });
 
   it('is in no list in a language search engines are told to skip', async () => {
-    testLocale.set('ja');
+    testLocale.set('de');
 
     const alternates = await pageAlternates('/rankings');
 
-    expect(alternates.canonical).toBe('/ja/rankings');
+    expect(alternates.canonical).toBe('/de/rankings');
     expect(alternates.languages).toBeUndefined();
   });
 

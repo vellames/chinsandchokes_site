@@ -48,6 +48,10 @@ export const fighter: Messages['fighter'] = {
       title: (division: string) => `Classement ${ofDivision(division)}`,
       note: (fighters: number) => `Les ${fighters} combattants, selon notre Elo.`,
     },
+    eras: {
+      title: (division: string) => `Ères ${ofDivision(division)}`,
+      note: 'Notre n°\u00a01 à la fin de chaque année, à côté des combats pour le titre.',
+    },
     peak: {
       /** `place` is where the fighter stands in our list of the highest Elo ever. */
       title: (place: number) => `N°\u00a0${place} des Elo les plus hauts de l'histoire`,

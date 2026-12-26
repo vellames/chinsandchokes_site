@@ -149,11 +149,11 @@ export const profileParts: Messages['profileParts'] = {
     same: (name) => `${name}の試合のグラウンドの時間は、ほかの選手と同じくらいです。`,
     controls: (name, time, average) =>
       `15分の試合で、${name}のコントロール時間は${time}。平均は${average}です。`,
-    places: '試合が行われる場所',
+    places: '試合がどの局面で行われるか',
     percent: (share) => `${share}%`,
-    place: { distance: '距離', clinch: 'クリンチ', ground: 'グラウンド' },
+    place: { distance: 'スタンド', clinch: 'クリンチ', ground: 'グラウンド' },
     averagePlaces: (distance, clinch, ground) =>
-      `平均：距離${distance}%、クリンチ${clinch}%、グラウンド${ground}%。`,
+      `平均：スタンド${distance}%、クリンチ${clinch}%、グラウンド${ground}%。`,
     byPosition: 'ポジション別のコントロール時間',
     position: {
       halfGuard: 'ハーフガード',
@@ -214,7 +214,7 @@ export const profileParts: Messages['profileParts'] = {
     yearByYear: (name: string, span: string) => `${name}、${span}、年ごと`,
     year: '年',
     elo: 'Elo',
-    lead: '当サイトの2位とのリード',
+    lead: '当サイトの2位との差',
     endOf: (year: number) => `${year}年末`,
     noTitleFight: 'タイトルマッチはまだなし',
     /** Our No. 1 was also the last to win a title fight. */

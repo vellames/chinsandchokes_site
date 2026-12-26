@@ -70,7 +70,7 @@ export const home: Messages['home'] = {
   },
   question: {
     kicker: '当ててみよう',
-    title: 'Eloが高かったのはどっち？',
+    title: '最高Eloが高いのはどっち？',
     /** When a fighter reached the best number. It follows the number, so it starts in lower case. */
     when: (event: string, day: string) => `${event}後、${day}`,
   },

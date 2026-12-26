@@ -203,7 +203,7 @@ export const it: Words = {
       'body strikes':
         'I colpi al corpo fanno meno rumore tra il pubblico, ma valgono anche loro come striking efficace.',
       'leg strikes':
-        "I calci alle gambe pesano di più quando cambiano il modo di muoversi dell'avversario. Guarda la guardia, non solo il calcio.",
+        "I calci alle gambe pesano di più quando cambiano il modo di muoversi dell'avversario. Osserva la guardia, non solo il calcio.",
       knockdowns:
         "Un knockdown è il segno più chiaro di danno in un round. I giudici pesano il danno prima dell'attività.",
       takedowns:

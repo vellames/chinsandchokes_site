@@ -28,7 +28,7 @@ export const closest: Messages['closest'] = {
     byDivision: '按级别',
     byYear: '按年份',
     split: (split, rounds) => `${split}/${rounds}`,
-    splitNote: '个回合裁判有分歧',
+    splitNote: '裁判有分歧的回合',
     sure: (percent) => `${percent}%`,
     sureNote: '我们 AI 裁判的把握',
     none: '我们的数据里没有计分卡齐全的此类比赛。',

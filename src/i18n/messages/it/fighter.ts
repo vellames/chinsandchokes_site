@@ -34,6 +34,10 @@ export const fighter: Messages['fighter'] = {
       title: (division: string) => `Ranking ${division.toLowerCase()}`,
       note: (fighters: number) => `${fighters} fighter in tutto, secondo il nostro Elo.`,
     },
+    eras: {
+      title: (division: string) => `Ere: ${division.toLowerCase()}`,
+      note: 'Il nostro n. 1 alla fine di ogni anno, accanto agli incontri per il titolo.',
+    },
     peak: {
       title: (place: number) => `N. ${place} tra gli Elo più alti di sempre`,
       note: 'Guarda i numeri migliori e le sorprese più grandi.',

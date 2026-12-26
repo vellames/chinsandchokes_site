@@ -11,7 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 # Chins & Chokes site
 
 Public news portal. Audience-facing copy is written in English for Alex (`../persona/guideline.md`) and
-translated into seven more languages (see "Languages");
+translated into fifteen more languages (see "Languages");
 the look follows `../workspace/brand/visual.md` and `../visual-identity/brand-board-en.jpg`.
 
 ## Ground rules
@@ -148,7 +148,8 @@ Other rules:
 
 ## Languages
 
-The site is in English, Portuguese (Brazil), Spanish, Italian, Russian, French, Japanese and Chinese (simplified):
+The site is in English, Portuguese (Brazil), Spanish, Italian, Russian, French, Japanese, Chinese (simplified), German,
+Dutch, Swedish, Indonesian, Korean, Czech, Polish and Turkish:
 `LOCALES` in `src/core/locale.ts`. English is the source, and the type of every other table.
 
 - **Each language has its address**: English the plain one (`/rankings`), the others with their code in front
@@ -159,7 +160,7 @@ The site is in English, Portuguese (Brazil), Spanish, Italian, Russian, French, 
 - **`paths` never has a language.** A link is `Link` from `atoms/link` and a search form is `Form` from `atoms/form`: they
   add it (`next/link` and `next/form` fail the lint). Anything else uses `localePath(locale, path)`: a `redirect`, a
   `router.push`; and `pageUrl(locale, path)` for a whole address (sharing, structured data).
-- **Search engines** may list the languages in `SEARCH_LOCALES` (`src/core/locale.ts`: en, pt, es). The other five ask not
+- **Search engines** may list the languages in `SEARCH_LOCALES` (`src/core/locale.ts`: en, pt, es, it, ru, fr, ja, zh). The other eight ask not
   to be listed (`noindex` in the root layout) until their texts are reviewed; opening one is adding it to that list.
   See "Search engines".
 - **Every page lives under `app/[locale]`** (a convention test checks it). An address that matches no page lands on
@@ -177,7 +178,7 @@ The site is in English, Portuguese (Brazil), Spanish, Italian, Russian, French, 
   that returns a string from the values it needs. Rules: a whole sentence per entry (never glue translated pieces in a
   component: word order changes); plurals, number formats, capitals and list joins happen inside the entry, each
   language its own way (`plural` and `formatNumber` in `src/core/format.ts`); a link or an emphasis inside a sentence is
-  a `<mark>` in the text, filled in with `rich()`. A new text goes in the English table first, then in the other seven:
+  a `<mark>` in the text, filled in with `rich()`. A new text goes in the English table first, then in the other fifteen:
   the types fail until every language has it, and `src/conventions/i18n.spec.ts` fails if one is a copy of English or
   lost a mark.
 - **The domain writes in every language too.** `modules/fights/domain/words/<locale>.ts` has the sentences of
@@ -192,8 +193,10 @@ The site is in English, Portuguese (Brazil), Spanish, Italian, Russian, French, 
 - **In a spec** the language is English; `testLocale.set('pt')` (`src/testing/locale.ts`) changes it for one test, and a
   client component is wrapped in `<LocaleProvider locale="pt">`. Assert against the table (`MESSAGES.pt...`), not
   against a translated sentence typed in the spec.
-- The brand's display letter has no Cyrillic, Japanese or Chinese, and Inter has no Japanese or Chinese: those fall back
-  to the system's font.
+- The brand's display letter has no Cyrillic, Japanese, Chinese or Korean, and Inter has no Japanese, Chinese or Korean:
+  those fall back to the system's font.
+- A fighter's name stays in Latin letters, so a language that bends the words around a name writes around it: Korean puts
+  both particles after a name ("Jones은(는)"), and Russian, Polish and Czech keep the name in the nominative.
 
 ## Search engines
 

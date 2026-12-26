@@ -19,5 +19,10 @@ it('points search engines at the sitemap of each language', async () => {
     'https://www.chinsandchokes.com/sitemaps/sitemap/en.xml',
     'https://www.chinsandchokes.com/sitemaps/sitemap/pt.xml',
     'https://www.chinsandchokes.com/sitemaps/sitemap/es.xml',
+    'https://www.chinsandchokes.com/sitemaps/sitemap/it.xml',
+    'https://www.chinsandchokes.com/sitemaps/sitemap/ru.xml',
+    'https://www.chinsandchokes.com/sitemaps/sitemap/fr.xml',
+    'https://www.chinsandchokes.com/sitemaps/sitemap/ja.xml',
+    'https://www.chinsandchokes.com/sitemaps/sitemap/zh.xml',
   ]);
 });

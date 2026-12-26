@@ -76,7 +76,7 @@ export const parts: Messages['parts'] = {
   },
   eloLines: {
     /** Under a chart of Elo over time, when a part of a line is dashed. */
-    dashed: '点線：当サイトのEloに数える試合が2年を超えてなかった期間です。',
+    dashed: '点線：当サイトのEloに数える試合が2年を超えて空いた期間です。',
   },
   fightTeams: {
     unknown: '当時の所属チームはわかりません',

@@ -33,7 +33,7 @@ export const similar: Messages['similar'] = {
     takedowns: 'Tentatives de takedown',
     submissions: 'Tentatives de soumission',
     head: 'Part des frappes à la tête',
-    landed: 'Frappes touchées',
+    landed: 'Frappes réussies',
   },
   list: {
     stars: 'Les suivants',

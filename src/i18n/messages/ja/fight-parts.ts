@@ -172,7 +172,7 @@ export const fightParts: Messages['fightParts'] = {
      * the most, as the data names them.
      */
     aiVerdict: (name: string | null, percent: number, factors: readonly string[]) =>
-      `当サイトのAIジャッジは<b>${name ?? 'どちらにも付けず'}</b>${name === null ? '' : 'に付け'}、確信度は${percent}%でした。${factors.length > 0 ? `特に効いた要素：${list(factors)}。` : ''}`,
+      `当サイトのAIジャッジは<b>${name ?? 'どちらにも付けず'}</b>${name === null ? '' : 'に付け'}、確信度は${percent}%でした。${factors.length > 0 ? `特に影響した要素：${list(factors)}。` : ''}`,
     cutShort:
       'ジャッジが採点するのは最後まで行われたラウンドだけなので、このラウンドに採点はありません。',
     notScored:

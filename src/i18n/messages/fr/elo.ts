@@ -17,7 +17,7 @@ export const elo: Messages['elo'] = {
     title: 'La version courte',
     what: "L'Elo est un système de classement venu des échecs. Chaque combattant a un chiffre. Une victoire, il monte\u00a0; une défaite, il baisse. Battre quelqu'un de fort le fait beaucoup monter. Battre quelqu'un qu'on devait battre le fait à peine bouger.",
     start:
-      "Une carrière qui commence à l'UFC démarre à 1500. Une carrière qui commence ailleurs démarre vers 1200 et doit gagner sa montée. Personne ne vote, et aucun combattant ne reçoit de bonus pour une ceinture, un nom ou un highlight. Le chiffre sait seulement qui a affronté qui, qui a gagné, et comment.",
+      "Une carrière qui commence à l'UFC démarre à 1500. Une carrière qui commence ailleurs démarre vers 1200 et doit mériter sa montée. Personne ne vote, et aucun combattant ne reçoit de bonus pour une ceinture, un nom ou un highlight. Le chiffre sait seulement qui a affronté qui, qui a gagné, et comment.",
     points: [
       "Une surprise fait plus bouger le chiffre qu'une victoire que tout le monde attendait.",
       "Un finish (KO ou soumission) de celui qui menait déjà compte plus qu'une décision serrée.",
@@ -95,7 +95,7 @@ export const elo: Messages['elo'] = {
     silva: {
       title: 'Anderson Silva vs Chael Sonnen',
       result: 'Silva par soumission, round 5',
-      text: "Sonnen gagnait tous les rounds, puis s'est fait prendre en soumission au cinquième. Elle a compté 2 sur 100. Silva a gardé la ceinture et pris 1 point.",
+      text: "Sonnen gagnait tous les rounds, puis s'est fait prendre en soumission au cinquième. Cette victoire a compté 2 sur 100. Silva a gardé la ceinture et pris 1 point.",
     },
   },
   clear: {

@@ -16,7 +16,7 @@ describe('LocalePicker', () => {
     vi.clearAllMocks();
   });
 
-  it('offers the eight languages, each in its own words', () => {
+  it('offers the sixteen languages, each in its own words', () => {
     render(<LocalePicker />);
 
     expect(
@@ -32,6 +32,14 @@ describe('LocalePicker', () => {
       ['fr', 'Français'],
       ['ja', '日本語'],
       ['zh', '中文'],
+      ['de', 'Deutsch'],
+      ['nl', 'Nederlands'],
+      ['sv', 'Svenska'],
+      ['id', 'Bahasa Indonesia'],
+      ['ko', '한국어'],
+      ['cs', 'Čeština'],
+      ['pl', 'Polski'],
+      ['tr', 'Türkçe'],
     ]);
   });
 

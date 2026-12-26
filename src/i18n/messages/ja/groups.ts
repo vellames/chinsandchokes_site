@@ -2,7 +2,7 @@ import type { Messages } from '..';
 
 /** How the top of a division earns points: the same sentence on both tables. */
 const earns = (top: number, first: number, second: number) =>
-  `当サイトの階級別トップ${top}に入った選手にポイントがつきます。1位は${first}、2位は${second}、${top}位は1ポイントです。`;
+  `当サイトの階級別トップ${top}に入った選手にポイントがつきます。1位は${first}、2位は${second}と下がっていき、${top}位は1ポイントです。`;
 
 const through = (day: string | null) => (day ? `${day}までの試合を反映しています。` : '');
 

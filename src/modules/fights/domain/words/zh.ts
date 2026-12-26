@@ -388,8 +388,8 @@ export const zh: Words = {
     rate: (value: number) => value.toFixed(1),
     share: (value: number) => `${Math.round(100 * value)}%`,
     versus: (a: string, b: string) => `${a} vs ${b}`,
-    years: (years: number) => `${years} 岁`,
-    inches: (inches: number) => `${inches} 英寸`,
+    years: (years: number) => `相差 ${years} 岁`,
+    inches: (inches: number) => `相差 ${inches} 英寸`,
     volume: (one: string, n: string, two: string, m: string) =>
       `${one} 每分钟命中 ${n} 次有效打击，${two} 为 ${m} 次。`,
     defense: (one: string, n: string, two: string, m: string) =>

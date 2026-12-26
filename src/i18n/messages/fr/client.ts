@@ -51,7 +51,7 @@ export const client: Messages['client'] = {
     /** The three below are the legend of the dots: keep them short. */
     won: 'Victoire',
     lostOrDrew: 'Défaite ou nul',
-    titleWon: 'Titre gagné',
+    titleWon: 'Combat pour le titre gagné',
   },
   careerFilter: {
     /** Names the group of buttons that pick which fights are listed. */
@@ -69,7 +69,7 @@ export const client: Messages['client'] = {
   daily: {
     title: 'Qui est ce combattant\u00a0?',
     intro:
-      "Six essais. Citron vert\u00a0: c'est juste. La flèche dit si la réponse est plus haute ou plus basse.",
+      "Six essais. Vert lime\u00a0: c'est juste. La flèche dit si la réponse est plus haute ou plus basse.",
     solved: (guesses) =>
       `Trouvé en ${['un', 'deux', 'trois', 'quatre', 'cinq', 'six'][guesses - 1] ?? guesses}`,
     lost: (name) => `C'était ${name}`,

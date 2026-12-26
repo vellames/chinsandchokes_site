@@ -45,7 +45,7 @@ export const fightParts: Messages['fightParts'] = {
     fullRanking: (division: string) => `Classement complet ${ofDivision(division)}`,
     all: 'Tout',
     /** `<b>` wraps the Elo points between the first and the second of the division. */
-    leadsBy: (gap: number) => `N°\u00a01 en tête de <b>${gap}</b>`,
+    leadsBy: (gap: number) => `N°\u00a01 avec <b>${gap}</b> d'avance`,
   },
   endingBars: {
     /** Column header: how many fights. */
@@ -238,7 +238,7 @@ export const fightParts: Messages['fightParts'] = {
       win: (fighter: string, opponent: string) => `<b>${fighter}</b> a battu ${opponent}`,
       loss: (fighter: string, opponent: string) => `<b>${fighter}</b> a perdu contre ${opponent}`,
       draw: (fighter: string, opponent: string) =>
-        `<b>${fighter}</b> a fait nul contre ${opponent}`,
+        `<b>${fighter}</b> a fait match nul contre ${opponent}`,
       no_contest: (fighter: string, opponent: string) => `<b>${fighter}</b> vs ${opponent}`,
     },
     /** Under it: how the fight ended, the event and its day. */

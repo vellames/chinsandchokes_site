@@ -50,6 +50,10 @@ export const fight: Messages['fight'] = {
       title: (division: string) => `${division}ランキング`,
       note: (fighters: number) => `全${fighters}選手を当サイトのElo順に。`,
     },
+    eras: {
+      title: (division: string) => `${division}の時代`,
+      note: '毎年の年末時点の当サイト1位を、タイトルマッチと並べて。',
+    },
     disagreed: {
       title: 'こういう判定をもっと見る',
       note: '当サイトのAIジャッジが別の勝者を付けた全試合。',

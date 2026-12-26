@@ -54,6 +54,10 @@ export const fight: Messages['fight'] = {
       title: (division: string) => `Рейтинг: ${lower(division)}`,
       note: (fighters: number) => `Все бойцы (${fighters}), по нашему Elo.`,
     },
+    eras: {
+      title: (division: string) => `Эры: ${lower(division)}`,
+      note: 'Наш № 1 на конец каждого года, рядом с титульными боями.',
+    },
     disagreed: {
       title: 'Ещё такие решения',
       note: 'Все бои, где наш ИИ-судья увидел другого победителя.',

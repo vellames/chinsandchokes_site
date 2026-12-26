@@ -70,7 +70,7 @@ export const profileParts: Messages['profileParts'] = {
     results: { win: '胜', loss: '负', draw: '平局', noContest: '无结果' },
     /** A shaded stretch of the chart. Never "champion from X to Y". */
     titleStretch: (division: string, from: string, to: string | null) =>
-      `${division}冠军头衔，${to ? `${from} 至 ${to}` : `自 ${from} 起`}`,
+      `${division}头衔，${to ? `${from} 至 ${to}` : `自 ${from} 起`}`,
     chartIntro: '每场比赛刚结束时我们的 Elo。选一个点，看看那一晚。',
     mostWon: '单场涨分最多',
     mostLost: '单场丢分最多',
@@ -124,7 +124,7 @@ export const profileParts: Messages['profileParts'] = {
     byPosition: '各位置的控制时间',
     position: {
       halfGuard: '半防守',
-      back: '背后',
+      back: '拿背',
       guard: '防守内',
       side: '侧控',
       mount: '骑乘',

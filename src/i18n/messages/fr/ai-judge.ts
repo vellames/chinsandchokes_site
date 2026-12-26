@@ -17,7 +17,7 @@ export const aiJudge: Messages['aiJudge'] = {
     title: "Ce qu'il regarde",
     intro: 'Pour chaque combattant, à chaque round, il lit\u00a0:',
     items: [
-      'Les frappes touchées et manquées, réparties entre tête, corps et jambes, et entre distance, clinch et sol',
+      'Les frappes réussies et manquées, réparties entre tête, corps et jambes, et entre distance, clinch et sol',
       'Les knockdowns',
       'Les takedowns réussis et tentés',
       'Les tentatives de soumission et les renversements',
@@ -45,7 +45,7 @@ export const aiJudge: Messages['aiJudge'] = {
     who: {
       judge: 'Un autre juge officiel',
       ai: 'Notre juge IA',
-      strikes: 'Donner le round à qui a touché le plus de frappes significatives',
+      strikes: 'Donner le round à qui a placé le plus de frappes significatives',
     },
     percent: (share: number) => `${share}\u00a0%`,
     close:
@@ -61,7 +61,7 @@ export const aiJudge: Messages['aiJudge'] = {
     title: 'Ce que veut dire le pourcentage',
     /** `<link>` goes to the page of that fight. */
     example:
-      "Prenez <link>le round 3 de Petr Yan vs Merab Dvalishvili</link> à l'UFC 333. Dvalishvili a touché 31 frappes significatives contre 24 pour Yan, mais a fini à 0 sur 13 aux takedowns. Notre juge IA a donné le round à Dvalishvili avec seulement 57\u00a0% de certitude. Les trois juges l'ont donné à Yan, et ce round a décidé du combat.",
+      "Prenez <link>le round 3 de Petr Yan vs Merab Dvalishvili</link> à l'UFC 333. Dvalishvili a placé 31 frappes significatives contre 24 pour Yan, mais a fini à 0 sur 13 aux takedowns. Notre juge IA a donné le round à Dvalishvili avec seulement 57\u00a0% de certitude. Les trois juges l'ont donné à Yan, et ce round a décidé du combat.",
     near: "Un chiffre proche de 50\u00a0% veut dire que les stats ne tranchent pas. C'est là que les juges se divisent, et là qu'il se trompe le plus. Nous l'avons vérifié sur 441 décisions avec une version précédente, qui note presque tous les rounds de la même façon. Quand les trois juges étaient d'accord sur un round, il disait comme eux 91\u00a0% du temps. Quand ils se partageaient à deux contre un, il ne suivait les deux que 65\u00a0% du temps.",
   },
   blind: {

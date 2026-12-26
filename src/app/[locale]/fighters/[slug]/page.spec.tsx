@@ -2,6 +2,7 @@ import { within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type FighterProfile,
+  getEras,
   getFighter,
   getFighterStyle,
   getFightsHub,
@@ -13,6 +14,7 @@ import {
   linkTeams,
   rating,
 } from '@/modules/fights';
+import { anEraDivision } from '@/modules/fights/testing/era-fixtures';
 import { aBout, anAnalysed, aRating, aStint } from '@/modules/fights/testing/fighter-fixtures';
 import {
   aFight,
@@ -33,6 +35,7 @@ import FighterPage, { generateMetadata, generateStaticParams } from './page';
 vi.mock(import('@/modules/fights'), async (importOriginal) => ({
   ...(await importOriginal()),
   getFighter: vi.fn(),
+  getEras: vi.fn(),
   getFighterStyle: vi.fn(async () => null),
   getFightsHub: vi.fn(),
   getRankings: vi.fn(),
@@ -78,6 +81,7 @@ const parts = (page: ReturnType<typeof within>) =>
 describe('/fighters/[slug]', () => {
   beforeEach(() => {
     vi.mocked(getRankings).mockResolvedValue(null);
+    vi.mocked(getEras).mockResolvedValue([]);
     vi.mocked(getRecords).mockResolvedValue({ peaks: [], upsets: [], years: [] });
     vi.mocked(getArticlesMentioning).mockResolvedValue([]);
     vi.mocked(getTitleStretches).mockResolvedValue([]);
@@ -228,6 +232,35 @@ describe('/fighters/[slug]', () => {
       'href',
       '/records',
     );
+  });
+
+  it('links the eras of the division, when it has a page of them', async () => {
+    vi.mocked(getRankings).mockResolvedValue(
+      rating.toRankings(
+        [aRanked('Ana Alves'), aRanked('Bia Braga', { divisionRank: 2 })],
+        '2026-12-12',
+      ),
+    );
+    vi.mocked(getEras).mockResolvedValue([anEraDivision()]);
+
+    const page = await show(UNKNOWN);
+
+    const eras = page.getByRole('link', { name: /Lightweight eras/ });
+    expect(eras).toHaveAttribute('href', '/eras/lightweight');
+    expect(eras).toHaveTextContent(MESSAGES.en.fighter.explore.eras.note);
+  });
+
+  it('has no link to the eras of a division without them', async () => {
+    vi.mocked(getRankings).mockResolvedValue(
+      rating.toRankings(
+        [aRanked('Ana Alves'), aRanked('Bia Braga', { divisionRank: 2 })],
+        '2026-12-12',
+      ),
+    );
+
+    const page = await show(UNKNOWN);
+
+    expect(page.queryByRole('link', { name: /Lightweight eras/ })).not.toBeInTheDocument();
   });
 
   it.each([

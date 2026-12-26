@@ -6,7 +6,7 @@ export const closest: Messages['closest'] = {
   meta: {
     title: 'Gli incontri UFC più tirati di sempre',
     description:
-      'Le decisioni che hanno diviso di più i giudici, con chi ha visto vincere ognuno, round per round.',
+      'Le decisioni che hanno diviso di più i giudici, con il vincitore secondo ciascun giudice, round per round.',
   },
   title: 'Gli incontri più tirati di sempre',
   intro: (alike, split, rounds) => {

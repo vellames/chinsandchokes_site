@@ -26,7 +26,16 @@ describe('/sitemaps/sitemap/<language>.xml', () => {
   });
 
   it('has one file for each language search engines may list', () => {
-    expect(generateSitemaps()).toEqual([{ id: 'en' }, { id: 'pt' }, { id: 'es' }]);
+    expect(generateSitemaps().map(({ id }) => id)).toEqual([
+      'en',
+      'pt',
+      'es',
+      'it',
+      'ru',
+      'fr',
+      'ja',
+      'zh',
+    ]);
   });
 
   it('lists every page at its English address', async () => {
@@ -45,7 +54,7 @@ describe('/sitemaps/sitemap/<language>.xml', () => {
   });
 
   it('is empty for a language it does not have', async () => {
-    expect(await of('ja')).toEqual([]);
+    expect(await of('de')).toEqual([]);
     expect(await of('xx')).toEqual([]);
   });
 

@@ -42,6 +42,10 @@ export const fighter: Messages['fighter'] = {
       title: (division: string) => `${division}ランキング`,
       note: (fighters: number) => `全${fighters}選手を当サイトのElo順に。`,
     },
+    eras: {
+      title: (division: string) => `${division}の時代`,
+      note: '毎年の年末時点の当サイト1位を、タイトルマッチと並べて。',
+    },
     peak: {
       /** `place` is where the fighter stands in our list of the highest Elo ever. */
       title: (place: number) => `歴代最高Elo${place}位`,

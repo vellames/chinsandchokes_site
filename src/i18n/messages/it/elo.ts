@@ -161,7 +161,7 @@ export const elo: Messages['elo'] = {
     items: [
       '<strong>I dettagli degli incontri fuori dalla UFC.</strong> Sappiamo chi ha vinto e come, ma non chi era avanti né cosa dicevano i cartellini. E se un avversario non è mai arrivato in UFC, può mancarci una parte della sua carriera.',
       '<strong>Tutto ciò che non è un risultato.</strong> Infortuni, età, un taglio del peso andato male, un incontro accettato con una settimana di preavviso: il numero non lo sa.',
-      '<strong>Gli stili.</strong> Ha un solo numero per fighter. Non può dire che un wrestler è un brutto accoppiamento per un certo striker.',
+      '<strong>Gli stili.</strong> Ha un solo numero per fighter. Non può dire che un wrestler è un brutto matchup per un certo striker.',
       '<strong>Una nuova categoria.</strong> Il numero si sposta insieme al fighter. Non sa cosa faranno 15 libbre in più.',
       '<strong>I fighter con pochi incontri.</strong> Dopo due o tre incontri un numero è una stima approssimativa. Diventa più stabile a ogni incontro.',
     ],

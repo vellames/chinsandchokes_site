@@ -17,8 +17,8 @@ export const fights: Messages['fights'] = {
   agreement: {
     /** In large type, with `text` right under it: the two read as one sentence. */
     figure: (sameWinner: number, decisions: number) =>
-      `${decisions.toLocaleString('zh-CN')} 场中的 ${sameWinner.toLocaleString('zh-CN')} 场`,
-    text: '判定比赛里，我们的 AI 裁判选出的胜者和官方裁判相同。',
+      `${sameWinner.toLocaleString('zh-CN')}/${decisions.toLocaleString('zh-CN')}`,
+    text: '场判定比赛里，我们的 AI 裁判选出的胜者和官方裁判相同。',
     note: (day: string) => `UFC 赛事统计至 ${day}。我们搭建它的时候，这些计分卡它大多已经见过。`,
   },
   disagreements: {

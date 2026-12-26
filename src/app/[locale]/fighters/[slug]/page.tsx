@@ -19,6 +19,7 @@ import {
   career,
   divisionName,
   type FighterProfile,
+  getEras,
   getFighter,
   getFighterStyle,
   getFightsHub,
@@ -194,13 +195,13 @@ async function FighterView({ params }: Pick<Props, 'params'>) {
   );
 }
 
-/** The matchups, lists and records this fighter is part of. */
+/** The matchups, lists, eras and records this fighter is part of. */
 async function exploreLinks(
   fighter: FighterProfile,
   t: Messages['fighter']['explore'],
   locale: Locale,
 ): Promise<ExploreLink[]> {
-  const [rankings, { peaks }] = await Promise.all([getRankings(), getRecords()]);
+  const [rankings, { peaks }, eras] = await Promise.all([getRankings(), getRecords(), getEras()]);
   const near = rating.rivals(rankings, fighter.slug, 2);
   const peak = peaks.findIndex((p) => p.fighter.slug === fighter.slug) + 1;
   const disagreed = fighter.fights.filter(({ fight }) => fight.aiDisagrees).length;
@@ -218,6 +219,15 @@ async function exploreLinks(
             title: t.ranking.title(divisionName(near.table.name, locale)),
             note: t.ranking.note(near.table.fighters.length),
             fighters: near.table.fighters.slice(0, 3).map((ranked) => ranked.fighter),
+          },
+        ]
+      : []),
+    ...(near && eras.some((division) => division.slug === near.table.slug)
+      ? [
+          {
+            href: paths.era(near.table.slug),
+            title: t.eras.title(divisionName(near.table.name, locale)),
+            note: t.eras.note,
           },
         ]
       : []),

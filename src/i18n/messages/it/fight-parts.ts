@@ -169,7 +169,7 @@ export const fightParts: Messages['fightParts'] = {
     /** Under the name of a fighter who never tried one. */
     noAttempts: 'Nessun tentativo',
     /** The key of the part of the round that was never fought. `time` is a clock: "2:30". */
-    endedAt: (time: string) => `Il match è finito a ${time}`,
+    endedAt: (time: string) => `L'incontro è finito a ${time}`,
     /** The tooltip of one takedown attempt: the time in the round, who tried, and if it worked. */
     attemptTitle: (time: string, name: string, landed: boolean) =>
       `${time} ${name}, ${landed ? 'riuscito' : 'fermato'}`,

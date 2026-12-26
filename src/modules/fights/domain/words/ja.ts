@@ -268,7 +268,7 @@ export const ja: Words = {
 
     /** How much that kind of result counts. `winner` is whoever won the fight, not always `me`. */
     counted: {
-      draw: '引き分けはほとんど数えません。',
+      draw: '引き分けの重みはごくわずかです。',
       /** A finish, and we can't tell who was ahead on the stats. */
       finish: 'フィニッシュは僅差の判定より重く数えます。',
       comeback: (winner) =>
@@ -299,7 +299,7 @@ export const ja: Words = {
   /** Headlines the home page and a fighter's page write from the data. No full stop unless it has two sentences. */
   headlines: {
     /** The winner went in with the lower Elo and came out with the higher one. Full names. */
-    passed: (winner, loser) => `${winner}が${loser}を逆転`,
+    passed: (winner, loser) => `${winner}が${loser}を追い抜いた`,
     /** The biggest climb of a night, in Elo points. */
     gained: (name, gain) => `${name}が${points(gain)}上昇`,
     /** Next to a leader's Elo of today. */
@@ -417,7 +417,7 @@ export const ja: Words = {
     caveats: {
       menAndWomen: 'UFCでは男子と女子は対戦しないので、当サイトのEloでは比べられません。',
       unrated: '当サイトのEloには両者ともレーティング対象の試合が必要なので、確率は出せません。',
-      weights: '2人は階級が違います。当サイトのEloは体格について何も知りません。',
+      weights: '2人は階級が違います。当サイトのEloは体格差を考慮していません。',
       inactive: (name) =>
         `${name}はUFCで現役ではないので、Eloに数える最後の試合のあとの数字を使っています。`,
       newcomer: (name) =>

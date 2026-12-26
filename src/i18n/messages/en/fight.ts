@@ -48,6 +48,11 @@ export const fight = {
       title: (division: string) => `${division} ranking`,
       note: (fighters: number) => `All ${fighters} fighters, by our Elo.`,
     },
+    /** The page of who was our No. 1 of the division, year by year. */
+    eras: {
+      title: (division: string) => `${division} eras`,
+      note: 'Our No. 1 at the end of every year, next to the title fights.',
+    },
     disagreed: {
       title: 'More decisions like this one',
       note: 'Every fight where our AI judge had a different winner.',

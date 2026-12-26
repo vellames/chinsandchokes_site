@@ -1,5 +1,11 @@
 import type { Messages } from '..';
 
+/** Before "1", "8" and "11" the article loses its vowel: "dell'8 luglio 2020", "all'11 mag 2026". */
+const elided = (day: string) => /^(1|11|8\d*)(\D|$)/.test(day);
+const del = (day: string) => (elided(day) ? `dell'${day}` : `del ${day}`);
+const dal = (day: string) => (elided(day) ? `dall'${day}` : `dal ${day}`);
+const al = (day: string) => (elided(day) ? `all'${day}` : `al ${day}`);
+
 /** `/rankings/time-machine`: our ranking of a division on any day of the past. */
 export const timeMachine: Messages['timeMachine'] = {
   meta: {
@@ -9,7 +15,7 @@ export const timeMachine: Messages['timeMachine'] = {
   },
   empty: 'La macchina del tempo parte dopo la prima importazione.',
   kicker: (division) => `Macchina del tempo · ${division}`,
-  title: (day) => `Il ranking del ${day}`,
+  title: (day) => `Il ranking ${del(day)}`,
   lead: (first, points, second) =>
     points === 0
       ? `${first} e ${second} avevano lo stesso Elo in vetta.`
@@ -20,7 +26,7 @@ export const timeMachine: Messages['timeMachine'] = {
       ? `Subito dietro, ${names}: un futuro n. 1.`
       : `Subito dietro, ${names}: futuri n. 1.`,
   moved: (first, last) =>
-    `I nostri incontri vanno dal ${first} al ${last}. Questo è il giorno più vicino che abbiamo.`,
+    `I nostri incontri vanno ${dal(first)} ${al(last)}. Questo è il giorno più vicino che abbiamo.`,
   bar: {
     title: 'Il nostro n. 1 in questa data, anno per anno',
     run: (name, from, to) => (from === to ? `${name}, ${from}` : `${name}, dal ${from} al ${to}`),

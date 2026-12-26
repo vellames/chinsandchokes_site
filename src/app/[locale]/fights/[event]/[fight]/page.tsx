@@ -23,12 +23,14 @@ import { FightSkeleton } from '@/components/templates/story-skeleton/story-skele
 import {
   divisionName,
   type Fight,
+  getEras,
   getFight,
   getFightsHub,
   getRankings,
   getRecords,
   linkTeams,
   matchups,
+  rating,
   scoring,
   story,
 } from '@/modules/fights';
@@ -265,13 +267,14 @@ async function FightView({ params }: Pick<Props, 'params'>) {
 const rematch = (fight: Fight) =>
   paths.matchup(matchups.pairSlug(fight.fighters.a.slug, fight.fighters.b.slug));
 
-/** Both careers, a rematch, the division and the records this fight is part of. */
+/** Both careers, a rematch, the division, its eras and the records this fight is part of. */
 async function exploreLinks(
   fight: Fight,
   t: Messages['fight']['explore'],
   locale: Locale,
 ): Promise<ExploreLink[]> {
-  const [rankings, { upsets }] = await Promise.all([getRankings(), getRecords()]);
+  const [rankings, { upsets }, eras] = await Promise.all([getRankings(), getRecords(), getEras()]);
+  const era = eras.find((division) => division.slug === rating.divisionSlug(fight.weightClass));
   const { a, b } = fight.fighters;
   const division = rankings?.divisions.find((table) => table.name === fight.weightClass);
   const upset = upsets.findIndex((u) => u.id === fight.id) + 1;
@@ -294,6 +297,15 @@ async function exploreLinks(
             href: paths.ranking(division.slug),
             title: t.ranking.title(divisionName(division.name, locale)),
             note: t.ranking.note(division.fighters.length),
+          },
+        ]
+      : []),
+    ...(era
+      ? [
+          {
+            href: paths.era(era.slug),
+            title: t.eras.title(divisionName(fight.weightClass, locale)),
+            note: t.eras.note,
           },
         ]
       : []),

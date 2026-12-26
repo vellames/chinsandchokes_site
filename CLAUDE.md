@@ -47,9 +47,9 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
   game drawn from the date: its answer never reaches the browser before the end (server action, blurred picture from
   `/api/daily/picture`, `sharp`). `/judges` (`domain/judge.ts`) and `/numbers` (`domain/numbers.ts`) are also worked out on read, from lean
   rows (`listJudgedRounds`, `listOutcomes`) that the pure domain adds up.
-- **i18n**: 8 languages (en, pt, es, it, ru, fr, ja, zh), English is the source. Each has its address: English the plain one,
+- **i18n**: 16 languages (en, pt, es, it, ru, fr, ja, zh, de, nl, sv, id, ko, cs, pl, tr), English is the source. Each has its address: English the plain one,
   the others `/pt/...`; the address alone decides (`src/proxy.ts`), never a cookie or the browser. `paths` has no language: `atoms/link`, `atoms/form` and `localePath()` add it. Search engines may list
-  `SEARCH_LOCALES` (en, pt, es), the rest is `noindex`. Every page lives in `app/[locale]/...`, still
+  `SEARCH_LOCALES` (the first eight, reviewed against English), the rest is `noindex`. Every page lives in `app/[locale]/...`, still
   static. Words come from `src/i18n/messages/<locale>/<namespace>.ts` (`useT()` / `await getT()` on
   the server via `next/root-params`, `@/i18n/client` and its `client` namespace in the browser) and, for the sentences the
   domain writes, from `modules/fights/domain/words/<locale>.ts` (those functions take `locale` last). Whole sentences per

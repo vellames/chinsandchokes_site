@@ -15,8 +15,7 @@ export const timeMachine: Messages['timeMachine'] = {
       ? `${first}と${second}が同じEloで首位でした。`
       : `1位は${first}。2位の${second}に${points}ポイント差をつけていました。`,
   alone: (first) => `リストにいたのは${first}だけでした。`,
-  future: (names, count) =>
-    count === 1 ? `その後ろに、のちの1位となる${names}。` : `その後ろに、のちに1位となる${names}。`,
+  future: (names) => `その後ろに、のちに1位となる${names}。`,
   moved: (first, last) => `当サイトの試合は${first}から${last}まで。これが一番近い日です。`,
   bar: {
     title: '毎年この日の当サイトの1位',

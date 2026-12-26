@@ -16,7 +16,7 @@ export const home: Messages['home'] = {
   meta: {
     title: 'UFC Elo 排名，每场比赛逐回合打分',
     description:
-      '谁是 UFC 最强的选手？我们自己的 Elo 排名，分级别呈现；每场比赛逐回合展示，官方记分卡与我们的 AI 裁判并列。',
+      '谁是 UFC 最强的选手？我们自己的 Elo 排名，分级别呈现；每场比赛逐回合展示，官方计分卡与我们的 AI 裁判并列。',
   },
   hero: {
     /** `<best>` marks the word painted in lime. */

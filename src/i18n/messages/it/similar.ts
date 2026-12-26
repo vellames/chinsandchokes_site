@@ -1,5 +1,9 @@
 import type { Messages } from '..';
 
+/** "del 99,3%", "dell'80,5%", "dell'8,1%". */
+const del = (share: string) =>
+  /^(1|11|8\d*)(\D|$)/.test(share) ? `dell'${share}` : `del ${share}`;
+
 /** `/fighters/<slug>/similar`: who fights like a fighter. */
 export const similar: Messages['similar'] = {
   meta: {
@@ -12,11 +16,11 @@ export const similar: Messages['similar'] = {
     star: (name) => `Tra le stelle, lo stile più vicino è quello di ${name}`,
     anyone: (name) => `Lo stile più vicino è quello di ${name}`,
   },
-  closerThan: 'Più vicino del',
+  closerThan: 'Altri più lontani',
   men: (other, name, share) =>
-    `Lo stile di ${other} è più vicino a quello di ${name} del ${share} degli uomini che confrontiamo.`,
+    `Lo stile di ${other} è più vicino a quello di ${name} ${del(share)} degli uomini che confrontiamo.`,
   women: (other, name, share) =>
-    `Lo stile di ${other} è più vicino a quello di ${name} del ${share} delle donne che confrontiamo.`,
+    `Lo stile di ${other} è più vicino a quello di ${name} ${del(share)} delle donne che confrontiamo.`,
   notQuality: 'Conta come combattono, non quanto sono forti.',
   percent: (share) => `${share}%`,
   habits: {
@@ -74,7 +78,7 @@ export const similar: Messages['similar'] = {
   },
   about: {
     title: (name) => `E ${name}?`,
-    text: (name, share) => `Più vicino del ${share}. Ecco in cosa ${name} si distingue di più:`,
+    text: (name, share) => `Più vicino ${del(share)}. Ecco in cosa ${name} si distingue di più:`,
   },
   note: 'Dai round di questo sito con le posizioni cronometrate, per chi ha almeno sei incontri e 40 minuti. Colpi, takedown e sottomissioni sono ogni 15 minuti.',
 };

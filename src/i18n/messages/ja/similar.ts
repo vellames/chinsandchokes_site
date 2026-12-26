@@ -12,7 +12,7 @@ export const similar: Messages['similar'] = {
     star: (name) => `スター選手で最も近いのは${name}`,
     anyone: (name) => `最も近いのは${name}`,
   },
-  closerThan: 'より近い',
+  closerThan: '次の割合の選手より近い',
   men: (other, name, share) =>
     `${other}の戦い方は、比べた男子選手の${share}よりも${name}に近いです。`,
   women: (other, name, share) =>
@@ -43,7 +43,7 @@ export const similar: Messages['similar'] = {
     none: 'これほど高いEloで比べられる選手はほかにいません。全選手のリストをご覧ください。',
   },
   more: {
-    distance: '距離を取る時間が長い',
+    distance: 'スタンドの時間が長い',
     clinch: 'クリンチの時間が長い',
     ground: 'グラウンドの時間が長い',
     head: '頭部への打撃の割合が高い',
@@ -58,7 +58,7 @@ export const similar: Messages['similar'] = {
     knockdowns: 'ノックダウンが多い',
   },
   less: {
-    distance: '距離を取る時間が短い',
+    distance: 'スタンドの時間が短い',
     clinch: 'クリンチの時間が短い',
     ground: 'グラウンドの時間が短い',
     head: '頭部への打撃の割合が低い',

@@ -23,9 +23,9 @@ export const home: Messages['home'] = {
   percent: (value: number) => `${value}%`,
   /** For search engines and shared links. */
   meta: {
-    title: "Classifiche UFC con l'Elo e ogni match, round per round",
+    title: "Classifiche UFC con l'Elo e ogni incontro, round per round",
     description:
-      "Chi è il fighter più forte della UFC? Le nostre classifiche con l'Elo, categoria per categoria, e ogni match round per round, con i cartellini ufficiali accanto al nostro giudice IA.",
+      "Chi è il fighter più forte della UFC? Le nostre classifiche con l'Elo, categoria per categoria, e ogni incontro round per round, con i cartellini ufficiali accanto al nostro giudice IA.",
   },
   hero: {
     title: 'Chi è il fighter <best>più forte</best> della UFC?',

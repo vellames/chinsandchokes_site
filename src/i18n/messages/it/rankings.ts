@@ -9,7 +9,7 @@ const del = (text: string) => (elided(text) ? `dell'${text}` : `del ${text}`);
 /** `/rankings` and the page of one list (`/rankings/<list>`). */
 export const rankings: Messages['rankings'] = {
   meta: {
-    title: 'Ranking UFC secondo Elo: pound for pound e tutte le categorie',
+    title: "Ranking UFC secondo l'Elo: pound for pound e tutte le categorie",
     description:
       'Chi è davvero il più forte? I nostri ranking UFC, calcolati su tutti i risultati dal 1993: pound for pound e tutte le categorie.',
   },
@@ -53,7 +53,7 @@ export const rankings: Messages['rankings'] = {
     link: 'Leggi la spiegazione completa',
   },
   list: {
-    metaTitle: (name: string) => `Ranking UFC ${name.toLowerCase()} secondo Elo`,
+    metaTitle: (name: string) => `Ranking UFC ${name.toLowerCase()} secondo l'Elo`,
     metaDescription: (names: readonly string[], more: number) =>
       `Il nostro ranking, solo dai risultati: ${names.join(', ')} e altri ${more}.`,
     all: 'Tutti i ranking',

@@ -20,7 +20,7 @@ export const path: Messages['path'] = {
   },
   none: {
     title: (from, to) => `Nessuna strada da ${from} a ${to}`,
-    text: 'Seguiamo ogni vittoria, e le vittorie di chi ha perso, e non ci arriva mai.',
+    text: 'Seguiamo ogni vittoria, e le vittorie di chi ha perso, e non ci si arriva mai.',
     reverse: 'Prova al contrario',
   },
   form: { from: 'Da', to: 'A', submit: 'Trova la strada' },

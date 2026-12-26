@@ -55,6 +55,10 @@ export const fight: Messages['fight'] = {
       title: (division: string) => `Classement ${ofDivision(division)}`,
       note: (fighters: number) => `Les ${fighters} combattants, selon notre Elo.`,
     },
+    eras: {
+      title: (division: string) => `Ères ${ofDivision(division)}`,
+      note: 'Notre n°\u00a01 à la fin de chaque année, à côté des combats pour le titre.',
+    },
     disagreed: {
       title: 'Autres décisions de ce genre',
       note: 'Tous les combats où notre juge IA a vu un autre vainqueur.',

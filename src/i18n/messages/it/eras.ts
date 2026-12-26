@@ -12,7 +12,7 @@ const theDivision = (division: string) =>
 /** `/eras` and the page of one division (`/eras/<division>`). */
 export const eras: Messages['eras'] = {
   meta: {
-    title: 'Ere UFC secondo Elo: chi ha dominato ogni categoria, anno per anno',
+    title: "Ere UFC secondo l'Elo: chi ha dominato ogni categoria, anno per anno",
     description:
       "Il n. 1 del nostro Elo alla fine di ogni anno, accanto a chi aveva vinto l'ultimo incontro per il titolo. Scopri chi è rimasto in cima più a lungo in ogni categoria UFC.",
   },

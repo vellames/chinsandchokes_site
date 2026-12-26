@@ -12,8 +12,25 @@ import {
 } from './locale';
 
 describe('locales', () => {
-  it('are the eight languages of the site, English first', () => {
-    expect(LOCALES).toEqual(['en', 'pt', 'es', 'it', 'ru', 'fr', 'ja', 'zh']);
+  it('are the sixteen languages of the site, English first', () => {
+    expect(LOCALES).toEqual([
+      'en',
+      'pt',
+      'es',
+      'it',
+      'ru',
+      'fr',
+      'ja',
+      'zh',
+      'de',
+      'nl',
+      'sv',
+      'id',
+      'ko',
+      'cs',
+      'pl',
+      'tr',
+    ]);
     expect(DEFAULT_LOCALE).toBe('en');
   });
 
@@ -27,12 +44,20 @@ describe('locales', () => {
       fr: 'Français',
       ja: '日本語',
       zh: '中文',
+      de: 'Deutsch',
+      nl: 'Nederlands',
+      sv: 'Svenska',
+      id: 'Bahasa Indonesia',
+      ko: '한국어',
+      cs: 'Čeština',
+      pl: 'Polski',
+      tr: 'Türkçe',
     });
   });
 
   it('tells a locale from any other value', () => {
     expect(isLocale('pt')).toBe(true);
-    expect(isLocale('de')).toBe(false);
+    expect(isLocale('xx')).toBe(false);
     expect(isLocale('toString')).toBe(false);
     expect(isLocale(undefined)).toBe(false);
   });
@@ -40,7 +65,24 @@ describe('locales', () => {
   it('has a tag for dates, numbers and the lang attribute', () => {
     const tags = LOCALES.map((locale: Locale) => intlTag(locale));
 
-    expect(tags).toEqual(['en-US', 'pt-BR', 'es', 'it', 'ru', 'fr', 'ja', 'zh-CN']);
+    expect(tags).toEqual([
+      'en-US',
+      'pt-BR',
+      'es',
+      'it',
+      'ru',
+      'fr',
+      'ja',
+      'zh-CN',
+      'de',
+      'nl',
+      'sv',
+      'id',
+      'ko',
+      'cs',
+      'pl',
+      'tr',
+    ]);
   });
 });
 
@@ -91,6 +133,6 @@ describe('splitLocalePath', () => {
 
 describe('SEARCH_LOCALES', () => {
   it('are the languages search engines may list, English first', () => {
-    expect(SEARCH_LOCALES).toEqual(['en', 'pt', 'es']);
+    expect(SEARCH_LOCALES).toEqual(['en', 'pt', 'es', 'it', 'ru', 'fr', 'ja', 'zh']);
   });
 });

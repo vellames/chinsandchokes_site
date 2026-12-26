@@ -1,15 +1,33 @@
 /** The languages of the site. English has the plain address (`/rankings`), the others their own (`/pt/rankings`). */
-export const LOCALES = ['en', 'pt', 'es', 'it', 'ru', 'fr', 'ja', 'zh'] as const;
+export const LOCALES = [
+  'en',
+  'pt',
+  'es',
+  'it',
+  'ru',
+  'fr',
+  'ja',
+  'zh',
+  'de',
+  'nl',
+  'sv',
+  'id',
+  'ko',
+  'cs',
+  'pl',
+  'tr',
+] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
 /**
- * The languages search engines may list. The others have an address too, for the readers, but ask not to be
- * listed: a young site with eight copies of each page looks like spam. Add one here once its texts were reviewed.
+ * The languages search engines may list: the ones whose texts were reviewed against English. The others have an
+ * address too, for the readers, but ask not to be listed: a young site with sixteen copies of each page looks like
+ * spam. Add one here once its texts were reviewed.
  */
-export const SEARCH_LOCALES: readonly Locale[] = ['en', 'pt', 'es'];
+export const SEARCH_LOCALES: readonly Locale[] = ['en', 'pt', 'es', 'it', 'ru', 'fr', 'ja', 'zh'];
 
 /** Each language in its own words, for the picker. */
 export const LOCALE_NAMES: Readonly<Record<Locale, string>> = {
@@ -21,6 +39,14 @@ export const LOCALE_NAMES: Readonly<Record<Locale, string>> = {
   fr: 'Français',
   ja: '日本語',
   zh: '中文',
+  de: 'Deutsch',
+  nl: 'Nederlands',
+  sv: 'Svenska',
+  id: 'Bahasa Indonesia',
+  ko: '한국어',
+  cs: 'Čeština',
+  pl: 'Polski',
+  tr: 'Türkçe',
 };
 
 const TAGS: Readonly<Record<Locale, string>> = {
@@ -32,6 +58,14 @@ const TAGS: Readonly<Record<Locale, string>> = {
   fr: 'fr',
   ja: 'ja',
   zh: 'zh-CN',
+  de: 'de',
+  nl: 'nl',
+  sv: 'sv',
+  id: 'id',
+  ko: 'ko',
+  cs: 'cs',
+  pl: 'pl',
+  tr: 'tr',
 };
 
 export function isLocale(value: unknown): value is Locale {

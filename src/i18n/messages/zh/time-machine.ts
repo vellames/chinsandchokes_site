@@ -41,7 +41,7 @@ export const timeMachine: Messages['timeMachine'] = {
     moved: (places) =>
       places === 0 ? '位置不变' : places > 0 ? `上升 ${places} 位` : `下降 ${-places} 位`,
     retired: '已退役',
-    unranked: '未上榜',
+    unranked: '未进排名',
     lastFought: (month) => `最近一战：${month}`,
   },
   note: (ranked) =>

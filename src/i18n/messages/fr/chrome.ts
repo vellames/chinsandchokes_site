@@ -44,7 +44,7 @@ export const chrome: Messages['chrome'] = {
     },
   },
   notFound: {
-    title: 'Ça a tapé',
+    title: 'Abandon',
     text: "Cette page n'existe pas, ou l'article a été retiré.",
     home: "Retour à l'accueil",
   },

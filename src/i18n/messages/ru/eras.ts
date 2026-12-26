@@ -45,7 +45,7 @@ export const eras: Messages['eras'] = {
   /** Under the name of today's No. 1. */
   standing: {
     lastYear: (year: number) => `Последний год с боями: ${year}`,
-    fresh: (year: number) => `Впервые в ${year} году`,
+    fresh: (year: number) => `Наш № 1 с ${year} года`,
     streak: (count: number, since: number) => `${years(count)} подряд, с ${since} года`,
   },
   longest: (count: number, from: number, to: number) => `${years(count)}, ${from}–${to}`,

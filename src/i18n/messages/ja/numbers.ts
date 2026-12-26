@@ -5,7 +5,7 @@ const count = (n: number) => n.toLocaleString('ja');
 /** `/numbers`: how fights end, and our Elo checked against the results. */
 export const numbers: Messages['numbers'] = {
   meta: {
-    title: '数字で見るUFC：試合の決着と、Eloの答え合わせ',
+    title: '数字で見るUFC：試合の決着と、当サイトのEloの答え合わせ',
     description:
       'UFCの試合が階級ごと、年ごとにどう決着するのか。そして当サイトのEloが有利と見た選手が実際にどれくらい勝ったのか。',
   },

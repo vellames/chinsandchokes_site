@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type Fight,
   type FightSummary,
+  getEras,
   getFight,
   getFightsHub,
   getRankings,
@@ -11,6 +12,7 @@ import {
   linkTeams,
   rating,
 } from '@/modules/fights';
+import { anEraDivision } from '@/modules/fights/testing/era-fixtures';
 import {
   aFight,
   aFighter,
@@ -28,6 +30,7 @@ import FightPage, { generateMetadata, generateStaticParams } from './page';
 
 vi.mock(import('@/modules/fights'), async (importOriginal) => ({
   ...(await importOriginal()),
+  getEras: vi.fn(),
   getFight: vi.fn(),
   getFightsHub: vi.fn(),
   getRankings: vi.fn(),
@@ -72,6 +75,7 @@ describe('/fights/[event]/[fight]', () => {
   beforeEach(() => {
     vi.mocked(getFight).mockResolvedValue(shown(DECISION));
     vi.mocked(getRankings).mockResolvedValue(null);
+    vi.mocked(getEras).mockResolvedValue([]);
     vi.mocked(getRecords).mockResolvedValue({ peaks: [], upsets: [], years: [] });
     vi.mocked(getArticlesMentioning).mockResolvedValue([]);
     vi.mocked(linkTeams).mockImplementation(async (teams) =>
@@ -201,6 +205,22 @@ describe('/fights/[event]/[fight]', () => {
     expect(page.getByText(/\(joined that year\)/)).toBeInTheDocument();
     expect(page.queryByText(/Third Gym/)).not.toBeInTheDocument();
     expect(page.getByText("We don't know the team at the time")).toBeInTheDocument();
+  });
+
+  it('links the eras of the division, when it has a page of them', async () => {
+    vi.mocked(getEras).mockResolvedValue([anEraDivision()]);
+
+    const page = await render();
+
+    const eras = page.getByRole('link', { name: /Lightweight eras/ });
+    expect(eras).toHaveAttribute('href', '/eras/lightweight');
+    expect(eras).toHaveTextContent(MESSAGES.en.fight.explore.eras.note);
+  });
+
+  it('has no link to the eras of a division without them', async () => {
+    const page = await render();
+
+    expect(page.queryByRole('link', { name: /Lightweight eras/ })).not.toBeInTheDocument();
   });
 
   it('links the division ranking and the place among the upsets', async () => {

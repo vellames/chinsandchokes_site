@@ -138,7 +138,7 @@ export const elo: Messages['elo'] = {
       '新しく来た選手は、そのキャリアを持ち込みます。他団体で強い相手に勝っていれば、高い数字でUFCに入ります。違いが最も大きかったのは、新しく来た選手の試合です。2021年以降のそうした試合で、当サイトのEloが有利とした選手が勝った割合は、こうしたキャリアを数えない場合の56%から63%に上がりました。',
     gaethje: {
       title: 'Justin Gaethje vs. Michael Johnson',
-      result: 'Gaethjeの2ラウンドKO勝ち',
+      result: 'Gaethjeが2ラウンドKO勝ち',
       text: 'Justin GaethjeのUFCデビュー戦です。それまで他団体で17戦17勝でした。最初の一発を打つ前から、2000近い数字になっていました。',
     },
   },

@@ -256,6 +256,6 @@ export const fightParts: Messages['fightParts'] = {
     intro: 'Залы, для которых у нас есть годы. Боец может тренироваться в нескольких одновременно.',
     /** The tooltip of a bar: the gym and its years ("Since 2019", "2012 to 2015"). */
     stay: (gym: string, years: string) => `${gym}, ${years}`,
-    alsoListed: (gyms: readonly string[]) => `Также указаны, без годов: ${list(gyms)}.`,
+    alsoListed: (gyms: readonly string[]) => `Также указаны, без указания лет: ${list(gyms)}.`,
   },
 };

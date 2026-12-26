@@ -13,7 +13,7 @@ export const daily: Messages['daily'] = {
     division: 'Дивизион',
     country: 'Страна',
     stance: 'Стойка',
-    born: 'Родился',
+    born: 'Год рождения',
     debut: (promotion) => `Дебют в ${promotion}`,
     best: 'Лучший Elo',
   },

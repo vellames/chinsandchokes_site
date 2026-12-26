@@ -150,7 +150,7 @@ export const fr: Words = {
       finish: (o: { detail: string | null; time: string; round: number; card: CardAtFinish }) => {
         const when = `${o.detail ? `${o.detail}, à` : 'À'} ${o.time} du round ${o.round}.`;
         if (o.card.kind === 'none') return when;
-        if (o.card.kind === 'even') return `${when} Notre juge IA avait une égalité jusque-là.`;
+        if (o.card.kind === 'even') return `${when} Notre juge IA voyait une égalité jusque-là.`;
         return `${when} Notre juge IA donnait l'avantage à ${o.card.name} ${o.card.untilThen ? 'jusque-là, ' : ''}après ${count(o.card.rounds, 'round')}.`;
       },
       noScores:
@@ -192,7 +192,7 @@ export const fr: Words = {
         `${count(landed, 'frappe significative', 'frappes significatives')} de chaque côté.`,
       /** `name` landed more. */
       moreStrikes: (name: string, landed: number, otherLanded: number) =>
-        `${name} a touché ${count(landed, 'frappe significative', 'frappes significatives')}, contre ${otherLanded}.`,
+        `${name} a placé ${count(landed, 'frappe significative', 'frappes significatives')}, contre ${otherLanded}.`,
       /** At least one of the four is there. */
       actions: (name: string, did: RoundActions) => {
         const parts = [
@@ -564,7 +564,7 @@ export const fr: Words = {
      * numbers come written with `rate` or `share`.
      */
     volume: (one: string, n: string, two: string, m: string) =>
-      `${one} touche ${n} frappes significatives par minute, ${two} ${m}.`,
+      `${one} place ${n} frappes significatives par minute, ${two} ${m}.`,
     defense: (one: string, n: string, two: string, m: string) =>
       `${one} encaisse ${n} frappes significatives par minute, ${two} ${m}.`,
     accuracy: (one: string, n: string, two: string, m: string) =>

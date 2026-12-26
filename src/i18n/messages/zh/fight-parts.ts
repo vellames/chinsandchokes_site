@@ -147,11 +147,11 @@ export const fightParts: Messages['fightParts'] = {
     landed: '成功',
     stopped: '被防住',
     /** Under a fighter's name: how many of their attempts worked. */
-    tally: (landed: number, tried: number) => `${tried}次中成功${landed}次`,
+    tally: (landed: number, tried: number) => `${tried} 次中成功 ${landed} 次`,
     /** Under the name of a fighter who never tried one. */
     noAttempts: '没有尝试',
     /** The key of the part of the round that was never fought. `time` is a clock: "2:30". */
-    endedAt: (time: string) => `比赛在${time}结束`,
+    endedAt: (time: string) => `比赛在 ${time} 结束`,
     /** The tooltip of one takedown attempt: the time in the round, who tried, and if it worked. */
     attemptTitle: (time: string, name: string, landed: boolean) =>
       `${time} ${name}，${landed ? '成功' : '被防住'}`,

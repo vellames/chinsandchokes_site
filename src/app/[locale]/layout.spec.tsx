@@ -106,7 +106,7 @@ describe('root layout', () => {
       expect(metadata.description).toMatch(/An Elo for every UFC fighter/);
     });
 
-    it.each(['en', 'pt', 'es'] as const)(
+    it.each(['en', 'pt', 'es', 'it', 'ru', 'fr', 'ja', 'zh'] as const)(
       'may be listed by search engines in %s',
       async (locale) => {
         testLocale.set(locale);
@@ -116,12 +116,12 @@ describe('root layout', () => {
     );
 
     it('asks not to be listed in the languages still under review', async () => {
-      testLocale.set('ja');
+      testLocale.set('de');
 
       const metadata = await generateMetadata();
 
       expect(metadata.robots).toEqual({ index: false, follow: true });
-      expect(metadata.openGraph).toMatchObject({ locale: 'ja' });
+      expect(metadata.openGraph).toMatchObject({ locale: 'de' });
     });
 
     it('resolves relative addresses against the public origin', async () => {

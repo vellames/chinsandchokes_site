@@ -3,7 +3,7 @@ import type { Messages } from '..';
 /** `/daily`: the fighter of the day. What the browser says while playing is in `client.daily`. */
 export const daily: Messages['daily'] = {
   meta: {
-    title: 'Fighter del giorno: indovina chi è della UFC',
+    title: 'Fighter del giorno: indovina il fighter UFC',
     description:
       'Un nome nuovo da indovinare ogni giorno, in sei tentativi. Ognuno ti dice cosa è giusto e da che parte andare.',
   },

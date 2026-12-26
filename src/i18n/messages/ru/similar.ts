@@ -14,9 +14,9 @@ export const similar: Messages['similar'] = {
   },
   closerThan: 'Ближе, чем',
   men: (other, name, share) =>
-    `${other} и ${name}: по стилю это ближе, чем ${share} мужчин, которых мы сравнили.`,
+    `По стилю ${other} ближе к ${name}, чем ${share} мужчин, которых мы сравнили.`,
   women: (other, name, share) =>
-    `${other} и ${name}: по стилю это ближе, чем ${share} женщин, которых мы сравнили.`,
+    `По стилю ${other} ближе к ${name}, чем ${share} женщин, которых мы сравнили.`,
   notQuality: 'Речь о том, как они дерутся, а не о том, насколько хорошо.',
   percent: (share) => `${share}%`,
   habits: {

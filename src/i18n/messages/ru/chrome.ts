@@ -44,7 +44,7 @@ export const chrome: Messages['chrome'] = {
     },
   },
   notFound: {
-    title: 'Сдача',
+    title: 'Сдаёмся',
     text: 'Такой страницы нет, или материал сняли с публикации.',
     home: 'На главную',
   },

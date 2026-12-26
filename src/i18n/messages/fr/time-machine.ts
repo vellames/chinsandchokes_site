@@ -44,5 +44,5 @@ export const timeMachine: Messages['timeMachine'] = {
     lastFought: (month) => `Dernier combat\u00a0: ${month}`,
   },
   note: (ranked) =>
-    `La dernière colonne donne la place de chaque nom dans notre classement d'aujourd'hui. La liste compte ceux qui avaient combattu dans les 18 mois précédant ce jour, avec les seuls résultats connus alors\u00a0: ${ranked} ${ranked === 1 ? 'nom' : 'noms'} à ce poids.`,
+    `La dernière colonne donne la place de chaque nom dans notre classement d'aujourd'hui. La liste compte ceux qui avaient combattu dans les 18 mois précédant ce jour, avec les seuls résultats connus alors\u00a0: ${ranked} ${ranked < 2 ? 'nom' : 'noms'} à ce poids.`,
 };

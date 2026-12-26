@@ -126,7 +126,7 @@ export const elo: Messages['elo'] = {
       '新人会带着这段战绩进来。如果你在别处击败过好手，进入 UFC 时数字就很高。差别最大的是有新人出战的比赛：2021 年以来，我们的 Elo 看好的一方赢下了其中的 63%，而不计这些战绩时是 56%。',
     gaethje: {
       title: 'Justin Gaethje vs Michael Johnson',
-      result: 'Gaethje 第二回合 KO 获胜',
+      result: 'Gaethje 第 2 回合 KO 获胜',
       text: '这是 Justin Gaethje 的 UFC 首秀，此前在别处 17 战 17 胜。第一拳还没打出，数字就已接近 2000。',
     },
   },
