@@ -20,6 +20,7 @@ import { paths } from '@/lib/site';
 import { EloChange } from '@/components/atoms/elo-change/elo-change';
 import { FighterThumb } from '@/components/atoms/fighter-thumb/fighter-thumb';
 import { ResultBadge } from '@/components/atoms/result-badge/result-badge';
+import { CareerFilter } from '@/components/organisms/career-filter/career-filter';
 import { EloReasonText } from '@/components/molecules/elo-reason/elo-reason';
 
 type Words = Messages['profileParts'];
@@ -34,58 +35,62 @@ const METHOD = {
 /** Some fighters list many gyms for one year; the most likely come first. */
 const TEAMS = 2;
 
-/** The same columns for the names on top and for every row, from the width of a small laptop up. */
-const COLUMNS =
-  'lg:grid-cols-[2.25rem_minmax(0,1.5fr)_minmax(0,1.6fr)_4.75rem_8.5rem_6rem_7rem] lg:gap-x-5';
-
 /**
  * Every professional fight of a career, newest first, as a ruled table. The ones we rate show the points and open
  * to say why. `stays` are the gyms of the fighter, to say the team of each night; `name` because the row shows the
- * opponent. `between` has the moves with no fight (career.movesBetween), so the numbers add up from one row to the next.
+ * opponent. `between` has the moves with no fight (career.movesBetween), so the numbers add up from one row to the next;
+ * they only show in the whole career, where the next fight is the next row. After `recent` fights the list folds.
  */
 export function CareerList({
   entries,
   between,
   stays,
   name,
+  recent,
 }: {
   entries: readonly CareerEntry[];
   between: ReadonlyMap<string, RatingChange>;
   stays: readonly Stint[];
   name: string;
+  recent: number;
 }) {
-  const words = useT().profileParts;
+  const { profileParts: words, fighter } = useT();
   const t = words.careerList;
   const locale = useLocale();
+  const views = career.views(entries, locale);
   const rated = entries.some((item) => item.kind === 'fight' && item.entry.elo);
   return (
-    <div className="card">
-      <div
-        aria-hidden="true"
-        data-testid="career-head"
-        className={`hidden border-b border-line py-2.5 text-sm font-semibold text-muted lg:grid ${COLUMNS}`}
-      >
-        <span />
-        <span>{t.opponent}</span>
-        <span>{t.howAndWhere}</span>
-        {rated && <span className="text-right">{t.points}</span>}
-        {rated && <span className="text-right">{t.eloAfter}</span>}
-      </div>
-      <ul>
-        {entries.map((item) => {
-          const row =
-            item.kind === 'fight'
-              ? fromFight(item.entry, words, locale)
-              : fromBout(item.entry, words);
-          const day = formatDay(item.date, locale);
-          const change = row.elo && rating.difference(row.elo);
-          const idle = between.get(row.key);
-          const teams = gyms.teamsOn(stays, item.date).slice(0, TEAMS);
-          return (
-            <li
-              key={row.key}
-              className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-line py-3 first:border-t-0 ${COLUMNS}`}
-            >
+    <CareerFilter
+      views={views.map(({ key, label, entries: cut }) => ({ key, label, count: cut.length }))}
+      recent={recent}
+      older={fighter.fights.older(entries.length - recent)}
+      head={
+        <div
+          aria-hidden="true"
+          data-testid="career-head"
+          className="career-columns hidden border-b border-line py-2.5 text-sm font-semibold text-muted lg:grid"
+        >
+          <span />
+          <span>{t.opponent}</span>
+          <span>{t.howAndWhere}</span>
+          {rated && <span className="text-right">{t.points}</span>}
+          {rated && <span className="text-right">{t.eloAfter}</span>}
+        </div>
+      }
+      rows={entries.map((item) => {
+        const row =
+          item.kind === 'fight'
+            ? fromFight(item.entry, words, locale)
+            : fromBout(item.entry, words);
+        const day = formatDay(item.date, locale);
+        const change = row.elo && rating.difference(row.elo);
+        const idle = between.get(row.key);
+        const teams = gyms.teamsOn(stays, item.date).slice(0, TEAMS);
+        return {
+          key: row.key,
+          cuts: views.filter((view) => view.entries.includes(item)).map((view) => view.key),
+          content: (
+            <>
               <ResultBadge result={row.result} className="-skew-x-[10deg]" />
               <div className="flex min-w-0 items-center gap-3">
                 <FighterThumb fighter={row.opponent} />
@@ -104,7 +109,7 @@ export function CareerList({
                   )}
                 </div>
               </div>
-              <div className="col-span-full row-start-2 mt-2 min-w-0 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:mt-0">
+              <div className="career-night">
                 {(row.how || row.title) && (
                   <p className="flex flex-wrap items-center gap-x-2.5 text-[0.9375rem]">
                     {row.how && <span>{row.how}</span>}
@@ -148,7 +153,7 @@ export function CareerList({
                       elo: (elo) => <span className="num block">{elo}</span>,
                     })}
                     {idle && (
-                      <span className="block text-sm text-muted">
+                      <span className="hidden text-sm text-muted group-data-[cut=all]/career:block">
                         {t.beforeNext(rating.signed(rating.difference(idle)))}
                       </span>
                     )}
@@ -158,12 +163,12 @@ export function CareerList({
               {(row.reason || row.link) && (
                 <div className="col-span-full flex flex-wrap items-start gap-x-6 lg:contents">
                   {row.reason && change !== null && (
-                    <details className="group min-w-0 open:basis-full lg:col-start-6 lg:row-start-1 lg:open:col-span-full lg:open:col-start-1 lg:open:row-start-2">
-                      <summary className="link flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-sm [&::-webkit-details-marker]:hidden">
+                    <details className="group career-why">
+                      <summary className="link career-why-button">
                         <svg
                           viewBox="0 0 12 12"
                           aria-hidden="true"
-                          className="size-3 fill-none stroke-current stroke-2 transition-transform group-open:rotate-90"
+                          className="career-arrow group-open:rotate-90"
                         >
                           <path d="m4 1.5 4.5 4.5L4 10.5" />
                         </svg>
@@ -187,11 +192,11 @@ export function CareerList({
                   )}
                 </div>
               )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+            </>
+          ),
+        };
+      })}
+    />
   );
 }
 

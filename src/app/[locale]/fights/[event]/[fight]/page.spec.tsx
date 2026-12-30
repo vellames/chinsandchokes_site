@@ -3,21 +3,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type Fight,
   type FightSummary,
-  getEras,
   getFight,
   getFightsHub,
-  getRankings,
-  getRecords,
+  getSignposts,
   group,
   linkTeams,
-  rating,
 } from '@/modules/fights';
-import { anEraDivision } from '@/modules/fights/testing/era-fixtures';
 import {
   aFight,
   aFighter,
   anElo,
-  aRanked,
   aRound,
 } from '@/modules/fights/testing/in-memory-fight-repository';
 import { getArticlesMentioning } from '@/modules/news';
@@ -30,15 +25,14 @@ import FightPage, { generateMetadata, generateStaticParams } from './page';
 
 vi.mock(import('@/modules/fights'), async (importOriginal) => ({
   ...(await importOriginal()),
-  getEras: vi.fn(),
   getFight: vi.fn(),
   getFightsHub: vi.fn(),
-  getRankings: vi.fn(),
-  getRecords: vi.fn(),
+  getSignposts: vi.fn(),
   linkTeams: vi.fn(),
 }));
 vi.mock('@/modules/news', () => ({ getArticlesMentioning: vi.fn() }));
 
+const NO_SIGNPOSTS = { divisions: [], eras: [], upsets: [], peaks: [], highest: null };
 const DECISION = aFight({ slug: 'alves-vs-braga' });
 /** A title fight stopped in round 2, with Elo, teams and a place among the upsets. */
 const FINISH = aFight({
@@ -74,9 +68,7 @@ const render = async () => within(await renderServer(<FightPage {...props()} />)
 describe('/fights/[event]/[fight]', () => {
   beforeEach(() => {
     vi.mocked(getFight).mockResolvedValue(shown(DECISION));
-    vi.mocked(getRankings).mockResolvedValue(null);
-    vi.mocked(getEras).mockResolvedValue([]);
-    vi.mocked(getRecords).mockResolvedValue({ peaks: [], upsets: [], years: [] });
+    vi.mocked(getSignposts).mockResolvedValue(NO_SIGNPOSTS);
     vi.mocked(getArticlesMentioning).mockResolvedValue([]);
     vi.mocked(linkTeams).mockImplementation(async (teams) =>
       group.linkTeams(teams, new Set(['nova-uniao'])),
@@ -208,7 +200,7 @@ describe('/fights/[event]/[fight]', () => {
   });
 
   it('links the eras of the division, when it has a page of them', async () => {
-    vi.mocked(getEras).mockResolvedValue([anEraDivision()]);
+    vi.mocked(getSignposts).mockResolvedValue({ ...NO_SIGNPOSTS, eras: ['lightweight'] });
 
     const page = await render();
 
@@ -225,16 +217,10 @@ describe('/fights/[event]/[fight]', () => {
 
   it('links the division ranking and the place among the upsets', async () => {
     vi.mocked(getFight).mockResolvedValue(shown(FINISH));
-    vi.mocked(getRankings).mockResolvedValue(
-      rating.toRankings(
-        [aRanked('Ana Alves'), aRanked('Bia Braga', { divisionRank: 2 })],
-        '2026-12-12',
-      ),
-    );
-    vi.mocked(getRecords).mockResolvedValue({
-      peaks: [],
-      upsets: [aFight(), FINISH],
-      years: [],
+    vi.mocked(getSignposts).mockResolvedValue({
+      ...NO_SIGNPOSTS,
+      divisions: [{ slug: 'lightweight', name: 'Lightweight', size: 2 }],
+      upsets: ['another-fight', FINISH.id],
     });
 
     const page = await render();

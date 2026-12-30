@@ -6,7 +6,6 @@ import { PageActions } from '@/components/molecules/page-actions/page-actions';
 import { PhotoCredits } from '@/components/molecules/photo-credits/photo-credits';
 import { SectionHeading } from '@/components/molecules/section-heading/section-heading';
 import { ArticleGrid } from '@/components/organisms/article-grid/article-grid';
-import { CareerFilter } from '@/components/organisms/career-filter/career-filter';
 import { CareerList } from '@/components/organisms/career-list/career-list';
 import { type ExploreLink, ExploreLinks } from '@/components/organisms/explore-links/explore-links';
 import { FighterCareer } from '@/components/organisms/fighter-career/fighter-career';
@@ -19,12 +18,11 @@ import {
   career,
   divisionName,
   type FighterProfile,
-  getEras,
+  getDivisionTable,
   getFighter,
   getFighterStyle,
   getFightsHub,
-  getRankings,
-  getRecords,
+  getSignposts,
   getTeamLinks,
   getTitleStretches,
   gyms,
@@ -44,7 +42,6 @@ import { breadcrumbs } from '@/lib/structured-data';
 type Props = PageProps<'/[locale]/fighters/[slug]'>;
 
 const RECENT_FIGHTS = 10;
-const NO_MOVES = new Map<string, never>();
 
 export async function generateStaticParams() {
   // Prerender the fighters of the latest card; every other page renders on its first visit and is then cached.
@@ -84,8 +81,7 @@ async function FighterView({ params }: Pick<Props, 'params'>) {
   ]);
   const entries = career.timeline(fighter);
   // A few more than the limit isn't worth a click.
-  const shown = entries.length > RECENT_FIGHTS + 3 ? RECENT_FIGHTS : entries.length;
-  const between = career.movesBetween(fighter.fights);
+  const recent = entries.length > RECENT_FIGHTS + 3 ? RECENT_FIGHTS : entries.length;
   const elsewhere = entries.some((entry) => entry.kind === 'bout');
   const teamHistory = (
     <TeamHistory stays={stays} through={entries[0] && Number(entries[0].date.slice(0, 4))} />
@@ -128,46 +124,12 @@ async function FighterView({ params }: Pick<Props, 'params'>) {
               .filter(Boolean)
               .join(' ')}
           </p>
-          <CareerFilter
-            views={career.views(entries, locale).map(({ key, label, entries: cut }) => ({
-              key,
-              label,
-              count: cut.length,
-              list:
-                key === 'all' ? (
-                  <>
-                    <CareerList
-                      entries={entries.slice(0, shown)}
-                      between={between}
-                      stays={fighter.gyms}
-                      name={fighter.shortName}
-                    />
-                    {entries.length > shown && (
-                      <details className="group">
-                        <summary className="link mt-3 flex min-h-11 w-fit cursor-pointer list-none items-center group-open:hidden [&::-webkit-details-marker]:hidden">
-                          {t.fights.older(entries.length - shown)}
-                        </summary>
-                        <div className="mt-4">
-                          <CareerList
-                            entries={entries.slice(shown)}
-                            between={between}
-                            stays={fighter.gyms}
-                            name={fighter.shortName}
-                          />
-                        </div>
-                      </details>
-                    )}
-                  </>
-                ) : (
-                  // The moves between fights only add up in the whole career.
-                  <CareerList
-                    entries={cut}
-                    between={NO_MOVES}
-                    stays={fighter.gyms}
-                    name={fighter.shortName}
-                  />
-                ),
-            }))}
+          <CareerList
+            entries={entries}
+            between={career.movesBetween(fighter.fights)}
+            stays={fighter.gyms}
+            name={fighter.shortName}
+            recent={recent}
           />
           {fighter.rating && <p className="mt-4 max-w-3xl text-sm text-muted">{t.fights.note}</p>}
         </section>
@@ -201,9 +163,13 @@ async function exploreLinks(
   t: Messages['fighter']['explore'],
   locale: Locale,
 ): Promise<ExploreLink[]> {
-  const [rankings, { peaks }, eras] = await Promise.all([getRankings(), getRecords(), getEras()]);
-  const near = rating.rivals(rankings, fighter.slug, 2);
-  const peak = peaks.findIndex((p) => p.fighter.slug === fighter.slug) + 1;
+  const { division, divisionRank } = fighter.rating ?? {};
+  const [{ eras, peaks, highest }, table] = await Promise.all([
+    getSignposts(),
+    division && divisionRank ? getDivisionTable(rating.divisionSlug(division)) : null,
+  ]);
+  const near = table && rating.rivals({ divisions: [table] }, fighter.slug, 2);
+  const peak = peaks.indexOf(fighter.slug) + 1;
   const disagreed = fighter.fights.filter(({ fight }) => fight.aiDisagrees).length;
   return [
     ...(near?.around ?? []).map((rival) => ({
@@ -222,7 +188,7 @@ async function exploreLinks(
           },
         ]
       : []),
-    ...(near && eras.some((division) => division.slug === near.table.slug)
+    ...(near && eras.includes(near.table.slug)
       ? [
           {
             href: paths.era(near.table.slug),
@@ -237,12 +203,7 @@ async function exploreLinks(
             href: paths.records(),
             title: t.peak.title(peak),
             note: t.peak.note,
-            fighters: [
-              ...peaks
-                .slice(0, 1)
-                .flatMap((p) => (p.fighter.slug === fighter.slug ? [] : [p.fighter])),
-              fighter,
-            ],
+            fighters: highest && peak > 1 ? [highest, fighter] : [fighter],
           },
         ]
       : []),

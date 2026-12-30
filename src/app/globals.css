@@ -220,6 +220,47 @@ body {
   color: var(--color-ink);
 }
 
+/* The parts of a row that repeats dozens of times in a page. The page carries the name of a class twice for each row (in
+   the HTML and in React's data), and hosting is paid by the size of the page: a long list of utilities there adds up. */
+@utility thumb {
+  @apply relative grid h-12 w-10 shrink-0 place-items-center bg-tile text-sm font-semibold text-bone;
+}
+@utility thumb-flag {
+  @apply absolute -right-1 -bottom-1 w-4 rounded-[2px];
+}
+@utility flag {
+  @apply aspect-[4/3] h-auto object-cover ring-1 ring-black/40;
+}
+
+/* A fight in the list of a career: the same columns for the names on top and for every row, from a small laptop up. */
+@utility career-columns {
+  @variant lg {
+    column-gap: 1.25rem;
+    grid-template-columns: 2.25rem minmax(0, 1.5fr) minmax(0, 1.6fr) 4.75rem 8.5rem 6rem 7rem;
+  }
+}
+@utility career-row {
+  display: grid;
+  align-items: center;
+
+  @variant max-lg {
+    column-gap: 0.75rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+@utility career-night {
+  @apply col-span-full row-start-2 mt-2 min-w-0 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:mt-0;
+}
+@utility career-why {
+  @apply min-w-0 open:basis-full lg:col-start-6 lg:row-start-1 lg:open:col-span-full lg:open:col-start-1 lg:open:row-start-2;
+}
+@utility career-why-button {
+  @apply flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 text-sm [&::-webkit-details-marker]:hidden;
+}
+@utility career-arrow {
+  @apply size-3 fill-none stroke-current stroke-2 transition-transform;
+}
+
 /* Black-and-white documentary photography. */
 @utility photo-bw {
   filter: grayscale(1) contrast(1.08);

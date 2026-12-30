@@ -81,12 +81,13 @@ export async function getArticle(slug: string) {
 }
 
 /**
- * The stories in a fighter's or a fight's page. For hours: a page lives as long as its shortest read, and those pages
- * are thousands and heavy to build. A story published through the API still shows up at once.
+ * The stories in a fighter's or a fight's page. For a day, like everything else there: a page lives as long as its
+ * shortest read, and those pages are thousands, heavy to build and paid each time they are built. A story published
+ * through the API still shows up at once; a scheduled or hand-typed one, within a day.
  */
 export async function getArticlesMentioning(words: readonly string[]) {
   'use cache';
-  cacheLife('hours');
+  cacheLife('days');
   cacheTag(NEWS_CACHE_TAG);
   return news().getArticlesMentioning.execute({ words });
 }

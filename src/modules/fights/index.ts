@@ -33,6 +33,7 @@ import { GetNumbersUseCase } from './application/get-numbers.use-case';
 import { GetRankingTrailsUseCase } from './application/get-ranking-trails.use-case';
 import { GetRankingsUseCase } from './application/get-rankings.use-case';
 import { GetRecordsUseCase } from './application/get-records.use-case';
+import { GetSignpostsUseCase } from './application/get-signposts.use-case';
 import { GetStrangePathsUseCase } from './application/get-strange-paths.use-case';
 import { GetTeamRecordUseCase } from './application/get-team-record.use-case';
 import { ImportFightEventUseCase } from './application/import-fight-event.use-case';
@@ -53,6 +54,9 @@ import { PrismaFightRepository } from './infra/prisma-fight-repository';
  *
  * What reads whole tables is `'use cache: remote'`, one copy for every server; a plain `'use cache'` lives in a single
  * server, so it is only for one fighter, one fight or one event (`src/conventions/cache.spec.ts`).
+ *
+ * The shared cache is paid by the size of what is read, 8 KB at a time. A page there are thousands of never reads a whole
+ * list: it reads `getSignposts`, `getDivisionTable`, or an answer about one fighter that is itself shared.
  */
 export const FIGHTS_CACHE_TAG = 'fights';
 
@@ -93,6 +97,7 @@ function wire() {
     getRankings: new GetRankingsUseCase(repository),
     getRankingTrails: new GetRankingTrailsUseCase(repository),
     getRecords: new GetRecordsUseCase(repository),
+    getSignposts: new GetSignpostsUseCase(),
     getClosestFights: new GetClosestFightsUseCase(repository),
     getDayRanking: new GetDayRankingUseCase(repository),
     findPath: new FindPathUseCase(repository),
@@ -190,6 +195,21 @@ export async function getRecords() {
   return fights().getRecords.execute();
 }
 
+/** What the page of a fight or a fighter needs to link to the big lists, without reading them. */
+export async function getSignposts() {
+  'use cache: remote';
+  cached();
+  const [rankings, records, eras] = await Promise.all([getRankings(), getRecords(), getEras()]);
+  return fights().getSignposts.execute({ rankings, records, eras });
+}
+
+/** Our ranking of one division; null when we have none. */
+export async function getDivisionTable(slug: string) {
+  'use cache: remote';
+  cached();
+  return (await getRankings())?.divisions.find((table) => table.slug === slug) ?? null;
+}
+
 /** How fights end, by year and by division, and how often the fighter our Elo favored won. */
 export async function getNumbers() {
   'use cache: remote';
@@ -251,7 +271,7 @@ export function getDailyPhoto(day: string) {
 
 /** When a fighter was the last title-fight winner of a division. */
 export async function getTitleStretches(slug: string) {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getTitleStretches.execute({ slug });
 }
@@ -284,13 +304,19 @@ export async function getTeamRecord(name: string, limit: number) {
   return fights().getTeamRecord.execute({ name, limit });
 }
 
+/** The slugs of the teams with a page. */
+async function listTeamPages() {
+  'use cache: remote';
+  cached();
+  return (await getGroupTables('team')).all.map(({ slug }) => slug);
+}
+
 /** Adds the address of each team that has a page. */
 export async function linkTeams<T extends { readonly name: string }>(
   teams: readonly T[],
 ): Promise<(T & { slug: string | null })[]> {
   if (teams.length === 0) return [];
-  const { all } = await getGroupTables('team');
-  return linked(teams, new Set(all.map((t) => t.slug)));
+  return linked(teams, new Set(await listTeamPages()));
 }
 
 /** The fighter's teams today. */
@@ -309,6 +335,8 @@ export async function getPicturedFighters() {
 
 /** Fighters named in a story, at most `limit`, with their place in our ranking when they have one. */
 export async function getFightersNamed(text: string, limit: number) {
+  'use cache: remote';
+  cached();
   const [index, rankings] = await Promise.all([getFighterIndex(), getRankings()]);
   return namedFighters(text, index, rankings, limit);
 }
@@ -342,7 +370,7 @@ export async function importFighterProfiles(input: unknown) {
 
 /** Where a fighter's fights take place, and the star who fights the most alike. Null when we saw too little. */
 export async function getFighterStyle(slug: string) {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getFighterStyle.execute(slug);
 }
@@ -354,7 +382,7 @@ export async function getStyleIndex() {
 
 /** Who fights like a fighter: among the stars (an Elo of 2200 or more, once), or among everyone. */
 export async function getSimilarFighters(slug: string, everyone: boolean, limit: number) {
-  'use cache';
+  'use cache: remote';
   cached();
   return fights().getSimilarFighters.execute({ slug, everyone, limit });
 }
@@ -367,6 +395,7 @@ export async function importFighterRatings(input: unknown) {
 }
 
 export type { FighterStyleOutput as FighterStyle } from './application/get-fighter-style.use-case';
+export type { SignpostsOutput as Signposts } from './application/get-signposts.use-case';
 export type { SimilarFightersOutput as SimilarFighters } from './application/get-similar-fighters.use-case';
 export {
   CONTROLS,

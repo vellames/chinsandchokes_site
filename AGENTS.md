@@ -124,6 +124,14 @@ Other rules:
   `'use cache'` lives in one server only: every new page would run the slow queries again, and a crawler is enough to
   block the database. Plain is for one fighter, one fight, one event (`src/conventions/cache.spec.ts`). A page lives as long as its
   shortest read, so a heavy page never reads something kept for minutes.
+- **The shared cache is paid by the size of what is read** (8 KB at a time), and crawlers open every page in every language. A page
+  there are thousands of (a fighter, a fight) never reads a whole list: it reads `getSignposts` (what its links need to know about
+  the rankings, the records and the eras), `getDivisionTable` (one division) or an answer about one fighter, itself in the shared
+  cache (`getFighterStyle`, `getTitleStretches`). `src/conventions/cache.spec.ts` checks both pages.
+- **A page is paid each time it is built, by its size.** The pages of a fighter and of a fight live for a day, so nothing they read may
+  be kept for less (`getArticlesMentioning` is `days`: a story published through the API still shows at once). Send each thing once:
+  a client component that filters gets the rows with the cuts they are in (`CareerFilter`), never one list per cut. The classes of a
+  row that repeats dozens of times in a page are one `@utility` in `globals.css` (`thumb`, `career-row`), not a long list.
 - Cache Components is on. Data reads go through the cached functions of a module's `index.ts`; pages that read
   `params`/`searchParams` do it inside `<Suspense>`; dynamic routes need `generateStaticParams` with at least one entry.
 - Prettier formats everything (`npm run format`): single quotes, semicolons, 100 columns.
@@ -208,6 +216,8 @@ Dutch, Swedish, Indonesian, Korean, Czech, Polish and Turkish:
 - `/sitemap.xml` is a list of one sitemap per language (`app/sitemaps`, at `/sitemaps/sitemap/<language>.xml`). The pages come
   from `src/lib/search-pages.ts`: a new page goes there in the same change. Of the comparisons, only the best ten of each
   division two by two are listed.
+- `robots.txt` keeps crawlers out of searches and filters (`/fights?...`, `/compare?...`): endless addresses, built on every request.
+  A new page with a search in its address goes on that list (`src/app/robots.ts`), and what it leads to in the sitemap.
 - Structured data goes through `JsonLd` and `src/lib/structured-data.ts` (the site, breadcrumbs, an event). Names, days and
   addresses only: never our numbers or the licensed ones.
 - A page has a picture for shared links: `opengraph-image.tsx` next to it, drawn by `lib/share-image.tsx`, in English. The

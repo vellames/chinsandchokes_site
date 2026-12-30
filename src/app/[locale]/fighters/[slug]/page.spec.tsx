@@ -2,19 +2,17 @@ import { within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type FighterProfile,
-  getEras,
+  getDivisionTable,
   getFighter,
   getFighterStyle,
   getFightsHub,
-  getRankings,
   getTitleStretches,
-  getRecords,
+  getSignposts,
   getTeamLinks,
   group,
   linkTeams,
   rating,
 } from '@/modules/fights';
-import { anEraDivision } from '@/modules/fights/testing/era-fixtures';
 import { aBout, anAnalysed, aRating, aStint } from '@/modules/fights/testing/fighter-fixtures';
 import {
   aFight,
@@ -35,16 +33,23 @@ import FighterPage, { generateMetadata, generateStaticParams } from './page';
 vi.mock(import('@/modules/fights'), async (importOriginal) => ({
   ...(await importOriginal()),
   getFighter: vi.fn(),
-  getEras: vi.fn(),
+  getDivisionTable: vi.fn(),
   getFighterStyle: vi.fn(async () => null),
   getFightsHub: vi.fn(),
-  getRankings: vi.fn(),
-  getRecords: vi.fn(),
+  getSignposts: vi.fn(),
   getTitleStretches: vi.fn(),
   getTeamLinks: vi.fn(),
   linkTeams: vi.fn(),
 }));
 vi.mock('@/modules/news', () => ({ getArticlesMentioning: vi.fn() }));
+
+const NO_SIGNPOSTS = { divisions: [], eras: [], upsets: [], peaks: [], highest: null };
+/** Our lightweight list, in this order. */
+const lightweights = (...names: string[]) =>
+  rating.toRankings(
+    names.map((name, i) => aRanked(name, { divisionRank: i + 1 })),
+    '2026-12-12',
+  ).divisions[0]!;
 
 /** Bia Braga is corner b, the winner, of every `anAnalysed()`. */
 const UNKNOWN = aProfile('Bia Braga');
@@ -65,6 +70,8 @@ const RATED = aProfile('Bia Braga', {
   bouts: [aBout()],
 });
 
+const RANKED = { ...UNKNOWN, rating: aRating({ division: 'Lightweight', divisionRank: 2 }) };
+
 const props = (slug = 'bia-braga') => ({
   params: Promise.resolve({ locale: 'en', slug }),
   searchParams: Promise.resolve({ locale: 'en' }),
@@ -80,9 +87,8 @@ const parts = (page: ReturnType<typeof within>) =>
 
 describe('/fighters/[slug]', () => {
   beforeEach(() => {
-    vi.mocked(getRankings).mockResolvedValue(null);
-    vi.mocked(getEras).mockResolvedValue([]);
-    vi.mocked(getRecords).mockResolvedValue({ peaks: [], upsets: [], years: [] });
+    vi.mocked(getDivisionTable).mockResolvedValue(null);
+    vi.mocked(getSignposts).mockResolvedValue(NO_SIGNPOSTS);
     vi.mocked(getArticlesMentioning).mockResolvedValue([]);
     vi.mocked(getTitleStretches).mockResolvedValue([]);
     vi.mocked(getTeamLinks).mockResolvedValue([]);
@@ -193,27 +199,18 @@ describe('/fighters/[slug]', () => {
   });
 
   it('suggests the closest rivals, the ranking and the record list the fighter is on', async () => {
-    vi.mocked(getRankings).mockResolvedValue(
-      rating.toRankings(
-        [
-          aRanked('Ana Alves'),
-          aRanked('Bia Braga', { divisionRank: 2 }),
-          aRanked('Cia Costa', { divisionRank: 3 }),
-        ],
-        '2026-12-12',
-      ),
+    vi.mocked(getDivisionTable).mockResolvedValue(
+      lightweights('Ana Alves', 'Bia Braga', 'Cia Costa'),
     );
-    vi.mocked(getRecords).mockResolvedValue({
-      peaks: [
-        { fighter: aFighter('Ana Alves'), elo: 2100, date: '2026-05-09', eventName: 'UFC 1' },
-        { fighter: aFighter('Bia Braga'), elo: 2000, date: '2026-05-09', eventName: 'UFC 1' },
-      ],
-      upsets: [],
-      years: [],
+    vi.mocked(getSignposts).mockResolvedValue({
+      ...NO_SIGNPOSTS,
+      peaks: ['ana-alves', 'bia-braga'],
+      highest: aFighter('Ana Alves'),
     });
 
-    const page = await show(UNKNOWN);
+    const page = await show(RANKED);
 
+    expect(getDivisionTable).toHaveBeenCalledWith('lightweight');
     const rival = page.getByRole('link', { name: /Bia Braga vs\. Ana Alves/ });
     expect(rival).toHaveAttribute('href', '/compare/ana-alves-vs-bia-braga');
     expect(rival).toHaveTextContent('Ana Alves is our No. 1.');
@@ -235,15 +232,10 @@ describe('/fighters/[slug]', () => {
   });
 
   it('links the eras of the division, when it has a page of them', async () => {
-    vi.mocked(getRankings).mockResolvedValue(
-      rating.toRankings(
-        [aRanked('Ana Alves'), aRanked('Bia Braga', { divisionRank: 2 })],
-        '2026-12-12',
-      ),
-    );
-    vi.mocked(getEras).mockResolvedValue([anEraDivision()]);
+    vi.mocked(getDivisionTable).mockResolvedValue(lightweights('Ana Alves', 'Bia Braga'));
+    vi.mocked(getSignposts).mockResolvedValue({ ...NO_SIGNPOSTS, eras: ['lightweight'] });
 
-    const page = await show(UNKNOWN);
+    const page = await show(RANKED);
 
     const eras = page.getByRole('link', { name: /Lightweight eras/ });
     expect(eras).toHaveAttribute('href', '/eras/lightweight');
@@ -251,16 +243,19 @@ describe('/fighters/[slug]', () => {
   });
 
   it('has no link to the eras of a division without them', async () => {
-    vi.mocked(getRankings).mockResolvedValue(
-      rating.toRankings(
-        [aRanked('Ana Alves'), aRanked('Bia Braga', { divisionRank: 2 })],
-        '2026-12-12',
-      ),
-    );
+    vi.mocked(getDivisionTable).mockResolvedValue(lightweights('Ana Alves', 'Bia Braga'));
 
-    const page = await show(UNKNOWN);
+    const page = await show(RANKED);
 
     expect(page.queryByRole('link', { name: /Lightweight eras/ })).not.toBeInTheDocument();
+  });
+
+  it('asks for no list for a fighter without a place in our ranking', async () => {
+    vi.mocked(getDivisionTable).mockClear();
+
+    await show(UNKNOWN);
+
+    expect(getDivisionTable).not.toHaveBeenCalled();
   });
 
   it.each([

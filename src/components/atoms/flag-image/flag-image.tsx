@@ -17,13 +17,6 @@ export function FlagImage({
   const url = flagUrl(country);
   if (!url) return null;
   return (
-    <Image
-      src={url}
-      alt={alt}
-      width={40}
-      height={30}
-      unoptimized
-      className={`aspect-[4/3] h-auto object-cover ring-1 ring-black/40 ${className}`}
-    />
+    <Image src={url} alt={alt} width={40} height={30} unoptimized className={`flag ${className}`} />
   );
 }

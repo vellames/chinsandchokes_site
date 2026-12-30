@@ -2,6 +2,7 @@ import { cacheLife, cacheTag, revalidateTag } from 'next/cache';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UseCase } from '@/application/use-case';
 import { FindFighterByNameUseCase } from './application/find-fighter-by-name.use-case';
+import { GetErasUseCase } from './application/get-eras.use-case';
 import { GetFightEventUseCase } from './application/get-fight-event.use-case';
 import { GetFightIndexUseCase } from './application/get-fight-index.use-case';
 import { GetFightUseCase } from './application/get-fight.use-case';
@@ -14,6 +15,7 @@ import { GetGroupUseCase } from './application/get-group.use-case';
 import { GetRankingTrailsUseCase } from './application/get-ranking-trails.use-case';
 import { GetRankingsUseCase } from './application/get-rankings.use-case';
 import { GetRecordsUseCase } from './application/get-records.use-case';
+import { GetSignpostsUseCase } from './application/get-signposts.use-case';
 import { GetTeamRecordUseCase } from './application/get-team-record.use-case';
 import { ImportFightEventUseCase } from './application/import-fight-event.use-case';
 import { ImportFighterProfilesUseCase } from './application/import-fighter-profiles.use-case';
@@ -25,6 +27,7 @@ import { toRankings } from './domain/rating';
 import {
   FIGHTS_CACHE_TAG,
   findFighterByName,
+  getDivisionTable,
   getFight,
   getFightEvent,
   getFightEvents,
@@ -40,6 +43,7 @@ import {
   getRankings,
   getRankingTrails,
   getRecords,
+  getSignposts,
   getTeamLinks,
   getTeamRecord,
   importFighterProfiles,
@@ -178,6 +182,18 @@ describe('fights module', () => {
       expect(execute).toHaveBeenCalledOnce();
     });
 
+    it('getSignposts answers what the links of a page need to know about the big lists', async () => {
+      const signposts = { divisions: [], eras: [], upsets: [], peaks: [], highest: null };
+      const records = { peaks: [], upsets: [], years: [] };
+      answers(GetRankingsUseCase, null);
+      answers(GetRecordsUseCase, records);
+      answers(GetErasUseCase, []);
+      const execute = answers(GetSignpostsUseCase, signposts);
+
+      await expect(getSignposts()).resolves.toBe(signposts);
+      expect(execute).toHaveBeenCalledWith({ rankings: null, records, eras: [] });
+    });
+
     it('getGroupTables asks for the tables of the countries or of the teams', async () => {
       const execute = answers(GetGroupTablesUseCase, TEAM_TABLES);
 
@@ -218,6 +234,20 @@ describe('fights module', () => {
   });
 
   describe('lists made from the cached reads', () => {
+    it('getDivisionTable answers the list of one division', async () => {
+      const rankings = toRankings([aRanked('Ana Alves')], '2026-12-12');
+      answers(GetRankingsUseCase, rankings);
+
+      await expect(getDivisionTable('lightweight')).resolves.toBe(rankings.divisions[0]);
+      await expect(getDivisionTable('flyweight')).resolves.toBeNull();
+    });
+
+    it('getDivisionTable has no list before the first ratings', async () => {
+      answers(GetRankingsUseCase, null);
+
+      await expect(getDivisionTable('lightweight')).resolves.toBeNull();
+    });
+
     it('linkTeams adds the address of each team that has a page', async () => {
       const execute = answers(GetGroupTablesUseCase, TEAM_TABLES);
 

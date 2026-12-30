@@ -26,7 +26,16 @@ const show = (
   entries: readonly CareerEntry[],
   props: Partial<ComponentProps<typeof CareerList>> = {},
 ) =>
-  render(<CareerList entries={entries} between={new Map()} stays={[]} name="Braga" {...props} />);
+  render(
+    <CareerList
+      entries={entries}
+      between={new Map()}
+      stays={[]}
+      name="Braga"
+      recent={entries.length}
+      {...props}
+    />,
+  );
 
 /** How it ended is one line, the event and the day the next. */
 const expectNight = (how: string, where: string) => {
@@ -281,14 +290,31 @@ describe('CareerList', () => {
   });
 
   it('names the columns for the eye only, with the Elo ones when a fight was rated', () => {
-    const { container, rerender } = show([ratedWin()]);
-    const head = () => container.querySelector('[aria-hidden="true"][data-testid="career-head"]');
+    const head = () => document.querySelector('[aria-hidden="true"][data-testid="career-head"]');
+    const { unmount } = show([ratedWin()]);
     expect(head()).toHaveTextContent('OpponentHow and wherePointsElo after');
 
-    rerender(<CareerList entries={[bout()]} between={new Map()} stays={[]} name="Braga" />);
+    unmount();
+    show([bout()]);
 
     expect(head()).toHaveTextContent('OpponentHow and where');
     expect(head()).not.toHaveTextContent('Points');
+  });
+
+  it('shows one cut at a time, with each fight in the page once', async () => {
+    show([ratedWin(), bout({ result: 'loss' })]);
+    expect(screen.getAllByText('Caio Costa')).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Losses, 1 fight' }));
+
+    expect(screen.getByRole('listitem')).toHaveTextContent('Caio Costa');
+  });
+
+  it('folds the fights before the most recent ones', () => {
+    show([fight(), bout(), bout({ date: '2019-01-01' })], { recent: 1 });
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Show 2 older fights' })).toBeInTheDocument();
   });
 
   it('lists the career in the order given', () => {

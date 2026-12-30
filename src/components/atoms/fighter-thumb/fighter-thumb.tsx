@@ -11,26 +11,19 @@ type Named = Omit<FighterRef, 'slug'>;
  */
 export function FighterThumb({ fighter, className = '' }: { fighter: Named; className?: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`relative grid h-12 w-10 shrink-0 place-items-center bg-tile text-sm font-semibold text-bone ${className}`}
-    >
+    <span aria-hidden="true" className={`thumb ${className}`.trimEnd()}>
       {fighter.photo ? (
         <Image
           src={fighter.photo.url}
           alt=""
           fill
           sizes="48px"
-          className=" object-cover object-[50%_35%]"
+          className="object-cover object-[50%_35%]"
         />
       ) : (
         initials(fighter)
       )}
-      <FlagImage
-        country={fighter.country}
-        alt=""
-        className="absolute -right-1 -bottom-1 w-4 rounded-[2px]"
-      />
+      <FlagImage country={fighter.country} alt="" className="thumb-flag" />
     </span>
   );
 }

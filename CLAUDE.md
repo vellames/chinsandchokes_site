@@ -24,7 +24,9 @@ architecture must update both AGENTS.md (detail) and this summary in the same ch
 - **Persistence**: Postgres + Prisma 7. Tables PascalCase, columns camelCase (no `@map`); every table has
   `createdAt`/`updatedAt`; every id of ours is a UUID (an article's comes from the domain, imported rows' from the
   database); instants are `timestamptz`, calendar days are `date`. RLS on with no policies. Convention tests check it.
-- **Cache**: reads of whole tables use `'use cache: remote'` (shared by every server); a plain `'use cache'` is for one row. Detail in AGENTS.md.
+- **Cache**: reads of whole tables use `'use cache: remote'` (shared by every server); a plain `'use cache'` is for one row. It is paid by size: the pages of a
+  fighter and of a fight never read a whole list, only `getSignposts` / `getDivisionTable`; they live for a day and send each row
+  once (`CareerFilter`). `robots.ts` keeps crawlers out of searches. Detail in AGENTS.md.
 - **Tests**: Vitest. Unit specs next to the code (Node); components and pages in jsdom with Testing Library
   (`renderServer` for server components); Prisma adapters against a real Postgres (Testcontainers) in
   `*.integration.spec.ts`. 90% coverage gate. Tests run in UTC.

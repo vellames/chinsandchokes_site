@@ -3,15 +3,32 @@
 import { type ReactNode, useState } from 'react';
 import { useT } from '@/i18n/client';
 
-/** One cut of a career at a time. The lists are rendered on the server and only shown or hidden here. */
+const ALL = 'all';
+
+/**
+ * The fights of a career, one cut at a time. Every row is rendered on the server and sent once, with the cuts it is in:
+ * a list per cut would put the same fights in the page up to four times.
+ */
 export function CareerFilter({
   views,
+  head,
+  rows,
+  recent,
+  older,
 }: {
-  views: readonly { key: string; label: string; count: number; list: ReactNode }[];
+  /** The whole career ("all") comes first. */
+  views: readonly { key: string; label: string; count: number }[];
+  head: ReactNode;
+  rows: readonly { key: string; cuts: readonly string[]; content: ReactNode }[];
+  /** How many rows of the whole career show before the reader asks for the others. */
+  recent: number;
+  /** The words of the button that shows the others. */
+  older: string;
 }) {
   const t = useT().careerFilter;
-  const [open, setOpen] = useState(views[0]?.key);
-  const picked = views.find((view) => view.key === open) ?? views[0];
+  const [cut, setCut] = useState(ALL);
+  const [unfolded, setUnfolded] = useState(false);
+  const folded = cut === ALL && !unfolded && rows.length > recent;
   return (
     <>
       {views.length > 1 && (
@@ -20,9 +37,9 @@ export function CareerFilter({
             <button
               key={key}
               type="button"
-              aria-pressed={key === picked?.key}
+              aria-pressed={key === cut}
               aria-label={t.option(label, count)}
-              onClick={() => setOpen(key)}
+              onClick={() => setCut(key)}
               className="chip"
             >
               {label}
@@ -31,7 +48,29 @@ export function CareerFilter({
           ))}
         </div>
       )}
-      {picked?.list}
+      <div className="card">
+        {head}
+        <ul data-cut={cut} className="group/career">
+          {rows.map(({ key, cuts, content }, index) => (
+            <li
+              key={key}
+              hidden={!cuts.includes(cut) || (folded && index >= recent)}
+              className="career-row career-columns -mb-px border-b border-line py-3"
+            >
+              {content}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {folded && (
+        <button
+          type="button"
+          onClick={() => setUnfolded(true)}
+          className="mt-3 link min-h-11 cursor-pointer"
+        >
+          {older}
+        </button>
+      )}
     </>
   );
 }
